@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Repo kit (~/.1dot/kit, copied by `dot kit`; change it there). Stops `mise run check` (so a push) when a
-# package this repo ships has a known HIGH or CRITICAL hole (CVSS >= 7), using osv-scanner.
+# Repo kit (~/.1dot/kit, copied by `dot kit`; change it there). Fails the repo's check (`mise run check`, or a
+# step in its own CI script) when a package this repo ships has a known HIGH or CRITICAL hole (CVSS >= 7), using
+# osv-scanner. Exit 0 = clean, 1 = a shipped hole, 2 = the scan itself failed (never counted as clean).
+# Needs bash 4+ (mapfile; macOS ships 3.2), jq, and osv-scanner on PATH with a version set (mise).
 #   tools/osv-gate [--ships <pkg>]...   scan the lockfiles git tracks (worktrees and node_modules are skipped)
 # Shipped = not a dev-only package, plus each --ships name (a dev package that still ends up in the
 # product, e.g. a library inlined into the app). Dev-only holes are listed, never fatal.
@@ -39,6 +41,8 @@ rc=$?
 set -e
 # 0 = nothing found, 1 = holes found; anything else is the scanner failing (network, bad lockfile)
 [ "$rc" -le 1 ] || { echo "osv-gate: osv-scanner failed (exit $rc)" >&2; exit 2; }
+# exit 1 with no JSON (e.g. the mise shim has no version set) is a failure, not "no holes"
+jq -e '.results | type == "array"' "$out" >/dev/null 2>&1 || { echo "osv-gate: the scan gave no result (run osv-scanner by hand to see why)" >&2; exit 2; }
 
 ships_json=$(printf '%s\n' "${ships[@]+"${ships[@]}"}" | jq -Rsc 'split("\n") | map(select(length > 0))')
 jq -r --argjson ships "$ships_json" '
