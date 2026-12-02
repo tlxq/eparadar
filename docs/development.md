@@ -38,6 +38,24 @@ pairing code**):
 mise exec -- adb pair <ip>:<port>
 ```
 
+A phone already trusted over USB needs no pairing for wireless debugging.
+
+### Android toolchain
+
+`mise install` gives Java 17 and the Android command-line tools, not the SDK parts. Install those
+once per machine:
+
+```sh
+eval "$(mise env)"
+yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006"
+```
+
+These versions belong to Expo SDK 57 (React Native 0.86). After an Expo upgrade,
+`cd apps/mobile/android && ./gradlew :app:assembleDebug --dry-run` stops at once and names the
+versions it wants. The first build takes about 15 minutes, later ones a minute or two.
+`apps/mobile/android` is generated (`npx expo prebuild --platform android --no-install`) and stays
+out of git.
+
 ## Every day
 
 ```sh
@@ -56,6 +74,71 @@ Metro and opens the app. Code changes then show up on the phone right away.
 | Local database    | `supabase start`                                      |
 
 Run every command through `mise exec --` so the pinned Node, Java and Android versions are used.
+
+`npm run phone` rebuilds only when the `@expo/fingerprint` hash differs from the one saved per phone
+in `apps/mobile/.expo/`, and it reaches Metro through `adb reverse`, so the phone needs no route to
+the computer's address.
+
+### A phone that is somewhere else
+
+With no adb connection, build a release APK and hand it over on a private network (a VPN both
+devices are on):
+
+```sh
+cd apps/mobile/android
+eval "$(mise env)"
+./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
+```
+
+About 3 minutes and 64 MB (all ABIs: 150 MB). Copy the APK alone into an empty folder, run
+`python -I -m http.server 8099 --bind <vpn address>` there, open
+`http://<vpn address>:8099/<file>.apk` on the phone, and stop the server afterwards. If the dev
+client on the phone is current, Metro is enough: `npx expo start --dev-client`, then **Enter URL
+manually** with `http://<vpn address>:8081`.
+
+## Gotchas
+
+**Build and phone**
+
+- Metro reads `apps/mobile/.env` only when it starts: restart it after a change. Without the two
+  Supabase values the app throws at start.
+- A build that looks stuck: piping `expo run:android` through `tail` shows nothing until the end.
+  Look at the time on `android/app/build/outputs/apk/debug/app-debug.apk`,
+  `adb shell pidof com.tlxq.eparadar` and `adb logcat -d | grep FATAL`. A dev client that died on
+  start (the screen locked during install) comes back with
+  `adb shell am start -n com.tlxq.eparadar/.MainActivity`.
+- `expo run:android --device` takes the model name (`adb devices -l`), not the adb serial. With one
+  phone connected, leave it out.
+- A phone with a VPN app can send a LAN address into the tunnel, and the dev client then times out
+  on "Host unreachable". Point it at the computer's VPN address instead:
+  `adb shell am start -a android.intent.action.VIEW -d "exp+eparadar://expo-development-client/?url=http%3A%2F%2F<vpn address>%3A8081"`.
+- "This app isn't optimized for the latest version of Android" with dead touches comes from the dev
+  menu's performance monitor. Open the dev menu (`adb shell input keyevent 82`) and turn it off.
+- When logcat can't be trusted for JS output, write lines with `expo-file-system` to
+  `documentDirectory/debug.log` and read them with `adb shell run-as com.tlxq.eparadar cat <path>`.
+- `astro dev --background` keeps running after the terminal closes: `astro dev status|stop|logs` in
+  `apps/web`. Add `--host` to reach the site from another device.
+
+**Database**
+
+- Realtime and deletes: by default a DELETE event carries only the primary key, so a
+  `postgres_changes` filter on another column never matches it. A realtime table filtered on other
+  columns needs `replica identity full` (as `friendships`, `locations` and `meetup_checkins` have).
+- `delete from storage.objects` is stopped by Supabase's `protect_delete()` trigger. Remove test
+  uploads through the Storage API.
+- Writing database tests: [supabase/tests/README.md](../supabase/tests/README.md).
+
+**Driving the app with mobile-mcp** (`.mcp.json`; it drives whatever `adb devices` lists and never
+builds or installs)
+
+- Tap coordinates are real screen pixels. A screenshot is scaled down and its reply gives the
+  factors: multiply before every tap. A tap at the wrong scale fails without an error.
+- Element positions go stale after any layout change: list the elements again right before a tap.
+- A swipe from mid-screen did not trigger pull-to-refresh on the feed. Start nearer the top of the
+  list or swipe further before blaming the app.
+- To clear a text field use `mobile_type_keys` or `adb shell input keyevent 67`. On some phones
+  keyevent 123 opens a system settings screen.
+- `expo start --web` runs from `apps/mobile`, not the repo root.
 
 ## Before a pull request
 
@@ -77,6 +160,11 @@ mise exec -- eas build --profile production --platform android
 ```
 
 `preview` is a shareable test APK. `production` is the Play Store bundle.
+
+History: daily builds moved from EAS cloud to the local toolchain above in September 2026, because
+the free queue was the slow part; EAS is for store builds only. An EAS project ID is tied to one
+slug for good, so the rename from Epadunk needed a new EAS project (`eas init --id <old id>` only
+rewrites the local slug back). `eas submit` holds no credentials in `eas.json` and asks for them.
 
 ## Rules
 

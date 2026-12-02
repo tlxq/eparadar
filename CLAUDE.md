@@ -2,6 +2,7 @@
 
 Social map app for EPA-traktor drivers. Most users are minors (15+), so the privacy
 rules below are hard requirements, not preferences. Setup and commands: `README.md`.
+Builds, phone and gotchas: `docs/development.md`. Writing database tests: `supabase/tests/README.md`.
 Open work: `ROADMAP.md`.
 
 ## Privacy and safety rules
@@ -37,8 +38,8 @@ Open work: `ROADMAP.md`.
 ## Workflow
 
 - Run commands through `mise exec --`.
-- Before a PR: `mise run check` (mobile lint, typecheck, tests; web typecheck and build; unused code with knip; the pre-push hook runs it) and `supabase test db --local`. A PR that touches `apps/mobile/src` also runs `mise run e2e` (Maestro flows in `.maestro/` on the desk emulator against the local demo data; it starts its own Metro against the demo data and refuses an already running Metro it can't prove is local). Screen changes also run `mise run pictures` (a before/after page per screen against master's pictures, see the `workflow:picture-check` skill) and Tom looks at the page before merge. GitHub runs `mise run check` on every PR and merge waits for green (Tom 11-17); the rest runs on the desk. No Dependabot. The checks run on the desk before merge and the PR says so. `mise run deps` lists outdated packages instead of Dependabot. Git hooks are lefthook: `lefthook install` once per clone.
+- Before a PR: `mise run check` (mobile lint, typecheck, tests; web typecheck and build; unused code with knip) and `supabase test db --local`. A PR that touches `apps/mobile/src` also runs `mise run e2e` (Maestro flows in `.maestro/` on the desk emulator against the local demo data; it starts its own Metro against the demo data and refuses an already running Metro it can't prove is local). Screen changes also run `mise run pictures` (a before/after page per screen against master's pictures, see the `workflow:picture-check` skill) and Tom looks at the page before merge. GitHub runs `mise run check` on every PR and on master, and a ruleset holds the merge until that `check` is green (Tom 11-17); the pre-push hook skips it here because the repo is public (`.public-repo`). The rest runs on the desk before merge and the PR says so. No Dependabot. `mise run deps` lists outdated packages instead of Dependabot. Git hooks are lefthook: `lefthook install` once per clone.
 - Package guards: `.npmrc` sets `strict-allow-scripts=true` (an install script not listed in the root `package.json` `allowScripts` stops `npm ci`; a workspace's own `allowScripts` is ignored) and `min-release-age=3` (new resolutions only take versions 3+ days old). A new dependency with an install script needs an allow (`true`) or deny (`false`) entry there. `tools/osv-gate` in `mise run check` stops on a high/critical hole in a shipped package (`--ships maplibre-gl`: dev package inlined into the app); accept one for a while in `osv-scanner.toml` with `ignoreUntil` + reason.
 - Work on a branch (`feat/`, `fix/`, `chore/`) and open a PR. Conventional Commits.
-- One reviewed commit per change. No AI co-author trailers or AI attribution.
+- One reviewed commit per change.
 - No comments in code. All app text in Swedish.
