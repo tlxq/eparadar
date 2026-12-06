@@ -18,6 +18,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # a repo's mise.ci.toml can leave out PC-only tools here, e.g. [settings] disable_tools = ["java"]
+    env:
+      MISE_ENV: ci
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
