@@ -1,30 +1,84 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ActionSheet } from '@/components/action-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
+import {
+  canSwitchTestUser,
+  TEST_USER_PASSWORD,
+  TEST_USERS,
+  type TestUser,
+} from '@/features/dev/test-users';
 import { useTheme } from '@/hooks/use-theme';
+import { signIn } from '@/lib/api';
 import { APP_ENV, type AppEnv } from '@/lib/app-env';
+import { getErrorMessage } from '@/lib/errors';
+import { stopLocationSharingQuietly } from '@/lib/location-task';
+import { useAuthStore } from '@/store/auth';
+import { showToast } from '@/store/toast';
 
-export function EnvBadge({ env = APP_ENV }: { env?: AppEnv }) {
+type EnvBadgeProps = { env?: AppEnv; dev?: boolean };
+
+export function EnvBadge({ env = APP_ENV, dev = __DEV__ }: EnvBadgeProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const email = useAuthStore((state) => state.session?.user.email);
+  const [open, setOpen] = useState(false);
 
   if (env === 'production') return null;
 
+  const switcher = canSwitchTestUser(env, dev);
+
+  async function switchTo(user: TestUser) {
+    try {
+      await stopLocationSharingQuietly();
+      await signIn(user.email, TEST_USER_PASSWORD);
+    } catch (err) {
+      showToast({
+        message: `Kunde inte logga in som ${user.displayName}. ${getErrorMessage(err)}`,
+        tone: 'error',
+      });
+    }
+  }
+
   return (
-    <View pointerEvents="none" style={[styles.layer, { height: insets.top }]}>
+    <>
       <View
-        accessibilityLabel="Databas: Lokal"
-        style={[styles.pill, { backgroundColor: theme.backgroundSelected }]}
+        pointerEvents={switcher ? 'box-none' : 'none'}
+        style={[styles.layer, { height: insets.top }]}
       >
-        <Ionicons name="laptop-outline" size={12} color={theme.textSecondary} />
-        <ThemedText type="small" themeColor="textSecondary">
-          Lokal
-        </ThemedText>
+        <Pressable
+          accessibilityRole="button"
+          disabled={!switcher}
+          onLongPress={() => setOpen(true)}
+          accessibilityLabel="Databas: Lokal"
+          accessibilityHint={switcher ? 'Håll in för att byta testanvändare' : undefined}
+          style={[styles.pill, { backgroundColor: theme.backgroundSelected }]}
+        >
+          <Ionicons name="laptop-outline" size={12} color={theme.textSecondary} />
+          <ThemedText type="small" themeColor="textSecondary">
+            Lokal
+          </ThemedText>
+        </Pressable>
       </View>
-    </View>
+      {switcher ? (
+        <ActionSheet
+          visible={open}
+          title="Logga in som"
+          onClose={() => setOpen(false)}
+          actions={TEST_USERS.map((user) => ({
+            label: user.displayName,
+            icon: 'person-outline',
+            disabled: user.email === email,
+            hint: user.email === email ? 'Inloggad nu' : `@${user.username}`,
+            onPress: () => switchTo(user),
+          }))}
+        />
+      ) : null}
+    </>
   );
 }
 

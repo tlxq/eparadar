@@ -25,6 +25,7 @@ import { PersonSheetHost } from '@/features/people/person-sheet';
 import { ShareSheetHost } from '@/features/feed/components/share-sheet';
 import { trackEvent } from '@/lib/analytics';
 import { queryClient } from '@/lib/queryClient';
+import { applySession } from '@/lib/session-change';
 import {
   setNotificationNavigationReady,
   setupNotificationResponseListener,
@@ -49,14 +50,14 @@ function RootLayout() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      useAuthStore.getState().setSession(data.session);
+      applySession(data.session);
       useAuthStore.getState().setInitializing(false);
       trackEvent('app_opened');
       if (data.session) syncPushTokenIfGranted(data.session.user.id);
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      useAuthStore.getState().setSession(newSession);
+      applySession(newSession);
       if (newSession) syncPushTokenIfGranted(newSession.user.id);
     });
 
