@@ -145,6 +145,10 @@ builds or installs)
 The checks a PR needs, and which of them run on GitHub, are listed under Workflow in
 [CLAUDE.md](../CLAUDE.md). Commit with `npm run commit` for a guided Conventional Commit message.
 
+On GitHub the check runs with `MISE_ENV=ci`, so `mise.ci.toml` leaves out the tools only the phone
+builds and flows need (Java, Android SDK, Maestro, eas-cli). A tool the check starts to need comes
+out of that list.
+
 ## Store builds
 
 ```sh
