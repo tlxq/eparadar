@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+name="$1"
+shift
+
+if [ -z "${CLAUDECODE:-}" ]; then
+  exec "$@"
+fi
+
+dir="$(git rev-parse --show-toplevel)/.cache/logs"
+mkdir -p "$dir"
+log="$dir/$name.log"
+
+start=$SECONDS
+"$@" >"$log" 2>&1
+status=$?
+took=$((SECONDS - start))
+
+if [ "$status" -eq 0 ]; then
+  echo "$name: ok (${took}s). Full log: $log"
+  grep -E '^(Tests:|Test Suites:)' "$log" | tail -n 4
+  tail -n 3 "$log"
+else
+  echo "$name: failed with exit $status (${took}s). Full log: $log"
+  grep -nE '(error|Error|ERROR|FAIL|✕|✗|\[Failed\])' "$log" | head -n 40
+  echo "--- last 30 lines ---"
+  tail -n 30 "$log"
+fi
+exit "$status"

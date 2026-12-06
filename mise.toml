@@ -9,7 +9,7 @@ maestro = "cli-2.12.1"
 
 [tasks.check]
 description = "Everything the pre-push hook runs: mobile lint + typecheck + tests, web typecheck + build, unused code (knip), known high/critical holes in shipped packages (osv-gate)"
-run = ["[ -d node_modules ] || npm ci", "npm run check", "npm run build --workspace apps/web", "tools/osv-gate --ships maplibre-gl"]
+run = "tools/quiet check bash -c '([ -d node_modules ] || npm ci) && npm run check && npm run build --workspace apps/web && tools/osv-gate --ships maplibre-gl'"
 
 [tasks.format]
 description = "Prettier on the files given (pre-commit passes the staged ones and restages them)"
@@ -21,7 +21,7 @@ run = ["npm outdated --workspaces --include-workspace-root || true", "cd apps/mo
 
 [tasks.e2e]
 description = "Maestro flows on the desk emulator against the local demo data (starts Supabase, emulator and Metro if needed)"
-run = "bash apps/mobile/scripts/e2e.sh"
+run = "tools/quiet e2e bash apps/mobile/scripts/e2e.sh"
 
 [tasks."features:print"]
 description = "Printable docs/features.md with a Keep / Later / Drop column, in dist/features.html"
@@ -29,4 +29,4 @@ run = "mkdir -p dist && mise exec pandoc@3.14 -- pandoc docs/features.md --stand
 
 [tasks.pictures]
 description = "Maestro flows with pictures: on master they become the baseline, on a branch a before/after page"
-run = "bash apps/mobile/scripts/pictures.sh"
+run = "tools/quiet pictures bash apps/mobile/scripts/pictures.sh"
