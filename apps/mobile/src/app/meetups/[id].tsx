@@ -13,7 +13,7 @@ import { DropdownButton, type MenuItem } from '@/components/dropdown-menu';
 import { ErrorState } from '@/components/error-state';
 import { ModalHeader } from '@/components/modal-header';
 import { useHeaderReveal } from '@/hooks/use-header-reveal';
-import { reportItem } from '@/features/moderation/use-moderation-items';
+import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { ScreenBackground } from '@/components/screen-background';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
@@ -84,6 +84,7 @@ export default function MeetupDetailScreen() {
   const { data: meetup, isLoading, isError, refetch } = useMeetupDetail(id, userId);
   const toggleInterest = useToggleInterest(id, userId);
   const deleteMeetup = useDeleteMeetup();
+  const moderationItems = useModerationItems();
   const [shareOpen, setShareOpen] = useState(false);
   useAutoCheckIn(id);
   const myPosition = useLastKnownPosition();
@@ -165,17 +166,17 @@ export default function MeetupDetailScreen() {
           onPress: handleDelete,
         },
       ]
-    : [
-        reportItem(
-          {
-            type: 'meetup',
-            id: meetup.id,
-            userId: meetup.creator_id,
-            name: meetup.creator?.display_name ?? 'skaparen',
-          },
-          'Rapportera träffen',
-        ),
-      ];
+    : moderationItems({
+        report: {
+          type: 'meetup',
+          id: meetup.id,
+          userId: meetup.creator_id,
+          name: meetup.creator?.display_name ?? 'skaparen',
+        },
+        reportLabel: 'Rapportera träffen',
+        blockLabel: `${Common.block} ${meetup.creator?.display_name ?? 'skaparen'}`,
+        onBlocked: () => (router.canDismiss() ? router.dismiss() : router.replace('/karta')),
+      });
 
   return (
     <ScreenBackground style={styles.container}>

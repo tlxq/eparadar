@@ -54,7 +54,10 @@ import { ReactorsSheet } from '@/features/chat/components/reactors-sheet';
 import { Common, loadError } from '@/constants/strings';
 import { confirmDestructive } from '@/lib/confirm';
 import { openReport } from '@/store/report-sheet';
-import { messageReportTarget, reportItem } from '@/features/moderation/use-moderation-items';
+import {
+  messageReportTarget,
+  useModerationItems,
+} from '@/features/moderation/use-moderation-items';
 const LOADING_BUBBLES = [
   { width: '55%', mine: false },
   { width: '40%', mine: true },
@@ -69,6 +72,7 @@ export default function ConversationScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const userId = useUserId();
   const queryClient = useQueryClient();
+  const moderationItems = useModerationItems();
   const listRef = useRef<FlatList<Message>>(null);
   const [body, setBody] = useState('');
   const [selected, setSelected] = useState<Message | null>(null);
@@ -380,7 +384,10 @@ export default function ConversationScreen() {
                   onPress: () => handleUnsend(selected),
                 },
               ]
-            : [reportItem(messageReportTarget(selected))]),
+            : moderationItems({
+                report: messageReportTarget(selected),
+                blockLabel: `${Common.block} ${selected.sender?.display_name ?? 'personen'}`,
+              })),
         ]
       : [];
 
@@ -592,13 +599,15 @@ export default function ConversationScreen() {
               {viewer && viewer.message.sender_id !== userId ? (
                 <DropdownButton
                   accessibilityLabel="Fler val för bilden"
-                  items={[
-                    {
-                      label: Common.report,
-                      icon: 'flag-outline',
-                      onPress: () => reportImage(viewer.message),
-                    },
-                  ]}
+                  items={moderationItems({
+                    report: messageReportTarget(viewer.message),
+                    blockLabel: `${Common.block} ${viewer.message.sender?.display_name ?? 'personen'}`,
+                    onBlocked: () => setViewer(null),
+                  }).map((item) =>
+                    item.icon === 'flag-outline'
+                      ? { ...item, onPress: () => reportImage(viewer.message) }
+                      : item,
+                  )}
                 />
               ) : null}
               <IconButton

@@ -27,7 +27,7 @@ import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 import { openReport } from '@/store/report-sheet';
-import { reportItem } from '@/features/moderation/use-moderation-items';
+import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { WarningVoteSection } from '@/features/map/warning-votes';
 
 const REPORT_DELAY_MS = 250;
@@ -48,6 +48,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
     enabled: !!spot,
   });
   const queryClient = useQueryClient();
+  const moderationItems = useModerationItems();
   const [uploading, setUploading] = useState(false);
 
   async function handleAddPhoto(spotId: string, source: ImageSource) {
@@ -108,7 +109,18 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
       onPress: () => handleDelete(spot.id),
     });
   } else if (spot) {
-    actions.push(reportItem({ type: 'spot', id: spot.id, userId: spot.creator_id, name: null }));
+    actions.push(
+      ...moderationItems({
+        report: {
+          type: 'spot',
+          id: spot.id,
+          userId: spot.creator_id,
+          name: creator?.display_name ?? null,
+        },
+        blockLabel: creator ? `${Common.block} ${creator.display_name}` : undefined,
+        onBlocked: onClose,
+      }),
+    );
   }
 
   const rows: DetailRow[] = [];
