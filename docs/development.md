@@ -155,6 +155,7 @@ out of that list.
 mise run release:pr        # tag a merged release PR, then open or update the next one
 mise run release:build     # production bundle for the Play Store (EAS cloud build)
 mise run release:submit    # latest production build to the Play internal track
+mise run release:update preview  # this commit's JS over the air (preview or production)
 mise run db:diff           # migrations the live project is missing (read-only)
 mise run db:deploy         # apply them: shows the diff, then asks for the project ref
 mise run fn:deploy [name]  # deploy Edge Functions: asks for the project ref
@@ -167,6 +168,13 @@ the last release (`apps/web` left out) and keeps one release PR open. It bumps t
 the GitHub release. Then run `release:build`. EAS counts the build numbers. It runs on the desk with
 `gh auth token`, not as a GitHub Action: a PR opened by the Actions token never starts `check`, so the
 ruleset would hold it for good.
+
+`release:update <channel>` sends the JS of the current commit to the builds on that channel
+(`eas.json` gives the preview and production profiles their channel) and takes the Supabase values
+from the EAS environment of the same name, never from `.env`. An update reaches only builds with the
+same runtime fingerprint (`runtimeVersion` policy `fingerprint`): the same native modules, config
+plugins and `app.json`, version included. A native change or a merged release PR needs a new build;
+the update then waits for it.
 
 A shareable test APK: `cd apps/mobile && mise exec -- eas build --profile preview --platform android`.
 
