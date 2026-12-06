@@ -1,7 +1,8 @@
 # Database tests
 
-pgTAP tests, one file per area in `database/`. Every migration comes with a test that has a case for
-a logged-out user and for a non-friend.
+pgTAP tests, one file per area in `database/`. Every migration comes with a test for four
+callers: logged out, a stranger, a friend and the owner. The logged-out and stranger cases see no
+rows. How to set each one up is in `.claude/rules/security.md`.
 
 ```sh
 mise exec -- supabase db reset --local

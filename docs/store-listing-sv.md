@@ -2,7 +2,7 @@
 
 ## Kort beskrivning
 
-EPA-communityn för bilar, vänner, chatt och meetups nära dig.
+EPA-communityn för bilar, kompisar, chatt och träffar nära dig.
 
 ## Lång beskrivning
 
@@ -12,23 +12,23 @@ nära dig.
 ### Hitta ditt gäng
 
 - Skapa en profil och lägg till din bil.
-- Hitta vänner och se vilka som är aktiva.
-- Dela inlägg i flödet och upptäck vad communityn snackar om.
+- Lägg till kompisar och se vilka som är ute och kör.
+- Posta i flödet och se vad kompisarna gör.
 - Chatta privat eller i grupper.
 
 ### Ses ute
 
-- Hitta meetups på kartan.
-- Visa intresse för en meetup.
-- Checka in när du är på plats.
-- Se aktuell information från andra som deltar.
+- Hitta träffar på kartan och skapa egna.
+- Visa att du är intresserad av en träff.
+- Se vilka som är på plats just nu.
+- Placera spots på kartan: häng, träffar och varningar.
 
 ### Plats på dina villkor
 
-Platsdelning är avstängd från början. Om du själv aktiverar den kan dina accepterade vänner
+Platsdelning är avstängd från början. Om du själv aktiverar den kan dina kompisar
 se din aktuella plats på kartan, även när appen ligger i bakgrunden. Platsen delas aldrig
-offentligt. Du kan stänga av delningen i Inställningar eller återkalla telefonens behörighet
-när du vill.
+offentligt. Du kan slå på spökläge, stänga av delningen i Inställningar eller återkalla
+telefonens behörighet när du vill.
 
 epaRadar är byggt med en mörk, tydlig design för snabba blickar och med integritet som
 standard. Läs mer i vår integritetspolicy:
@@ -37,8 +37,7 @@ https://eparadar.se/integritetspolicy
 
 ## Sökord och kategoriförslag
 
-EPA, EPA-traktor, A-traktor, bilar, bilcommunity, vänner, chatt, meetup, träffar, karta,
-kompisar, cruising
+EPA, EPA-traktor, A-traktor, bilar, bilcommunity, kompisar, chatt, träffar, karta, cruising
 
 Kategori: Socialt
 

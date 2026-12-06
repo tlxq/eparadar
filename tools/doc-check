@@ -1,0 +1,117 @@
+#!/usr/bin/env node
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+process.chdir(root);
+
+const docs = execFileSync(
+  'git',
+  ['ls-files', '--cached', '--others', '--exclude-standard', '*.md'],
+  { encoding: 'utf8' },
+)
+  .split('\n')
+  .filter(Boolean);
+const problems = [];
+
+const isIgnored = (p) => {
+  try {
+    execFileSync('git', ['check-ignore', '-q', p]);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const exists = (p) => fs.existsSync(p) || isIgnored(p);
+
+const miseToml = fs.readFileSync('mise.toml', 'utf8');
+const miseTasks = new Set(
+  [...miseToml.matchAll(/^\[tasks\.(?:"([^"]+)"|([\w-]+))\]/gm)].map((m) => m[1] ?? m[2]),
+);
+
+const npmScripts = new Set();
+const workspaces = ['apps', 'packages'].flatMap((w) =>
+  fs.readdirSync(w).map((d) => `${w}/${d}/package.json`),
+);
+for (const pkg of ['package.json', ...workspaces]) {
+  if (fs.existsSync(pkg))
+    Object.keys(JSON.parse(fs.readFileSync(pkg, 'utf8')).scripts ?? {}).forEach((s) =>
+      npmScripts.add(s),
+    );
+}
+
+for (const doc of docs) {
+  const dir = path.dirname(doc);
+  const text = fs.readFileSync(doc, 'utf8');
+  const lineOf = (index) => text.slice(0, index).split('\n').length;
+
+  for (const m of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+    const target = m[1].split('#')[0];
+    if (!target || /^[a-z]+:/i.test(target)) continue;
+    if (!exists(path.join(dir, target)))
+      problems.push(`${doc}:${lineOf(m.index)} link to a missing file: ${m[1]}`);
+  }
+
+  for (const m of text.matchAll(/`([^`\n]+)`/g)) {
+    const token = m[1].replace(/:\d+$/, '');
+    if (/[\s<>*…{}$]/.test(token) || !token.includes('/') || /^[a-z]+:/i.test(token)) continue;
+    if (!/^[\w.@()[\]-]+(\/[\w.@()[\]-]+)*\/?$/.test(token)) continue;
+    const first = token.split('/')[0];
+    const bases = [root, path.join(root, dir)].filter((b) => fs.existsSync(path.join(b, first)));
+    if (bases.length === 0) continue;
+    const slash = token.endsWith('/') ? '/' : '';
+    if (!bases.some((b) => exists((path.relative(root, path.join(b, token)) || '.') + slash))) {
+      problems.push(`${doc}:${lineOf(m.index)} path does not exist: ${token}`);
+    }
+  }
+
+  for (const m of text.matchAll(/mise run ([\w:-]+)/g)) {
+    if (!miseTasks.has(m[1])) problems.push(`${doc}:${lineOf(m.index)} no mise task: ${m[1]}`);
+  }
+
+  for (const m of text.matchAll(/npm run ([\w:-]+)/g)) {
+    if (!npmScripts.has(m[1])) problems.push(`${doc}:${lineOf(m.index)} no npm script: ${m[1]}`);
+  }
+}
+
+const readme = fs.readFileSync('README.md', 'utf8');
+const claimed = (re, what) => {
+  const m = readme.match(re);
+  if (!m) problems.push(`README.md does not state the number of ${what}`);
+  return m ? Number(m[1]) : null;
+};
+
+const countIs = (what, said, actual) => {
+  if (said !== null && said !== actual)
+    problems.push(`README.md says ${said} ${what}, there are ${actual}`);
+};
+
+const testDir = 'supabase/tests/database';
+const pgtap = fs
+  .readdirSync(testDir)
+  .filter((f) => f.endsWith('.sql'))
+  .flatMap((f) => [
+    ...fs.readFileSync(path.join(testDir, f), 'utf8').matchAll(/select plan\((\d+)\)/gi),
+  ])
+  .reduce((sum, m) => sum + Number(m[1]), 0);
+countIs('pgTAP tests', claimed(/(\d+) pgTAP tests/, 'pgTAP tests'), pgtap);
+
+const flows = fs.readdirSync('.maestro/flows').filter((f) => f.endsWith('.yaml')).length;
+countIs('Maestro flows', claimed(/(\d+) Maestro flows/, 'Maestro flows'), flows);
+
+const jestFile = '.cache/jest.json';
+const jestSaid = claimed(/(\d+) Jest tests/, 'Jest tests');
+if (!fs.existsSync(jestFile)) {
+  problems.push(`${jestFile} is missing: run the Jest tests first (npm run check)`);
+} else {
+  countIs('Jest tests', jestSaid, JSON.parse(fs.readFileSync(jestFile, 'utf8')).numTotalTests);
+}
+
+if (problems.length) {
+  console.error(`doc-check: ${problems.length} problem(s)`);
+  problems.forEach((p) => console.error(`  ${p}`));
+  process.exit(1);
+}
+console.log(`doc-check: ${docs.length} docs ok`);

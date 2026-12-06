@@ -2,20 +2,26 @@
 
 What works today, what comes next. Details of finished work live in the git history.
 
+## Goal
+
+epaRadar 1.0 in the stores: Google Play first, then the App Store. What 1.0 holds is the "Keep"
+marks on the [feature list](docs/features.md); "Later" lines move to Next below. The app stays
+iOS-ready (Swedish permission texts, safe areas) until there is an Apple developer account.
+
 ## Works today
 
 Every feature, user role and backend job: [docs/features.md](docs/features.md).
 
 ## Next
 
-- [ ] Custom email sender with Swedish templates
+- [ ] Own SMTP sender for the auth emails (the Swedish templates are done)
 - [ ] Invite friends to a meetup, meetup list on the map
 - [ ] Comments and a live feed
 - [ ] Expo SDK 58
 
 ## To re-check
 
-Open on 2026-11-13 and not looked at since. Check each against master, then fix or drop it.
+Listed 2026-11-13, still open on 2026-12-06. Check each against master, then fix or drop it.
 
 - [ ] First run and forms: welcome screen, autofocus, Enter moves to the next field, the Nästa
       button stays above the keyboard, a wrong friend code keeps what was typed, rows jumping in Ny
