@@ -4,9 +4,12 @@ pgTAP tests, one file per area in `database/`. Every migration comes with a test
 callers: logged out, a stranger, a friend and the owner. The logged-out and stranger cases see no
 rows. How to set each one up is in `.claude/rules/security.md`.
 
+`mise run check` runs them through `tools/db-test` (starts the local stack when it is down, applies
+new migrations, then runs the tests), and skips them when nothing under `supabase/` changed. GitHub
+runs the same. To run them alone:
+
 ```sh
-mise exec -- supabase db reset --local
-mise exec -- supabase test db --local
+mise exec -- tools/db-test
 ```
 
 ## Things that bite
