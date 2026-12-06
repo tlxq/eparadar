@@ -8,3 +8,4 @@ why, and what would change it.
 - [No Dependabot pull requests](no-dependabot.md)
 - [The avatars bucket is public](public-avatars.md)
 - [No staging database](no-staging.md)
+- [Migrations reach the live project by GitHub Approve](migrations-by-approve.md)

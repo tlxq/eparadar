@@ -188,8 +188,7 @@ mise run release:pr        # tag a merged release PR, then open or update the ne
 mise run release:build     # production bundle for the Play Store (EAS cloud build)
 mise run release:submit    # latest production build to the Play internal track
 mise run release:update preview  # this commit's JS over the air (preview or production)
-mise run db:diff           # migrations the live project is missing (read-only)
-mise run db:deploy         # apply them: shows the diff, then asks for the project ref
+mise run db:diff           # migrations the live project is missing (read-only, needs `supabase link`)
 mise run fn:deploy [name]  # deploy Edge Functions: asks for the project ref
 ```
 
@@ -211,9 +210,18 @@ the update then waits for it.
 
 A shareable test APK: `cd apps/mobile && mise exec -- eas build --profile preview --platform android`.
 
-`db:deploy` and `fn:deploy` go through `tools/live-guard`: it refuses inside Claude Code and without
-a terminal, and goes on only when the linked project's ref is typed. Claude may run `db:diff`, never
-the two deploys.
+Migrations reach the live project only through GitHub. A merge to master that changes
+`supabase/migrations/**` starts the `migrations` workflow (`.github/workflows/migrations.yml`). Its
+first job lists the new files. Its second job uses the GitHub environment `production`, where Tom is
+the required reviewer, so it waits for his Approve (run page, Review deployments). After the Approve
+it links the project, prints `supabase db push --dry-run` (the exact migrations, also in the run
+summary) and runs `supabase db push`. The environment holds the secrets `SUPABASE_ACCESS_TOKEN` and
+`SUPABASE_DB_PASSWORD` and the variable `SUPABASE_PROJECT_REF`, and only master may use it. The CLI
+version is the one in `mise.toml`, and `tools/pin-check` fails on a workflow action that is not
+pinned to a commit SHA. Why Approve: [decisions/migrations-by-approve.md](decisions/migrations-by-approve.md).
+
+`fn:deploy` goes through `tools/live-guard`: it refuses inside Claude Code and without a terminal, and
+goes on only when the linked project's ref is typed. Claude may run `db:diff`, never `fn:deploy`.
 
 History: daily builds moved from EAS cloud to the local toolchain above in September 2026, because
 the free queue was the slow part; EAS is for store builds only. An EAS project ID is tied to one
