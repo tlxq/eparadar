@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+const fs = require('node:fs');
+const { execFileSync } = require('node:child_process');
+
+const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+process.chdir(root);
+
+const problems = [];
+const json = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+
+const tools = {};
+const toolsBlock = fs.readFileSync('mise.toml', 'utf8').match(/^\[tools\]\n([\s\S]*?)(?=^\[)/m)[1];
+for (const m of toolsBlock.matchAll(/^"?([^"=\s]+)"?\s*=\s*"([^"]+)"/gm)) tools[m[1]] = m[2];
+for (const [tool, version] of Object.entries(tools))
+  if (!/^[\w.+-]*\d[\w.+-]*$/.test(version) || version === 'latest')
+    problems.push(`mise.toml: ${tool} = "${version}" floats, pin an exact version`);
+
+const easCli = json('apps/mobile/eas.json').cli.version;
+if (easCli !== tools['npm:eas-cli'])
+  problems.push(
+    `apps/mobile/eas.json cli.version is "${easCli}", mise.toml has "${tools['npm:eas-cli']}"`,
+  );
+
+const nodeMajor = tools.node.split('.')[0];
+const webEngine = json('apps/web/package.json').engines?.node;
+if (webEngine !== `${nodeMajor}.x`)
+  problems.push(
+    `apps/web/package.json engines.node is "${webEngine}", Vercel needs "${nodeMajor}.x" to match mise.toml`,
+  );
+
+const lock = json('package-lock.json').packages;
+const appVersion = (pkg) => lock[`node_modules/${pkg}`]?.version;
+for (const fn of fs.readdirSync('supabase/functions')) {
+  const file = `supabase/functions/${fn}/deno.json`;
+  if (!fs.existsSync(file)) continue;
+  for (const [name, spec] of Object.entries(json(file).imports ?? {})) {
+    const version = spec.match(/^(?:npm|jsr):@?[^@]+@(.+)$/)?.[1];
+    if (!version || !/^\d+\.\d+\.\d+$/.test(version))
+      problems.push(`${file}: ${name} is "${spec}", pin an exact version`);
+    else if (appVersion(name) && appVersion(name) !== version)
+      problems.push(`${file}: ${name} is ${version}, the app uses ${appVersion(name)}`);
+  }
+}
+
+if (problems.length) {
+  console.error(`pin-check: ${problems.length} problem(s)`);
+  problems.forEach((p) => console.error(`  ${p}`));
+  process.exit(1);
+}
+console.log('pin-check: all versions pinned');
