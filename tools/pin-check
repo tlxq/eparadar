@@ -28,6 +28,13 @@ if (webEngine !== `${nodeMajor}.x`)
     `apps/web/package.json engines.node is "${webEngine}", Vercel needs "${nodeMajor}.x" to match mise.toml`,
   );
 
+for (const wf of fs.readdirSync('.github/workflows')) {
+  const file = `.github/workflows/${wf}`;
+  for (const m of fs.readFileSync(file, 'utf8').matchAll(/^\s*-?\s*uses:\s*(\S+)/gm))
+    if (!m[1].startsWith('./') && !/@[0-9a-f]{40}$/.test(m[1]))
+      problems.push(`${file}: ${m[1]} is not pinned to a commit SHA`);
+}
+
 const lock = json('package-lock.json').packages;
 const appVersion = (pkg) => lock[`node_modules/${pkg}`]?.version;
 for (const fn of fs.readdirSync('supabase/functions')) {
