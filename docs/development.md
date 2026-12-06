@@ -142,14 +142,8 @@ builds or installs)
 
 ## Before a pull request
 
-```sh
-mise exec -- mise run check
-mise exec -- supabase test db --local
-```
-
-Work on a branch (`feat/…`, `fix/…`, `chore/…`), open a PR, and merge once both checks
-above pass (GitHub runs the first on every PR; the second runs on your machine). Commit with
-`npm run commit` for a guided Conventional Commit message.
+The checks a PR needs, and which of them run on GitHub, are listed under Workflow in
+[CLAUDE.md](../CLAUDE.md). Commit with `npm run commit` for a guided Conventional Commit message.
 
 ## Store builds
 
@@ -168,9 +162,4 @@ rewrites the local slug back). `eas submit` holds no credentials in `eas.json` a
 
 ## Rules
 
-- No comments in code.
-- All app text in Swedish.
-- Location sharing is opt-in and friends-only, never public.
-- Secrets (`SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`) live only in Vercel, never in the app or
-  in Git.
-- Test and seed data are made up.
+The project rules (privacy, database, workflow) live in [CLAUDE.md](../CLAUDE.md).
