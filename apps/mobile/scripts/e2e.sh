@@ -73,6 +73,12 @@ if [ "$setup" = 1 ] && [ ! -d "$ANDROID_AVD_HOME/$AVD.avd" ]; then
   [ -d "$ANDROID_AVD_HOME/$AVD.avd" ] || fail "Emulatorn kunde inte skapas. Kolla att sdkmanager och KVM fungerar."
 fi
 
+if [ ! -d node_modules/expo-router ]; then
+  step "Installerar paketen"
+  npm ci >"$LOG_DIR/npm.log" 2>&1 || fail "npm ci misslyckades. Se $LOG_DIR/npm.log"
+fi
+[ -f apps/mobile/src/features/map/maplibre-inline.generated.ts ] || npm run -s maplibre -w apps/mobile
+
 step "Lokala Supabase"
 if ! curl -fs -o /dev/null "$SUPABASE_URL/auth/v1/health"; then
   supabase start >"$LOG_DIR/supabase.log" 2>&1 || fail "Supabase startade inte. Se $LOG_DIR/supabase.log"

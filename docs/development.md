@@ -125,6 +125,8 @@ manually** with `http://<vpn address>:8081`.
   baked into the bundle when Metro starts. Stop it and run again.
 - With both apps installed, an `eparadar://` link asks which app opens it: they share the scheme.
   `mise run e2e` removes `com.tlxq.eparadar` from the emulator for that reason.
+- A fresh worktree has no packages: `mise run e2e` runs `npm ci` there first (a few minutes once)
+  and makes the inlined map file. Never link `node_modules` from another checkout.
 - `google-services.json` holds one Firebase Android app per package (`com.tlxq.eparadar` and
   `com.tlxq.eparadar.dev`). `app.config.ts` leaves the file out of a build whose package it lacks, and
   that build has no push. After a change in Firebase, put the new file in `apps/mobile/` and in the
