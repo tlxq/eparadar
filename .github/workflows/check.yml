@@ -10,9 +10,10 @@ on:
 permissions:
   contents: read
 
+# a new push to a PR cancels its older run; master/main runs each get their own group and are never cancelled
 concurrency:
-  group: check-${{ github.ref }}
-  cancel-in-progress: true
+  group: check-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -25,6 +26,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: public-guard (repos with .public-repo) on every new commit, the PR title and body
+        if: hashFiles('.public-repo') != ''
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          NEVER_PUBLIC_WORDS: ${{ secrets.NEVER_PUBLIC_WORDS }}
+        run: |
+          git cat-file -e "$BASE^{commit}" 2>/dev/null || BASE="$HEAD_SHA~1"
+          if grep -qiE '\.(png|jpe?g|webp|gif|heic|avif|tiff?)$' < <(git diff --name-only --diff-filter=AR "$BASE...$HEAD_SHA"); then
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libimage-exiftool-perl
+          fi
+          tools/public-guard range "$BASE" "$HEAD_SHA"
       - name: system packages the check needs (.github/apt-packages, one per line)
         if: hashFiles('.github/apt-packages') != ''
         run: sudo apt-get update -qq && xargs -a .github/apt-packages sudo apt-get install -y -qq --no-install-recommends
