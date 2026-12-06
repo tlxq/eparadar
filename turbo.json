@@ -18,6 +18,16 @@
     "build": {
       "dependsOn": ["transit"],
       "outputs": ["dist/**"]
+    },
+    "//#test:db": {
+      "inputs": [
+        "supabase/config.toml",
+        "supabase/migrations/**",
+        "supabase/tests/**",
+        "supabase/seed.sql",
+        "supabase/seed/**",
+        "tools/db-test"
+      ]
     }
   }
 }

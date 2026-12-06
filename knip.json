@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "ignore": ["apps/mobile/src/lib/database.types.ts", "supabase/functions/**"],
-  "ignoreBinaries": ["supabase"],
+  "ignoreBinaries": ["supabase", "tools/db-test"],
   "ignoreDependencies": ["expo-updates"],
   "workspaces": {
     "apps/mobile": {
