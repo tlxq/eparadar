@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
       ;;
     [0-9]*) port="$1" ;;
     *)
-      echo "Användning: npm run phone [-- --build] [-- --device <modell>] [-- --env local|staging|production] [-- <port>]" >&2
+      echo "Användning: npm run phone [-- --build] [-- --device <modell>] [-- --env local|production] [-- <port>]" >&2
       exit 1
       ;;
   esac
@@ -34,10 +34,9 @@ done
 
 case "$app_env" in
   local) ;;
-  staging) eas_env="preview" ;;
   production) eas_env="production" ;;
   *)
-    echo "Okänd miljö \"$app_env\". Välj local, staging eller production." >&2
+    echo "Okänd miljö \"$app_env\". Välj local eller production." >&2
     exit 1
     ;;
 esac

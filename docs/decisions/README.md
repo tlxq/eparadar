@@ -7,3 +7,4 @@ why, and what would change it.
 - [Daily builds are local, EAS only for the stores](local-builds.md)
 - [No Dependabot pull requests](no-dependabot.md)
 - [The avatars bucket is public](public-avatars.md)
+- [No staging database](no-staging.md)

@@ -7,27 +7,21 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { APP_ENV, type AppEnv } from '@/lib/app-env';
 
-const LABELS = {
-  local: { text: 'Lokal', icon: 'laptop-outline' },
-  staging: { text: 'Staging', icon: 'flask-outline' },
-} as const;
-
 export function EnvBadge({ env = APP_ENV }: { env?: AppEnv }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
   if (env === 'production') return null;
-  const label = LABELS[env];
 
   return (
     <View pointerEvents="none" style={[styles.layer, { height: insets.top }]}>
       <View
-        accessibilityLabel={`Databas: ${label.text}`}
+        accessibilityLabel="Databas: Lokal"
         style={[styles.pill, { backgroundColor: theme.backgroundSelected }]}
       >
-        <Ionicons name={label.icon} size={12} color={theme.textSecondary} />
+        <Ionicons name="laptop-outline" size={12} color={theme.textSecondary} />
         <ThemedText type="small" themeColor="textSecondary">
-          {label.text}
+          Lokal
         </ThemedText>
       </View>
     </View>

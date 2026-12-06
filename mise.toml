@@ -48,10 +48,10 @@ dir = "apps/mobile"
 run = "eas submit --profile production --platform android --latest"
 
 [tasks."release:update"]
-description = "Send the JS of this commit over the air to the Android builds on a channel (preview or production), with that EAS environment's values"
+description = "Send the JS of this commit over the air to the Android builds on a channel (preview or production), with the production EAS environment's values"
 dir = "apps/mobile"
 usage = 'arg "<channel>" help="preview or production" { choices "preview" "production" }'
-run = "APP_VARIANT=store EXPO_PUBLIC_APP_ENV=$([ ${usage_channel} = preview ] && echo staging || echo production) eas update --channel ${usage_channel} --environment ${usage_channel} --platform android --auto"
+run = "APP_VARIANT=store EXPO_PUBLIC_APP_ENV=production eas update --channel ${usage_channel} --environment production --platform android --auto"
 
 [tasks."db:diff"]
 description = "Migrations the live project is missing (read-only dry run against the linked project)"
