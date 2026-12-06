@@ -1,4 +1,4 @@
-appId: com.tlxq.eparadar
+appId: com.tlxq.eparadar.dev
 ---
 - extendedWaitUntil:
     visible: Laddar aldrig

@@ -1,4 +1,4 @@
-appId: com.tlxq.eparadar
+appId: com.tlxq.eparadar.dev
 name: Blockera finns på varje kompis
 ---
 - runFlow: ../subflows/open-app.yaml

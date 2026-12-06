@@ -4,7 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 
 AVD="eparadar_play"
-PACKAGE="com.tlxq.eparadar"
+STORE_PACKAGE="com.tlxq.eparadar"
+PACKAGE="$STORE_PACKAGE.dev"
 METRO_PORT=8081
 SUPABASE_URL="http://127.0.0.1:54321"
 IMAGE="system-images;android-35;google_apis_playstore;x86_64"
@@ -105,7 +106,12 @@ echo "$serial ($AVD)"
 device() { adb -s "$serial" "$@"; }
 
 device shell pm path "$PACKAGE" >/dev/null 2>&1 ||
-  fail "Appen finns inte på emulatorn. Bygg den en gång: cd apps/mobile && npx expo run:android --no-bundler --device $AVD"
+  fail "Appen finns inte på emulatorn. Bygg den en gång: cd apps/mobile && npx expo prebuild --platform android --clean && npx expo run:android --no-bundler --device $AVD"
+
+if device shell pm path "$STORE_PACKAGE" >/dev/null 2>&1; then
+  echo "Tar bort $STORE_PACKAGE från emulatorn: den svarar på samma länk och stoppar flödena med en väljare."
+  device uninstall "$STORE_PACKAGE" >/dev/null
+fi
 
 if [ "$reset" = 1 ]; then
   device shell pm clear "$PACKAGE" >/dev/null
@@ -143,7 +149,7 @@ if ! metro_running; then
   [ -n "$anon_key" ] || fail "Hittade ingen anon-nyckel i supabase status."
   (
     cd apps/mobile
-    EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_ANON_KEY="$anon_key" \
+    EXPO_PUBLIC_APP_ENV=local EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_ANON_KEY="$anon_key" \
       exec setsid npx expo start --dev-client --port "$METRO_PORT"
   ) >"$LOG_DIR/metro.log" 2>&1 &
   metro_pid=$!

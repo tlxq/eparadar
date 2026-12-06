@@ -62,7 +62,7 @@ cp apps/mobile/.env.example apps/mobile/.env
 mise exec -- npm run phone
 ```
 
-Put the local URL and anon key from `supabase status` in `apps/mobile/.env`, then sign in as
+`npm run phone` installs the dev app and points it at the local database. Sign in as
 `test@test.se` with the password `testtest`. The demo data has ten made-up people around Södermalm
 in Stockholm, with cars, posts, meetups and chats. The checks to run before a pull request are
 listed under Workflow in [CLAUDE.md](CLAUDE.md). Everything else is in

@@ -1,4 +1,4 @@
-appId: com.tlxq.eparadar
+appId: com.tlxq.eparadar.dev
 name: Spökläge med ett tryck
 ---
 - runFlow: ../subflows/open-app.yaml

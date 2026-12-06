@@ -23,9 +23,9 @@ mise exec -- npm ci
 cp apps/mobile/.env.example apps/mobile/.env
 ```
 
-Start the local database with `mise exec -- supabase start` and fill in `apps/mobile/.env` with the
-URL and anon key from `supabase status`. Store builds use the hosted project's values, set in EAS.
-Never put a service-role key in `.env`.
+`npm run phone` starts the local database and passes its URL and anon key to Metro itself. `.env`
+holds only the dev login, plus the Supabase values for a plain `npx expo start`. Store builds use
+the hosted project's values, set in EAS. Never put a service-role key in `.env`.
 
 The Android build needs a Firebase project for push: download its `google-services.json` and put
 it in `apps/mobile/`. It stays out of git; EAS builds read it from the file variable
@@ -63,11 +63,27 @@ mise exec -- npm run phone
 ```
 
 This finds the phone over Wi-Fi or USB, rebuilds the app only when native code changed, starts
-Metro and opens the app. Code changes then show up on the phone right away.
+Metro against the local database and opens the app. Code changes then show up on the phone right
+away.
+
+The app it builds is the dev app: `com.tlxq.eparadar.dev`, named "epaRadar Dev", with a green icon.
+It sits beside the store app on the same phone. A pill at the top of every screen says which
+database it talks to ("Lokal" or "Staging"); production builds have no pill.
+
+| `--env`           | Database                          | Supabase values from         |
+| ----------------- | --------------------------------- | ---------------------------- |
+| `local` (default) | `supabase start` on this computer | `supabase status`            |
+| `staging`         | the `eparadar-staging` project    | EAS environment `preview`    |
+| `production`      | the live project, real users      | EAS environment `production` |
+
+`APP_ENV` follows the build the same way: the EAS profile `development` is local, `preview` is
+staging and `production` is production (`apps/mobile/eas.json`). `mise run e2e` and
+`mise run pictures` always run local.
 
 | Need              | Command                                               |
 | ----------------- | ----------------------------------------------------- |
 | Force a rebuild   | `npm run phone -- --build`                            |
+| Another database  | `npm run phone -- --env staging`                      |
 | Pick a phone      | `npm run phone -- --device <name>`                    |
 | Not on home Wi-Fi | `PHONE_HOST=<tailscale name> npm run phone -- <port>` |
 | Website           | `npm run web`                                         |
@@ -101,16 +117,24 @@ manually** with `http://<vpn address>:8081`.
 **Build and phone**
 
 - Metro reads `apps/mobile/.env` only when it starts: restart it after a change. Without the two
-  Supabase values the app throws at start.
+  Supabase values the app throws at start. Values set in the shell win over `.env`.
+- `npm run phone` refuses a running Metro started for another `--env`: the Supabase values are
+  baked into the bundle when Metro starts. Stop it and run again.
+- With both apps installed, an `eparadar://` link asks which app opens it: they share the scheme.
+  `mise run e2e` removes `com.tlxq.eparadar` from the emulator for that reason.
+- `google-services.json` holds one Firebase Android app per package (`com.tlxq.eparadar` and
+  `com.tlxq.eparadar.dev`). `app.config.ts` leaves the file out of a build whose package it lacks, and
+  that build has no push. After a change in Firebase, put the new file in `apps/mobile/` and in the
+  EAS file variable `GOOGLE_SERVICES_JSON` of all three environments.
 - A build that looks stuck: piping `expo run:android` through `tail` shows nothing until the end.
   Look at the time on `android/app/build/outputs/apk/debug/app-debug.apk`,
-  `adb shell pidof com.tlxq.eparadar` and `adb logcat -d | grep FATAL`. A dev client that died on
+  `adb shell pidof com.tlxq.eparadar.dev` and `adb logcat -d | grep FATAL`. A dev client that died on
   start (the screen locked during install) comes back with
-  `adb shell am start -n com.tlxq.eparadar/.MainActivity`.
+  `adb shell am start -n com.tlxq.eparadar.dev/.MainActivity`.
 - A dev client that crashes at start with `App react context shouldn't be created before` (in
   `DevLauncherAppLoader`) was started by the background location task, not by you: a user who shares
   their location left the task registered, and a location update woke the app before the dev launcher
-  could load it. Clear the app (`adb shell pm clear com.tlxq.eparadar`). The Maestro flows do this
+  could load it. Clear the app (`adb shell pm clear com.tlxq.eparadar.dev`). The Maestro flows do this
   each time they open the app (`clearState` in `.maestro/subflows/open-app.yaml`).
 - `expo run:android --device` takes the model name (`adb devices -l`), not the adb serial. With one
   phone connected, leave it out.
@@ -120,7 +144,7 @@ manually** with `http://<vpn address>:8081`.
 - "This app isn't optimized for the latest version of Android" with dead touches comes from the dev
   menu's performance monitor. Open the dev menu (`adb shell input keyevent 82`) and turn it off.
 - When logcat can't be trusted for JS output, write lines with `expo-file-system` to
-  `documentDirectory/debug.log` and read them with `adb shell run-as com.tlxq.eparadar cat <path>`.
+  `documentDirectory/debug.log` and read them with `adb shell run-as com.tlxq.eparadar.dev cat <path>`.
 - `astro dev --background` keeps running after the terminal closes: `astro dev status|stop|logs` in
   `apps/web`. Add `--host` to reach the site from another device.
 
@@ -176,7 +200,8 @@ ruleset would hold it for good.
 
 `release:update <channel>` sends the JS of the current commit to the builds on that channel
 (`eas.json` gives the preview and production profiles their channel) and takes the Supabase values
-from the EAS environment of the same name, never from `.env`. An update reaches only builds with the
+from the EAS environment of the same name, never from `.env`. It builds the store variant
+(`APP_VARIANT=store`) with the channel's `APP_ENV`, so its fingerprint matches the store builds. An update reaches only builds with the
 same runtime fingerprint (`runtimeVersion` policy `fingerprint`): the same native modules, config
 plugins and `app.json`, version included. A native change or a merged release PR needs a new build;
 the update then waits for it.
