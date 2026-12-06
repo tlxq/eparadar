@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 
 jest.mock('@/hooks/use-color-scheme', () => ({
   useColorScheme: () => 'light',
@@ -60,14 +60,10 @@ jest.mock('expo-location', () => ({
 import * as Location from 'expo-location';
 import SettingsScreen from '@/app/settings';
 import { useToastStore } from '@/store/toast';
+import { createTestQueryClient } from '@/test-utils/query-client';
 
 async function renderSettings() {
-  const client = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false, gcTime: Infinity },
-      mutations: { retry: false, gcTime: Infinity },
-    },
-  });
+  const client = createTestQueryClient();
   const screen = await render(
     <QueryClientProvider client={client}>
       <SettingsScreen />

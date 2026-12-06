@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react-native';
-import type { ReactNode } from 'react';
 
 import { friendRequestToast } from '@/features/friends/friend-request';
 import { useSendFriendRequest } from '@/features/friends/hooks';
 import { useToastStore } from '@/store/toast';
+import { QueryWrapper } from '@/test-utils/query-client';
 
 const mockSend = jest.fn<(id: string) => Promise<{ status: string }>>();
 
@@ -21,11 +20,6 @@ jest.mock('@/lib/api', () => ({
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
 jest.mock('@/lib/push-notifications', () => ({ maybeRequestNotificationPermission: jest.fn() }));
 jest.mock('@/lib/haptics', () => ({ successHaptic: jest.fn(), tapHaptic: jest.fn() }));
-
-function wrapper({ children }: { children: ReactNode }) {
-  const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
 
 describe('friendRequestToast', () => {
   it('says friends when the request was accepted at once', () => {
@@ -45,7 +39,7 @@ describe('useSendFriendRequest', () => {
 
   it('always shows a success toast', async () => {
     mockSend.mockResolvedValue({ status: 'pending' });
-    const { result } = await renderHook(() => useSendFriendRequest(), { wrapper });
+    const { result } = await renderHook(() => useSendFriendRequest(), { wrapper: QueryWrapper });
     await act(async () => {
       await result.current.mutateAsync({ userId: 'u2', name: 'Kim' });
     });
@@ -56,7 +50,7 @@ describe('useSendFriendRequest', () => {
 
   it('shows an error toast when sending fails', async () => {
     mockSend.mockRejectedValue(new Error('nät'));
-    const { result } = await renderHook(() => useSendFriendRequest(), { wrapper });
+    const { result } = await renderHook(() => useSendFriendRequest(), { wrapper: QueryWrapper });
     await act(async () => {
       await result.current.mutateAsync({ userId: 'u2', name: 'Kim' }).catch(() => undefined);
     });
