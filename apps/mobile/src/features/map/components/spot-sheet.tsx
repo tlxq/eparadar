@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, useQuery } from '@tanstack/react-query';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { useQuery } from '@tanstack/react-query';
 
 import { DetailSummary, type DetailRow } from '@/components/detail-summary';
 import { Common, Words } from '@/constants/strings';
@@ -23,7 +22,7 @@ import {
 import { useUserId } from '@/hooks/use-user-id';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
-import { formatDisappearsAt } from '@/lib/relative-time';
+import { formatDisappearsAt } from '@/lib/time';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';

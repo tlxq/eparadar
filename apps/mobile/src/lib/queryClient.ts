@@ -1,7 +1,8 @@
 import { focusManager, QueryClient } from '@tanstack/react-query';
 import { AppState, Platform } from 'react-native';
+import { MINUTE_MS } from '@/lib/time';
 
-export const SIGNED_URL_REFRESH_MS = 50 * 60 * 1000;
+export const SIGNED_URL_REFRESH_MS = 50 * MINUTE_MS;
 
 export const queryClient = new QueryClient();
 

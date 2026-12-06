@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { MAP_LABEL_SCRIPT } from '@/features/map/map-labels';
+import { MINUTE_MS, timeAgo } from '@/lib/time';
 
 type Rect = { left: number; top: number; right: number; bottom: number };
 type Item = { id: number; owner: number; prio: number; name: string | null; rect: Rect };
@@ -33,10 +34,11 @@ const box = (left: number, top: number, w = 60, h = 14): Rect => ({
 });
 
 describe('agoText', () => {
-  it('counts minutes, hours and days', () => {
-    expect(api.agoText(18 * 60000)).toBe('18 min sedan');
-    expect(api.agoText(3 * 3600000)).toBe('3 h sedan');
-    expect(api.agoText(30 * 3600000)).toBe('över ett dygn sedan');
+  it('says what timeAgo says in the app', () => {
+    const samples = [0, 30, 59, 60, 61, 119, 1439, 1440, 2880, 10080, 20160, 50400, 129600].map(
+      (minutes) => minutes * MINUTE_MS,
+    );
+    for (const ms of samples) expect(api.agoText(ms)).toBe(timeAgo(ms));
   });
 });
 

@@ -5,12 +5,14 @@ import {
   formatMeetupTime,
   meetupPhase,
   quickTimeToDate,
+  shortDayText,
 } from '@/features/meetups/time';
+import { HOUR_MS } from '@/lib/time';
 
 const now = new Date(2026, 9, 12, 20, 0);
 
 function at(hoursFromNow: number) {
-  return new Date(now.getTime() + hoursFromNow * 3_600_000).toISOString();
+  return new Date(now.getTime() + hoursFromNow * HOUR_MS).toISOString();
 }
 
 describe('meetupPhase', () => {
@@ -34,6 +36,12 @@ describe('formatMeetupTime', () => {
   it('shows the day for upcoming meetups', () => {
     expect(formatMeetupTime(at(1), now)).toMatch(/^I kväll · /);
     expect(formatMeetupTime(at(20), now)).toMatch(/^I morgon · /);
+  });
+});
+
+describe('shortDayText', () => {
+  it('spells Thursday Tors', () => {
+    expect(shortDayText(new Date(2026, 9, 15, 19, 0))).toBe('Tors 15/10');
   });
 });
 

@@ -1,4 +1,4 @@
-import { clockText } from '@/lib/time';
+import { clockText, weekdayText } from '@/lib/time';
 import { carColorHex } from '@/features/map/car-colors';
 import { meetupVibe, SPOT_ICONS, spotIconKey } from '@/features/map/map-icons';
 import { countHereNow, spotTitle, type Spot } from '@/features/map/spots';
@@ -76,13 +76,11 @@ export function meMarker({
 
 type MeMarker = ReturnType<typeof meMarker>;
 
-const WEEKDAYS = ['sön', 'mån', 'tis', 'ons', 'tor', 'fre', 'lör'];
-
 export function meetupTimeLabel(startsAt: string, now: Date = new Date()): string {
   const start = new Date(startsAt);
   if (start.getTime() <= now.getTime()) return 'nu';
   const time = clockText(start);
-  return start.toDateString() === now.toDateString() ? time : `${WEEKDAYS[start.getDay()]} ${time}`;
+  return start.toDateString() === now.toDateString() ? time : `${weekdayText(start)} ${time}`;
 }
 
 export function meetupMarkers(meetups: Meetup[] | undefined, now: Date = new Date()) {

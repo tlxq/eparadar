@@ -1,8 +1,8 @@
 import { Days, sentenceStart } from '@/constants/strings';
-import { clockText } from '@/lib/time';
+import { clockText, dayMonthText, DAY_MS, HOUR_MS, MINUTE_MS } from '@/lib/time';
 export type QuickTimeOption = 'tonight' | 'tomorrow' | 'weekend';
 
-const HALF_HOUR_MS = 30 * 60 * 1000;
+const HALF_HOUR_MS = 30 * MINUTE_MS;
 const LATEST_TONIGHT_HOUR = 23;
 const EVENING_HOUR = 19;
 
@@ -33,10 +33,8 @@ export function quickTimeToDate(option: QuickTimeOption, now = new Date()): Date
   return result;
 }
 
-const LONG_WEEKDAYS = ['Sön', 'Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör'];
-
 export function shortDayText(date: Date): string {
-  return `${LONG_WEEKDAYS[date.getDay()]} ${date.getDate()}/${date.getMonth() + 1}`;
+  return sentenceStart(dayMonthText(date));
 }
 
 export function exactTimeText(date: Date): string {
@@ -47,10 +45,8 @@ const MAX_DAYS_AHEAD = 60;
 
 export function isPickableTime(date: Date, now = new Date()): boolean {
   const ahead = date.getTime() - now.getTime();
-  return ahead > 0 && ahead < MAX_DAYS_AHEAD * 24 * 3_600_000;
+  return ahead > 0 && ahead < MAX_DAYS_AHEAD * DAY_MS;
 }
-
-const WEEKDAYS = ['sön', 'mån', 'tis', 'ons', 'tors', 'fre', 'lör'];
 
 const MEETUP_LIVE_HOURS = 3;
 
@@ -64,13 +60,13 @@ function dayLabel(startsAt: Date, now: Date): string {
   }
   if (startsAt.toDateString() === tomorrow.toDateString()) return sentenceStart(Days.tomorrow);
   if (startsAt.toDateString() === yesterday.toDateString()) return sentenceStart(Days.yesterday);
-  return `${WEEKDAYS[startsAt.getDay()]} ${startsAt.getDate()}/${startsAt.getMonth() + 1}`;
+  return dayMonthText(startsAt);
 }
 
 export function meetupPhase(startsAtIso: string, now = new Date()): 'upcoming' | 'live' | 'over' {
   const startsAt = new Date(startsAtIso).getTime();
   if (now.getTime() < startsAt) return 'upcoming';
-  if (now.getTime() < startsAt + MEETUP_LIVE_HOURS * 3_600_000) return 'live';
+  if (now.getTime() < startsAt + MEETUP_LIVE_HOURS * HOUR_MS) return 'live';
   return 'over';
 }
 

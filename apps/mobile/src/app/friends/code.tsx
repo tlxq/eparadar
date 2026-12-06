@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { pad2 } from '@/lib/time';
+import { pad2, MINUTE_MS } from '@/lib/time';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,7 +27,7 @@ import { ModalHeader } from '@/components/modal-header';
 
 const QR_SIZE = 200;
 const AVATAR_SIZE = 56;
-const LIFETIME_MS = 10 * 60 * 1000;
+const LIFETIME_MS = 10 * MINUTE_MS;
 const RING_SIZE = 22;
 const RING_STROKE = 3;
 const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;

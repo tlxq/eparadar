@@ -5,6 +5,7 @@ import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
+import { HOUR_MS } from '@/lib/time';
 
 type MuteChoice = '1h' | '8h' | 'forever';
 
@@ -13,8 +14,6 @@ export const MUTE_CHOICES: { key: MuteChoice; label: string }[] = [
   { key: '8h', label: '8 timmar' },
   { key: 'forever', label: 'Tills jag slår på' },
 ];
-
-const HOUR_MS = 60 * 60 * 1000;
 
 function muteUntil(choice: MuteChoice) {
   if (choice === 'forever') return MUTE_FOREVER;

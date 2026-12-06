@@ -22,6 +22,7 @@ import {
   type QuickTimeOption,
 } from '@/features/meetups/time';
 import { useTheme } from '@/hooks/use-theme';
+import { HOUR_MS } from '@/lib/time';
 
 const TIME_OPTIONS: { value: QuickTimeOption; label: string }[] = [
   { value: 'tonight', label: sentenceStart(Days.tonight) },
@@ -55,7 +56,7 @@ function firstQuickTime(now: Date): { choice: TimeChoice; date: Date } {
     const date = quickTimeToDate(option.value, now);
     if (date) return { choice: option.value, date };
   }
-  return { choice: 'custom', date: new Date(now.getTime() + 3_600_000) };
+  return { choice: 'custom', date: new Date(now.getTime() + HOUR_MS) };
 }
 
 export function MeetupForm({

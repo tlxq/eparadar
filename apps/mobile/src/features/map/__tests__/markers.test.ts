@@ -115,6 +115,7 @@ describe('meetupTimeLabel', () => {
 
   it('adds the weekday for another day', () => {
     expect(meetupTimeLabel(new Date(2026, 9, 17, 9, 30).toISOString(), now)).toBe('lör 09:30');
+    expect(meetupTimeLabel(new Date(2026, 9, 15, 19, 0).toISOString(), now)).toBe('tors 19:00');
   });
 
   it('says nu once it has started', () => {
