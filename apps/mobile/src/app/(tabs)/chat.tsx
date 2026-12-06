@@ -27,7 +27,7 @@ import { pressHaptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 import { confirmLeaveGroup, MUTE_CHOICES, muteConversation } from '@/features/chat/actions';
-import { formatChatTimestamp } from '@/lib/relative-time';
+import { formatChatTimestamp } from '@/lib/time';
 import { activeTypists, typingLabel, useTypingStore } from '@/store/typing';
 import { useConversations } from '@/features/chat/hooks';
 import { useUserId } from '@/hooks/use-user-id';

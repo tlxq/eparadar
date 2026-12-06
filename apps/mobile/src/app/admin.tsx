@@ -24,7 +24,7 @@ import { useQueryErrorToast } from '@/hooks/use-query-error-toast';
 import { useTheme } from '@/hooks/use-theme';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
-import { formatPostAge } from '@/lib/relative-time';
+import { formatPostAge } from '@/lib/time';
 import { showToast } from '@/store/toast';
 
 function reasonLabel(reason: string): string {

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { clockText } from '@/lib/time';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { Avatar } from '@/components/avatar';
@@ -12,13 +11,13 @@ import { useTheme } from '@/hooks/use-theme';
 import { chatImageUrl, type Conversation, type Message } from '@/lib/api';
 import { readersOf } from '@/lib/chat-state';
 import { queryKeys } from '@/lib/query-keys';
-import { formatDayDivider } from '@/lib/relative-time';
+import { clockText, formatDayDivider, MINUTE_MS } from '@/lib/time';
 import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
 import { SharedPostCard } from '@/features/feed/components/shared-post-card';
 
-const GROUP_WINDOW_MS = 5 * 60 * 1000;
+const GROUP_WINDOW_MS = 5 * MINUTE_MS;
 
-const DIVIDER_GAP_MS = 30 * 60 * 1000;
+const DIVIDER_GAP_MS = 30 * MINUTE_MS;
 
 const AVATAR_SIZE = 28;
 

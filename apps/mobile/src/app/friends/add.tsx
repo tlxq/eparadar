@@ -8,7 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { CandidateRow } from '@/features/friends/components/candidate-row';
 import { AddTiles } from '@/features/friends/components/add-tiles';
 import { SuggestionSection } from '@/features/friends/components/suggestion-section';
-import { formatRelativeSwedish } from '@/features/friends/api';
+import { timeAgoSince } from '@/lib/time';
 import {
   useMeetupSuggestions,
   useMutualSuggestions,
@@ -57,7 +57,7 @@ export default function AddFriendScreen() {
                 avatarUrl={candidate.avatar_url}
                 buttonVariant="primary"
                 topLine={`Ni sågs på ${candidate.last_meetup_title}`}
-                subLine={formatRelativeSwedish(candidate.last_checked_in_at)}
+                subLine={timeAgoSince(candidate.last_checked_in_at)}
                 onAdd={() => add(candidate)}
                 sending={sendingId === candidate.user_id}
                 sent={sentIds.has(candidate.user_id)}

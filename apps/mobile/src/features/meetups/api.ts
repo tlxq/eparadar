@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { PROFILE_CARD_NO_USERNAME, type Profile } from '@/lib/api';
 import type { DbTables } from '@/lib/db-types';
+import { HOUR_MS, MINUTE_MS } from '@/lib/time';
 
 const HERE_NOW_WINDOW_MINUTES = 30;
 const RECENT_PAST_HOURS = 3;
@@ -26,7 +27,7 @@ type MeetupDetail = Meetup & {
 };
 
 export async function fetchMeetups(): Promise<Meetup[]> {
-  const cutoff = new Date(Date.now() - RECENT_PAST_HOURS * 60 * 60 * 1000).toISOString();
+  const cutoff = new Date(Date.now() - RECENT_PAST_HOURS * HOUR_MS).toISOString();
   const { data, error } = await supabase
     .from('meetups_with_stats')
     .select('*')
@@ -37,7 +38,7 @@ export async function fetchMeetups(): Promise<Meetup[]> {
 }
 
 export async function fetchMeetupDetail(meetupId: string, myUserId: string): Promise<MeetupDetail> {
-  const hereCutoff = new Date(Date.now() - HERE_NOW_WINDOW_MINUTES * 60 * 1000).toISOString();
+  const hereCutoff = new Date(Date.now() - HERE_NOW_WINDOW_MINUTES * MINUTE_MS).toISOString();
 
   const [meetupRes, creatorRes, interestedRes, hereNowRes, myInterestRes] = await Promise.all([
     supabase.from('meetups_with_stats').select('*').eq('id', meetupId).single(),

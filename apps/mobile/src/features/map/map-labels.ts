@@ -1,9 +1,12 @@
+import { AGO_JUST_NOW, AGO_STEPS, MINUTE_MS } from '@/lib/time';
+
 export const MAP_LABEL_SCRIPT = `
+var AGO_STEPS = ${JSON.stringify(AGO_STEPS)};
 function agoText(ms) {
-  var min = Math.floor(ms / 60000);
-  if (min < 60) return min + ' min sedan';
-  var h = Math.floor(min / 60);
-  return h < 24 ? h + ' h sedan' : 'över ett dygn sedan';
+  if (ms < ${MINUTE_MS}) return ${JSON.stringify(AGO_JUST_NOW)};
+  var step = AGO_STEPS.filter(function (s) { return s.below === null || ms < s.below; })[0];
+  var count = Math.floor(ms / step.unit);
+  return count + ' ' + (count === 1 ? step.one : step.many) + ' sedan';
 }
 function shortStatus(text, max) {
   var t = String(text == null ? '' : text).replace(/\\s+/g, ' ').trim();

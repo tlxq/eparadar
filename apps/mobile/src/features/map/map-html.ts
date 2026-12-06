@@ -2,12 +2,13 @@ import { Colors, MapColors } from '@eparadar/theme/colors';
 
 import { MAP_LABEL_SCRIPT } from '@/features/map/map-labels';
 import { MAPLIBRE_CSS, MAPLIBRE_JS } from '@/features/map/maplibre-inline.generated';
+import { MINUTE_MS } from '@/lib/time';
 
 const SWEDEN_CENTER = { lat: 62.0, lng: 15.0, zoom: 4 };
 const LONG_PRESS_MS = 450;
-const MOVING_FRESH_MS = 3 * 60 * 1000;
-const STALE_MS = 15 * 60 * 1000;
-const TIMER_LOW_MS = 30 * 60 * 1000;
+const MOVING_FRESH_MS = 3 * MINUTE_MS;
+const STALE_MS = 15 * MINUTE_MS;
+const TIMER_LOW_MS = 30 * MINUTE_MS;
 const STREET_ZOOM = 13;
 const TOWN_ZOOM = 9.5;
 

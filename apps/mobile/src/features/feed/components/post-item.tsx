@@ -12,7 +12,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { ReactionBar } from '@/features/feed/components/reaction-bar';
 import { useTheme } from '@/hooks/use-theme';
 import { type Post } from '@/lib/api';
-import { formatPostAge } from '@/lib/relative-time';
+import { formatPostAge } from '@/lib/time';
 import { openCar, openPerson } from '@/store/person-sheet';
 
 export function carLabel(car: Post['car']) {
