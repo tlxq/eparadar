@@ -17,14 +17,8 @@ describe('EnvBadge', () => {
     expect(screen.getByText('Lokal')).toBeTruthy();
   });
 
-  it('names staging', async () => {
-    const screen = await render(<EnvBadge env="staging" />);
-    expect(screen.getByText('Staging')).toBeTruthy();
-  });
-
   it('shows nothing in production', async () => {
     const screen = await render(<EnvBadge env="production" />);
     expect(screen.queryByText('Lokal')).toBeNull();
-    expect(screen.queryByText('Staging')).toBeNull();
   });
 });

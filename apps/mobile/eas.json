@@ -17,9 +17,10 @@
     },
     "preview": {
       "channel": "preview",
+      "environment": "production",
       "env": {
         "APP_VARIANT": "store",
-        "EXPO_PUBLIC_APP_ENV": "staging"
+        "EXPO_PUBLIC_APP_ENV": "production"
       },
       "distribution": "internal",
       "android": {

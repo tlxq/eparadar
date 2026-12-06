@@ -68,22 +68,23 @@ away.
 
 The app it builds is the dev app: `com.tlxq.eparadar.dev`, named "epaRadar Dev", with a green icon.
 It sits beside the store app on the same phone. A pill at the top of every screen says which
-database it talks to ("Lokal" or "Staging"); production builds have no pill.
+database it talks to ("Lokal"); production builds have no pill.
 
 | `--env`           | Database                          | Supabase values from         |
 | ----------------- | --------------------------------- | ---------------------------- |
 | `local` (default) | `supabase start` on this computer | `supabase status`            |
-| `staging`         | the `eparadar-staging` project    | EAS environment `preview`    |
 | `production`      | the live project, real users      | EAS environment `production` |
 
-`APP_ENV` follows the build the same way: the EAS profile `development` is local, `preview` is
-staging and `production` is production (`apps/mobile/eas.json`). `mise run e2e` and
+`APP_ENV` follows the build the same way: the EAS profile `development` is local, `preview` and
+`production` are production and read the EAS environment `production` (`apps/mobile/eas.json`).
+There is no staging project: the free Supabase plan allows two projects and both are taken. Every
+PR applies all migrations to a fresh database in `check` instead. `mise run e2e` and
 `mise run pictures` always run local.
 
 | Need              | Command                                               |
 | ----------------- | ----------------------------------------------------- |
 | Force a rebuild   | `npm run phone -- --build`                            |
-| Another database  | `npm run phone -- --env staging`                      |
+| Live database     | `npm run phone -- --env production`                   |
 | Pick a phone      | `npm run phone -- --device <name>`                    |
 | Not on home Wi-Fi | `PHONE_HOST=<tailscale name> npm run phone -- <port>` |
 | Website           | `npm run web`                                         |
@@ -200,8 +201,8 @@ ruleset would hold it for good.
 
 `release:update <channel>` sends the JS of the current commit to the builds on that channel
 (`eas.json` gives the preview and production profiles their channel) and takes the Supabase values
-from the EAS environment of the same name, never from `.env`. It builds the store variant
-(`APP_VARIANT=store`) with the channel's `APP_ENV`, so its fingerprint matches the store builds. An update reaches only builds with the
+from the EAS environment `production`, never from `.env`. It builds the store variant
+(`APP_VARIANT=store`) with `APP_ENV=production`, so its fingerprint matches the store builds. An update reaches only builds with the
 same runtime fingerprint (`runtimeVersion` policy `fingerprint`): the same native modules, config
 plugins and `app.json`, version included. A native change or a merged release PR needs a new build;
 the update then waits for it.
