@@ -18,6 +18,14 @@ module.exports = [
     rules: {
       'import/first': 'off',
       '@typescript-eslint/no-require-imports': 'off',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "NewExpression[callee.name='QueryClient']",
+          message:
+            'Use createTestQueryClient or QueryWrapper from @/test-utils/query-client: its gcTime Infinity lets Jest exit instead of waiting 5 minutes for the cache timer.',
+        },
+      ],
     },
   },
 ];

@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react-native';
-import type { ReactNode } from 'react';
 
 import { useDeclineFriendRequest } from '@/features/friends/hooks';
 import { usePendingRemovals } from '@/store/pending-removals';
 import { useToastStore } from '@/store/toast';
+import { QueryWrapper } from '@/test-utils/query-client';
 
 const mockRespond = jest.fn<(id: string, accept: boolean) => Promise<void>>();
 
@@ -22,11 +21,6 @@ jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
 jest.mock('@/lib/push-notifications', () => ({ maybeRequestNotificationPermission: jest.fn() }));
 jest.mock('@/lib/haptics', () => ({ successHaptic: jest.fn(), tapHaptic: jest.fn() }));
 
-function wrapper({ children }: { children: ReactNode }) {
-  const client = new QueryClient();
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
-
 describe('useDeclineFriendRequest', () => {
   beforeEach(() => {
     mockRespond.mockReset();
@@ -36,7 +30,7 @@ describe('useDeclineFriendRequest', () => {
   });
 
   it('hides the request and shows an undo toast without declining yet', async () => {
-    const { result } = await renderHook(() => useDeclineFriendRequest(), { wrapper });
+    const { result } = await renderHook(() => useDeclineFriendRequest(), { wrapper: QueryWrapper });
     await act(async () => {
       result.current({ requestId: 'r1', name: 'Kim' });
     });
@@ -47,7 +41,7 @@ describe('useDeclineFriendRequest', () => {
   });
 
   it('declines when the toast closes', async () => {
-    const { result } = await renderHook(() => useDeclineFriendRequest(), { wrapper });
+    const { result } = await renderHook(() => useDeclineFriendRequest(), { wrapper: QueryWrapper });
     await act(async () => {
       result.current({ requestId: 'r1', name: 'Kim' });
     });
@@ -58,7 +52,7 @@ describe('useDeclineFriendRequest', () => {
   });
 
   it('keeps the request when undone', async () => {
-    const { result } = await renderHook(() => useDeclineFriendRequest(), { wrapper });
+    const { result } = await renderHook(() => useDeclineFriendRequest(), { wrapper: QueryWrapper });
     await act(async () => {
       result.current({ requestId: 'r1', name: 'Kim' });
     });
