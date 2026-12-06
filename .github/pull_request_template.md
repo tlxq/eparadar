@@ -2,7 +2,7 @@
 
 ## Checks
 
-- [ ] `mise run check`, pgTAP included (also runs on GitHub)
+- [ ] Tests of what the change touches, run on the desk (the full `mise run check` runs on GitHub)
 - [ ] Touches `apps/mobile/src`: `mise run e2e`
 - [ ] Changes a screen: `mise run pictures`, and Tom has looked at the page
 - [ ] A migration: pgTAP cases for logged out, a stranger, a friend and the owner
