@@ -31,6 +31,28 @@ run = "tools/quiet e2e bash apps/mobile/scripts/e2e.sh"
 description = "Printable docs/features.md with a Keep / Later / Drop column, in dist/features.html"
 run = "mkdir -p dist && mise exec pandoc@3.14 -- pandoc docs/features.md --standalone --embed-resources --css docs/features-print.css --metadata pagetitle='epaRadar features' -o dist/features.html && echo dist/features.html"
 
+[tasks."release:build"]
+description = "EAS production build for Android (the Play Store bundle; starts an EAS cloud build)"
+dir = "apps/mobile"
+run = "eas build --profile production --platform android"
+
+[tasks."release:submit"]
+description = "Send the latest production build to the Play internal track"
+dir = "apps/mobile"
+run = "eas submit --profile production --platform android --latest"
+
+[tasks."db:diff"]
+description = "Migrations the live project is missing (read-only dry run against the linked project)"
+run = "supabase db push --dry-run"
+
+[tasks."db:deploy"]
+description = "Apply the missing migrations to the live project: shows the diff, then asks Tom to type the project ref"
+run = ["mise run db:diff", "tools/live-guard supabase db push"]
+
+[tasks."fn:deploy"]
+description = "Deploy Edge Functions to the live project (all, or the names given): asks Tom to type the project ref"
+run = "tools/live-guard supabase functions deploy"
+
 [tasks.pictures]
 description = "Maestro flows with pictures: on master they become the baseline, on a branch a before/after page"
 run = "tools/quiet pictures bash apps/mobile/scripts/pictures.sh"
