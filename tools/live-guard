@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+if [ -n "${CLAUDECODE:-}" ]; then
+  echo "live-guard: refused inside Claude Code. Tom runs this in his own terminal." >&2
+  exit 1
+fi
+
+if [ ! -t 0 ]; then
+  echo "live-guard: refused without a terminal: the project ref must be typed." >&2
+  exit 1
+fi
+
+ref_file=supabase/.temp/project-ref
+if [ ! -s "$ref_file" ]; then
+  echo "live-guard: no linked project. Run: mise exec -- supabase link" >&2
+  exit 1
+fi
+ref="$(cat "$ref_file")"
+
+echo "This changes the LIVE project $ref, which has real users:"
+echo "  $*"
+read -r -p "Type the project ref to go on: " typed
+if [ "$typed" != "$ref" ]; then
+  echo "live-guard: no match, nothing changed." >&2
+  exit 1
+fi
+
+exec "$@"
