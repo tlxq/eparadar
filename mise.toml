@@ -47,6 +47,12 @@ description = "Send the latest production build to the Play internal track"
 dir = "apps/mobile"
 run = "eas submit --profile production --platform android --latest"
 
+[tasks."release:update"]
+description = "Send the JS of this commit over the air to the Android builds on a channel (preview or production), with that EAS environment's values"
+dir = "apps/mobile"
+usage = 'arg "<channel>" help="preview or production" { choices "preview" "production" }'
+run = "eas update --channel ${usage_channel} --environment ${usage_channel} --platform android --auto"
+
 [tasks."db:diff"]
 description = "Migrations the live project is missing (read-only dry run against the linked project)"
 run = "supabase db push --dry-run"

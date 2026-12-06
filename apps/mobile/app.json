@@ -3,6 +3,12 @@
     "name": "epaRadar",
     "slug": "eparadar",
     "version": "0.1.0",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/30c38123-aafb-4e11-9e07-c77708ab9ba9"
+    },
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "eparadar",
