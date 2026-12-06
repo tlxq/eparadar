@@ -1,0 +1,205 @@
+# epaRadar features
+
+Everything the app and the website do today, one line per feature: what the user can do and on which
+screen. Screens are under `apps/mobile/src/app/`. Limits and expiry times are enforced on the server
+(`supabase/migrations/`). Print it with `mise run features:print`.
+
+## Part A: In the app
+
+### 1. Getting started
+
+| Feature         | What the user can do                                                                                                                                     | Screen                                             |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Sign up         | Create an account in 4 steps: display name, username (3–20 characters a–z 0–9 . \_, can't be changed), birth year (can't be changed), email and password | `(auth)/sign-up.tsx`                               |
+| Confirm email   | Open the link in the email; ask for a new link after a 60 s wait                                                                                         | `(auth)/check-email.tsx`                           |
+| Log in          | Log in with email and password; "Skicka nytt bekräftelsemejl" for an account not yet confirmed                                                           | `(auth)/login.tsx`                                 |
+| Forgot password | Get a reset link by email and set a new password; a screen says when the link has expired or was used                                                    | `(auth)/forgot-password.tsx`, `reset-password.tsx` |
+| Age check       | Give a missing birth year; under 15 can't go on; can log out from here                                                                                   | `age.tsx`                                          |
+| Onboarding      | Welcome, then add friends (QR, scan, radar), then location (exact or about 300 m, ghost mode), then "Lägg till min EPA"                                  | `onboarding.tsx`                                   |
+
+### 2. Map (Karta)
+
+| Feature                 | What the user can do                                                                                   | Screen                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------- |
+| Friends map             | See friends' live positions; a position disappears 12 h after its last update                          | `(tabs)/karta.tsx`     |
+| Background location     | Keep sharing while the app is closed ("Tillåt alltid"), with a notification that says so               | `lib/location-task.ts` |
+| Ghost mode ("Spökläge") | Hide from everyone with one tap                                                                        | `(tabs)/karta.tsx`     |
+| Approximate location    | Show friends only a ~300 m square, without heading or movement                                         | `settings.tsx`         |
+| Status                  | Set a status text (1–30 characters) that expires after 1 h                                             | `(tabs)/karta.tsx`     |
+| Filters                 | Show or hide friends, meetups, spots, warnings and posts                                               | `(tabs)/karta.tsx`     |
+| Ragg spot               | Mark a named spot (1–40 characters) for friends; expires after 24 h; shows how many are there now      | `(tabs)/karta.tsx`     |
+| Warning                 | Mark road works, ice, a pothole or a closed road; expires after 2 h; a banner shows when one is nearby | `(tabs)/karta.tsx`     |
+| Warning votes           | Vote "still there" or "gone"; 5 "gone" votes remove it                                                 | `(tabs)/karta.tsx`     |
+| Spot photos             | Add photos to a spot; they expire after 24 h; the author or the spot's creator can delete them         | `(tabs)/karta.tsx`     |
+| Evening heat            | See where at least 2 friends were in the last 6 h ("Här brukar folk vara på kvällen")                  | `(tabs)/karta.tsx`     |
+| Add by long-press       | "Lägg till här": a ragg spot, a warning or a meetup                                                    | `(tabs)/karta.tsx`     |
+| Posts on the map        | See where a post was made, for 24 h                                                                    | `(tabs)/karta.tsx`     |
+| Map links               | Open the map on a friend, a place or a meetup; move a meetup's pin                                     | `(tabs)/karta.tsx`     |
+
+### 3. Meetups (Träffar)
+
+| Feature                    | What the user can do                                                                                                     | Screen                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| Create a meetup            | Title, place, time (from 1 day ago to 60 days ahead), vibe (cruising, hang, fest, kak), description up to 300 characters | `meetups/create.tsx`                   |
+| Edit, move, delete         | The creator changes or removes the meetup                                                                                | `meetups/edit.tsx`, `meetups/[id].tsx` |
+| "Vill med"                 | Show interest; see how many and who                                                                                      | `meetups/[id].tsx`                     |
+| Check in ("Här nu")        | Checked in by GPS within 150 m, from 1 h before start to 12 h after; "here now" counts the last 30 min                   | `meetups/[id].tsx`                     |
+| Share, show on map, report | Send the meetup to a chat, open it on the map, report it                                                                 | `meetups/[id].tsx`                     |
+| Who sees it                | The creator and their friends; deleted 1 day after the start                                                             | –                                      |
+
+### 4. Feed (Hem)
+
+| Feature       | What the user can do                                                                                   | Screen                              |
+| ------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| Friends' feed | Read posts from yourself and your friends                                                              | `(tabs)/index.tsx`                  |
+| New post      | Text, a photo, a tagged car and an optional place on the map (24 h); asks before throwing away a draft | `post/new.tsx`                      |
+| Post page     | Open one post                                                                                          | `post/[id].tsx`                     |
+| Reactions     | One per person, 6 emojis: ❤️ 😂 😮 😢 🔥 👍                                                            | `(tabs)/index.tsx`, `post/[id].tsx` |
+| Share to chat | Send a post into a chat                                                                                | `(tabs)/index.tsx`, `post/[id].tsx` |
+
+### 5. Chat
+
+| Feature                  | What the user can do                                                                                     | Screen                                    |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Chat list                | See all chats, live; the tab shows unread                                                                | `(tabs)/chat.tsx`                         |
+| New chat                 | Start a chat with friends; a 1:1 chat is reused; 3 or more people make a group                           | `chat/new.tsx`                            |
+| Messages                 | Send text, photos (up to 10 MB), posts and meetups                                                       | `chat/[id].tsx`                           |
+| Typing                   | See when someone is typing                                                                               | `chat/[id].tsx`                           |
+| Read markers             | See who has read                                                                                         | `chat/[id].tsx`                           |
+| Unsend ("Ångra skickat") | Take back your own message until someone else has read it                                                | `chat/[id].tsx`                           |
+| Copy, react, report      | Copy a message; one reaction per person (6 emojis) with a list of who reacted; report a message or photo | `chat/[id].tsx`                           |
+| Mute                     | Mute a chat for 1 h, 8 h or until turned back on                                                         | `chat/[id].tsx`                           |
+| Group settings           | Rename (1–40 characters), set a group picture, add friends, leave, report the group                      | `group/[id].tsx`, `group/add-members.tsx` |
+| Group history            | New members see only messages from after they joined                                                     | –                                         |
+
+### 6. Friends (Kompisar)
+
+| Feature             | What the user can do                                                                                                                 | Screen                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| Friends list        | See friends and requests; the tab counts waiting requests                                                                            | `(tabs)/friends.tsx`                         |
+| Add a friend        | One place for every way to add                                                                                                       | `friends/add.tsx`                            |
+| My code and QR      | Show a 6-character code and QR; a new one every 10 min                                                                               | `friends/code.tsx`                           |
+| Scan or type a code | Scan a friend's QR or type their code                                                                                                | `friends/scan.tsx`, `friends/enter-code.tsx` |
+| Add link            | Open an add link; it says sent, accepted, own code, expired or invalid, already sent or already friends; at most 10 tries per 10 min | `add/[code].tsx`                             |
+| Nearby radar        | Find people within 100 m who have the radar open (seen in the last 20 s, up to 30)                                                   | `friends/nearby.tsx`                         |
+| Suggestions         | People from the same meetups and friends of friends                                                                                  | `friends/add.tsx`                            |
+| Requests            | Accept or decline; a request both ways is accepted at once                                                                           | `(tabs)/friends.tsx`                         |
+| Remove a friend     | "Ta bort kompis", with "Ångra"                                                                                                       | `(tabs)/friends.tsx`                         |
+| No search           | Nobody can search for you by name                                                                                                    | –                                            |
+
+### 7. Profile and cars
+
+| Feature           | What the user can do                                                             | Screen                                                      |
+| ----------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| My profile        | Avatar, bio (1–160 characters, friends only), counts and own posts               | `(tabs)/profile.tsx`                                        |
+| Someone's profile | Chat, add, show on map, mutual friends, block, report                            | `person/[id].tsx`                                           |
+| Cars ("EPA")      | Add, view, edit and delete a car: make, model, year, nickname, photo, 10 colours | `cars/new.tsx`, `cars/[id]/index.tsx`, `cars/[id]/edit.tsx` |
+| Car photos        | Seen by the owner and friends only                                               | `cars/[id]/index.tsx`                                       |
+
+### 8. Community
+
+| Feature         | What the user can do                             | Screen          |
+| --------------- | ------------------------------------------------ | --------------- |
+| Community rules | Read the rules (the same text as on the website) | `community.tsx` |
+
+### 9. Settings and account
+
+| Feature        | What the user can do                                              | Screen                                     |
+| -------------- | ----------------------------------------------------------------- | ------------------------------------------ |
+| Location       | Share location on or off; exact or approximate                    | `settings.tsx`                             |
+| Notifications  | Choose pushes for messages, friend requests and meetups           | `settings.tsx`                             |
+| Blocked people | See and unblock                                                   | `settings.tsx`                             |
+| My data        | Download all your data as a file (JSON)                           | `settings.tsx`                             |
+| Info           | Terms, privacy policy, community rules, contact, version, log out | `settings.tsx`, `terms.tsx`, `privacy.tsx` |
+| Delete account | Type the password again; deletes data, files and login            | `delete-account.tsx`                       |
+
+## Part B: In the background
+
+### 10. Privacy and safety
+
+| Feature                 | What the user can do                                                                                                                                                                          | Screen                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Friends only            | Location, posts, spots, meetups, cars and bio are seen by friends only                                                                                                                        | –                                              |
+| Location off by default | Nothing is shared until the user turns it on                                                                                                                                                  | `onboarding.tsx`, `settings.tsx`               |
+| Expiry                  | Positions, statuses, spots, check-ins and post places are deleted on the server (see Backend)                                                                                                 | –                                              |
+| Block                   | Hides both people from each other, ends 1:1 chats, stops requests and pushes                                                                                                                  | `person/[id].tsx`, `settings.tsx`              |
+| Report                  | 8 kinds of content; reasons: hate, sexual, threats, bullying, spam, dangerous, under 15, other (needs text, up to 500 characters); 20 per hour; repeats merged; a copy of the content is kept | report sheet on every screen with user content |
+| Minimum age             | 15, checked in the database                                                                                                                                                                   | `(auth)/sign-up.tsx`, `age.tsx`                |
+
+### 11. Notifications
+
+| Feature | What the user can do                                                                                                                                         | Screen |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| Push    | New message (title is the group or the sender, never the text; skipped when muted), "Ny kompisförfrågan", "Ny kompis", interest in your meetup ("Din träff") | –      |
+| Rules   | Follows the user's settings, skips blocked pairs, drops tokens of phones that are gone                                                                       | –      |
+
+### 12. Admin and moderation
+
+| Feature        | What the user can do                                                                                                 | Screen      |
+| -------------- | -------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Report queue   | An admin sees open reports, "Ta bort innehållet", "Hanterad"                                                         | `admin.tsx` |
+| Remove content | Deletes a post or message (and its photo), spot, photo or meetup; clears a status; clears a group's name and picture | `admin.tsx` |
+| Report email   | Every report is emailed to the moderation inbox (contact@eparadar.se)                                                | –           |
+
+## Part C: Outside the app
+
+### 13. Website eparadar.se
+
+| Feature         | What the user can do                                                                      | Page                                                                        |
+| --------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Landing page    | Read about the app in Swedish or English; join the waitlist; "soon" badges for the stores | `apps/web/src/pages/index.astro`, `en/index.astro`                          |
+| Legal pages     | Terms, privacy policy, community rules                                                    | `anvandarvillkor.astro`, `integritetspolicy.astro`, `communityregler.astro` |
+| Delete account  | How to delete an account without the app                                                  | `radera-konto.astro`                                                        |
+| Found by search | robots.txt and sitemap                                                                    | `robots.txt.ts`, `sitemap.xml.ts`                                           |
+
+## User roles
+
+What each role can see and do, as the database policies (RLS) allow it.
+
+| Role                     | Can                                                                                                                                                   | Can't                                                                                                                                  |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Logged out               | Log in, sign up, reset password; read privacy policy, terms and community rules; the website                                                          | Read anything in the database                                                                                                          |
+| Signed up, not confirmed | Ask for a new confirmation email                                                                                                                      | Log in                                                                                                                                 |
+| No birth year            | Give a birth year                                                                                                                                     | Use the app until it is given                                                                                                          |
+| Under 15                 | –                                                                                                                                                     | Sign up                                                                                                                                |
+| User                     | See every profile's name, username and avatar; own their posts, cars, spots and meetups; report; download their data; delete their account            | Search for people                                                                                                                      |
+| Friend                   | See your location (when you share it, for 12 h), posts, cars, bio, spots, meetups and interest; chat with you; see mutual friends                     | –                                                                                                                                      |
+| Not a friend             | See your name, username and avatar; send a request by code, QR, radar or suggestion                                                                   | Chat with you, see your location or anything else                                                                                      |
+| Blocked                  | –                                                                                                                                                     | Send requests (codes come back "invalid"), message you 1:1, push you, be in a new group with you; only the one who blocked can unblock |
+| Group member             | Read and send from the time they joined; rename, set the picture, add friends, leave, report                                                          | Read older messages                                                                                                                    |
+| Group owner              | Everything a member can, and remove members; the creator is the owner; if the owner leaves, the earliest member takes over; an empty group is deleted | –                                                                                                                                      |
+| Meetup creator           | Edit, move and delete the meetup; get a push when someone shows interest                                                                              | –                                                                                                                                      |
+| Meetup guest (a friend)  | Show interest, check in, share, report                                                                                                                | –                                                                                                                                      |
+| Admin                    | See all reports and bios; use the report queue                                                                                                        | Make new admins (only the server can, in the `admins` table; no screen)                                                                |
+
+## Backend
+
+**Edge functions** (`supabase/functions/`)
+
+- `send-push`: sends pushes for messages, friendships and meetup interest.
+- `notify-report`: emails each report through Resend.
+- `delete-account`: deletes the user's files in batches of 500, then the login.
+- `purge-storage`: deletes up to 500 queued files per run; failed ones are queued again.
+
+**Website API** (`apps/web/api/`)
+
+- `waitlist.ts`: takes waitlist sign-ups from the landing page.
+
+**Cron jobs**
+
+- `purge-expired-map-data`, every 10 min: positions not updated for 12 h, expired statuses, radar presence after 2 min, heat points after 12 h, expired spots and photos, check-ins after 12 h, meetups 1 day after start; then asks for storage cleanup.
+- `purge-expired-post-places`, every 10 min: post places after 24 h.
+- `purge-expired-mutes`, hourly at :17.
+
+**Other expiry**
+
+- Friend codes: 10 min. Code-try log: 1 h.
+
+**Storage buckets** (all 10 MB at most, JPEG, PNG or WebP only)
+
+- `avatars`: public; a user can list only their own folder.
+- `car-photos`: private; owner and friends.
+- `chat-images`: private; chat members.
+- `group-avatars`: private; group members.
+- `post-images`: private; whoever can see the post.
+- `spot-photos`: private.

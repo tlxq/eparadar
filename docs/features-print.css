@@ -1,0 +1,60 @@
+body {
+  font:
+    10pt/1.35 Inter,
+    system-ui,
+    sans-serif;
+  color: #000;
+  max-width: 190mm;
+  margin: 0 auto;
+}
+h1 {
+  font-size: 16pt;
+}
+h2 {
+  font-size: 13pt;
+  margin-top: 1.4em;
+}
+h3 {
+  font-size: 11pt;
+  margin: 1.2em 0 0.3em;
+  break-after: avoid;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  border: 1px solid #999;
+  padding: 3px 5px;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: #eee;
+}
+tr {
+  break-inside: avoid;
+}
+thead tr::after {
+  content: 'Keep / Later / Drop';
+  display: table-cell;
+  border: 1px solid #999;
+  padding: 3px 5px;
+  background: #eee;
+  font-weight: bold;
+  white-space: nowrap;
+}
+tbody tr::after {
+  content: '';
+  display: table-cell;
+  border: 1px solid #999;
+  width: 28mm;
+}
+code {
+  font-size: 8.5pt;
+}
+@page {
+  size: A4;
+  margin: 12mm;
+}
