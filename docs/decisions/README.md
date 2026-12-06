@@ -1,0 +1,9 @@
+# Decisions
+
+Short notes on choices that look odd until you know why. One file per choice: what was chosen,
+why, and what would change it.
+
+- [The map is MapLibre in a WebView](map-in-webview.md)
+- [Daily builds are local, EAS only for the stores](local-builds.md)
+- [No Dependabot pull requests](no-dependabot.md)
+- [The avatars bucket is public](public-avatars.md)

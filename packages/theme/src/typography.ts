@@ -18,6 +18,7 @@ export const Typography = {
   linkPrimary: { fontSize: 14, lineHeight: 30, fontFamily: inter.semiBold },
   error: { fontSize: 13, lineHeight: 18, fontFamily: inter.medium },
   caption: { fontSize: 12, lineHeight: 16, fontFamily: inter.semiBold },
+  code: { fontSize: 12 },
   tabLabel: { fontSize: 11, lineHeight: 14 },
   badge: { fontSize: 10, lineHeight: 12 },
   codeDigit: { fontSize: 24, lineHeight: 30 },

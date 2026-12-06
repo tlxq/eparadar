@@ -44,9 +44,9 @@ const styles = StyleSheet.create({
   linkPrimary: Typography.linkPrimary,
   error: Typography.error,
   code: {
+    ...Typography.code,
     fontFamily: Fonts.mono,
     fontWeight: Platform.select({ android: 700 }) ?? 500,
-    fontSize: 12,
   },
   codeDigit: {
     ...Typography.codeDigit,

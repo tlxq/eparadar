@@ -47,8 +47,8 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "epaRadar använder din plats för att visa var du är på kartan för dina vänner.",
-          "locationAlwaysAndWhenInUsePermission": "epaRadar visar din plats för dina vänner på kartan, även när appen är stängd, om du har aktiverat platsdelning i Inställningar.",
+          "locationWhenInUsePermission": "epaRadar använder din plats för att visa var du är på kartan för dina kompisar.",
+          "locationAlwaysAndWhenInUsePermission": "epaRadar visar din plats för dina kompisar på kartan, även när appen är stängd, om du har aktiverat platsdelning i Inställningar.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true

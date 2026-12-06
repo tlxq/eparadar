@@ -1,0 +1,42 @@
+# Architecture
+
+![How the app, the website and Supabase fit together](assets/architecture.svg)
+
+## Parts
+
+- **The app** (`apps/mobile`): React Native with Expo and Expo Router. It talks to Supabase
+  directly with the anon key and the user's session. The map is MapLibre in a WebView
+  ([why](decisions/map-in-webview.md)). Background location runs as an `expo-task-manager` task with
+  an Android foreground-service notice.
+- **The website** (`apps/web`): Astro on Vercel. Static pages (start, privacy policy, terms,
+  community rules, delete account) and one API route, `api/waitlist.ts`, which stores sign-ups and
+  sends the email through Resend.
+- **Supabase**: Postgres with row-level security on every table, Realtime for the map, chats,
+  friend requests and meetups, database triggers that call `send-push`, private storage buckets (except [avatars](decisions/public-avatars.md)), and
+  Edge Functions.
+- **Shared packages**: `packages/theme` (colours, type, spacing, logo) and `packages/legal` (age
+  limit, contact details, the legal texts) are used by both the app and the website.
+
+## Where the rules live
+
+The database decides who sees what. Every read goes through a policy that checks the friendship
+(`is_friend`), so a changed app or the public anon key gets nothing more. The rules are in
+`supabase/migrations` and tested in `supabase/tests/database`.
+
+## Edge Functions
+
+| Function         | What it does                                               |
+| ---------------- | ---------------------------------------------------------- |
+| `send-push`      | Push for new messages, friend requests and meetup interest |
+| `notify-report`  | Emails a new report to the moderator                       |
+| `delete-account` | Deletes the caller's account and everything they own       |
+| `purge-storage`  | Removes files whose rows have expired                      |
+
+## What runs on a timer
+
+`pg_cron` jobs in the database:
+
+- `purge-expired-map-data`, every 10 minutes: positions, statuses, spots and meetups past their
+  expiry, then asks `purge-storage` to remove their files.
+- `purge-expired-post-places`, every 10 minutes: the place on a post once it runs out.
+- `purge-expired-mutes`, every hour: mutes that have ended.

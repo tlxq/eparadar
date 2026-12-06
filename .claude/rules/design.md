@@ -18,8 +18,16 @@ The app and the website share one look, defined in `packages/theme`.
 - Spacing uses `Spacing` (`half` 2, `one` 4, `two` 8, `three` 16, `four` 24,
   `five` 32, `six` 64). Corners use `Radius` (`sm`, `md`, `lg`, `xl`, `pill`).
 - Text goes through `ThemedText` with a `type` (`title`, `subtitle`, `headline`,
-  `default`, `small`, `smallBold`, `caption`, `error`). Do not set font sizes by hand.
-- Every screen must work in both light and dark mode.
+  `default`, `small`, `smallBold`, `caption`, `error`, `link`, `linkPrimary`, `code`,
+  `codeDigit`). Do not set font sizes by hand.
+- `Typography` from `packages/theme/src/typography.ts` is used directly only for the sizes
+  `ThemedText` has no type for: text inputs (`input`), buttons (`button`, `buttonSmall`), the tab
+  bar (`tabLabel`), badges, emoji, `display` and `lead`. A new size is added there, never in a
+  component. The one exception is the initials in `Avatar`, which scale with the avatar's size.
+- Colours that exist in one mode only: `MapColors` (the map is always dark), `CarPaint` (real
+  paint colours) and `AvatarPalette`. Everything else has a `light` and a `dark` value.
+- The app follows the phone's light or dark setting. Screens are designed and checked in dark
+  first, and must work in both.
 
 ## Components
 

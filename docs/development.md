@@ -163,3 +163,14 @@ rewrites the local slug back). `eas submit` holds no credentials in `eas.json` a
 ## Rules
 
 The project rules (privacy, database, workflow) live in [CLAUDE.md](../CLAUDE.md).
+
+## More docs
+
+- [Architecture](architecture.md): the parts and how they talk.
+- [Decisions](decisions/README.md): why the map is a WebView, builds are local, there is no
+  Dependabot and the avatars bucket is public.
+- [Maestro flows](../.maestro/README.md): how to add one.
+- [App icon](../packages/theme/assets/README.md): how the icon is drawn.
+- Store texts: [listing](store-listing-sv.md) and the
+  [background location declaration](play-background-location-declaration-sv.md) for Play.
+- [Security](../SECURITY.md): how to report a hole.
