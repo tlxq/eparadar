@@ -107,6 +107,11 @@ manually** with `http://<vpn address>:8081`.
   `adb shell pidof com.tlxq.eparadar` and `adb logcat -d | grep FATAL`. A dev client that died on
   start (the screen locked during install) comes back with
   `adb shell am start -n com.tlxq.eparadar/.MainActivity`.
+- A dev client that crashes at start with `App react context shouldn't be created before` (in
+  `DevLauncherAppLoader`) was started by the background location task, not by you: a user who shares
+  their location left the task registered, and a location update woke the app before the dev launcher
+  could load it. Clear the app (`adb shell pm clear com.tlxq.eparadar`). The Maestro flows do this
+  each time they open the app (`clearState` in `.maestro/subflows/open-app.yaml`).
 - `expo run:android --device` takes the model name (`adb devices -l`), not the adb serial. With one
   phone connected, leave it out.
 - A phone with a VPN app can send a LAN address into the tunnel, and the dev client then times out

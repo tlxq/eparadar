@@ -2,6 +2,7 @@ appId: com.tlxq.eparadar
 ---
 - launchApp:
     stopApp: true
+    clearState: true
 - openLink: exp+eparadar://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081
 - extendedWaitUntil:
     visible:
