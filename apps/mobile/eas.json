@@ -5,6 +5,10 @@
   },
   "build": {
     "development": {
+      "env": {
+        "APP_VARIANT": "dev",
+        "EXPO_PUBLIC_APP_ENV": "local"
+      },
       "developmentClient": true,
       "distribution": "internal",
       "android": {
@@ -13,12 +17,20 @@
     },
     "preview": {
       "channel": "preview",
+      "env": {
+        "APP_VARIANT": "store",
+        "EXPO_PUBLIC_APP_ENV": "staging"
+      },
       "distribution": "internal",
       "android": {
         "buildType": "apk"
       }
     },
     "production": {
+      "env": {
+        "APP_VARIANT": "store",
+        "EXPO_PUBLIC_APP_ENV": "production"
+      },
       "channel": "production",
       "distribution": "store",
       "autoIncrement": true,

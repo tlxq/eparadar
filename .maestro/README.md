@@ -6,7 +6,7 @@ emulator and Metro if they are not running; `mise run e2e -- flows/chat.yaml` ru
 
 ## Add a flow
 
-1. Make `flows/<task>.yaml` with `appId: com.tlxq.eparadar` and a Swedish `name`.
+1. Make `flows/<task>.yaml` with `appId: com.tlxq.eparadar.dev` and a Swedish `name`.
 2. Start it with `- runFlow: ../subflows/open-app.yaml`: it clears the app, opens the dev client,
    closes the dev menu and signs in. The clear keeps the background location task of the flow
    before from crashing the dev client.

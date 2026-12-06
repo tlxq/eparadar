@@ -33,7 +33,7 @@ taken apart, so the rules live in the database instead.
   a status after 1 hour, a warning after 2 hours, other spots after 24 hours, a meetup a day after it
   starts. A `pg_cron` job clears them every 10 minutes.
 - 513 pgTAP tests cover every table and function, each as four callers: logged out, a stranger, a
-  friend and the owner. 172 Jest tests cover the app's logic, and 8 Maestro flows click
+  friend and the owner. 177 Jest tests cover the app's logic, and 8 Maestro flows click
   through the main tasks on an Android emulator. The tests run before every merge, the flows for
   every change to the app's screens.
 - Other people's posts, photos and messages can be reported, and anyone can be blocked.
@@ -62,7 +62,7 @@ cp apps/mobile/.env.example apps/mobile/.env
 mise exec -- npm run phone
 ```
 
-Put the local URL and anon key from `supabase status` in `apps/mobile/.env`, then sign in as
+`npm run phone` installs the dev app and points it at the local database. Sign in as
 `test@test.se` with the password `testtest`. The demo data has ten made-up people around Södermalm
 in Stockholm, with cars, posts, meetups and chats. The checks to run before a pull request are
 listed under Workflow in [CLAUDE.md](CLAUDE.md). Everything else is in

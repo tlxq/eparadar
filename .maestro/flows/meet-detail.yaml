@@ -1,4 +1,4 @@
-appId: com.tlxq.eparadar
+appId: com.tlxq.eparadar.dev
 name: En träff visar vem, när och vilka som kommer
 ---
 - runFlow: ../subflows/open-app.yaml

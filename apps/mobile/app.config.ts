@@ -1,10 +1,50 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-export default ({ config }: ConfigContext): ExpoConfig =>
-  ({
+const STORE_PACKAGE = 'com.tlxq.eparadar';
+const DEV_PACKAGE = `${STORE_PACKAGE}.dev`;
+
+function hasAndroidClient(file: string | undefined, packageName: string): boolean {
+  if (!file) return false;
+  const path = resolve(__dirname, file);
+  if (!existsSync(path)) return false;
+  const json = JSON.parse(readFileSync(path, 'utf8')) as {
+    client?: { client_info?: { android_client_info?: { package_name?: string } } }[];
+  };
+  return (json.client ?? []).some(
+    (client) => client.client_info?.android_client_info?.package_name === packageName,
+  );
+}
+
+export default ({ config }: ConfigContext): ExpoConfig => {
+  const isStore = process.env.APP_VARIANT === 'store';
+  const packageName = isStore ? STORE_PACKAGE : DEV_PACKAGE;
+  const googleServicesFile = process.env.GOOGLE_SERVICES_JSON ?? config.android?.googleServicesFile;
+
+  return {
     ...config,
+    name: isStore ? config.name : `${config.name} Dev`,
+    icon: isStore ? config.icon : './assets/images/dev/icon.png',
+    ios: {
+      ...config.ios,
+      bundleIdentifier: packageName,
+      icon: isStore ? config.ios?.icon : './assets/images/dev/icon.png',
+    },
     android: {
       ...config.android,
-      googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? config.android?.googleServicesFile,
+      package: packageName,
+      adaptiveIcon: isStore
+        ? config.android?.adaptiveIcon
+        : {
+            ...config.android?.adaptiveIcon,
+            backgroundColor: '#0B2A14',
+            backgroundImage: './assets/images/dev/android-icon-background.png',
+          },
+      googleServicesFile: hasAndroidClient(googleServicesFile, packageName)
+        ? googleServicesFile
+        : undefined,
     },
-  }) as ExpoConfig;
+  } as ExpoConfig;
+};

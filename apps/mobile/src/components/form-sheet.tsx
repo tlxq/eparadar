@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Modal, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
+import { EnvBadge } from '@/components/env-badge';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { ModalHeader } from '@/components/modal-header';
 import { Spacing } from '@/constants/theme';
@@ -48,6 +49,7 @@ export function FormSheet({
             </ScrollView>
           </KeyboardAvoider>
         </SafeAreaView>
+        <EnvBadge />
       </SafeAreaProvider>
     </Modal>
   );

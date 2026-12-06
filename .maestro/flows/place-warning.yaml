@@ -1,4 +1,4 @@
-appId: com.tlxq.eparadar
+appId: com.tlxq.eparadar.dev
 name: Placera en varning
 ---
 - runFlow: ../subflows/open-app.yaml
