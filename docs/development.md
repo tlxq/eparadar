@@ -152,12 +152,21 @@ out of that list.
 ## Store builds and live deploys
 
 ```sh
+mise run release:pr        # tag a merged release PR, then open or update the next one
 mise run release:build     # production bundle for the Play Store (EAS cloud build)
 mise run release:submit    # latest production build to the Play internal track
 mise run db:diff           # migrations the live project is missing (read-only)
 mise run db:deploy         # apply them: shows the diff, then asks for the project ref
 mise run fn:deploy [name]  # deploy Edge Functions: asks for the project ref
 ```
+
+A release starts with `mise run release:pr`. release-please reads the Conventional Commits since
+the last release (`apps/web` left out) and keeps one release PR open. It bumps the version in
+`package.json`, `apps/mobile/package.json`, `apps/mobile/app.json` and the lockfile, and writes
+`CHANGELOG.md`. Merge it when `check` is green. The next `release:pr` tags the merge `vX.Y.Z` and makes
+the GitHub release. Then run `release:build`. EAS counts the build numbers. It runs on the desk with
+`gh auth token`, not as a GitHub Action: a PR opened by the Actions token never starts `check`, so the
+ruleset would hold it for good.
 
 A shareable test APK: `cd apps/mobile && mise exec -- eas build --profile preview --platform android`.
 

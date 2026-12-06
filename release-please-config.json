@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "591de5ce8b3b28b53d13af062af415c5cb0990b1",
+  "include-component-in-tag": false,
+  "pull-request-title-pattern": "chore: release ${version}",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "eparadar",
+      "bump-minor-pre-major": true,
+      "exclude-paths": ["apps/web"],
+      "extra-files": [
+        { "type": "json", "path": "apps/mobile/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "apps/mobile/app.json", "jsonpath": "$.expo.version" },
+        {
+          "type": "json",
+          "path": "package-lock.json",
+          "jsonpath": "$.packages['apps/mobile'].version"
+        }
+      ]
+    }
+  }
+}

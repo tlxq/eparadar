@@ -12,7 +12,7 @@ const docs = execFileSync(
   { encoding: 'utf8' },
 )
   .split('\n')
-  .filter(Boolean);
+  .filter((f) => f && f !== 'CHANGELOG.md');
 const problems = [];
 
 const isIgnored = (p) => {

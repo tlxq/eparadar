@@ -7,6 +7,7 @@ java = "temurin-17.0.20+8"
 maestro = "cli-2.12.1"
 lefthook = "2.3.1"
 "aqua:google/osv-scanner" = "2.7.1"
+"npm:release-please" = "17.11.2"
 
 [env]
 TURBO_TELEMETRY_DISABLED = "1"
@@ -30,6 +31,11 @@ run = "tools/quiet e2e bash apps/mobile/scripts/e2e.sh"
 [tasks."features:print"]
 description = "Printable docs/features.md with a Keep / Later / Drop column, in dist/features.html"
 run = "mkdir -p dist && mise exec pandoc@3.14 -- pandoc docs/features.md --standalone --embed-resources --css docs/features-print.css --metadata pagetitle='epaRadar features' -o dist/features.html && echo dist/features.html"
+
+[tasks."release:pr"]
+description = "Tag and publish a merged release PR, then open or update the next one (release-please; version, CHANGELOG.md)"
+shell = "bash -c"
+run = "for step in github-release release-pr; do release-please $step --repo-url tlxq/eparadar --token <(gh auth token) \"$@\" || exit; done"
 
 [tasks."release:build"]
 description = "EAS production build for Android (the Play Store bundle; starts an EAS cloud build)"
