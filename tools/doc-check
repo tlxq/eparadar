@@ -101,7 +101,7 @@ countIs('pgTAP tests', claimed(/(\d+) pgTAP tests/, 'pgTAP tests'), pgtap);
 const flows = fs.readdirSync('.maestro/flows').filter((f) => f.endsWith('.yaml')).length;
 countIs('Maestro flows', claimed(/(\d+) Maestro flows/, 'Maestro flows'), flows);
 
-const jestFile = '.cache/jest.json';
+const jestFile = 'apps/mobile/.cache/jest.json';
 const jestSaid = claimed(/(\d+) Jest tests/, 'Jest tests');
 if (!fs.existsSync(jestFile)) {
   problems.push(`${jestFile} is missing: run the Jest tests first (npm run check)`);

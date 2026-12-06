@@ -8,9 +8,12 @@ maestro = "cli-2.12.1"
 lefthook = "2.3.1"
 "aqua:google/osv-scanner" = "2.7.1"
 
+[env]
+TURBO_TELEMETRY_DISABLED = "1"
+
 [tasks.check]
-description = "Everything the pre-push hook runs: mobile lint + typecheck + tests, web typecheck + build, unused code (knip), docs name only real paths, tasks and counts (doc-check), known high/critical holes in shipped packages (osv-gate)"
-run = "tools/quiet check bash -c '([ -d node_modules ] || npm ci) && npm run check && npm run build --workspace apps/web && tools/doc-check && tools/osv-gate --ships maplibre-gl'"
+description = "Everything the pre-push hook runs: mobile lint + typecheck + tests, web typecheck + build (Turborepo, cached), unused code (knip), docs name only real paths, tasks and counts (doc-check), known high/critical holes in shipped packages (osv-gate)"
+run = "tools/quiet check bash -c '([ -d node_modules ] || npm ci) && npm run check && tools/doc-check && tools/osv-gate --ships maplibre-gl'"
 
 [tasks.format]
 description = "Prettier on the files given (pre-commit passes the staged ones and restages them)"
