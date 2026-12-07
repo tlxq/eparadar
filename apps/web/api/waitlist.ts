@@ -7,22 +7,6 @@ const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX_REQUESTS = 5;
-const requestTimestampsByIp = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (requestTimestampsByIp.get(ip) ?? []).filter(
-    (t) => now - t < RATE_LIMIT_WINDOW_MS,
-  );
-  recent.push(now);
-  requestTimestampsByIp.set(ip, recent);
-  return recent.length > RATE_LIMIT_MAX_REQUESTS;
-}
-
 function getClientIp(req: VercelRequest): string {
   const forwardedFor = req.headers['x-forwarded-for'];
   if (typeof forwardedFor === 'string' && forwardedFor.length > 0) {
@@ -60,33 +44,32 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
-  if (isRateLimited(getClientIp(req))) {
-    res.status(429).json({ error: 'För många försök. Vänta en stund och försök igen.' });
-    return;
-  }
-
-  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-
-  if (!EMAIL_RE.test(email)) {
-    res.status(400).json({ error: 'Ogiltig e-postadress.' });
-    return;
-  }
+  const email = typeof req.body?.email === 'string' ? req.body.email : '';
 
   try {
-    const insertResponse = await fetch(`${SUPABASE_URL}/rest/v1/waitlist?on_conflict=email`, {
+    const joinResponse = await fetch(`${SUPABASE_URL}/rest/v1/rpc/join_waitlist`, {
       method: 'POST',
       headers: {
         apikey: SUPABASE_SERVICE_ROLE_KEY!,
         Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
         'Content-Type': 'application/json',
-        Prefer: 'resolution=ignore-duplicates,return=minimal',
       },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ p_email: email, p_ip: getClientIp(req) }),
     });
 
-    if (!insertResponse.ok) {
-      console.error('waitlist insert failed', insertResponse.status, await insertResponse.text());
+    if (!joinResponse.ok) {
+      console.error('waitlist join failed', joinResponse.status, await joinResponse.text());
       res.status(502).json({ error: 'Något gick fel. Försök igen om en liten stund.' });
+      return;
+    }
+
+    const result = (await joinResponse.json()) as string;
+    if (result === 'limited') {
+      res.status(429).json({ error: 'För många försök. Vänta en stund och försök igen.' });
+      return;
+    }
+    if (result !== 'ok') {
+      res.status(400).json({ error: 'Ogiltig e-postadress.' });
       return;
     }
 
@@ -99,7 +82,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         },
         body: JSON.stringify({
           from: `epaRadar <${CONTACT_EMAIL}>`,
-          to: email,
+          to: email.trim().toLowerCase(),
           subject: 'Du är med på listan',
           html: CONFIRMATION_HTML,
           text: CONFIRMATION_TEXT,
