@@ -9,8 +9,9 @@
   ([why](decisions/map-in-webview.md)). Background location runs as an `expo-task-manager` task with
   an Android foreground-service notice.
 - **The website** (`apps/web`): Astro on Vercel. Static pages (start, privacy policy, terms,
-  community rules, delete account) and one API route, `api/waitlist.ts`, which stores sign-ups and
-  sends the email through Resend.
+  community rules, delete account) and one API route, `api/waitlist.ts`, which hands sign-ups to the
+  `join_waitlist` database function (it checks the address and allows 5 tries per IP in 10 minutes)
+  and sends the email through Resend.
 - **Supabase**: Postgres with row-level security on every table, Realtime for the map, chats,
   friend requests and meetups, database triggers that call `send-push`, private storage buckets ([avatars too](decisions/private-avatars.md)), and
   Edge Functions. Migrations reach the live project only through an Approve on GitHub ([why](decisions/migrations-by-approve.md)).

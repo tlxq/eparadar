@@ -32,7 +32,7 @@ export const privacyPolicy: LegalDocument = {
           'Rapporter: när du rapporterar något sparar vi en kopia av innehållet, din anledning och det du skriver till oss. Rapporterna läses av epaRadars admin i appen, som kan ta bort innehåll som bryter mot reglerna. Den du rapporterar får aldrig veta vem som rapporterade.',
           'Teknik: en token för aviseringar, vilka sorters aviseringar du har stängt av, när du öppnar appen.',
         ],
-        'På webbplatsens väntelista sparar vi din e-postadress om du själv fyller i den.',
+        'På webbplatsens väntelista sparar vi din e-postadress om du själv fyller i den. För att stoppa missbruk sparar vi också en hashad (oläslig) version av din IP-adress när du skickar formuläret.',
       ],
     },
     {
@@ -71,6 +71,7 @@ export const privacyPolicy: LegalDocument = {
           'Konto, profil, poster, reaktioner och meddelanden: tills du tar bort dem eller raderar kontot.',
           'Rapporter: så länge vi behöver dem för att hantera ärendet.',
           'Väntelistan: tills lanseringsbeskedet har skickats eller du ber oss radera adressen.',
+          'Hashad IP-adress från väntelistans formulär: 10 minuter.',
         ],
       ],
     },
