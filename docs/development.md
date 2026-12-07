@@ -206,7 +206,7 @@ out of that list.
 ```sh
 mise run release:pr        # tag a merged release PR, then open or update the next one
 mise run release:build     # production bundle for the Play Store (EAS cloud build)
-mise run release:submit    # latest production build to the Play internal track
+mise run release:submit    # latest production build to the Play closed test track (alpha)
 mise run release:update preview  # this commit's JS over the air (preview or production)
 mise run db:diff           # migrations the live project is missing (read-only, needs `supabase link`)
 mise run db:approve        # approve the waiting migrations run (Claude Code asks Tom first)

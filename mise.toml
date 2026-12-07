@@ -65,7 +65,7 @@ dir = "apps/mobile"
 run = "eas build --profile production --platform android"
 
 [tasks."release:submit"]
-description = "Send the latest production build to the Play internal track"
+description = "Send the latest production build to the Play closed test track (alpha)"
 dir = "apps/mobile"
 run = "eas submit --profile production --platform android --latest"
 
