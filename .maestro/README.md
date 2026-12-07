@@ -3,6 +3,8 @@
 Each file in `flows/` clicks through one main task on the `eparadar_play` emulator, signed in as
 `test@test.se` against the local demo data. `login.yaml` and `sign-up.yaml` start signed out: they
 begin with `subflows/launch-app.yaml`, the first half of `open-app.yaml` without the sign-in.
+`open-app.yaml` signs in by tapping the test user Alva Sund (`test@test.se`) in the login screen's
+test-user list, shown only in a local dev build.
 `sign-up.yaml` makes a new account each run and confirms its email through the local Mailpit, so
 `mise run e2e` also starts the edge functions when they are down. `mise run e2e` runs them all and starts Supabase, the
 emulator and Metro if they are not running; `mise run e2e -- flows/chat.yaml` runs one.

@@ -1,30 +1,47 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
+import { ListRow } from '@/components/list-row';
 import { PasswordField } from '@/components/password-field';
+import { SectionLabel } from '@/components/section-label';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
 import { isUnconfirmedEmailError, resendConfirmation } from '@/features/auth/api';
 import { emailError } from '@/features/auth/validation';
+import { canSwitchTestUser, TEST_USER_PASSWORD, TEST_USERS } from '@/features/dev/test-users';
 import { signIn } from '@/lib/api';
+import { APP_ENV } from '@/lib/app-env';
 import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
 
-const devEmail = __DEV__ ? (process.env.EXPO_PUBLIC_DEV_LOGIN_EMAIL ?? 'test@test.se') : '';
-const devPassword = __DEV__ ? (process.env.EXPO_PUBLIC_DEV_LOGIN_PASSWORD ?? 'testtest') : '';
-
 export default function LoginScreen() {
   const params = useLocalSearchParams<{ email?: string }>();
-  const [email, setEmail] = useState(params.email ?? devEmail);
-  const [password, setPassword] = useState(params.email ? '' : devPassword);
+  const [email, setEmail] = useState(params.email ?? '');
+  const [password, setPassword] = useState('');
   const [emailProblem, setEmailProblem] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const signingIn = useRef(false);
   const [resending, setResending] = useState(false);
+
+  async function runSignIn(address: string, secret: string, onError: (err: unknown) => void) {
+    if (signingIn.current) return;
+    signingIn.current = true;
+    setLoading(true);
+    try {
+      await signIn(address, secret);
+    } catch (err) {
+      onError(err);
+    } finally {
+      signingIn.current = false;
+      setLoading(false);
+    }
+  }
 
   async function handleSubmit() {
     const emailIssue = emailError(email);
@@ -32,15 +49,16 @@ export default function LoginScreen() {
     setError(!password ? 'Skriv ditt lösenord.' : null);
     setUnconfirmed(false);
     if (emailIssue || !password) return;
-    setLoading(true);
-    try {
-      await signIn(email.trim(), password);
-    } catch (err) {
+    await runSignIn(email.trim(), password, (err) => {
       setUnconfirmed(isUnconfirmedEmailError(err));
       setError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
+    });
+  }
+
+  async function signInAsTestUser(testEmail: string) {
+    setError(null);
+    setUnconfirmed(false);
+    await runSignIn(testEmail, TEST_USER_PASSWORD, (err) => setError(getErrorMessage(err)));
   }
 
   async function resend() {
@@ -70,6 +88,19 @@ export default function LoginScreen() {
               </ThemedText>
             </ThemedText>
           </Link>
+          {canSwitchTestUser(APP_ENV, __DEV__) ? (
+            <>
+              <SectionLabel style={styles.testLabel}>Logga in som testanvändare</SectionLabel>
+              {TEST_USERS.map((user) => (
+                <ListRow
+                  key={user.email}
+                  title={user.displayName}
+                  subtitle={user.email}
+                  onPress={() => signInAsTestUser(user.email)}
+                />
+              ))}
+            </>
+          ) : null}
         </>
       }
     >
@@ -122,5 +153,6 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   link: { alignSelf: 'center', paddingVertical: 12 },
+  testLabel: { marginTop: Spacing.four },
   forgot: { alignSelf: 'flex-end', paddingVertical: 4 },
 });
