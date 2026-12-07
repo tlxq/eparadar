@@ -213,18 +213,22 @@ the update then waits for it.
 
 A shareable test APK: `cd apps/mobile && mise exec -- eas build --profile preview --platform android`.
 
-Migrations reach the live project only through GitHub. A merge to master that changes
-`supabase/migrations/**` starts the `migrations` workflow (`.github/workflows/migrations.yml`). Its
-first job lists the new files. Its second job uses the GitHub environment `production`, where Tom is
-the required reviewer, so it waits for his Approve (run page, Review deployments). After the Approve
-it links the project, prints `supabase db push --dry-run` (the exact migrations, also in the run
-summary) and runs `supabase db push`. The environment holds the secrets `SUPABASE_ACCESS_TOKEN` and
-`SUPABASE_DB_PASSWORD` and the variable `SUPABASE_PROJECT_REF`, and only master may use it. The CLI
-version is the one in `mise.toml`, and `tools/pin-check` fails on a workflow action that is not
-pinned to a commit SHA. Why Approve: [decisions/migrations-by-approve.md](decisions/migrations-by-approve.md).
+Migrations and the website reach production only through GitHub. Every push to master starts the
+`deploy` workflow (`.github/workflows/deploy.yml`). Its first job lists the migration files added
+since the last successful deploy run. When there are any, the second job uses the GitHub environment
+`production`, where Tom is the required reviewer, so it waits for his Approve (run page, Review
+deployments). After the Approve it links the project, prints `supabase db push --dry-run` (the exact
+migrations, also in the run summary) and runs `supabase db push`. The environment holds the secrets
+`SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` and the variable `SUPABASE_PROJECT_REF`, and only
+master may use it. The last job starts the Vercel production deploy through the deploy hook in the
+secret `VERCEL_DEPLOY_HOOK` of the environment `website` (master only, no reviewer), and runs only
+when the migrations went through or there were none. `apps/web/vercel.json` turns off Vercel's own
+deploy of master, so the website never runs ahead of the database; PR previews still deploy by
+themselves. The CLI version is the one in `mise.toml`, and `tools/pin-check` fails on a workflow
+action that is not pinned to a commit SHA. Why Approve: [decisions/migrations-by-approve.md](decisions/migrations-by-approve.md).
 
 The Approve can also come from the chat: `mise run db:approve` (`tools/db-approve`) finds the one
-migrations run waiting on master, prints its commit and the migration files it adds, and approves it
+deploy run waiting on master, prints its commit and the migration files it adds, and approves it
 with Tom's `gh` login, so GitHub records him as the approver. Claude's project settings make Claude
 Code ask Tom before each `db:approve`, and deny a direct `gh api` call to `pending_deployments`. Claude
 runs it only after Tom says yes to that migration.
