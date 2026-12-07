@@ -1,22 +1,6 @@
 appId: com.tlxq.eparadar.dev
 ---
-- launchApp:
-    stopApp: true
-    clearState: true
-- openLink: exp+eparadar://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081&disableOnboarding=1&disableFab=1&disableAutoLaunch=1
-- extendedWaitUntil:
-    visible:
-      text: 'Flöde|Välkommen tillbaka|Development Build'
-    timeout: 60000
-- runFlow:
-    when:
-      visible: Development Build
-    commands:
-      - openLink: exp+eparadar://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081&disableOnboarding=1&disableFab=1&disableAutoLaunch=1
-      - extendedWaitUntil:
-          visible:
-            text: 'Flöde|Välkommen tillbaka'
-          timeout: 90000
+- runFlow: launch-app.yaml
 - runFlow:
     when:
       visible: Välkommen tillbaka

@@ -136,9 +136,9 @@ if [ "$app_env" = local ]; then
     adb reverse "tcp:$SUPABASE_PORT" "tcp:$SUPABASE_PORT" >/dev/null
     supabase_host="127.0.0.1"
   fi
-  EXPO_PUBLIC_SUPABASE_ANON_KEY="$(supabase --workdir ../.. status -o env 2>/dev/null | sed -n 's/^ANON_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' || true)"
+  EXPO_PUBLIC_SUPABASE_ANON_KEY="$(supabase --workdir ../.. status -o env 2>/dev/null | sed -n 's/^PUBLISHABLE_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' || true)"
   if [ -z "$EXPO_PUBLIC_SUPABASE_ANON_KEY" ]; then
-    echo "Hittade ingen anon-nyckel i supabase status." >&2
+    echo "Hittade ingen publishable-nyckel i supabase status." >&2
     exit 1
   fi
   export EXPO_PUBLIC_SUPABASE_URL="http://$supabase_host:$SUPABASE_PORT"

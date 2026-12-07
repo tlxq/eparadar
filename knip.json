@@ -3,6 +3,9 @@
   "ignore": ["apps/mobile/src/lib/database.types.ts", "supabase/functions/**"],
   "ignoreBinaries": ["supabase", "tools/db-test"],
   "workspaces": {
+    ".": {
+      "entry": [".maestro/scripts/*.js"]
+    },
     "apps/mobile": {
       "entry": ["src/**/*.web.{ts,tsx}"]
     },

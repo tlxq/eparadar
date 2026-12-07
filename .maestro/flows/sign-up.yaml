@@ -1,0 +1,61 @@
+appId: com.tlxq.eparadar.dev
+name: Skapa ett konto och kom igång
+---
+- runFlow: ../subflows/launch-app.yaml
+- runScript: ../scripts/new-account.js
+- tapOn: '.*Skapa konto'
+- extendedWaitUntil:
+    visible: Vad heter du\?
+    timeout: 15000
+- takeScreenshot: registrering
+- tapOn: Visningsnamn
+- inputText: Kim Test
+- hideKeyboard
+- tapOn: Nästa
+- assertVisible: Välj ett användarnamn
+- tapOn: Användarnamn
+- inputText: ${output.username}
+- hideKeyboard
+- tapOn: Nästa
+- assertVisible: När är du född\?
+- tapOn: Födelsedatum
+- inputText: '20090314'
+- hideKeyboard
+- tapOn: Nästa
+- tapOn: Det stämmer
+- assertVisible: Din e-post
+- tapOn: E-post
+- inputText: ${output.email}
+- hideKeyboard
+- tapOn: Nästa
+- assertVisible: Välj ett lösenord
+- tapOn: Lösenord
+- inputText: hemligt123
+- hideKeyboard
+- tapOn: Skapa konto
+- extendedWaitUntil:
+    visible: Kolla din mejl!
+    timeout: 20000
+- takeScreenshot: kolla-mejlen
+- retry:
+    maxRetries: 5
+    commands:
+      - runScript: ../scripts/confirm-email.js
+- tapOn: Till inloggning
+- tapOn: Lösenord
+- inputText: hemligt123
+- hideKeyboard
+- tapOn: Logga in
+- extendedWaitUntil:
+    visible: Välkommen till epaRadar, Kim!
+    timeout: 30000
+- takeScreenshot: kom-igang
+- tapOn: Kör igång
+- tapOn: Jag gör det sen
+- assertVisible: Synas på kartan\?
+- tapOn: Inte nu
+- assertVisible: Klart, nu rullar vi!
+- tapOn: Till flödet
+- extendedWaitUntil:
+    visible: Flöde
+    timeout: 15000
