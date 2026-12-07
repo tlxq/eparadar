@@ -718,6 +718,13 @@ export const MAP_HTML = `<!DOCTYPE html>
       if (!placing || draftMarker) return;
       placeDraft(e.lngLat);
     });
+    map.getContainer().addEventListener('click', function (e) {
+      if (!placing || !e.target.closest || !e.target.closest('.mk')) return;
+      e.stopPropagation();
+      if (draftMarker) return;
+      const rect = map.getContainer().getBoundingClientRect();
+      placeDraft(map.unproject([e.clientX - rect.left, e.clientY - rect.top]));
+    }, true);
 
     map.on('moveend', renderFriends);
 
