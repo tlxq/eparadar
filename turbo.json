@@ -28,6 +28,9 @@
         "supabase/seed/**",
         "tools/db-test"
       ]
+    },
+    "//#test:tools": {
+      "inputs": ["tools/**"]
     }
   }
 }
