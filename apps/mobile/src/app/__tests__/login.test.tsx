@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import { TextInput } from 'react-native';
 
 let mockCanSwitch = true;
@@ -15,7 +15,7 @@ jest.mock('@/components/auth-shell', () => ({
     return (
       <View>
         {children}
-        {footer}
+        <View testID="auth-footer">{footer}</View>
       </View>
     );
   },
@@ -59,6 +59,13 @@ describe('LoginScreen test users', () => {
     const screen = await render(<LoginScreen />);
     expect(screen.getByText('Logga in som testanvändare')).toBeTruthy();
     expect(screen.getByText('Alva Sund')).toBeTruthy();
+  });
+
+  it('keeps the test users out of the pinned footer', async () => {
+    const screen = await render(<LoginScreen />);
+    const footer = within(screen.getByTestId('auth-footer'));
+    expect(footer.getByText('Logga in')).toBeTruthy();
+    expect(footer.queryByText('Alva Sund')).toBeNull();
   });
 
   it('hides the test users otherwise', async () => {

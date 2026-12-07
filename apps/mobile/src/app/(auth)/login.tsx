@@ -89,19 +89,6 @@ export default function LoginScreen() {
               </ThemedText>
             </ThemedText>
           </Link>
-          {canSwitchTestUser(APP_ENV, __DEV__) ? (
-            <>
-              <SectionLabel style={styles.testLabel}>Logga in som testanvändare</SectionLabel>
-              {TEST_USERS.map((user) => (
-                <ListRow
-                  key={user.email}
-                  title={user.displayName}
-                  subtitle={user.email}
-                  onPress={() => signInAsTestUser(user.email)}
-                />
-              ))}
-            </>
-          ) : null}
         </>
       }
     >
@@ -150,6 +137,19 @@ export default function LoginScreen() {
           Glömt lösenordet?
         </ThemedText>
       </Link>
+      {canSwitchTestUser(APP_ENV, __DEV__) ? (
+        <>
+          <SectionLabel style={styles.testLabel}>Logga in som testanvändare</SectionLabel>
+          {TEST_USERS.map((user) => (
+            <ListRow
+              key={user.email}
+              title={user.displayName}
+              subtitle={user.email}
+              onPress={() => signInAsTestUser(user.email)}
+            />
+          ))}
+        </>
+      ) : null}
     </AuthShell>
   );
 }
