@@ -12,7 +12,7 @@ export const SITE = {
     deleteAccount: '/radera-konto',
   },
   api: {
-    waitlist: '/api/waitlist',
+    waitlist: 'https://irdwhxbruxdbjfsmwcnp.supabase.co/functions/v1/join-waitlist',
   },
   favicon: '/favicon.svg',
   ogImage: '/og-image.jpg',
