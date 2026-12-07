@@ -1,17 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
 
 import { Avatar } from '@/components/avatar';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { carLabel } from '@/features/feed/components/post-item';
-import { useTheme } from '@/hooks/use-theme';
-import { fetchPost } from '@/lib/api';
-import { queryKeys } from '@/lib/query-keys';
 import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
+import { usePost } from '@/features/feed/hooks';
+import { useTheme } from '@/hooks/use-theme';
 
 const CARD_WIDTH = 230;
 
@@ -23,12 +21,7 @@ export function SharedPostCard({
   onLongPress: () => void;
 }) {
   const theme = useTheme();
-  const { data: post, isLoading } = useQuery({
-    queryKey: queryKeys.post(postId),
-    queryFn: () => fetchPost(postId),
-    staleTime: SIGNED_URL_REFRESH_MS,
-    refetchInterval: SIGNED_URL_REFRESH_MS,
-  });
+  const { data: post, isLoading } = usePost(postId, SIGNED_URL_REFRESH_MS);
 
   if (isLoading) {
     return <Skeleton width={CARD_WIDTH} height={190} radius={Radius.lg} />;

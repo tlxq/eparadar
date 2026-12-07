@@ -11,7 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { Words } from '@/constants/strings';
 import { CarColorPicker } from '@/features/map/car-color-picker';
-import { PhotoSourceSheet } from '@/features/profile/components/photo-source-sheet';
+import { PhotoSourceSheet } from '@/components/photo-source-sheet';
 import { useCarPhotoUrl } from '@/hooks/use-car-photo-url';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';

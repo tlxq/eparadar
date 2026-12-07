@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { router } from 'expo-router';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { EmptyState } from '@/components/empty-state';
 import { Fab } from '@/components/fab';
 import { ScreenBackground } from '@/components/screen-background';
@@ -12,7 +11,7 @@ import { Words, loadError } from '@/constants/strings';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
-import { fetchPosts, POSTS_PAGE_SIZE, type Post } from '@/lib/api';
+import { fetchPosts, type Post } from '@/lib/api';
 import { queryKeys } from '@/lib/query-keys';
 import { useFriendLocations } from '@/features/map/hooks';
 import { ErrorState } from '@/components/error-state';
@@ -22,7 +21,7 @@ import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet'
 import { OnMapRow } from '@/features/feed/components/on-map-row';
 import { EveningCard } from '@/features/feed/components/evening-card';
 import { useFriends } from '@/features/friends/hooks';
-import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
+import { usePostPages } from '@/hooks/use-post-pages';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 function FeedSkeleton() {
   return (
@@ -49,14 +48,7 @@ export default function FeedScreen() {
   const tabBarInset = useTabBarInset();
   const [selected, setSelected] = useState<Post | null>(null);
   const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useInfiniteQuery({
-      queryKey: queryKeys.posts(),
-      queryFn: ({ pageParam }) => fetchPosts(pageParam),
-      refetchInterval: SIGNED_URL_REFRESH_MS,
-      initialPageParam: 0,
-      getNextPageParam: (lastPage, pages) =>
-        lastPage.length === POSTS_PAGE_SIZE ? pages.length : undefined,
-    });
+    usePostPages(queryKeys.posts(), (page) => fetchPosts(page));
   const posts = useMemo(() => data?.pages.flat() ?? [], [data]);
 
   const { data: friendLocations } = useFriendLocations();

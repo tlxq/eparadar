@@ -1,18 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
 import { Avatar } from '@/components/avatar';
 import { Skeleton } from '@/components/skeleton';
 import { MeetupCard } from '@/features/chat/components/meetup-card';
 import { ThemedText } from '@/components/themed-text';
 import { QUICK_REACTION } from '@/constants/reactions';
 import { Radius, Spacing } from '@/constants/theme';
+import { useSignedUrl } from '@/hooks/use-signed-url';
 import { useTheme } from '@/hooks/use-theme';
-import { chatImageUrl, type Conversation, type Message } from '@/lib/api';
+import { type Conversation, type Message } from '@/lib/api';
 import { readersOf } from '@/lib/chat-state';
-import { queryKeys } from '@/lib/query-keys';
 import { clockText, formatDayDivider, MINUTE_MS } from '@/lib/time';
-import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
 import { SharedPostCard } from '@/features/feed/components/shared-post-card';
 
 const GROUP_WINDOW_MS = 5 * MINUTE_MS;
@@ -78,12 +76,7 @@ function ChatImage({
   onDoubleTap?: () => void;
   onLongPress: () => void;
 }) {
-  const { data: url } = useQuery({
-    queryKey: queryKeys.chatImage(path),
-    queryFn: () => chatImageUrl(path),
-    staleTime: SIGNED_URL_REFRESH_MS,
-    refetchInterval: SIGNED_URL_REFRESH_MS,
-  });
+  const { data: url } = useSignedUrl('chat-images', path);
 
   const handleTap = useTaps(
     () => url && onOpen(url),

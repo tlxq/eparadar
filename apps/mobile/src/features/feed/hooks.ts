@@ -9,7 +9,7 @@ import {
 import { addPostReaction, fetchMapPosts, removePostReaction } from '@/features/feed/api';
 import { useProfile } from '@/features/profile/hooks';
 import { useUserId } from '@/hooks/use-user-id';
-import { type Post, type PostReaction } from '@/lib/api';
+import { fetchPost, type Post, type PostReaction } from '@/lib/api';
 import { getErrorMessage } from '@/lib/errors';
 import { pressHaptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';
@@ -26,6 +26,16 @@ function patchPosts(queryClient: QueryClient, postId: string, patch: (post: Post
     if ('pages' in data) return { ...data, pages: data.pages.map((page) => page.map(apply)) };
     if ('reactions' in data) return apply(data);
     return data;
+  });
+}
+
+export function usePost(postId: string | undefined, staleTime = 0) {
+  return useQuery({
+    queryKey: queryKeys.post(postId),
+    queryFn: () => fetchPost(postId!),
+    enabled: !!postId,
+    staleTime,
+    refetchInterval: SIGNED_URL_REFRESH_MS,
   });
 }
 

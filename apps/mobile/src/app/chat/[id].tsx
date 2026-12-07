@@ -42,6 +42,7 @@ import { useProfile } from '@/features/profile/hooks';
 import { useConversation } from '@/features/chat/hooks';
 import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
+import { PhotoSource } from '@/components/photo-source-sheet';
 import { QUICK_REACTION, REACTIONS } from '@/constants/reactions';
 import {
   MessageBubble,
@@ -507,13 +508,13 @@ export default function ConversationScreen() {
           />
           <View style={styles.composer}>
             <IconButton
-              icon="camera-outline"
+              icon={PhotoSource.camera.icon}
               size={44}
-              accessibilityLabel="Ta en bild"
+              accessibilityLabel={PhotoSource.camera.label}
               onPress={() => handlePickImage('camera')}
             />
             <IconButton
-              icon="image-outline"
+              icon={PhotoSource.library.icon}
               size={44}
               accessibilityLabel="Skicka en bild"
               onPress={() => handlePickImage('library')}

@@ -1,10 +1,9 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, type ReactNode } from 'react';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { useQueryClient } from '@tanstack/react-query';
 
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
@@ -20,6 +19,7 @@ import { Counts, loadError, plural, Words } from '@/constants/strings';
 import { Radius, Spacing } from '@/constants/theme';
 import { useOutgoingRequests, useSendFriendRequest } from '@/features/friends/hooks';
 import { carColorHex } from '@/features/map/car-colors';
+import { useStartChat } from '@/features/chat/use-start-chat';
 import { useFriendLocations } from '@/features/map/hooks';
 import { latestCarColor } from '@/features/map/markers';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
@@ -37,11 +37,7 @@ import { useHeaderReveal } from '@/hooks/use-header-reveal';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
-import { createConversation } from '@/lib/api';
-import { getErrorMessage } from '@/lib/errors';
-import { queryKeys } from '@/lib/query-keys';
 import { openCar, openProfile } from '@/store/person-sheet';
-import { showToast } from '@/store/toast';
 
 const AVATAR_SIZE = 96;
 const BIG_CAR_WIDTH = 240;
@@ -58,13 +54,11 @@ export default function PersonScreen() {
 
 function PersonProfile({ personId }: { personId: string }) {
   const theme = useTheme();
-  const myUserId = useUserId();
-  const queryClient = useQueryClient();
   const moderationItems = useModerationItems();
   const sendRequest = useSendFriendRequest();
   const scrollRef = useRef<ScrollView>(null);
   const offsets = useRef<Record<Section, number>>({ cars: 0, mutual: 0, posts: 0 });
-  const [busy, setBusy] = useState(false);
+  const { startChat, busy } = useStartChat();
   const reveal = useHeaderReveal(TITLE_REVEAL_Y);
 
   const profileQuery = usePersonProfile(personId);
@@ -101,19 +95,6 @@ function PersonProfile({ personId }: { personId: string }) {
 
   function scrollTo(section: Section) {
     scrollRef.current?.scrollTo({ y: Math.max(0, offsets.current[section] - Spacing.three) });
-  }
-
-  async function startChat() {
-    setBusy(true);
-    try {
-      const conversationId = await createConversation({ otherUserIds: [personId] });
-      queryClient.invalidateQueries({ queryKey: queryKeys.conversations(myUserId) });
-      router.navigate(`/chat/${conversationId}`);
-    } catch (error) {
-      showToast({ tone: 'error', message: getErrorMessage(error) });
-    } finally {
-      setBusy(false);
-    }
   }
 
   function requestFriend() {
@@ -198,7 +179,7 @@ function PersonProfile({ personId }: { personId: string }) {
                   label="Chatta"
                   icon="chatbubble-outline"
                   loading={busy}
-                  onPress={startChat}
+                  onPress={() => startChat(personId)}
                 />
               </View>
               <View style={styles.flex}>

@@ -38,13 +38,13 @@ import { getErrorMessage } from '@/lib/errors';
 import { uploadAvatar } from '@/lib/image-upload';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast, showUndoToast } from '@/store/toast';
-import { useMyCars, useMyPostCount, useMyPosts, useProfile } from '@/features/profile/hooks';
+import { useMyCars, useMyPostCount, usePersonPosts, useProfile } from '@/features/profile/hooks';
 import { PostItem } from '@/features/feed/components/post-item';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { useFriends } from '@/features/friends/hooks';
 import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
-import { PhotoSourceSheet } from '@/features/profile/components/photo-source-sheet';
+import { PhotoSourceSheet } from '@/components/photo-source-sheet';
 import { openCar } from '@/store/person-sheet';
 import {
   CAR_CARD_WIDTH,
@@ -79,7 +79,7 @@ export default function ProfileScreen() {
   const postCountQuery = useMyPostCount();
   const { data: postCount } = postCountQuery;
 
-  const myPosts = useMyPosts();
+  const myPosts = usePersonPosts(userId);
   const pull = usePullRefresh(() =>
     Promise.all([
       profileQuery.refetch(),
