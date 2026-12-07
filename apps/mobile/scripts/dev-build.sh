@@ -21,7 +21,7 @@ while [ $# -gt 0 ]; do
 done
 
 if [ -z "$name" ] || [ -z "${ANDROID_SERIAL:-}" ]; then
-  echo "Användning: ANDROID_SERIAL=<serial> dev-build.sh <enhetsnamn> [--build] [--log fil]" >&2
+  echo "Usage: ANDROID_SERIAL=<serial> dev-build.sh <device name> [--build] [--log file]" >&2
   exit 1
 fi
 
@@ -57,16 +57,16 @@ if [ ! -d android ] || [ "$native_hash" != "$prebuild_previous" ]; then
 fi
 
 if [ "$force_build" = 0 ] && [ "$need_prebuild" = 0 ] && [ -n "$installed" ] && [ "$fingerprint" = "$previous" ]; then
-  echo "Inga native-ändringar, hoppar över bygget."
+  echo "No native changes, skipping the build."
   exit 0
 fi
 
 if [ "$need_prebuild" = 1 ]; then
-  echo "Native-konfigen har ändrats, genererar android-mappen..."
+  echo "The native config changed, generating the android folder..."
   logged npx expo prebuild --platform android --no-install --clean
   echo "$native_hash" >"$prebuild_stamp"
 fi
-echo "Native-delar har ändrats, bygger appen..."
+echo "Native parts changed, building the app..."
 logged npx expo run:android --no-bundler --device "$name"
 mkdir -p "$(dirname "$stamp")"
 echo "$fingerprint" >"$stamp"

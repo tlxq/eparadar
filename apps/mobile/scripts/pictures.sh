@@ -13,13 +13,13 @@ page="$here/index.html"
 
 usage() {
   cat <<'EOF'
-Användning: mise run pictures [-- --no-reset] [-- --baseline]
+Usage: mise run pictures [-- --no-reset] [-- --baseline]
 
-Kör Maestro-flödena med bilder och jämför varje skärm med senaste bilderna från master.
-På master blir bilderna nya jämförelsebilder. På en gren skrivs en sida med före och efter:
-  ~/.local/share/eparadar/pictures/<gren>/index.html
---baseline sparar körningen som jämförelsebilder, till exempel när en ändring är godkänd.
---compare-only gör om sidan från senaste bilderna utan att köra flödena.
+Runs the Maestro flows with pictures and compares each screen with master's latest pictures.
+On master the pictures become the new baseline. On a branch it writes a before/after page:
+  ~/.local/share/eparadar/pictures/<branch>/index.html
+--baseline saves the run as the baseline, for example once a change is approved.
+--compare-only rebuilds the page from the latest pictures without running the flows.
 EOF
 }
 
@@ -47,7 +47,7 @@ if [ "$compare_only" = 0 ]; then
 fi
 count="$(find "$here" -maxdepth 1 -name '*.png' | wc -l)"
 [ "$count" -gt 0 ] || {
-  echo "Flödena sparade inga bilder." >&2
+  echo "The flows saved no pictures." >&2
   exit 1
 }
 
@@ -56,12 +56,12 @@ if [ "$branch" = master ] || [ "$save_base" = 1 ]; then
     rm -rf "$base"
     cp -R "$here" "$base"
   fi
-  echo "Sparade $count bilder som jämförelse."
+  echo "Saved $count pictures as the baseline."
   exit 0
 fi
 
 [ -d "$base" ] || {
-  echo "Det finns inga bilder från master att jämföra med. Kör mise run pictures på master först." >&2
+  echo "There are no master pictures to compare with. Run mise run pictures on master first." >&2
   exit 1
 }
 
@@ -75,37 +75,37 @@ for after in "$here"/*.png; do
     fraction="$(magick "$before" "$after" -resize 270x -compose difference -composite -colorspace gray -threshold 3% -format '%[fx:mean]' info: 2>/dev/null || echo 1)"
     percent="$(awk -v f="$fraction" 'BEGIN { printf "%.2f", f * 100 }')"
     magick "$before" -resize 360x -quality 75 "$here/$name-before.jpg"
-    before_cell="<img src=\"$name-before.jpg\" alt=\"$name före\">"
+    before_cell="<img src=\"$name-before.jpg\" alt=\"$name before\">"
     if awk -v p="$percent" 'BEGIN { exit !(p >= 0.1) }'; then
-      status="Ändrad $percent %"
+      status="Changed $percent %"
       tone="changed"
       changed=$((changed + 1))
     else
-      status="Samma"
+      status="Same"
       tone="same"
     fi
   else
-    before_cell="<div class=\"empty\">Ny skärm</div>"
-    status="Ny"
+    before_cell="<div class=\"empty\">New screen</div>"
+    status="New"
     tone="changed"
     changed=$((changed + 1))
   fi
-  rows+="<section class=\"$tone\"><h2>$name <span>$status</span></h2><div class=\"pair\"><figure>$before_cell<figcaption>master</figcaption></figure><figure><img src=\"$name-after.jpg\" alt=\"$name efter\"><figcaption>$branch</figcaption></figure></div></section>"
+  rows+="<section class=\"$tone\"><h2>$name <span>$status</span></h2><div class=\"pair\"><figure>$before_cell<figcaption>master</figcaption></figure><figure><img src=\"$name-after.jpg\" alt=\"$name after\"><figcaption>$branch</figcaption></figure></div></section>"
 done
 
 for before in "$base"/*.png; do
   name="$(basename "$before" .png)"
   [ -f "$here/$name.png" ] && continue
-  rows+="<section class=\"changed\"><h2>$name <span>Saknas</span></h2><p>Skärmen fanns på master men inte i den här körningen.</p></section>"
+  rows+="<section class=\"changed\"><h2>$name <span>Missing</span></h2><p>The screen was on master but not in this run.</p></section>"
   changed=$((changed + 1))
 done
 
 cat >"$page" <<EOF
 <!doctype html>
-<html lang="sv">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bildkoll $branch</title>
+<title>Picture check $branch</title>
 <style>
 :root { --bg: #0f1422; --card: #171b23; --line: #2a3142; --fg: #e9edf6; --muted: #9aa5bd; --warn: #f0bb55; --ok: #5fd197; color-scheme: dark; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 Inter, system-ui, sans-serif; }
@@ -124,8 +124,8 @@ figcaption { font-size: 12px; color: var(--muted); }
 .empty { aspect-ratio: 1080 / 2340; border: 1px dashed var(--line); border-radius: 10px; display: grid; place-items: center; color: var(--muted); }
 </style>
 <main>
-<h1>Bildkoll: $branch</h1>
-<p>$changed av $count skärmar skiljer sig från master. Ändrade först, samma längst ner. Kartan ritas om varje gång och tiderna i chatten följer klockan, så de skiljer sig alltid lite: titta på dem själv.</p>
+<h1>Picture check: $branch</h1>
+<p>$changed of $count screens differ from master. Changed first, same at the bottom. The map redraws every time and the chat times follow the clock, so they always differ a little: look at them yourself.</p>
 $rows
 </main>
 </html>
@@ -142,5 +142,5 @@ end = html.index(blocks[-1]) + len(blocks[-1])
 open(path, "w", encoding="utf-8").write(html[:start] + "".join(ordered) + html[end:])
 PY
 
-echo "$changed av $count skärmar skiljer sig från master."
-echo "Sidan: $page"
+echo "$changed of $count screens differ from master."
+echo "Page: $page"

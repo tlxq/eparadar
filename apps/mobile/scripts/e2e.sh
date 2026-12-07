@@ -15,16 +15,16 @@ mkdir -p "$LOG_DIR"
 
 usage() {
   cat <<'EOF'
-Användning: mise run e2e [-- flöde.yaml ...]
+Usage: mise run e2e [-- flow.yaml ...]
 
-Kör Maestro-flödena i .maestro mot emulatorn eparadar_play och den lokala demodatan.
-Startar det som saknas: Supabase, emulatorn (utan fönster) och Metro, och stoppar det igen när
-körningen slutar eller avbryts.
-Allt körs på datorn, inget går via GitHub. En riktig telefon rörs aldrig.
+Runs the Maestro flows in .maestro on the emulator eparadar_play against the local demo data.
+Starts what is missing: Supabase, the emulator (without a window) and Metro, and stops it again when
+the run ends or is cancelled.
+Everything runs on this computer, nothing goes through GitHub. A real phone is never touched.
 
-  --no-reset   behåll databasen som den är (annars: supabase db reset)
-  --setup      skapa emulatorn eparadar_play om den saknas
-  --pictures K spara flödenas bilder i katalogen K
+  --no-reset   keep the database as it is (otherwise: supabase db reset)
+  --setup      create the emulator eparadar_play if it is missing
+  --pictures D save the flows' pictures in the folder D
 EOF
 }
 
@@ -67,15 +67,15 @@ our_emulator() {
 }
 
 if [ "$setup" = 1 ] && [ ! -d "$ANDROID_AVD_HOME/$AVD.avd" ]; then
-  step "Skapar emulatorn $AVD"
+  step "Creating the emulator $AVD"
   yes 2>/dev/null | sdkmanager --licenses >/dev/null 2>&1 || true
   sdkmanager --install "$IMAGE" "emulator" "platform-tools" >/dev/null
   echo no | avdmanager create avd --name "$AVD" --package "$IMAGE" --device "pixel_7" >/dev/null
-  [ -d "$ANDROID_AVD_HOME/$AVD.avd" ] || fail "Emulatorn kunde inte skapas. Kolla att sdkmanager och KVM fungerar."
+  [ -d "$ANDROID_AVD_HOME/$AVD.avd" ] || fail "The emulator could not be created. Check that sdkmanager and KVM work."
 fi
 
 if [ ! -d node_modules/expo-router ]; then
-  step "Installerar paketen"
+  step "Installing the packages"
   npm ci >"$LOG_DIR/npm.log" 2>&1 || fail "npm ci misslyckades. Se $LOG_DIR/npm.log"
 fi
 [ -f apps/mobile/src/features/map/maplibre-inline.generated.ts ] || npm run -s maplibre -w apps/mobile
@@ -103,55 +103,55 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
 
-step "Lokala Supabase"
+step "Local Supabase"
 if ! curl -fs -o /dev/null "$SUPABASE_URL/auth/v1/health"; then
   started_supabase=1
-  supabase start >"$LOG_DIR/supabase.log" 2>&1 || fail "Supabase startade inte. Se $LOG_DIR/supabase.log"
+  supabase start >"$LOG_DIR/supabase.log" 2>&1 || fail "Supabase did not start. See $LOG_DIR/supabase.log"
 fi
 if [ "$reset" = 1 ]; then
-  supabase db reset --local >"$LOG_DIR/reset.log" 2>&1 || fail "Demodatan kunde inte återställas. Se $LOG_DIR/reset.log"
-  echo "Demodatan är ny."
+  supabase db reset --local >"$LOG_DIR/reset.log" 2>&1 || fail "The demo data could not be reset. See $LOG_DIR/reset.log"
+  echo "The demo data is fresh."
 fi
 curl -fs -o /dev/null "http://127.0.0.1:54324/api/v1/info" ||
-  fail "Mailpit svarar inte, och registreringen behöver mejlet. Kör supabase stop och sedan mise run e2e igen."
+  fail "Mailpit does not answer, and sign-up needs the email. Run supabase stop, then mise run e2e again."
 functions_up() {
   [ "$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "$SUPABASE_URL/functions/v1/check-sign-up-age")" -lt 500 ]
 }
 deadline=$((SECONDS + 120))
 until functions_up; do
-  [ "$SECONDS" -lt "$deadline" ] || fail "Edge-funktionerna i lokala Supabase svarade inte på 2 minuter. Kör supabase stop och sedan mise run e2e igen."
+  [ "$SECONDS" -lt "$deadline" ] || fail "The Edge Functions in local Supabase did not answer in 2 minutes. Run supabase stop, then mise run e2e again."
   sleep 2
 done
 
-step "Emulatorn"
+step "Emulator"
 serial="$(our_emulator)"
 if [ -z "$serial" ]; then
-  [ -d "$ANDROID_AVD_HOME/$AVD.avd" ] || fail "Emulatorn $AVD finns inte. Kör: mise run e2e -- --setup"
+  [ -d "$ANDROID_AVD_HOME/$AVD.avd" ] || fail "The emulator $AVD does not exist. Run: mise run e2e -- --setup"
   emulator -avd "$AVD" -skin 1080x2340 -no-window -no-snapshot-save -no-audio -no-boot-anim \
     -gpu swiftshader_indirect >"$LOG_DIR/emulator.log" 2>&1 &
   emulator_pid=$!
   deadline=$((SECONDS + 180))
   until serial="$(our_emulator)" && [ -n "$serial" ]; do
-    [ "$SECONDS" -lt "$deadline" ] || fail "Emulatorn startade inte på 3 minuter. Se $LOG_DIR/emulator.log"
+    [ "$SECONDS" -lt "$deadline" ] || fail "The emulator did not start in 3 minutes. See $LOG_DIR/emulator.log"
     sleep 2
   done
   until [ "$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
-    [ "$SECONDS" -lt "$deadline" ] || fail "Emulatorn blev inte klar på 3 minuter."
+    [ "$SECONDS" -lt "$deadline" ] || fail "The emulator was not ready in 3 minutes."
     sleep 2
   done
 fi
 case "$serial" in
   emulator-*) ;;
-  *) fail "Bara emulatorn: en riktig telefon kan visa var du är." ;;
+  *) fail "Only the emulator: a real phone can show where you are." ;;
 esac
 echo "$serial ($AVD)"
 
-step "Appen"
+step "App"
 ANDROID_SERIAL="$serial" bash apps/mobile/scripts/dev-build.sh "$AVD" --log "$LOG_DIR/build.log" ||
-  fail "Appen kunde inte byggas. Se $LOG_DIR/build.log"
+  fail "The app could not be built. See $LOG_DIR/build.log"
 
 if device shell pm path "$STORE_PACKAGE" >/dev/null 2>&1; then
-  echo "Tar bort $STORE_PACKAGE från emulatorn: den svarar på samma länk och stoppar flödena med en väljare."
+  echo "Removing $STORE_PACKAGE from the emulator: it answers the same link and stops the flows with a chooser."
   device uninstall "$STORE_PACKAGE" >/dev/null
 fi
 
@@ -177,7 +177,7 @@ metro_running() { curl -fs "http://localhost:$METRO_PORT/status" 2>/dev/null | g
 step "Metro"
 if ! metro_running; then
   anon_key="$(supabase status -o env 2>/dev/null | sed -n 's/^PUBLISHABLE_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' || true)"
-  [ -n "$anon_key" ] || fail "Hittade ingen publishable-nyckel i supabase status."
+  [ -n "$anon_key" ] || fail "No publishable key found in supabase status."
   (
     cd apps/mobile
     EXPO_PUBLIC_APP_ENV=local EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_ANON_KEY="$anon_key" \
@@ -187,10 +187,10 @@ if ! metro_running; then
   deadline=$((SECONDS + 120))
   until metro_running; do
     kill -0 "$metro_pid" 2>/dev/null || fail "Metro stannade. Se $LOG_DIR/metro.log"
-    [ "$SECONDS" -lt "$deadline" ] || fail "Metro svarade inte på 2 minuter. Se $LOG_DIR/metro.log"
+    [ "$SECONDS" -lt "$deadline" ] || fail "Metro did not answer in 2 minutes. See $LOG_DIR/metro.log"
     sleep 1
   done
-  echo "Startade Metro mot lokala Supabase."
+  echo "Started Metro against local Supabase."
 else
   pid="$(ss -ltnpH "sport = :$METRO_PORT" 2>/dev/null | grep -o 'pid=[0-9]*' | head -n 1 | cut -d= -f2 || true)"
   url=""
@@ -198,10 +198,10 @@ else
     url="$(tr '\0' '\n' <"/proc/$pid/environ" 2>/dev/null | sed -n 's/^EXPO_PUBLIC_SUPABASE_URL=//p' || true)"
   fi
   if [ "$url" != "$SUPABASE_URL" ]; then
-    echo "Metro körs redan, och det går inte att se att den pekar på lokala Supabase." >&2
-    fail "Flödena skriver poster och meddelanden. Stoppa Metro, så startar e2e en egen mot demodatan."
+    echo "Metro is already running, and there is no way to tell that it points at local Supabase." >&2
+    fail "The flows write posts and messages. Stop Metro, and e2e starts its own against the demo data."
   fi
-  echo "Metro körs redan mot lokala Supabase."
+  echo "Metro is already running against local Supabase."
 fi
 
 step "Maestro"
