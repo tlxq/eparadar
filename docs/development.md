@@ -191,6 +191,7 @@ mise run release:build     # production bundle for the Play Store (EAS cloud bui
 mise run release:submit    # latest production build to the Play internal track
 mise run release:update preview  # this commit's JS over the air (preview or production)
 mise run db:diff           # migrations the live project is missing (read-only, needs `supabase link`)
+mise run db:approve        # approve the waiting migrations run (Claude Code asks Tom first)
 mise run fn:deploy [name]  # deploy Edge Functions: asks for the project ref
 ```
 
@@ -221,6 +222,12 @@ summary) and runs `supabase db push`. The environment holds the secrets `SUPABAS
 `SUPABASE_DB_PASSWORD` and the variable `SUPABASE_PROJECT_REF`, and only master may use it. The CLI
 version is the one in `mise.toml`, and `tools/pin-check` fails on a workflow action that is not
 pinned to a commit SHA. Why Approve: [decisions/migrations-by-approve.md](decisions/migrations-by-approve.md).
+
+The Approve can also come from the chat: `mise run db:approve` (`tools/db-approve`) finds the one
+migrations run waiting on master, prints its commit and the migration files it adds, and approves it
+with Tom's `gh` login, so GitHub records him as the approver. Claude's project settings make Claude
+Code ask Tom before each `db:approve`, and deny a direct `gh api` call to `pending_deployments`. Claude
+runs it only after Tom says yes to that migration.
 
 `fn:deploy` goes through `tools/live-guard`: it refuses inside Claude Code and without a terminal, and
 goes on only when the linked project's ref is typed. Claude may run `db:diff`, never `fn:deploy`.
