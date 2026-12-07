@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
 export const termsOfUse: LegalDocument = {
   title: 'Användarvillkor',
-  updated: '12 oktober 2026',
+  updated: '7 december 2026',
   intro: [
     'De här villkoren gäller när du använder epaRadar. Genom att skapa ett konto godkänner du dem och våra communityregler.',
   ],
@@ -10,7 +10,7 @@ export const termsOfUse: LegalDocument = {
     {
       heading: 'Vem som får använda appen',
       blocks: [
-        `Du måste vara minst ${MINIMUM_AGE} år. Du ska ange ditt riktiga födelseår och bara ha ett konto. Kontot är personligt, så dela inte ditt lösenord.`,
+        `Du måste vara minst ${MINIMUM_AGE} år. Du ska ange ditt riktiga födelsedatum och bara ha ett konto. Datumet går inte att ändra senare. Kontot är personligt, så dela inte ditt lösenord.`,
       ],
     },
     {

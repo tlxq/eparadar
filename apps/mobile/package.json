@@ -13,6 +13,7 @@
     "@tanstack/react-query": "^5.107.1",
     "base64-arraybuffer": "^1.0.2",
     "expo": "~57.0.32",
+    "expo-age-range": "~57.0.5",
     "expo-camera": "~57.0.6",
     "expo-clipboard": "~57.0.2",
     "expo-constants": "~57.0.21",

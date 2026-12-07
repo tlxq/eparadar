@@ -5,32 +5,56 @@ import { router } from 'expo-router';
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
 import { TextField } from '@/components/text-field';
-import { saveBirthYear } from '@/features/profile/age';
+import { saveBirthDate } from '@/features/profile/age';
 import { useUserId } from '@/hooks/use-user-id';
-import { birthYearError } from '@/lib/age';
+import { BIRTH_DATE_PLACEHOLDER, birthDateError, formatBirthDateInput } from '@/lib/age';
+import { markDeviceRefused } from '@/lib/age-refusal';
+import { phoneSaysTooYoung } from '@/lib/age-signal';
 import { signOut } from '@/lib/api';
+import { confirm } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 
 export default function AgeScreen() {
   const userId = useUserId();
   const queryClient = useQueryClient();
-  const [birthYear, setBirthYear] = useState('');
+  const [birthDate, setBirthDate] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  async function refuse() {
+    await markDeviceRefused();
+    router.replace('/age-refused');
+  }
+
   async function handleSave() {
-    const problem = birthYearError(birthYear);
+    const problem = birthDateError(birthDate);
     if (problem) {
       setError(problem);
       return;
     }
-    if (!userId) return;
+    if (!userId || saving) return;
+    const ok = await confirm({
+      title: 'Stämmer datumet?',
+      message: `Du är född ${birthDate}. Det går inte att ändra senare.`,
+      confirmLabel: 'Det stämmer',
+      cancelLabel: 'Ändra',
+      icon: 'calendar-outline',
+    });
+    if (!ok) return;
     setSaving(true);
     setError(null);
     try {
-      await saveBirthYear(userId, Number(birthYear.trim()));
-      queryClient.setQueryData(queryKeys.birthYear(userId), Number(birthYear.trim()));
+      if (await phoneSaysTooYoung()) {
+        await refuse();
+        return;
+      }
+      const allowed = await saveBirthDate(birthDate);
+      if (!allowed) {
+        await refuse();
+        return;
+      }
+      queryClient.setQueryData(queryKeys.birthYear(userId), Number(birthDate.slice(0, 4)));
       router.replace('/');
     } catch (err) {
       setError(getErrorMessage(err));
@@ -39,10 +63,16 @@ export default function AgeScreen() {
     }
   }
 
+  function handleChange(value: string) {
+    const next = formatBirthDateInput(value);
+    setBirthDate(next);
+    if (error) setError(birthDateError(next));
+  }
+
   return (
     <AuthShell
-      title="Hur gammal är du?"
-      subtitle="Vi frågar för att hålla epaRadar tryggt. Bara du ser ditt födelseår."
+      title="När är du född?"
+      subtitle="Vi frågar för att hålla epaRadar tryggt. Vi sparar bara födelseåret, och bara du ser det."
       footer={
         <>
           <Button label="Fortsätt" onPress={handleSave} loading={saving} />
@@ -51,12 +81,12 @@ export default function AgeScreen() {
       }
     >
       <TextField
-        label="Födelseår"
-        placeholder="2009"
+        label="Födelsedatum"
+        placeholder={BIRTH_DATE_PLACEHOLDER}
         keyboardType="number-pad"
-        maxLength={4}
-        value={birthYear}
-        onChangeText={setBirthYear}
+        maxLength={10}
+        value={birthDate}
+        onChangeText={handleChange}
         hint="Går inte att ändra senare."
         error={error}
         autoFocus
