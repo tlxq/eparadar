@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+health="http://127.0.0.1:54321/auth/v1/health"
+deadline=$((SECONDS + ${1:-600}))
+until curl -fs -o /dev/null "$health"; do
+  if [ "$SECONDS" -ge "$deadline" ]; then
+    echo "Lokala Supabase svarade inte i tid." >&2
+    exit 1
+  fi
+  sleep 2
+done

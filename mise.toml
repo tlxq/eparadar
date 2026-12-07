@@ -17,6 +17,14 @@ TURBO_TELEMETRY_DISABLED = "1"
 description = "Everything the pre-push hook runs: mobile lint + typecheck + tests, web typecheck + build, pgTAP database tests, the tools' own tests, shellcheck on the bash scripts (Turborepo, cached), unused code (knip), docs name only real paths, tasks and counts (doc-check), every tool and Edge Function import pinned and matching (pin-check), known high/critical holes in shipped packages (osv-gate)"
 run = "tools/quiet check bash -c '([ -d node_modules ] || npm ci) && npm run check && tools/doc-check && tools/pin-check && tools/osv-gate --ships maplibre-gl'"
 
+[tasks.setup]
+description = "Everything once: tools, packages, git hooks, apps/mobile/.env and the local database with the demo data"
+run = "mise install && mise exec -- tools/setup"
+
+[tasks.dev]
+description = "Local Supabase, Edge Functions, Metro and the website in one screen; quitting stops what it started"
+run = "npx --no turbo run dev dev:db dev:functions --ui=tui --continue=always --env-mode=loose"
+
 [tasks.format]
 description = "Prettier on the files given (pre-commit passes the staged ones and restages them)"
 run = "npx prettier --write --ignore-unknown"

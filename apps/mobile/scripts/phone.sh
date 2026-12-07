@@ -12,9 +12,11 @@ build=()
 port=""
 wanted=""
 app_env="local"
+dev=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --build) build=(--build) ;;
+    --dev) dev=1 ;;
     --device)
       wanted="${2:-}"
       shift
@@ -25,7 +27,7 @@ while [ $# -gt 0 ]; do
       ;;
     [0-9]*) port="$1" ;;
     *)
-      echo "Användning: npm run phone [-- --build] [-- --device <modell>] [-- --env local|production] [-- <port>]" >&2
+      echo "Användning: npm run phone [-- --build] [-- --dev] [-- --device <modell>] [-- --env local|production] [-- <port>]" >&2
       exit 1
       ;;
   esac
@@ -63,7 +65,9 @@ if [ -z "$(devices)" ] && [ -n "$port" ] && [ -n "$PHONE_HOST" ]; then
 fi
 
 mapfile -t found < <(devices | grep -i -- "$wanted" || true)
-if [ "${#found[@]}" -eq 0 ]; then
+if [ "${#found[@]}" -eq 0 ] && [ "$dev" = 1 ]; then
+  echo "Ingen telefon hittades: Metro startar ändå. Kör npm run phone när telefonen är på."
+elif [ "${#found[@]}" -eq 0 ]; then
   echo "Hittar ingen telefon${wanted:+ som matchar \"$wanted\"}." >&2
   echo "Slå på Trådlös felsökning på telefonen, eller kör: npm run phone -- <port>" >&2
   exit 1
@@ -78,27 +82,35 @@ if [ "${#found[@]}" -gt 1 ]; then
   found=("$choice")
 fi
 
-read -r serial model <<<"${found[0]}"
-export ANDROID_SERIAL="$serial"
-echo "Telefon: $model ($serial)"
+host="localhost"
+serial=""
+if [ "${#found[@]}" -gt 0 ]; then
+  read -r serial model <<<"${found[0]}"
+  export ANDROID_SERIAL="$serial"
+  case "$serial" in
+    emulator-*) model="$(adb emu avd name | head -n 1 | tr -d '\r')" ;;
+  esac
+  echo "Telefon: $model ($serial)"
 
-bash scripts/dev-build.sh "$model" "${build[@]}"
+  bash scripts/dev-build.sh "$model" "${build[@]}"
 
-if adb reverse "tcp:$METRO_PORT" "tcp:$METRO_PORT" >/dev/null 2>&1; then
-  host="localhost"
-else
-  host="$(tailscale ip -4 | head -n 1)"
+  if ! adb reverse "tcp:$METRO_PORT" "tcp:$METRO_PORT" >/dev/null 2>&1; then
+    host="$(tailscale ip -4 | head -n 1)"
+  fi
 fi
 metro_url="http://$host:$METRO_PORT"
 
 export EXPO_PUBLIC_APP_ENV="$app_env"
 if [ "$app_env" = local ]; then
-  if ! curl -fs -o /dev/null "http://127.0.0.1:$SUPABASE_PORT/auth/v1/health"; then
+  if [ "$dev" = 1 ]; then
+    echo "Väntar på lokala Supabase..."
+    ../../tools/wait-supabase
+  elif ! curl -fs -o /dev/null "http://127.0.0.1:$SUPABASE_PORT/auth/v1/health"; then
     echo "Startar lokala Supabase..."
     supabase --workdir ../.. start >/dev/null
   fi
   supabase_host="$host"
-  if [ "$host" = localhost ]; then
+  if [ -n "$serial" ] && [ "$host" = localhost ]; then
     adb reverse "tcp:$SUPABASE_PORT" "tcp:$SUPABASE_PORT" >/dev/null
     supabase_host="127.0.0.1"
   fi
@@ -118,6 +130,7 @@ metro_running() {
 }
 
 open_app() {
+  [ -n "$serial" ] || return 0
   until metro_running; do
     sleep 1
   done

@@ -53,16 +53,13 @@ With made-up users on a local database. You need [mise](https://mise.jdx.dev), D
 Android phone or emulator.
 
 ```sh
-mise install
-mise exec -- npm ci
-mise exec -- lefthook install
-mise exec -- supabase start
-mise exec -- supabase db reset --local
-cp apps/mobile/.env.example apps/mobile/.env
-mise exec -- npm run phone
+mise run setup
+mise run dev
 ```
 
-`npm run phone` installs the dev app and points it at the local database. Sign in as
+`setup` installs everything once and fills a local database with demo data. `dev` opens one screen
+with a pane each for the database, the Edge Functions, Metro and the website, and puts the dev app
+on the phone. Quitting it stops everything it started. `mise tasks` lists the rest. Sign in as
 `test@test.se` with the password `testtest`. The demo data has ten made-up people around Södermalm
 in Stockholm, with cars, posts, meetups and chats. The checks to run before a pull request are
 listed under Workflow in [CLAUDE.md](CLAUDE.md). Everything else is in
