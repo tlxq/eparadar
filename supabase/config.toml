@@ -458,6 +458,12 @@ verify_jwt = false
 import_map = "./functions/notify-report/deno.json"
 entrypoint = "./functions/notify-report/index.ts"
 
+[functions.check-sign-up-age]
+enabled = true
+verify_jwt = false
+import_map = "./functions/check-sign-up-age/deno.json"
+entrypoint = "./functions/check-sign-up-age/index.ts"
+
 [functions.delete-account]
 enabled = true
 verify_jwt = true

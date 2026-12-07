@@ -1,15 +1,15 @@
-with seed_users (id, email, username, display_name, birth_year) as (
+with seed_users (id, email, username, display_name, birth_date) as (
   values
-    ('00000000-0000-4000-a000-000000000001'::uuid, 'test@test.se', 'alva', 'Alva Sund', '2008'),
-    ('00000000-0000-4000-a000-000000000002'::uuid, 'ella@test.se', 'ella', 'Ella Ek', '2009'),
-    ('00000000-0000-4000-a000-000000000003'::uuid, 'liam@test.se', 'liam', 'Liam Berg', '2008'),
-    ('00000000-0000-4000-a000-000000000004'::uuid, 'saga@test.se', 'saga', 'Saga Lind', '2009'),
-    ('00000000-0000-4000-a000-000000000005'::uuid, 'noah@test.se', 'noah', 'Noah Holm', '2007'),
-    ('00000000-0000-4000-a000-000000000006'::uuid, 'elsa@test.se', 'elsa', 'Elsa Strand', '2008'),
-    ('00000000-0000-4000-a000-000000000007'::uuid, 'moa@test.se', 'moa', 'Moa Dahl', '2009'),
-    ('00000000-0000-4000-a000-000000000008'::uuid, 'vilgot@test.se', 'vilgot', 'Vilgot Nyberg', '2008'),
-    ('00000000-0000-4000-a000-000000000009'::uuid, 'ines@test.se', 'ines', 'Ines Kvist', '2009'),
-    ('00000000-0000-4000-a000-000000000010'::uuid, 'hugo@test.se', 'hugo', 'Hugo Sjö', '2007')
+    ('00000000-0000-4000-a000-000000000001'::uuid, 'test@test.se', 'alva', 'Alva Sund', '2008-06-15'),
+    ('00000000-0000-4000-a000-000000000002'::uuid, 'ella@test.se', 'ella', 'Ella Ek', '2009-06-15'),
+    ('00000000-0000-4000-a000-000000000003'::uuid, 'liam@test.se', 'liam', 'Liam Berg', '2008-06-15'),
+    ('00000000-0000-4000-a000-000000000004'::uuid, 'saga@test.se', 'saga', 'Saga Lind', '2009-06-15'),
+    ('00000000-0000-4000-a000-000000000005'::uuid, 'noah@test.se', 'noah', 'Noah Holm', '2007-06-15'),
+    ('00000000-0000-4000-a000-000000000006'::uuid, 'elsa@test.se', 'elsa', 'Elsa Strand', '2008-06-15'),
+    ('00000000-0000-4000-a000-000000000007'::uuid, 'moa@test.se', 'moa', 'Moa Dahl', '2009-06-15'),
+    ('00000000-0000-4000-a000-000000000008'::uuid, 'vilgot@test.se', 'vilgot', 'Vilgot Nyberg', '2008-06-15'),
+    ('00000000-0000-4000-a000-000000000009'::uuid, 'ines@test.se', 'ines', 'Ines Kvist', '2009-06-15'),
+    ('00000000-0000-4000-a000-000000000010'::uuid, 'hugo@test.se', 'hugo', 'Hugo Sjö', '2007-06-15')
 ),
 new_users as (
   insert into auth.users (
@@ -21,7 +21,7 @@ new_users as (
     '00000000-0000-0000-0000-000000000000', id, 'authenticated', 'authenticated', email,
     extensions.crypt('testtest', extensions.gen_salt('bf')), now(),
     '{"provider":"email","providers":["email"]}',
-    jsonb_build_object('username', username, 'display_name', display_name, 'birth_year', birth_year),
+    jsonb_build_object('username', username, 'display_name', display_name, 'birth_date', birth_date),
     now(), now(), '', '', '', ''
   from seed_users
   returning id, email

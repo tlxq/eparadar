@@ -15,7 +15,10 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.tlxq.eparadar"
+      "bundleIdentifier": "com.tlxq.eparadar",
+      "entitlements": {
+        "com.apple.developer.declared-age-range": true
+      }
     },
     "android": {
       "adaptiveIcon": {

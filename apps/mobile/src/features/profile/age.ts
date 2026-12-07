@@ -14,11 +14,10 @@ async function fetchMyBirthYear(userId: string): Promise<number | null> {
   return data?.birth_year ?? null;
 }
 
-export async function saveBirthYear(userId: string, birthYear: number): Promise<void> {
-  const { error } = await supabase
-    .from('user_ages')
-    .insert({ user_id: userId, birth_year: birthYear });
+export async function saveBirthDate(birthDate: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('set_my_birth_date', { p_birth_date: birthDate });
   if (error) throw error;
+  return data === true;
 }
 
 export function useMyBirthYear() {

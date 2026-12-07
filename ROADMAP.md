@@ -29,6 +29,8 @@ Listed 2026-11-13, still open on 2026-12-06. Check each against master, then fix
 - [ ] Migration `post_reactions_six` on the hosted database (ask first; until then posts there have
       three reactions)
 - [ ] Drop `profiles.bio` and the `move_profile_bio` trigger once no old build is in use
+- [ ] Drop the birth-year sign-up path, the `user_ages` insert policy and the year trigger once no old
+      build is in use (`docs/decisions/age-check.md`)
 - [ ] A repeated profile report makes a second row
 - [ ] Background location ("Tillåt alltid") is only offered right after the first foreground grant;
       there is no way to add it later from the app

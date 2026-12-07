@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
 export const privacyPolicy: LegalDocument = {
   title: 'Integritetspolicy',
-  updated: '6 december 2026',
+  updated: '7 december 2026',
   intro: [
     'Den här policyn beskriver hur epaRadar hanterar personuppgifter i mobilappen och på eparadar.se. epaRadar är en app för dig med EPA-traktor: du kan skapa en profil, visa upp din EPA, hitta kompisar, chatta, ordna träffar och dela din plats med kompisar.',
   ],
@@ -16,14 +16,14 @@ export const privacyPolicy: LegalDocument = {
     {
       heading: 'Vem appen är till för',
       blocks: [
-        `Du måste vara minst ${MINIMUM_AGE} år för att använda epaRadar. Vi frågar efter ditt födelseår när du skapar konto och sparar bara året. Många som använder appen är minderåriga, så allt som visar var du är är privat från början och delas bara med dina kompisar.`,
+        `Du måste vara minst ${MINIMUM_AGE} år för att använda epaRadar. Vi frågar efter ditt födelsedatum när du skapar konto. Vi kontrollerar det och sparar bara födelseåret. Om du är under gränsen får du inget konto. Då sparar vi ett märke på telefonen och, om du redan hade loggat in med en bekräftad e-postadress, en avidentifierad kod av adressen (ett hashvärde, inte själva adressen), så att det inte går att försöka igen. På iPhone och Android kan vi också fråga telefonen om du är under gränsen. Telefonen svarar bara med ett åldersintervall, och vi sparar inte svaret. Många som använder appen är minderåriga, så allt som visar var du är är privat från början och delas bara med dina kompisar.`,
       ],
     },
     {
       heading: 'Vilka uppgifter vi behandlar',
       blocks: [
         [
-          'Konto: e-postadress, lösenord (krypterat) och födelseår. Födelseåret syns bara för dig.',
+          'Konto: e-postadress, lösenord (krypterat) och födelseår (inte hela födelsedatumet). Födelseåret syns bara för dig.',
           'Profil: visningsnamn, användarnamn, profiltext, profilbild och dina EPA:or med bilder.',
           'Kompisar: vilka du är kompis med, kompisförfrågningar, blockeringar och tillfälliga kompiskoder (QR).',
           'Innehåll: poster med bilder, reaktioner på poster, chattmeddelanden (även poster och träffar du skickar i en chatt), bilder i chatten, reaktioner, gruppchattar och vilka chattar du har tystat.',

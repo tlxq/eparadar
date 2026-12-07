@@ -26,6 +26,21 @@ export type Database = {
           },
         ];
       };
+      age_refusals: {
+        Row: {
+          created_at: string;
+          email_hash: string;
+        };
+        Insert: {
+          created_at?: string;
+          email_hash: string;
+        };
+        Update: {
+          created_at?: string;
+          email_hash?: string;
+        };
+        Relationships: [];
+      };
       analytics_events: {
         Row: {
           created_at: string;
@@ -1224,6 +1239,11 @@ export type Database = {
         Args: { p_lat: number; p_lng: number; p_meetup_id: string };
         Returns: boolean;
       };
+      check_minimum_age: { Args: { p_birth_date: string }; Returns: boolean };
+      check_sign_up_age: {
+        Args: { p_birth_date: string; p_email: string };
+        Returns: boolean;
+      };
       create_conversation: {
         Args: { group_name?: string; other_user_ids: string[] };
         Returns: string;
@@ -1256,6 +1276,7 @@ export type Database = {
         Args: { a: string; b: string };
         Returns: boolean;
       };
+      hash_email: { Args: { p_email: string }; Returns: string };
       is_admin: { Args: never; Returns: boolean };
       is_blocked_between: { Args: { a: string; b: string }; Returns: boolean };
       is_blocked_direct_chat: {
@@ -1373,6 +1394,10 @@ export type Database = {
       set_group_avatar: {
         Args: { p_conversation_id: string; p_path: string };
         Returns: string;
+      };
+      set_my_birth_date: {
+        Args: { p_birth_date: string };
+        Returns: boolean;
       };
       suggested_friends_from_meetups: {
         Args: never;

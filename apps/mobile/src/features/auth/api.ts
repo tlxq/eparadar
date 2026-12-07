@@ -10,12 +10,20 @@ function authRedirectUrl(path: '/' | '/reset-password') {
 
 type SignUpResult = { needsConfirmation: boolean };
 
+export async function checkSignUpAge(email: string, birthDate: string): Promise<boolean> {
+  const { data, error } = await supabase.functions.invoke('check-sign-up-age', {
+    body: { email, birthDate },
+  });
+  if (error) throw error;
+  return (data as { allowed?: boolean } | null)?.allowed === true;
+}
+
 export async function signUpWithProfile(input: {
   email: string;
   password: string;
   username: string;
   displayName: string;
-  birthYear: number;
+  birthDate: string;
 }): Promise<SignUpResult> {
   const { data, error } = await supabase.auth.signUp({
     email: input.email,
@@ -25,7 +33,7 @@ export async function signUpWithProfile(input: {
       data: {
         username: input.username,
         display_name: input.displayName,
-        birth_year: String(input.birthYear),
+        birth_date: input.birthDate,
       },
     },
   });
