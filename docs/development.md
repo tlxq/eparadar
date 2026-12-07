@@ -18,10 +18,12 @@ Wireless debugging** turned on.
 
 ```sh
 git clone git@github.com:tlxq/eparadar.git && cd eparadar
-mise install
-mise exec -- npm ci
-cp apps/mobile/.env.example apps/mobile/.env
+mise run setup
 ```
+
+This installs the tools, packages and git hooks, makes `apps/mobile/.env` from the example, starts
+the local database and fills it with the demo data. Run it again after a pull that changes packages
+or migrations.
 
 `npm run phone` starts the local database and passes its URL and anon key to Metro itself. `.env`
 holds only the dev login, plus the Supabase values for a plain `npx expo start`. Store builds use
@@ -59,10 +61,17 @@ out of git.
 ## Every day
 
 ```sh
-mise exec -- npm run phone
+mise run dev
 ```
 
-This finds the phone over Wi-Fi or USB, rebuilds the app only when native code changed, starts
+One screen with a pane each for the local database, the Edge Functions, Metro and the website
+(`localhost:4321`). Pick a pane with the arrow keys; `i` lets you type into it (`r` in Metro reloads
+the app) and `Ctrl-Z` gives the keys back. `Ctrl-C` stops everything dev started; a database that was
+already running keeps running. The Edge Functions run inside the local database and reload when a
+file in `supabase/functions` changes. With no phone connected Metro starts anyway: run
+`npm run phone` once the phone is on.
+
+`npm run phone` runs only the Metro part. It finds the phone over Wi-Fi or USB, rebuilds the app only when native code changed, starts
 Metro against the local database and opens the app. Code changes then show up on the phone right
 away.
 
@@ -89,8 +98,6 @@ PR applies all migrations to a fresh database in `check` instead. `mise run e2e`
 | Live database     | `npm run phone -- --env production`                   |
 | Pick a phone      | `npm run phone -- --device <name>`                    |
 | Not on home Wi-Fi | `PHONE_HOST=<tailscale name> npm run phone -- <port>` |
-| Website           | `npm run web`                                         |
-| Local database    | `supabase start`                                      |
 
 Run every command through `mise exec --` so the pinned Node, Java and Android versions are used.
 

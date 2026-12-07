@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+started=0
+logs=""
+finish() {
+  [ -z "$logs" ] || kill "$logs" 2>/dev/null || true
+  if [ "$started" = 1 ]; then
+    echo "Stoppar lokala Supabase..."
+    supabase stop >/dev/null
+  fi
+  exit 0
+}
+trap finish INT TERM HUP
+
+if tools/wait-supabase 0 2>/dev/null; then
+  echo "Lokala Supabase körde redan och får köra vidare när dev slutar."
+else
+  started=1
+  supabase stop >/dev/null 2>&1 || true
+  supabase start
+fi
+
+project="$(sed -n 's/^project_id = "\(.*\)"$/\1/p' supabase/config.toml)"
+docker logs -f --tail 0 "supabase_db_$project" &
+logs=$!
+wait "$logs" || true
+finish

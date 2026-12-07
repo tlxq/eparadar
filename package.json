@@ -45,7 +45,9 @@
     "test:tools": "node --test tools/*.test.js",
     "lint:sh": "git ls-files -z apps/mobile/scripts tools | xargs -0 grep -lZ '^#!/usr/bin/env bash' | xargs -0 shellcheck",
     "commit": "cz",
-    "commitlint": "commitlint"
+    "commitlint": "commitlint",
+    "dev:db": "./tools/dev-db",
+    "dev:functions": "./tools/dev-functions"
   },
   "config": {
     "commitizen": {

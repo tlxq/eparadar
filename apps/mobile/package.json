@@ -65,6 +65,7 @@
     "start": "npm run maplibre && expo start",
     "android": "expo run:android",
     "phone": "bash scripts/phone.sh",
+    "dev": "bash scripts/phone.sh --dev",
     "web": "expo start --web",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

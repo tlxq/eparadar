@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+step() { printf '\n▸ %s\n' "$1"; }
+
+step "Paketen"
+npm ci
+
+step "Git-krokarna"
+lefthook install
+
+step "apps/mobile/.env"
+if [ -f apps/mobile/.env ]; then
+  echo "Finns redan, rörs inte."
+else
+  cp apps/mobile/.env.example apps/mobile/.env
+  echo "Kopierad från .env.example."
+fi
+
+step "Lokala Supabase med demodatan"
+tools/wait-supabase 0 2>/dev/null || supabase start
+supabase db reset --local
+
+printf '\nKlart. Kör mise run dev.\n'
