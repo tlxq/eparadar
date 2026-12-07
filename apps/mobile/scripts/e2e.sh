@@ -18,7 +18,8 @@ usage() {
 Användning: mise run e2e [-- flöde.yaml ...]
 
 Kör Maestro-flödena i .maestro mot emulatorn eparadar_play och den lokala demodatan.
-Startar det som saknas: Supabase, emulatorn (utan fönster) och Metro.
+Startar det som saknas: Supabase, emulatorn (utan fönster) och Metro, och stoppar det igen när
+körningen slutar eller avbryts.
 Allt körs på datorn, inget går via GitHub. En riktig telefon rörs aldrig.
 
   --no-reset   behåll databasen som den är (annars: supabase db reset)
@@ -82,20 +83,29 @@ fi
 serial=""
 gps_pid=""
 metro_pid=""
-functions_pid=""
+emulator_pid=""
+maestro_pid=""
+started_supabase=0
 device() { adb -s "$serial" "$@"; }
 demo() { device shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
 cleanup() {
-  for pid in "$functions_pid" "$metro_pid"; do
-    [ -z "$pid" ] || kill -- "-$pid" 2>/dev/null || true
-  done
+  [ -z "$maestro_pid" ] || kill "$maestro_pid" 2>/dev/null || true
+  [ -z "$metro_pid" ] || kill -- "-$metro_pid" 2>/dev/null || true
   [ -z "$gps_pid" ] || kill "$gps_pid" 2>/dev/null || true
-  [ -z "$serial" ] || demo exit || true
+  if [ -n "$emulator_pid" ]; then
+    [ -z "$serial" ] || device emu kill >/dev/null 2>&1 || true
+    kill "$emulator_pid" 2>/dev/null || true
+  elif [ -n "$serial" ]; then
+    demo exit || true
+  fi
+  [ "$started_supabase" = 0 ] || supabase stop >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
 
 step "Lokala Supabase"
 if ! curl -fs -o /dev/null "$SUPABASE_URL/auth/v1/health"; then
+  started_supabase=1
   supabase start >"$LOG_DIR/supabase.log" 2>&1 || fail "Supabase startade inte. Se $LOG_DIR/supabase.log"
 fi
 if [ "$reset" = 1 ]; then
@@ -107,17 +117,11 @@ curl -fs -o /dev/null "http://127.0.0.1:54324/api/v1/info" ||
 functions_up() {
   [ "$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "$SUPABASE_URL/functions/v1/check-sign-up-age")" -lt 500 ]
 }
-if ! functions_up; then
-  setsid supabase functions serve >"$LOG_DIR/functions.log" 2>&1 &
-  functions_pid=$!
-  deadline=$((SECONDS + 120))
-  until functions_up; do
-    kill -0 "$functions_pid" 2>/dev/null || fail "Edge-funktionerna startade inte. Se $LOG_DIR/functions.log"
-    [ "$SECONDS" -lt "$deadline" ] || fail "Edge-funktionerna svarade inte på 2 minuter. Se $LOG_DIR/functions.log"
-    sleep 2
-  done
-  echo "Startade edge-funktionerna."
-fi
+deadline=$((SECONDS + 120))
+until functions_up; do
+  [ "$SECONDS" -lt "$deadline" ] || fail "Edge-funktionerna i lokala Supabase svarade inte på 2 minuter. Kör supabase stop och sedan mise run e2e igen."
+  sleep 2
+done
 
 step "Emulatorn"
 serial="$(our_emulator)"
@@ -125,6 +129,7 @@ if [ -z "$serial" ]; then
   [ -d "$ANDROID_AVD_HOME/$AVD.avd" ] || fail "Emulatorn $AVD finns inte. Kör: mise run e2e -- --setup"
   emulator -avd "$AVD" -skin 1080x2340 -no-window -no-snapshot-save -no-audio -no-boot-anim \
     -gpu swiftshader_indirect >"$LOG_DIR/emulator.log" 2>&1 &
+  emulator_pid=$!
   deadline=$((SECONDS + 180))
   until serial="$(our_emulator)" && [ -n "$serial" ]; do
     [ "$SECONDS" -lt "$deadline" ] || fail "Emulatorn startade inte på 3 minuter. Se $LOG_DIR/emulator.log"
@@ -216,4 +221,6 @@ if [ -n "$pictures" ]; then
   mkdir -p "$pictures"
   output=(--test-output-dir "$pictures")
 fi
-maestro --device "$serial" test --format junit --output "$LOG_DIR/report.xml" "${output[@]}" "${flows[@]}"
+maestro --device "$serial" test --format junit --output "$LOG_DIR/report.xml" "${output[@]}" "${flows[@]}" &
+maestro_pid=$!
+wait "$maestro_pid"

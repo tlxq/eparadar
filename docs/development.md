@@ -71,6 +71,12 @@ already running keeps running. The Edge Functions run inside the local database 
 file in `supabase/functions` changes. With no phone connected Metro starts anyway: run
 `npm run phone` once the phone is on.
 
+`mise run status` shows what runs (local Supabase, Metro and its database, the website, the
+`eparadar_play` emulator, and any `e2e`, `pictures`, `phone` or `dev` still going). `mise run stop`
+stops all of it, also what an earlier terminal or Claude session left behind. `e2e`, `pictures` and
+`npm run phone` stop what they started themselves when they end or are cancelled: Metro, the
+emulator and local Supabase; a Supabase that was already running keeps running.
+
 `npm run phone` runs only the Metro part. It finds the phone over Wi-Fi or USB, rebuilds the app only when native code changed, starts
 Metro against the local database and opens the app. Code changes then show up on the phone right
 away.
@@ -159,7 +165,10 @@ manually** with `http://<vpn address>:8081`.
 - When logcat can't be trusted for JS output, write lines with `expo-file-system` to
   `documentDirectory/debug.log` and read them with `adb shell run-as com.tlxq.eparadar.dev cat <path>`.
 - `astro dev --background` keeps running after the terminal closes: `astro dev status|stop|logs` in
-  `apps/web`. Add `--host` to reach the site from another device.
+  `apps/web`. Astro 7 also goes to the background by itself when it detects an AI agent, such as
+  Claude Code, and the website pane in `mise run dev` then ends at once. Any value in
+  `ASTRO_DEV_BACKGROUND` turns that off: test dev from an agent with
+  `ASTRO_DEV_BACKGROUND=0 mise run dev`. Add `--host` to reach the site from another device.
 
 **Database**
 

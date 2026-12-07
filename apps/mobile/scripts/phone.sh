@@ -100,13 +100,23 @@ if [ "${#found[@]}" -gt 0 ]; then
 fi
 metro_url="http://$host:$METRO_PORT"
 
+started_supabase=0
+opener=""
+cleanup() {
+  [ -z "$opener" ] || kill "$opener" 2>/dev/null || true
+  [ "$started_supabase" = 0 ] || supabase --workdir ../.. stop >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
+
 export EXPO_PUBLIC_APP_ENV="$app_env"
 if [ "$app_env" = local ]; then
   if [ "$dev" = 1 ]; then
     echo "Väntar på lokala Supabase..."
     ../../tools/wait-supabase
   elif ! curl -fs -o /dev/null "http://127.0.0.1:$SUPABASE_PORT/auth/v1/health"; then
-    echo "Startar lokala Supabase..."
+    echo "Startar lokala Supabase. Den stoppas igen när Metro slutar."
+    started_supabase=1
     supabase --workdir ../.. start >/dev/null
   fi
   supabase_host="$host"
@@ -159,8 +169,10 @@ if metro_running; then
 fi
 
 open_app &
+opener=$!
 
 if [ "$app_env" = local ]; then
-  exec npx expo start --dev-client --port "$METRO_PORT"
+  npx expo start --dev-client --port "$METRO_PORT"
+else
+  npx eas env:exec "$eas_env" --non-interactive "npx expo start --dev-client --port $METRO_PORT"
 fi
-exec npx eas env:exec "$eas_env" --non-interactive "npx expo start --dev-client --port $METRO_PORT"
