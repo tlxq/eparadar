@@ -71,12 +71,11 @@ for after in "$here"/*.png; do
   name="$(basename "$after" .png)"
   before="$base/$name.png"
   magick "$after" -resize 360x -quality 75 "$here/$name-after.jpg"
-  after_img="data:image/jpeg;base64,$(base64 -w0 "$here/$name-after.jpg")"
   if [ -f "$before" ]; then
     fraction="$(magick "$before" "$after" -resize 270x -compose difference -composite -colorspace gray -threshold 3% -format '%[fx:mean]' info: 2>/dev/null || echo 1)"
     percent="$(awk -v f="$fraction" 'BEGIN { printf "%.2f", f * 100 }')"
     magick "$before" -resize 360x -quality 75 "$here/$name-before.jpg"
-    before_cell="<img src=\"data:image/jpeg;base64,$(base64 -w0 "$here/$name-before.jpg")\" alt=\"$name före\">"
+    before_cell="<img src=\"$name-before.jpg\" alt=\"$name före\">"
     if awk -v p="$percent" 'BEGIN { exit !(p >= 0.1) }'; then
       status="Ändrad $percent %"
       tone="changed"
@@ -91,7 +90,7 @@ for after in "$here"/*.png; do
     tone="changed"
     changed=$((changed + 1))
   fi
-  rows+="<section class=\"$tone\"><h2>$name <span>$status</span></h2><div class=\"pair\"><figure>$before_cell<figcaption>master</figcaption></figure><figure><img src=\"$after_img\" alt=\"$name efter\"><figcaption>$branch</figcaption></figure></div></section>"
+  rows+="<section class=\"$tone\"><h2>$name <span>$status</span></h2><div class=\"pair\"><figure>$before_cell<figcaption>master</figcaption></figure><figure><img src=\"$name-after.jpg\" alt=\"$name efter\"><figcaption>$branch</figcaption></figure></div></section>"
 done
 
 for before in "$base"/*.png; do
