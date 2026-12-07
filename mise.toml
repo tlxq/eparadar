@@ -90,3 +90,7 @@ run = "tools/live-guard supabase functions deploy"
 [tasks.pictures]
 description = "Maestro flows with pictures: on master they become the baseline, on a branch a before/after page"
 run = "tools/quiet pictures bash apps/mobile/scripts/pictures.sh"
+
+[tasks."pictures:web"]
+description = "Builds the website and shoots every page full-page at phone (390) and desktop (1440) width with Playwright, with an index page in ~/.local/share/eparadar/pictures/web/<branch>/"
+run = "tools/quiet pictures-web tools/pictures-web"

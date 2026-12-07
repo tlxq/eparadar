@@ -98,6 +98,13 @@ checked against `supabase/seed.sql`.
 There is no staging project, a deliberate choice: every PR applies all migrations to a fresh
 database in `check` instead. `mise run e2e` and `mise run pictures` always run local.
 
+`mise run pictures:web` builds the website and shoots every page it built (found in the build output,
+so new pages and `en/` are included) full-page at 390 and 1440 px wide with Playwright. It serves the
+build itself, uses no Docker and no local database, and writes the pictures and an `index.html` to
+`~/.local/share/eparadar/pictures/web/<branch>/`. The `playwright-core` package is pinned in the root
+`package.json`; the task downloads Chromium for that exact version into `~/.cache/ms-playwright` the
+first time (`npx playwright-core install chromium`).
+
 | Need              | Command                                                |
 | ----------------- | ------------------------------------------------------ |
 | Force a rebuild   | `mise run phone -- --build`                            |
