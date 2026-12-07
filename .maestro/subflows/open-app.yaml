@@ -5,14 +5,9 @@ appId: com.tlxq.eparadar.dev
     when:
       visible: Välkommen tillbaka
     commands:
-      - tapOn: E-post
-      - eraseText: 60
-      - inputText: test@test.se
-      - tapOn: Lösenord
-      - eraseText: 60
-      - inputText: testtest
-      - hideKeyboard
-      - tapOn: Logga in
+      - scrollUntilVisible:
+          element: Alva Sund
+      - tapOn: Alva Sund
 - extendedWaitUntil:
     visible: Flöde
     timeout: 30000

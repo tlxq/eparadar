@@ -54,13 +54,13 @@ export function EnvBadge({ env = APP_ENV, dev = __DEV__ }: EnvBadgeProps) {
           accessibilityRole="button"
           disabled={!switcher}
           onLongPress={() => setOpen(true)}
-          accessibilityLabel="Databas: Lokal"
+          accessibilityLabel="Databas: Local"
           accessibilityHint={switcher ? 'Håll in för att byta testanvändare' : undefined}
           style={[styles.pill, { backgroundColor: theme.backgroundSelected }]}
         >
           <Ionicons name="laptop-outline" size={12} color={theme.textSecondary} />
           <ThemedText type="small" themeColor="textSecondary">
-            Lokal
+            Local
           </ThemedText>
         </Pressable>
       </View>

@@ -29,17 +29,17 @@ describe('EnvBadge', () => {
 
   it('names the local database', async () => {
     const screen = await render(<EnvBadge env="local" />);
-    expect(screen.getByText('Lokal')).toBeTruthy();
+    expect(screen.getByText('Local')).toBeTruthy();
   });
 
   it('shows nothing in production', async () => {
     const screen = await render(<EnvBadge env="production" />);
-    expect(screen.queryByText('Lokal')).toBeNull();
+    expect(screen.queryByText('Local')).toBeNull();
   });
 
   it('signs in as a seed user from a long press', async () => {
     const screen = await render(<EnvBadge env="local" dev />);
-    await fireEvent(screen.getByText('Lokal'), 'longPress');
+    await fireEvent(screen.getByText('Local'), 'longPress');
     await fireEvent.press(screen.getByText('Ella Ek'));
     await act(() => jest.runAllTimers());
     expect(mockSignIn).toHaveBeenCalledWith('ella@test.se', 'testtest');
@@ -47,7 +47,7 @@ describe('EnvBadge', () => {
 
   it('offers no test users outside a dev build', async () => {
     const screen = await render(<EnvBadge env="local" dev={false} />);
-    await fireEvent(screen.getByText('Lokal'), 'longPress');
+    await fireEvent(screen.getByText('Local'), 'longPress');
     expect(screen.queryByText('Ella Ek')).toBeNull();
   });
 });

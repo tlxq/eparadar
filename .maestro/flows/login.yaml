@@ -15,11 +15,9 @@ name: Logga in
     visible: Fel e-post eller lösenord.
     timeout: 15000
 - takeScreenshot: inloggning
-- tapOn: Lösenord
-- eraseText: 60
-- inputText: testtest
-- hideKeyboard
-- tapOn: Logga in
+- scrollUntilVisible:
+    element: Alva Sund
+- tapOn: Alva Sund
 - extendedWaitUntil:
     visible: Flöde
     timeout: 30000

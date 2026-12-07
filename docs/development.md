@@ -84,7 +84,7 @@ away.
 
 The app it builds is the dev app: `com.tlxq.eparadar.dev`, named "epaRadar Dev", with a green icon.
 It sits beside the store app on the same phone. A pill at the top of every screen says which
-database it talks to ("Lokal"); production builds have no pill. In a dev build, hold the pill to
+database it talks to ("Local"); production builds have no pill. In a dev build, hold the pill to
 sign in as another seed user (password `testtest`); the list in `apps/mobile/src/features/dev/test-users.ts` is
 checked against `supabase/seed.sql`.
 
@@ -95,9 +95,8 @@ checked against `supabase/seed.sql`.
 
 `APP_ENV` follows the build the same way: the EAS profile `development` is local, `preview` and
 `production` are production and read the EAS environment `production` (`apps/mobile/eas.json`).
-There is no staging project: the free Supabase plan allows two projects and both are taken. Every
-PR applies all migrations to a fresh database in `check` instead. `mise run e2e` and
-`mise run pictures` always run local.
+There is no staging project, a deliberate choice: every PR applies all migrations to a fresh
+database in `check` instead. `mise run e2e` and `mise run pictures` always run local.
 
 | Need              | Command                                                |
 | ----------------- | ------------------------------------------------------ |
