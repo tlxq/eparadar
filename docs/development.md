@@ -25,7 +25,7 @@ This installs the tools, packages and git hooks, makes `apps/mobile/.env` from t
 the local database and fills it with the demo data. Run it again after a pull that changes packages
 or migrations.
 
-`npm run phone` starts the local database and passes its URL and anon key to Metro itself. `.env`
+`mise run phone` starts the local database and passes its URL and anon key to Metro itself. `.env`
 holds only the dev login, plus the Supabase values for a plain `npx expo start`. Store builds use
 the hosted project's values, set in EAS. Never put a service-role key in `.env`.
 
@@ -69,15 +69,16 @@ One screen with a pane each for the local database, the Edge Functions, Metro an
 the app) and `Ctrl-Z` gives the keys back. `Ctrl-C` stops everything dev started; a database that was
 already running keeps running. The Edge Functions run inside the local database and reload when a
 file in `supabase/functions` changes. With no phone connected Metro starts anyway: run
-`npm run phone` once the phone is on.
+`mise run phone` once the phone is on.
 
 `mise run status` shows what runs (local Supabase, Metro and its database, the website, the
 `eparadar_play` emulator, and any `e2e`, `pictures`, `phone` or `dev` still going). `mise run stop`
 stops all of it, also what an earlier terminal or Claude session left behind. `e2e`, `pictures` and
-`npm run phone` stop what they started themselves when they end or are cancelled: Metro, the
+`mise run phone` stop what they started themselves when they end or are cancelled: Metro, the
 emulator and local Supabase; a Supabase that was already running keeps running.
 
-`npm run phone` runs only the Metro part. It finds the phone over Wi-Fi or USB, rebuilds the app only when native code changed, starts
+`mise run phone` runs only the Metro part. It finds the phone over Wi-Fi or USB, takes a real phone before the emulator (a menu when
+two phones are on), rebuilds the app only when native code changed, starts
 Metro against the local database and opens the app. Code changes then show up on the phone right
 away.
 
@@ -98,18 +99,18 @@ There is no staging project: the free Supabase plan allows two projects and both
 PR applies all migrations to a fresh database in `check` instead. `mise run e2e` and
 `mise run pictures` always run local.
 
-| Need              | Command                                               |
-| ----------------- | ----------------------------------------------------- |
-| Force a rebuild   | `npm run phone -- --build`                            |
-| Live database     | `npm run phone -- --env production`                   |
-| Pick a phone      | `npm run phone -- --device <name>`                    |
-| Not on home Wi-Fi | `PHONE_HOST=<tailscale name> npm run phone -- <port>` |
+| Need              | Command                                                |
+| ----------------- | ------------------------------------------------------ |
+| Force a rebuild   | `mise run phone -- --build`                            |
+| Live database     | `mise run phone -- --env production`                   |
+| Pick a phone      | `mise run phone -- --device <model>`                   |
+| Not on home Wi-Fi | `PHONE_HOST=<tailscale name> mise run phone -- <port>` |
 
 Run every command through `mise exec --` so the pinned Node, Java and Android versions are used.
 
-`npm run phone` and `mise run e2e` rebuild the dev app only when the `@expo/fingerprint` hash differs
+`mise run phone` and `mise run e2e` rebuild the dev app only when the `@expo/fingerprint` hash differs
 from the one saved per device in `apps/mobile/.expo/` (`apps/mobile/scripts/dev-build.sh`; the e2e build log is
-`build.log` next to the other e2e logs). `npm run phone` reaches Metro through `adb reverse`, so the phone needs no route to
+`build.log` next to the other e2e logs). `mise run phone` reaches Metro through `adb reverse`, so the phone needs no route to
 the computer's address.
 
 ### A phone that is somewhere else
@@ -135,7 +136,7 @@ manually** with `http://<vpn address>:8081`.
 
 - Metro reads `apps/mobile/.env` only when it starts: restart it after a change. Without the two
   Supabase values the app throws at start. Values set in the shell win over `.env`.
-- `npm run phone` refuses a running Metro started for another `--env`: the Supabase values are
+- `mise run phone` refuses a running Metro started for another `--env`: the Supabase values are
   baked into the bundle when Metro starts. Stop it and run again.
 - With both apps installed, an `eparadar://` link asks which app opens it: they share the scheme.
   `mise run e2e` removes `com.tlxq.eparadar` from the emulator for that reason.
