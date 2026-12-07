@@ -59,20 +59,9 @@ select is(
 
 select tests.login_as('c2000003-0000-0000-0000-000000000001');
 
-update public.profiles set display_name = 'PxStranger2', bio = '  old build bio  '
-where id = 'c2000003-0000-0000-0000-000000000001';
+select hasnt_column('public', 'profiles', 'bio', 'profiles has no bio column, bios live in profile_bios');
 
-select is(
-  (select bio from public.profiles where id = 'c2000003-0000-0000-0000-000000000001'),
-  null,
-  'an old build writing profiles.bio leaves the column empty'
-);
-
-select is(
-  (select bio from public.profile_bios where user_id = 'c2000003-0000-0000-0000-000000000001'),
-  'old build bio',
-  'the old build bio lands in profile_bios'
-);
+select hasnt_function('public', 'move_profile_bio', 'the old-build bio trigger function is gone');
 
 select lives_ok(
   $$ select public.update_my_profile('PxStranger3', 'new bio') $$,
