@@ -180,10 +180,7 @@ What each role can see and do, as the database policies (RLS) allow it.
 - `notify-report`: emails each report through Resend.
 - `delete-account`: deletes the user's files in batches of 500, then the login.
 - `purge-storage`: deletes up to 500 queued files per run; failed ones are queued again.
-
-**Website API** (`apps/web/api/`)
-
-- `waitlist.ts`: takes waitlist sign-ups from the landing page.
+- `join-waitlist`: takes waitlist sign-ups from the landing page and sends the confirmation through Resend.
 
 **Cron jobs**
 
