@@ -238,10 +238,14 @@ export async function deleteCar(car: Pick<Car, 'id' | 'photo_url'>): Promise<voi
   await removeStoredFile('car-photos', car.photo_url);
 }
 
-export async function removeAvatar(userId: string, avatarUrl: string | null): Promise<void> {
+export async function removeAvatar(userId: string, avatarPath: string | null): Promise<void> {
   const { error } = await supabase.from('profiles').update({ avatar_url: null }).eq('id', userId);
   if (error) throw error;
-  await removeStoredFile('avatars', avatarUrl);
+  await removeAvatarFile(avatarPath);
+}
+
+export async function removeAvatarFile(avatarPath: string | null): Promise<void> {
+  if (avatarPath) await supabase.storage.from('avatars').remove([avatarPath]);
 }
 
 export async function completeOnboarding(userId: string): Promise<void> {
@@ -255,12 +259,12 @@ export async function completeOnboarding(userId: string): Promise<void> {
 export async function updateProfile(input: {
   displayName: string;
   bio: string | null;
-  avatarUrl?: string;
+  avatarPath?: string;
 }) {
   const { error } = await supabase.rpc('update_my_profile', {
     p_display_name: input.displayName,
     p_bio: input.bio ?? '',
-    p_avatar_url: input.avatarUrl,
+    p_avatar_url: input.avatarPath,
   });
   if (error) throw error;
 }
@@ -302,7 +306,10 @@ export function conversationTitle(conversation: Conversation, myUserId: string):
   return other?.profiles.display_name ?? 'Okänd användare';
 }
 
-export function conversationAvatarUrl(conversation: Conversation, myUserId: string): string | null {
+export function conversationAvatarPath(
+  conversation: Conversation,
+  myUserId: string,
+): string | null {
   if (conversation.is_group) return null;
   const other = conversation.conversation_members.find((member) => member.user_id !== myUserId);
   return other?.profiles.avatar_url ?? null;

@@ -57,7 +57,7 @@ export function PostItem({
           onPress={() => post.author && openPerson(post.author.id)}
           style={({ pressed }) => pressed && styles.pressed}
         >
-          <Avatar name={authorName} imageUrl={post.author?.avatar_url} size={40} />
+          <Avatar name={authorName} avatarPath={post.author?.avatar_url} size={40} />
         </Pressable>
         <View style={styles.headerText}>
           <Pressable

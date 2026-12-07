@@ -13,11 +13,11 @@ import { useUserId } from '@/hooks/use-user-id';
 import { type Post } from '@/lib/api';
 
 function whoReacted(post: Post) {
-  const byPerson = new Map<string, { name: string; avatarUrl: string | null; emojis: string[] }>();
+  const byPerson = new Map<string, { name: string; avatarPath: string | null; emojis: string[] }>();
   post.reactions.forEach((reaction) => {
     const entry = byPerson.get(reaction.user_id) ?? {
       name: reaction.profile?.display_name ?? 'Okänd',
-      avatarUrl: reaction.profile?.avatar_url ?? null,
+      avatarPath: reaction.profile?.avatar_url ?? null,
       emojis: [],
     };
     entry.emojis.push(reaction.emoji);
@@ -87,7 +87,7 @@ export function ReactionBar({ post }: { post: Post }) {
           <View style={styles.faces}>
             {people.slice(0, 3).map(([id, person], index) => (
               <View key={id} style={index > 0 && styles.overlap}>
-                <Avatar name={person.name} imageUrl={person.avatarUrl} size={20} />
+                <Avatar name={person.name} avatarPath={person.avatarPath} size={20} />
               </View>
             ))}
           </View>
@@ -133,7 +133,7 @@ export function ReactionBar({ post }: { post: Post }) {
           <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
             {people.map(([id, person]) => (
               <View key={id} style={styles.person}>
-                <Avatar name={person.name} imageUrl={person.avatarUrl} size={36} />
+                <Avatar name={person.name} avatarPath={person.avatarPath} size={36} />
                 <ThemedText type="headline" numberOfLines={1} style={styles.personName}>
                   {person.name}
                 </ThemedText>

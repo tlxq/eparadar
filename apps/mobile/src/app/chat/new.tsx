@@ -114,7 +114,7 @@ export default function NewChatScreen() {
               onPress={() => toggleSelected(user)}
               style={[styles.chip, { backgroundColor: theme.backgroundElement }]}
             >
-              <Avatar name={user.display_name} imageUrl={user.avatar_url} size={24} />
+              <Avatar name={user.display_name} avatarPath={user.avatar_url} size={24} />
               <ThemedText type="smallBold">{user.display_name}</ThemedText>
               <Ionicons name="close" size={16} color={theme.textSecondary} />
             </Pressable>
@@ -158,7 +158,7 @@ export default function NewChatScreen() {
                 key={item.id}
                 title={item.display_name}
                 subtitle={`@${item.username}`}
-                leading={<Avatar name={item.display_name} imageUrl={item.avatar_url} size={44} />}
+                leading={<Avatar name={item.display_name} avatarPath={item.avatar_url} size={44} />}
                 trailing={
                   <Ionicons
                     name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}

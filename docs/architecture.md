@@ -12,7 +12,7 @@
   community rules, delete account) and one API route, `api/waitlist.ts`, which stores sign-ups and
   sends the email through Resend.
 - **Supabase**: Postgres with row-level security on every table, Realtime for the map, chats,
-  friend requests and meetups, database triggers that call `send-push`, private storage buckets (except [avatars](decisions/public-avatars.md)), and
+  friend requests and meetups, database triggers that call `send-push`, private storage buckets ([avatars too](decisions/private-avatars.md)), and
   Edge Functions. Migrations reach the live project only through an Approve on GitHub ([why](decisions/migrations-by-approve.md)).
 - **Shared packages**: `packages/theme` (colours, type, spacing, logo) and `packages/legal` (age
   limit, contact details, the legal texts) are used by both the app and the website.

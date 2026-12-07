@@ -47,6 +47,28 @@ describe('meMarker', () => {
     expect(me).toMatchObject({ lat: 1, lng: 2, ghost: false, status: 'Ute och rullar' });
   });
 
+  it('shows the signed URL of the profile avatar', () => {
+    const avatarUrls = new Map([['u1/avatar-1.jpg', 'https://signed/u1']]);
+    const withAvatar = meMarker({
+      devicePosition: { lat: 1, lng: 2 },
+      motion: still,
+      location: location({}),
+      profile: { ...profile, avatar_url: 'u1/avatar-1.jpg' },
+      cars: [],
+      avatarUrls,
+    });
+    const unsigned = meMarker({
+      devicePosition: { lat: 1, lng: 2 },
+      motion: still,
+      location: location({}),
+      profile: { ...profile, avatar_url: 'u1/avatar-2.jpg' },
+      cars: [],
+      avatarUrls,
+    });
+    expect(withAvatar?.avatarUrl).toBe('https://signed/u1');
+    expect(unsigned?.avatarUrl).toBeNull();
+  });
+
   it('hides status and approximate flag in ghost mode', () => {
     const me = meMarker({
       devicePosition: null,

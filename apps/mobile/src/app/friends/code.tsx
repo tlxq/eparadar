@@ -135,7 +135,7 @@ export default function MyFriendCodeScreen() {
                     <View style={[styles.qrAvatarBorder, { borderColor: theme.qrPaper }]}>
                       <Avatar
                         name={name || '?'}
-                        imageUrl={profile?.avatar_url}
+                        avatarPath={profile?.avatar_url}
                         size={AVATAR_SIZE}
                       />
                     </View>

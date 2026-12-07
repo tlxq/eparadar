@@ -55,7 +55,7 @@ function Blips({ people }: { people: NearbyPerson[] }) {
             },
           ]}
         >
-          <Avatar name={person.display_name} imageUrl={person.avatar_url} size={BLIP_SIZE - 6} />
+          <Avatar name={person.display_name} avatarPath={person.avatar_url} size={BLIP_SIZE - 6} />
         </View>
       ))}
     </>
@@ -90,7 +90,7 @@ function PersonRow({ person, myUserId }: { person: NearbyPerson; myUserId: strin
           ? 'Vill bli din kompis'
           : `@${person.username}`
       }
-      leading={<Avatar name={person.display_name} imageUrl={person.avatar_url} size={48} />}
+      leading={<Avatar name={person.display_name} avatarPath={person.avatar_url} size={48} />}
       trailing={
         <View style={styles.trailing}>
           {accepted ? (

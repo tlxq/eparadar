@@ -151,7 +151,7 @@ function PersonSheet({
         <View style={styles.header}>
           <View style={styles.identity}>
             {profile ? (
-              <Avatar name={name} imageUrl={profile.avatar_url} size={64} />
+              <Avatar name={name} avatarPath={profile.avatar_url} size={64} />
             ) : (
               <Skeleton width={64} height={64} radius={32} />
             )}

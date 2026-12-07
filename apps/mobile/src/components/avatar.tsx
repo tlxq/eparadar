@@ -3,6 +3,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import { AvatarPalette } from '@eparadar/theme/colors';
 
 import { ThemedText } from '@/components/themed-text';
+import { useSignedUrl } from '@/hooks/use-signed-url';
 import { useTheme } from '@/hooks/use-theme';
 
 function colorFor(name: string) {
@@ -15,19 +16,22 @@ type AvatarProps = {
   name: string;
   size?: number;
   imageUrl?: string | null;
+  avatarPath?: string | null;
 };
 
-export function Avatar({ name, size = 36, imageUrl }: AvatarProps) {
+export function Avatar({ name, size = 36, imageUrl, avatarPath }: AvatarProps) {
   const theme = useTheme();
+  const { data: signedAvatar } = useSignedUrl('avatars', imageUrl ? null : avatarPath);
+  const source = imageUrl ?? signedAvatar;
   const initial = name.trim().charAt(0).toUpperCase() || '?';
 
-  if (imageUrl) {
+  if (source) {
     return (
       <Image
         accessible
         accessibilityRole="image"
         accessibilityLabel={name}
-        source={{ uri: imageUrl }}
+        source={{ uri: source }}
         style={[styles.circle, { width: size, height: size, borderRadius: size / 2 }]}
       />
     );

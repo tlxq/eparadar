@@ -51,7 +51,7 @@ export function BlockedSection({ children }: { children?: ReactNode }) {
       const person = friendProfile(row, userId);
       return (
         <View key={row.id} style={styles.row}>
-          <Avatar name={person.display_name} imageUrl={person.avatar_url} size={40} />
+          <Avatar name={person.display_name} avatarPath={person.avatar_url} size={40} />
           <View style={styles.text}>
             <ThemedText type="headline" numberOfLines={1}>
               {person.display_name}

@@ -48,10 +48,10 @@ Supabase client code or the web API.
 - New buckets are private, with `file_size_limit` and `allowed_mime_types` set.
 - The first folder in the object path is the id the policy checks (user id,
   conversation id or spot id).
-- `avatars` is a public bucket on purpose: it is shown in the map WebView and on every
-  profile card, and holds only the card picture. Listing is still logged-in only.
-  Everything else, `car-photos` included, is private and read through signed URLs
-  (`lib/storage.ts`); car photos are readable by the owner and kompisar only.
+- Every bucket, `avatars` included, is private and read through signed URLs
+  (`hooks/use-signed-url.ts`). Logged-in users read only the avatar a profile currently
+  shows; car photos are readable by the owner and kompisar only. A new column that points at a
+  file holds its storage path, never a URL.
 - Every bucket is limited to 10 MB and `image/jpeg`, `image/png`, `image/webp`.
 
 ## Tests

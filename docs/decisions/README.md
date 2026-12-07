@@ -6,6 +6,6 @@ why, and what would change it.
 - [The map is MapLibre in a WebView](map-in-webview.md)
 - [Daily builds are local, EAS only for the stores](local-builds.md)
 - [No Dependabot pull requests](no-dependabot.md)
-- [The avatars bucket is public](public-avatars.md)
+- [The avatars bucket is private](private-avatars.md)
 - [No staging database](no-staging.md)
 - [Migrations reach the live project by GitHub Approve](migrations-by-approve.md)

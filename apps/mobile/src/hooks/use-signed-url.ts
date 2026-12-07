@@ -1,17 +1,43 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useQueries, useQuery } from '@tanstack/react-query';
 
 import { queryKeys } from '@/lib/query-keys';
 import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
-import { signedUrl } from '@/lib/storage';
+import { signedUrlBatched } from '@/lib/storage';
 
-type PrivateBucket = 'car-photos' | 'chat-images' | 'group-avatars';
+type PrivateBucket = 'avatars' | 'car-photos' | 'chat-images' | 'group-avatars';
 
-export function useSignedUrl(bucket: PrivateBucket, path: string | null | undefined) {
-  return useQuery({
+function signedUrlQuery(bucket: PrivateBucket, path: string | null | undefined) {
+  return {
     queryKey: queryKeys.signedUrl(bucket, path),
-    queryFn: () => signedUrl(bucket, path!),
+    queryFn: () => signedUrlBatched(bucket, path!),
     enabled: !!path,
     staleTime: SIGNED_URL_REFRESH_MS,
     refetchInterval: SIGNED_URL_REFRESH_MS,
-  });
+  };
+}
+
+export function useSignedUrl(bucket: PrivateBucket, path: string | null | undefined) {
+  return useQuery(signedUrlQuery(bucket, path));
+}
+
+export function useSignedUrls(
+  bucket: PrivateBucket,
+  paths: (string | null | undefined)[],
+): Map<string, string> {
+  const unique = [...new Set(paths.filter((path): path is string => !!path))].sort();
+  const urls = useQueries({ queries: unique.map((path) => signedUrlQuery(bucket, path)) }).map(
+    (result) => result.data ?? '',
+  );
+  const pathKey = unique.join('\n');
+  const urlKey = urls.join('\n');
+  return useMemo(() => {
+    const byPath = new Map<string, string>();
+    if (!pathKey) return byPath;
+    const signed = urlKey.split('\n');
+    pathKey.split('\n').forEach((path, index) => {
+      if (signed[index]) byPath.set(path, signed[index]);
+    });
+    return byPath;
+  }, [pathKey, urlKey]);
 }

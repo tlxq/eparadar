@@ -39,7 +39,7 @@ export function PostReactors({ post }: { post: Post }) {
                   accessible
                   accessibilityLabel={`${name} ${group.emoji}`}
                 >
-                  <Avatar name={name} imageUrl={reaction.profile?.avatar_url ?? null} size={36} />
+                  <Avatar name={name} avatarPath={reaction.profile?.avatar_url ?? null} size={36} />
                   <ThemedText type="headline" numberOfLines={1} style={styles.name}>
                     {name}
                   </ThemedText>

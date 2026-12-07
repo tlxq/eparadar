@@ -54,7 +54,7 @@ export default function AddFriendScreen() {
               <CandidateRow
                 key={candidate.user_id}
                 displayName={candidate.display_name}
-                avatarUrl={candidate.avatar_url}
+                avatarPath={candidate.avatar_url}
                 buttonVariant="primary"
                 topLine={`Ni sågs på ${candidate.last_meetup_title}`}
                 subLine={timeAgoSince(candidate.last_checked_in_at)}
@@ -75,7 +75,7 @@ export default function AddFriendScreen() {
               <CandidateRow
                 key={candidate.user_id}
                 displayName={candidate.display_name}
-                avatarUrl={candidate.avatar_url}
+                avatarPath={candidate.avatar_url}
                 subLine={`${candidate.mutual_friend_count} ${candidate.mutual_friend_count === 1 ? 'gemensam kompis' : 'gemensamma kompisar'}`}
                 onAdd={() => add(candidate)}
                 sending={sendingId === candidate.user_id}

@@ -197,7 +197,7 @@ What each role can see and do, as the database policies (RLS) allow it.
 
 **Storage buckets** (all 10 MB at most, JPEG, PNG or WebP only)
 
-- `avatars`: public; a user can list only their own folder.
+- `avatars`: private; logged-in users read the file a profile shows, the owner reads their whole folder.
 - `car-photos`: private; owner and friends.
 - `chat-images`: private; chat members.
 - `group-avatars`: private; group members.

@@ -41,7 +41,7 @@ export function CarColorPicker({ value, onChange, disabled }: CarColorPickerProp
         >
           <Avatar
             name={profile?.display_name ?? '?'}
-            imageUrl={profile?.avatar_url}
+            avatarPath={profile?.avatar_url}
             size={MARKER}
           />
         </View>

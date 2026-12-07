@@ -134,7 +134,6 @@ export function EditProfileSheet({ profile, visible, onClose }: EditProfileSheet
       await updateProfile({
         displayName: displayName.trim(),
         bio: bio.trim() || null,
-        avatarUrl: profile.avatar_url ?? undefined,
       });
       await queryClient.invalidateQueries({ queryKey: queryKeys.profile(profile.id) });
       showToast({ tone: 'success', message: 'Profilen är sparad.' });

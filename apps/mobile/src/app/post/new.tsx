@@ -162,7 +162,7 @@ export default function NewPostScreen() {
       }
     >
       <View style={styles.composer}>
-        <Avatar name={name || '?'} imageUrl={profile?.avatar_url} size={40} />
+        <Avatar name={name || '?'} avatarPath={profile?.avatar_url} size={40} />
         <View style={styles.composerBody}>
           <ThemedText type="headline">{name}</ThemedText>
           <TextInput

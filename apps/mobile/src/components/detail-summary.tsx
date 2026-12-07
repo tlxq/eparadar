@@ -14,7 +14,7 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
 type DetailCreator = {
   id: string;
   name: string;
-  avatarUrl: string | null;
+  avatarPath: string | null;
 };
 
 export type DetailRow = {
@@ -60,7 +60,7 @@ export function DetailSummary({
           onPress={() => openPerson(creator.id)}
           style={styles.creator}
         >
-          <Avatar name={creator.name} imageUrl={creator.avatarUrl} size={28} />
+          <Avatar name={creator.name} avatarPath={creator.avatarPath} size={28} />
           <ThemedText type="smallBold">{isMine ? Words.you : creator.name}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             skapade den här

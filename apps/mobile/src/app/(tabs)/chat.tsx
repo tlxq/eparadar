@@ -87,7 +87,7 @@ function RowMeta({ conversation, myUserId }: { conversation: Conversation; myUse
         <View accessibilityLabel={`Sedd av ${seenBy.profiles.display_name}`}>
           <Avatar
             name={seenBy.profiles.display_name}
-            imageUrl={seenBy.profiles.avatar_url}
+            avatarPath={seenBy.profiles.avatar_url}
             size={16}
           />
         </View>
