@@ -10,6 +10,12 @@ nobody can lock an e-mail out, or probe whether its owner was refused. The lock 
 `set_my_birth_date`, for a signed-in user with a confirmed e-mail, and the answer goes only to
 that user. Only the birth year is kept (`user_ages`), the full date is dropped.
 
+**Order and one correction:** sign-up asks the birth date first, before name, e-mail and password.
+A refusal before an account exists lets the device correct the date once ("Jag skrev fel datum"):
+the flag goes `first` -> `retry` -> final. A second refusal, a refusal from the phone's own age
+answer, or a refusal of a signed-in user is final at once. A typo no longer locks someone out
+for good, and a real under-15 gets one extra try, no more than clearing app data gave already.
+
 **Why:** no BankID and no paid service. The phone answer is not trusted when positive (iOS before
 26 answers 18 for everyone, and in Sweden the OS usually gives no regulated answer), so the date
 is the main path. A refusal can't be saved inside the sign-up trigger, since an error there rolls

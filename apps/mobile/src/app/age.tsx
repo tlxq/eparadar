@@ -23,7 +23,7 @@ export default function AgeScreen() {
   const [saving, setSaving] = useState(false);
 
   async function refuse() {
-    await markDeviceRefused();
+    await markDeviceRefused({ final: true });
     router.replace('/age-refused');
   }
 

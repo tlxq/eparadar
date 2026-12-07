@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, router, useFocusEffect } from 'expo-router';
 import { BackHandler, Platform, StyleSheet } from 'react-native';
 
@@ -24,7 +24,7 @@ import { phoneSaysTooYoung } from '@/lib/age-signal';
 import { confirm } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 
-const STEPS = ['name', 'username', 'birthDate', 'email', 'password'] as const;
+const STEPS = ['birthDate', 'name', 'username', 'email', 'password'] as const;
 type Step = (typeof STEPS)[number];
 type Values = Record<Step, string>;
 
@@ -70,6 +70,7 @@ export default function SignUpScreen() {
     email: '',
     password: '',
   });
+  const valuesRef = useRef(values);
   const [errors, setErrors] = useState<Partial<Record<Step, string | null>>>({});
   const [loading, setLoading] = useState(false);
 
@@ -102,7 +103,8 @@ export default function SignUpScreen() {
 
   function setValue(value: string) {
     const next = step === 'birthDate' ? formatBirthDateInput(value) : value;
-    setValues((current) => ({ ...current, [step]: next }));
+    valuesRef.current = { ...valuesRef.current, [step]: next };
+    setValues(valuesRef.current);
     if (errors[step]) setErrors((current) => ({ ...current, [step]: VALIDATORS[step](next) }));
   }
 
@@ -111,26 +113,27 @@ export default function SignUpScreen() {
     setStepIndex(STEPS.indexOf(target));
   }
 
-  async function refuse() {
-    await markDeviceRefused();
+  async function refuse(final = false) {
+    await markDeviceRefused({ final });
     router.replace('/age-refused');
   }
 
   async function next() {
-    const problem = VALIDATORS[step](values[step]);
+    const entered = valuesRef.current;
+    const problem = VALIDATORS[step](entered[step]);
     setErrors((current) => ({ ...current, [step]: problem }));
     if (problem || loading) return;
     if (step === 'birthDate') {
       const ok = await confirm({
         title: 'Stämmer datumet?',
-        message: `Du är född ${values.birthDate}. Det går inte att ändra senare.`,
+        message: `Du är född ${entered.birthDate}. Det går inte att ändra senare.`,
         confirmLabel: 'Det stämmer',
         cancelLabel: 'Ändra',
         icon: 'calendar-outline',
       });
       if (!ok) return;
       if (await phoneSaysTooYoung()) {
-        await refuse();
+        await refuse(true);
         return;
       }
     }
@@ -140,18 +143,18 @@ export default function SignUpScreen() {
     }
     setLoading(true);
     try {
-      const email = values.email.trim();
-      const allowed = await checkSignUpAge(email, values.birthDate);
+      const email = entered.email.trim();
+      const allowed = await checkSignUpAge(email, entered.birthDate);
       if (!allowed) {
         await refuse();
         return;
       }
       const result = await signUpWithProfile({
         email,
-        password: values.password,
-        username: normalizeUsername(values.username),
-        displayName: values.name.trim(),
-        birthDate: values.birthDate,
+        password: entered.password,
+        username: normalizeUsername(entered.username),
+        displayName: entered.name.trim(),
+        birthDate: entered.birthDate,
       });
       if (result.needsConfirmation) {
         router.replace({ pathname: '/(auth)/check-email', params: { email } });
