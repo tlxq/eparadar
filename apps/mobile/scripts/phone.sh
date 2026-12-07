@@ -8,13 +8,13 @@ PHONE_HOST="${PHONE_HOST:-}"
 METRO_PORT=8081
 SUPABASE_PORT=54321
 
-force_build=0
+build=()
 port=""
 wanted=""
 app_env="local"
 while [ $# -gt 0 ]; do
   case "$1" in
-    --build) force_build=1 ;;
+    --build) build=(--build) ;;
     --device)
       wanted="${2:-}"
       shift
@@ -82,41 +82,7 @@ read -r serial model <<<"${found[0]}"
 export ANDROID_SERIAL="$serial"
 echo "Telefon: $model ($serial)"
 
-device_id="$(adb shell getprop ro.serialno | tr -d '\r')"
-stamp=".expo/last-install-fingerprint-${device_id:-$model}"
-
-fingerprint="$(npx @expo/fingerprint . | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).hash))')"
-installed="$(adb shell pm path "$PACKAGE" 2>/dev/null || true)"
-previous="$(cat "$stamp" 2>/dev/null || true)"
-
-native_inputs() {
-  for f in app.json app.config.ts app.config.js google-services.json package.json; do
-    [ -f "$f" ] && sha256sum "$f"
-  done
-  find assets -type f -print0 | sort -z | xargs -0 -r sha256sum
-}
-
-native_hash="$(native_inputs | sha256sum | cut -d' ' -f1)"
-prebuild_stamp="android/.prebuild-stamp"
-prebuild_previous="$(cat "$prebuild_stamp" 2>/dev/null || true)"
-need_prebuild=0
-if [ ! -d android ] || [ "$native_hash" != "$prebuild_previous" ]; then
-  need_prebuild=1
-fi
-
-if [ "$force_build" = 1 ] || [ "$need_prebuild" = 1 ] || [ -z "$installed" ] || [ "$fingerprint" != "$previous" ]; then
-  if [ "$need_prebuild" = 1 ]; then
-    echo "Native-konfigen har ändrats, genererar android-mappen..."
-    npx expo prebuild --platform android --no-install --clean
-    echo "$native_hash" >"$prebuild_stamp"
-  fi
-  echo "Native-delar har ändrats, bygger appen..."
-  npx expo run:android --no-bundler --device "$model"
-  mkdir -p "$(dirname "$stamp")"
-  echo "$fingerprint" >"$stamp"
-else
-  echo "Inga native-ändringar, hoppar över bygget."
-fi
+bash scripts/dev-build.sh "$model" "${build[@]}"
 
 if adb reverse "tcp:$METRO_PORT" "tcp:$METRO_PORT" >/dev/null 2>&1; then
   host="localhost"
@@ -148,7 +114,7 @@ else
 fi
 
 metro_running() {
-  curl -fs "http://localhost:$METRO_PORT/status" 2>/dev/null | grep -q running
+  curl -fs "http://localhost:$METRO_PORT/status" 2>/dev/null | grep running >/dev/null
 }
 
 open_app() {

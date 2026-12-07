@@ -30,7 +30,7 @@
       ]
     },
     "//#test:tools": {
-      "inputs": ["tools/**"]
+      "inputs": ["tools/**", "apps/mobile/scripts/**"]
     }
   }
 }
