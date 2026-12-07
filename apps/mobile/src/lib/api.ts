@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase';
-import { signedUrl, signedUrls, storagePathFromPublicUrl } from '@/lib/storage';
+import { signedUrls, storagePathFromPublicUrl } from '@/lib/storage';
 import { lastActivity } from '@/lib/chat-state';
 import { uploadFile } from '@/lib/image-upload';
 import type { DbRow, DbTables } from '@/lib/db-types';
@@ -333,10 +333,6 @@ export async function setGroupAvatar(conversationId: string, uri: string | null)
   }
 }
 
-export async function groupAvatarUrl(path: string): Promise<string> {
-  return signedUrl('group-avatars', path);
-}
-
 export async function leaveConversation(conversationId: string): Promise<void> {
   const { error } = await supabase.rpc('leave_conversation', { p_conversation_id: conversationId });
   if (error) throw error;
@@ -477,10 +473,6 @@ export async function toggleReaction(messageId: string, emoji: string): Promise<
     p_emoji: emoji,
   });
   if (error) throw error;
-}
-
-export async function chatImageUrl(path: string): Promise<string> {
-  return signedUrl('chat-images', path);
 }
 
 type FriendshipStatus = 'pending' | 'accepted' | 'blocked';

@@ -1,6 +1,7 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { useFriends } from '@/features/friends/hooks';
+import { usePostPages } from '@/hooks/use-post-pages';
 import { useUserId } from '@/hooks/use-user-id';
 import {
   countMyPosts,
@@ -10,49 +11,19 @@ import {
   fetchPosts,
   fetchProfile,
   friendProfile,
-  POSTS_PAGE_SIZE,
 } from '@/lib/api';
 import { queryKeys } from '@/lib/query-keys';
-import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
 
 export function useProfile() {
-  const userId = useUserId();
-  return useQuery({
-    queryKey: queryKeys.profile(userId),
-    queryFn: () => fetchProfile(userId!),
-    enabled: !!userId,
-  });
+  return usePersonProfile(useUserId());
 }
 
 export function useMyCars() {
-  const userId = useUserId();
-  return useQuery({
-    queryKey: queryKeys.cars(userId),
-    queryFn: () => fetchMyCars(userId!),
-    enabled: !!userId,
-  });
+  return usePersonCars(useUserId());
 }
 
 export function useMyPostCount() {
-  const userId = useUserId();
-  return useQuery({
-    queryKey: queryKeys.myPostCount(userId),
-    queryFn: () => countMyPosts(userId!),
-    enabled: !!userId,
-  });
-}
-
-export function useMyPosts() {
-  const userId = useUserId();
-  return useInfiniteQuery({
-    queryKey: queryKeys.authorPosts(userId),
-    queryFn: ({ pageParam }) => fetchPosts(pageParam, userId),
-    refetchInterval: SIGNED_URL_REFRESH_MS,
-    initialPageParam: 0,
-    getNextPageParam: (lastPage, pages) =>
-      lastPage.length === POSTS_PAGE_SIZE ? pages.length : undefined,
-    enabled: !!userId,
-  });
+  return usePersonPostCount(useUserId());
 }
 
 export function usePersonProfile(userId: string | undefined) {
@@ -80,15 +51,11 @@ export function usePersonPostCount(userId: string | undefined, enabled = true) {
 }
 
 export function usePersonPosts(userId: string | undefined, enabled = true) {
-  return useInfiniteQuery({
-    queryKey: queryKeys.authorPosts(userId),
-    queryFn: ({ pageParam }) => fetchPosts(pageParam, userId),
-    refetchInterval: SIGNED_URL_REFRESH_MS,
-    initialPageParam: 0,
-    getNextPageParam: (lastPage, pages) =>
-      lastPage.length === POSTS_PAGE_SIZE ? pages.length : undefined,
-    enabled: !!userId && enabled,
-  });
+  return usePostPages(
+    queryKeys.authorPosts(userId),
+    (page) => fetchPosts(page, userId),
+    !!userId && enabled,
+  );
 }
 
 export function useMutualFriends(userId: string | undefined, enabled = true) {
@@ -108,15 +75,11 @@ export function useCar(carId: string | undefined) {
 }
 
 export function useCarPosts(carId: string | undefined, enabled = true) {
-  return useInfiniteQuery({
-    queryKey: queryKeys.carPosts(carId),
-    queryFn: ({ pageParam }) => fetchPosts(pageParam, undefined, carId),
-    refetchInterval: SIGNED_URL_REFRESH_MS,
-    initialPageParam: 0,
-    getNextPageParam: (lastPage, pages) =>
-      lastPage.length === POSTS_PAGE_SIZE ? pages.length : undefined,
-    enabled: !!carId && enabled,
-  });
+  return usePostPages(
+    queryKeys.carPosts(carId),
+    (page) => fetchPosts(page, undefined, carId),
+    !!carId && enabled,
+  );
 }
 
 export function useIsFriend(personId: string | undefined) {

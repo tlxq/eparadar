@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useQuery } from '@tanstack/react-query';
 
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
@@ -13,25 +12,14 @@ import { Radius, Spacing } from '@/constants/theme';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { PostReactors } from '@/features/feed/components/post-reactors';
 import { PostItem } from '@/features/feed/components/post-item';
-import { fetchPost, type Post } from '@/lib/api';
-import { queryKeys } from '@/lib/query-keys';
-import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
+import { usePost } from '@/features/feed/hooks';
+import { type Post } from '@/lib/api';
 import { loadError } from '@/constants/strings';
 
 export default function PostScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [selected, setSelected] = useState<Post | null>(null);
-  const {
-    data: post,
-    isLoading,
-    isError,
-    refetch,
-  } = useQuery({
-    queryKey: queryKeys.post(id),
-    queryFn: () => fetchPost(id!),
-    enabled: !!id,
-    refetchInterval: SIGNED_URL_REFRESH_MS,
-  });
+  const { data: post, isLoading, isError, refetch } = usePost(id);
 
   return (
     <ScreenBackground style={styles.container}>

@@ -1,6 +1,23 @@
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import type { ImageSource } from '@/lib/pick-image';
 
+export const PhotoSource = {
+  camera: { label: 'Ta bild', icon: 'camera-outline' },
+  library: { label: 'Välj från bilder', icon: 'image-outline' },
+} as const;
+
+export function photoSourceActions(
+  onPick: (source: ImageSource) => void,
+  busyLabel?: string,
+): SheetAction[] {
+  return (['camera', 'library'] as const).map((source, index) => ({
+    ...PhotoSource[source],
+    ...(busyLabel && index === 0 ? { label: busyLabel } : {}),
+    disabled: !!busyLabel,
+    onPress: () => onPick(source),
+  }));
+}
+
 type PhotoSourceSheetProps = {
   visible: boolean;
   title: string;
@@ -16,10 +33,7 @@ export function PhotoSourceSheet({
   onPick,
   onRemove,
 }: PhotoSourceSheetProps) {
-  const actions: SheetAction[] = [
-    { label: 'Ta bild', icon: 'camera-outline', onPress: () => onPick('camera') },
-    { label: 'Välj från bilder', icon: 'image-outline', onPress: () => onPick('library') },
-  ];
+  const actions = photoSourceActions(onPick);
   if (onRemove) {
     actions.push({
       label: 'Ta bort bild',

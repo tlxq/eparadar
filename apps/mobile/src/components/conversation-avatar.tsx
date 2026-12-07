@@ -1,14 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-
 import { Avatar } from '@/components/avatar';
-import {
-  conversationAvatarUrl,
-  conversationTitle,
-  groupAvatarUrl,
-  type Conversation,
-} from '@/lib/api';
-import { queryKeys } from '@/lib/query-keys';
-import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
+import { useSignedUrl } from '@/hooks/use-signed-url';
+import { conversationAvatarUrl, conversationTitle, type Conversation } from '@/lib/api';
 
 type ConversationAvatarProps = {
   conversation: Conversation;
@@ -19,13 +11,7 @@ type ConversationAvatarProps = {
 export function ConversationAvatar({ conversation, myUserId, size }: ConversationAvatarProps) {
   const groupPath = conversation.is_group ? conversation.avatar_path : null;
 
-  const { data: signedUrl } = useQuery({
-    queryKey: queryKeys.groupAvatar(groupPath),
-    queryFn: () => groupAvatarUrl(groupPath!),
-    enabled: !!groupPath,
-    staleTime: SIGNED_URL_REFRESH_MS,
-    refetchInterval: SIGNED_URL_REFRESH_MS,
-  });
+  const { data: signedUrl } = useSignedUrl('group-avatars', groupPath);
 
   const imageUrl = groupPath ? signedUrl : conversationAvatarUrl(conversation, myUserId);
 

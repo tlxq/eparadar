@@ -5,8 +5,8 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'reac
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { Avatar } from '@/components/avatar';
+import { PhotoSourceSheet } from '@/components/photo-source-sheet';
 import { Button } from '@/components/button';
 import { ConversationAvatar } from '@/components/conversation-avatar';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
@@ -35,7 +35,7 @@ import { openPerson } from '@/store/person-sheet';
 import { openReport } from '@/store/report-sheet';
 import { confirmLeaveGroup } from '@/features/chat/actions';
 import { useUserId } from '@/hooks/use-user-id';
-import { pickImage } from '@/lib/pick-image';
+import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { ScreenHeader } from '@/components/screen-header';
 import { useHeaderReveal } from '@/hooks/use-header-reveal';
 import { Common } from '@/constants/strings';
@@ -106,8 +106,8 @@ export default function GroupInfoScreen() {
     }
   }
 
-  async function pickPhoto() {
-    const uri = await pickImage({ aspect: [1, 1] });
+  async function pickPhoto(source: ImageSource) {
+    const uri = await pickImage({ aspect: [1, 1], source });
     if (!uri) return;
     await changePhoto(uri);
   }
@@ -124,24 +124,6 @@ export default function GroupInfoScreen() {
       onCommit: () => changePhoto(null),
     });
   }
-
-  const photoActions: SheetAction[] = [
-    {
-      label: conversation?.avatar_path ? 'Välj ny bild' : 'Välj bild',
-      icon: 'image-outline',
-      onPress: pickPhoto,
-    },
-    ...(conversation?.avatar_path
-      ? [
-          {
-            label: 'Ta bort bild',
-            icon: 'trash-outline' as const,
-            destructive: true,
-            onPress: removePhoto,
-          },
-        ]
-      : []),
-  ];
 
   async function handleRemove(member: ConversationMember) {
     if (!id) return;
@@ -346,11 +328,12 @@ export default function GroupInfoScreen() {
             />
           </View>
         ) : null}
-        <ActionSheet
+        <PhotoSourceSheet
           visible={photoSheet}
           title="Gruppbild"
           onClose={() => setPhotoSheet(false)}
-          actions={photoActions}
+          onPick={pickPhoto}
+          onRemove={conversation?.avatar_path ? removePhoto : undefined}
         />
       </SafeAreaView>
     </ScreenBackground>

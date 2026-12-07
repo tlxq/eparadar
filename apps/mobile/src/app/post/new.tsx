@@ -23,6 +23,7 @@ import { showToast } from '@/store/toast';
 import { useMyCars, useProfile } from '@/features/profile/hooks';
 import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
+import { PhotoSource } from '@/components/photo-source-sheet';
 import { Chip } from '@/components/chip';
 import { successHaptic } from '@/lib/haptics';
 import { confirmDestructive } from '@/lib/confirm';
@@ -137,12 +138,12 @@ export default function NewPostScreen() {
           {error ? <ThemedText type="error">{error}</ThemedText> : null}
           <View style={styles.footerRow}>
             <IconButton
-              icon="camera-outline"
-              accessibilityLabel="Ta bild"
+              icon={PhotoSource.camera.icon}
+              accessibilityLabel={PhotoSource.camera.label}
               onPress={() => handlePickImage('camera')}
             />
             <IconButton
-              icon="image-outline"
+              icon={PhotoSource.library.icon}
               accessibilityLabel="Lägg till bild"
               onPress={() => handlePickImage('library')}
             />

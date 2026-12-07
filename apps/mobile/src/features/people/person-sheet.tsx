@@ -1,7 +1,5 @@
-import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { Avatar } from '@/components/avatar';
@@ -12,30 +10,20 @@ import {
   useAcceptFriendRequest,
   useDeclineFriendRequest,
   useFriendRequests,
-  useFriends,
   useOutgoingRequests,
   useSendFriendRequest,
 } from '@/features/friends/hooks';
+import { useStartChat } from '@/features/chat/use-start-chat';
 import { carColorHex } from '@/features/map/car-colors';
 import { useFriendLocations } from '@/features/map/hooks';
+import { useIsFriend, usePersonCars, usePersonProfile } from '@/features/profile/hooks';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
-import {
-  createConversation,
-  fetchMyCars,
-  fetchProfile,
-  friendProfile,
-  type Car,
-  type FriendLocation,
-} from '@/lib/api';
-import { getErrorMessage } from '@/lib/errors';
-import { maybeRequestNotificationPermission } from '@/lib/push-notifications';
-import { queryKeys } from '@/lib/query-keys';
+import { type Car, type FriendLocation } from '@/lib/api';
 import { openCar, openProfile, usePersonSheetStore } from '@/store/person-sheet';
 import { openReport } from '@/store/report-sheet';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { Words } from '@/constants/strings';
-import { showToast } from '@/store/toast';
 
 export function PersonSheetHost() {
   const userId = usePersonSheetStore((state) => state.userId);
@@ -56,46 +44,23 @@ function PersonSheet({
 }) {
   const theme = useTheme();
   const myUserId = useUserId();
-  const queryClient = useQueryClient();
-  const [busy, setBusy] = useState(false);
+  const { startChat: openChat, busy } = useStartChat();
   const moderationItems = useModerationItems();
   const sendRequest = useSendFriendRequest();
 
-  const { data: profile } = useQuery({
-    queryKey: queryKeys.profile(personId),
-    queryFn: () => fetchProfile(personId),
-  });
-  const { data: friends } = useFriends();
+  const { data: profile } = usePersonProfile(personId);
   const { data: outgoing } = useOutgoingRequests();
   const { data: incoming } = useFriendRequests();
   const accept = useAcceptFriendRequest();
   const decline = useDeclineFriendRequest();
   const { data: locations } = useFriendLocations();
 
-  const isFriend = !!myUserId && !!friends?.some((f) => friendProfile(f, myUserId).id === personId);
-  const { data: cars } = useQuery({
-    queryKey: queryKeys.cars(personId),
-    queryFn: () => fetchMyCars(personId),
-    enabled: isFriend,
-  });
+  const { isFriend } = useIsFriend(personId);
+  const { data: cars } = usePersonCars(personId, isFriend);
   const incomingRequest = incoming?.find((r) => r.requester_id === personId);
   const requested = !!outgoing?.some((r) => r.addressee_id === personId);
   const location = locations?.find((l) => l.user_id === personId) ?? null;
   const name = profile?.display_name ?? '';
-
-  async function startChat() {
-    setBusy(true);
-    try {
-      const conversationId = await createConversation({ otherUserIds: [personId] });
-      queryClient.invalidateQueries({ queryKey: queryKeys.conversations(myUserId) });
-      router.navigate(`/chat/${conversationId}`);
-      if (myUserId) maybeRequestNotificationPermission(myUserId, 'chat');
-    } catch (error) {
-      showToast({ tone: 'error', message: getErrorMessage(error) });
-    } finally {
-      setBusy(false);
-    }
-  }
 
   function requestFriend() {
     sendRequest.mutate({ userId: personId, name });
@@ -130,7 +95,7 @@ function PersonSheet({
           label: 'Chatta',
           icon: 'chatbubble-outline',
           disabled: busy,
-          onPress: startChat,
+          onPress: () => openChat(personId),
         },
         ...(hideShowOnMap
           ? []

@@ -24,6 +24,7 @@ import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import { formatDisappearsAt } from '@/lib/time';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
+import { photoSourceActions } from '@/components/photo-source-sheet';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 import { openReport } from '@/store/report-sheet';
@@ -87,18 +88,10 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
   const actions: SheetAction[] = [];
   if (spot?.kind === 'ragg') {
     actions.push(
-      {
-        label: uploading ? 'Laddar upp bild …' : 'Ta bild',
-        icon: 'camera-outline',
-        disabled: uploading,
-        onPress: () => handleAddPhoto(spot.id, 'camera'),
-      },
-      {
-        label: 'Välj från bilder',
-        icon: 'image-outline',
-        disabled: uploading,
-        onPress: () => handleAddPhoto(spot.id, 'library'),
-      },
+      ...photoSourceActions(
+        (source) => handleAddPhoto(spot.id, source),
+        uploading ? 'Laddar upp bild …' : undefined,
+      ),
     );
   }
   if (spot && spot.creator_id === userId) {
