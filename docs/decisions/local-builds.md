@@ -1,6 +1,6 @@
 # Daily builds are local, EAS only for the stores
 
-**Chosen (2026-09):** `npm run phone` builds the dev client on the desk and rebuilds only when the
+**Chosen (2026-09):** `mise run phone` builds the dev client on the desk and rebuilds only when the
 native fingerprint changes. EAS builds only the `preview` and `production` profiles
 ([development.md](../development.md#store-builds)).
 

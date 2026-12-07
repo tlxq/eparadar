@@ -36,7 +36,7 @@ Listed 2026-11-13, still open on 2026-12-06. Check each against master, then fix
 - [ ] Content shows under the floating tab bar
 - [ ] Weekday short names are written out twice (`features/meetups/time.ts`, `lib/relative-time.ts`),
       and the chat screen opens the report sheet for images its own way
-- [ ] `npm run phone` hangs when it has to rebuild: start Metro before the build
+- [ ] `mise run phone` hangs when it has to rebuild: start Metro before the build
 - [ ] `mise run e2e`: the Maestro driver stops starting after hours of emulator uptime; restart the
       emulator on a driver timeout
 - [ ] `mise run pictures`: the feed picture depends on the real time (the evening card), the map

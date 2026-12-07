@@ -27,7 +27,7 @@ while [ $# -gt 0 ]; do
       ;;
     [0-9]*) port="$1" ;;
     *)
-      echo "Användning: npm run phone [-- --build] [-- --dev] [-- --device <modell>] [-- --env local|production] [-- <port>]" >&2
+      echo "Usage: mise run phone -- [--build] [--device <model>] [--env local|production] [<port>]" >&2
       exit 1
       ;;
   esac
@@ -38,18 +38,10 @@ case "$app_env" in
   local) ;;
   production) eas_env="production" ;;
   *)
-    echo "Okänd miljö \"$app_env\". Välj local eller production." >&2
+    echo "Unknown environment \"$app_env\". Pick local or production." >&2
     exit 1
     ;;
 esac
-
-devices() {
-  adb devices -l | awk 'NR > 1 && $2 == "device" && $1 !~ /\._adb-tls-connect\._tcp$/ {
-    model = ""
-    for (i = 3; i <= NF; i++) if ($i ~ /^model:/) model = substr($i, 7)
-    print $1, model
-  }'
-}
 
 while IFS=$'\t' read -r _ type addr; do
   if [ "$type" = "_adb-tls-connect._tcp" ]; then
@@ -57,40 +49,31 @@ while IFS=$'\t' read -r _ type addr; do
   fi
 done < <(adb mdns services | tail -n +2)
 
-if [ -z "$(devices)" ] && [ -n "$port" ] && [ -n "$PHONE_HOST" ]; then
+if [ -z "$(adb devices | awk 'NR > 1 && $2 == "device"')" ] && [ -n "$port" ] && [ -n "$PHONE_HOST" ]; then
   phone_ip="$(tailscale ip -4 "$PHONE_HOST" 2>/dev/null || true)"
   if [ -n "$phone_ip" ]; then
     adb connect "$phone_ip:$port" >/dev/null || true
   fi
 fi
 
-mapfile -t found < <(devices | grep -i -- "$wanted" || true)
-if [ "${#found[@]}" -eq 0 ] && [ "$dev" = 1 ]; then
-  echo "Ingen telefon hittades: Metro startar ändå. Kör npm run phone när telefonen är på."
-elif [ "${#found[@]}" -eq 0 ]; then
-  echo "Hittar ingen telefon${wanted:+ som matchar \"$wanted\"}." >&2
-  echo "Slå på Trådlös felsökning på telefonen, eller kör: npm run phone -- <port>" >&2
+picked="$(bash scripts/pick-device.sh "$wanted")"
+if [ -z "$picked" ] && [ "$dev" = 1 ]; then
+  echo "No phone found: Metro starts anyway. Run mise run phone once the phone is on."
+elif [ -z "$picked" ]; then
+  echo "No phone found${wanted:+ matching \"$wanted\"}." >&2
+  echo "Turn on Wireless debugging on the phone (first time: mise exec -- adb pair <ip>:<port>), or run: mise run phone -- <port>" >&2
   exit 1
-fi
-
-if [ "${#found[@]}" -gt 1 ]; then
-  echo "Flera telefoner hittades, välj en:"
-  PS3="Nummer: "
-  select choice in "${found[@]}"; do
-    [ -n "$choice" ] && break
-  done
-  found=("$choice")
 fi
 
 host="localhost"
 serial=""
-if [ "${#found[@]}" -gt 0 ]; then
-  read -r serial model <<<"${found[0]}"
+if [ -n "$picked" ]; then
+  read -r serial model <<<"$picked"
   export ANDROID_SERIAL="$serial"
   case "$serial" in
     emulator-*) model="$(adb emu avd name | head -n 1 | tr -d '\r')" ;;
   esac
-  echo "Telefon: $model ($serial)"
+  echo "Phone: $model ($serial)"
 
   bash scripts/dev-build.sh "$model" "${build[@]}"
 
@@ -112,10 +95,10 @@ trap 'exit 130' INT TERM HUP
 export EXPO_PUBLIC_APP_ENV="$app_env"
 if [ "$app_env" = local ]; then
   if [ "$dev" = 1 ]; then
-    echo "Väntar på lokala Supabase..."
+    echo "Waiting for the local Supabase..."
     ../../tools/wait-supabase
   elif ! curl -fs -o /dev/null "http://127.0.0.1:$SUPABASE_PORT/auth/v1/health"; then
-    echo "Startar lokala Supabase. Den stoppas igen när Metro slutar."
+    echo "Starting the local Supabase. It stops again when Metro ends."
     started_supabase=1
     supabase --workdir ../.. start >/dev/null
   fi
@@ -126,7 +109,7 @@ if [ "$app_env" = local ]; then
   fi
   EXPO_PUBLIC_SUPABASE_ANON_KEY="$(supabase --workdir ../.. status -o env 2>/dev/null | sed -n 's/^PUBLISHABLE_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' || true)"
   if [ -z "$EXPO_PUBLIC_SUPABASE_ANON_KEY" ]; then
-    echo "Hittade ingen publishable-nyckel i supabase status." >&2
+    echo "No publishable key in supabase status." >&2
     exit 1
   fi
   export EXPO_PUBLIC_SUPABASE_URL="http://$supabase_host:$SUPABASE_PORT"
@@ -147,7 +130,7 @@ open_app() {
   encoded="$(node -e 'console.log(encodeURIComponent(process.argv[1]))' "$metro_url")"
   adb shell am start -a android.intent.action.VIEW \
     -d "exp+eparadar://expo-development-client/?url=$encoded" "$PACKAGE" >/dev/null
-  echo "Öppnade appen på $model mot $metro_url"
+  echo "Opened the app on $model against $metro_url"
 }
 
 metro_env() {
@@ -160,11 +143,11 @@ metro_env() {
 if metro_running; then
   running_env="$(metro_env)"
   if [ "$running_env" != "$app_env" ]; then
-    echo "Metro körs redan mot ${running_env:-en okänd miljö}, inte $app_env. Stoppa den och kör igen." >&2
+    echo "Metro already runs against ${running_env:-an unknown environment}, not $app_env. Stop it and run again." >&2
     exit 1
   fi
   open_app
-  echo "Metro körs redan mot $app_env, använder den."
+  echo "Metro already runs against $app_env, using it."
   exit 0
 fi
 
