@@ -53,5 +53,6 @@ jobs:
           install_args: aqua:supabase/cli
       - run: mise exec -- supabase link --project-ref "$SUPABASE_PROJECT_REF"
       - name: what will be applied
+        shell: bash
         run: mise exec -- supabase db push --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
       - run: mise exec -- supabase db push
