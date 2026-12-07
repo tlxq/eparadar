@@ -5,17 +5,17 @@ cd "$(git rev-parse --show-toplevel)"
 
 repo=tlxq/eparadar
 
-runs=$(gh run list --repo "$repo" --workflow migrations.yml --branch master --status waiting \
+runs=$(gh run list --repo "$repo" --workflow deploy.yml --branch master --status waiting \
   --json databaseId,headSha,displayTitle,createdAt \
   --jq '.[] | "\(.databaseId) \(.headSha) \(.createdAt) \(.displayTitle)"')
 
 if [ -z "$runs" ]; then
-  echo "db-approve: no migrations run is waiting for an Approve."
+  echo "db-approve: no deploy run is waiting for an Approve."
   exit 0
 fi
 
 if [ "$(wc -l <<<"$runs")" -gt 1 ]; then
-  echo "db-approve: more than one migrations run is waiting. Approve them on GitHub one at a time:" >&2
+  echo "db-approve: more than one deploy run is waiting. Approve them on GitHub one at a time:" >&2
   echo "$runs" >&2
   exit 1
 fi

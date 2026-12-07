@@ -1,0 +1,87 @@
+name: deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      migrations: ${{ steps.diff.outputs.migrations }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: list the migrations since the last deploy
+        id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          base=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --branch master \
+            --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
+          [ -n "$base" ] || base=$BEFORE
+          git cat-file -e "$base^{commit}" 2>/dev/null || base="$AFTER~1"
+          files=$(git diff --name-only --diff-filter=AM "$base" "$AFTER" -- supabase/migrations)
+          if [ -n "$files" ]; then echo migrations=true; else echo migrations=false; fi >> "$GITHUB_OUTPUT"
+          {
+            echo "### Since $(git rev-parse --short "$base")"
+            if [ -n "$files" ]; then
+              echo "Migrations:"
+              sed 's/^/- /' <<<"$files"
+              echo
+              echo "Approve to apply every migration the live project is missing. The next job prints the exact list (\`db push --dry-run\`) before it pushes. The website deploys after it."
+            else
+              echo "No migrations. The website deploys now."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  apply:
+    needs: changes
+    if: needs.changes.outputs.migrations == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+        with:
+          install_args: aqua:supabase/cli
+      - run: mise exec -- supabase link --project-ref "$SUPABASE_PROJECT_REF"
+      - name: what will be applied
+        shell: bash
+        run: mise exec -- supabase db push --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: mise exec -- supabase db push
+
+  website:
+    needs: [changes, apply]
+    if: always() && needs.changes.result == 'success' && (needs.apply.result == 'success' || needs.apply.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: website
+    steps:
+      - name: start the Vercel production deploy
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          [ -n "$HOOK" ] || { echo "::error::The website environment has no VERCEL_DEPLOY_HOOK secret."; exit 1; }
+          curl -fsS -X POST "$HOOK" | jq -c '.job // .'
