@@ -28,7 +28,6 @@ Listed 2026-11-13, still open on 2026-12-06. Check each against master, then fix
       chatt, cut-off text, colour swatches, the radar clipped, the info button overlapping
 - [ ] Migration `post_reactions_six` on the hosted database (ask first; until then posts there have
       three reactions)
-- [ ] Drop `profiles.bio` and the `move_profile_bio` trigger once no old build is in use
 - [ ] Drop the birth-year sign-up path, the `user_ages` insert policy and the year trigger once no old
       build is in use (`docs/decisions/age-check.md`)
 - [ ] A repeated profile report makes a second row

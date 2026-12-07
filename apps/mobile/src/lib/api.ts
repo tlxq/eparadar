@@ -4,7 +4,7 @@ import { lastActivity } from '@/lib/chat-state';
 import { uploadFile } from '@/lib/image-upload';
 import type { DbRow, DbTables } from '@/lib/db-types';
 
-export type Profile = DbRow<'profiles'>;
+export type Profile = DbRow<'profiles'> & { bio: string | null };
 export type Car = DbRow<'cars'>;
 export type ProfileSummary = Pick<
   DbRow<'profiles'>,
