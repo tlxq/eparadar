@@ -87,6 +87,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.one,
     height: FILTER_ROW_HEIGHT,
+    flexShrink: 0,
     paddingHorizontal: Spacing.three,
     borderRadius: Radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
