@@ -2,7 +2,6 @@
 paths:
   - 'supabase/**'
   - 'apps/mobile/src/lib/**'
-  - 'apps/web/api/**'
 ---
 
 # Security rules
@@ -61,12 +60,12 @@ logged out (`set local role anon`), a stranger, a friend and the owner
 (`set local role authenticated` plus `request.jwt.claim.sub`). The logged-out and
 stranger cases must return zero rows.
 
-## Edge functions and web API
+## Edge functions
 
 - User-facing functions use `withSupabase({ auth: 'user' })` and take the user id
-  from `ctx.userClaims`. Webhook functions use `{ auth: ['secret'] }`.
-- Validate and rate limit input in `apps/web/api`. The service-role key is read
-  from server environment variables only.
+  from `ctx.userClaims`. Webhook functions use `{ auth: ['secret'] }`. Open functions
+  (`{ auth: 'none' }`, like `join-waitlist`) validate and rate limit their input in the
+  database. The service-role key is read from server environment variables only.
 
 ## Client
 
