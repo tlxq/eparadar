@@ -67,4 +67,18 @@ describe('messageReportTarget', () => {
       name: 'personen',
     });
   });
+
+  it('gives a message the same block item as a post', async () => {
+    const blockPerson = jest.fn<(id: string, name: string | null) => Promise<boolean>>();
+    blockPerson.mockResolvedValue(true);
+    const items = buildModerationItems(
+      {
+        report: messageReportTarget({ id: 'm1', sender_id: 'u2', sender: { display_name: 'Kim' } }),
+      },
+      blockPerson,
+    );
+    expect(items.map((item) => item.label)).toEqual(['Rapportera', 'Blockera']);
+    await items[1].onPress();
+    expect(blockPerson).toHaveBeenCalledWith('u2', 'Kim');
+  });
 });

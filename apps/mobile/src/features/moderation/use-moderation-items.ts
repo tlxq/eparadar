@@ -19,7 +19,7 @@ type ModerationOptions = {
   onBlocked?: () => void;
 };
 
-export function reportItem(
+function reportItem(
   report: ReportTarget,
   label: string = Common.report,
   disabled?: boolean,
