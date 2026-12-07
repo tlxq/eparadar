@@ -22,10 +22,11 @@ fi
 
 read -r run_id sha created title <<<"$runs"
 
-env_id=$(gh api "repos/$repo/actions/runs/$run_id/pending_deployments" \
-  --jq '.[] | select(.environment.name == "production") | .environment.id')
+pending=$(gh api "repos/$repo/actions/runs/$run_id/pending_deployments")
+env_id=$(jq -r '.[] | select(.environment.name | ascii_downcase == "production") | .environment.id' <<<"$pending")
 if [ -z "$env_id" ]; then
-  echo "db-approve: run $run_id waits for no production Approve." >&2
+  echo "db-approve: run $run_id waits for no production Approve. GitHub says:" >&2
+  jq -c '[.[] | {environment: .environment.name, can_approve: .current_user_can_approve}]' <<<"$pending" >&2
   exit 1
 fi
 
