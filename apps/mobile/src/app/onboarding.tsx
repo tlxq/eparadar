@@ -14,7 +14,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { completeOnboarding } from '@/lib/api';
 import { getErrorMessage } from '@/lib/errors';
-import { enableLocationSharing } from '@/lib/location-sharing';
+import { enableLocationSharing, sharingStartedMessage } from '@/lib/location-sharing';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 import { useFriends, useOutgoingRequests } from '@/features/friends/hooks';
@@ -171,7 +171,10 @@ export default function OnboardingScreen() {
       const result = await enableLocationSharing(userId);
       if (result.ok) {
         queryClient.invalidateQueries({ queryKey: queryKeys.myLocation(userId) });
-        showToast({ tone: 'success', message: 'Nu ser dina kompisar dig på kartan!' });
+        showToast({
+          tone: result.background ? 'success' : 'info',
+          message: sharingStartedMessage(result.background),
+        });
       } else {
         setLocationNote('Okej, kartan är av. Du kan slå på den i Inställningar senare.');
       }

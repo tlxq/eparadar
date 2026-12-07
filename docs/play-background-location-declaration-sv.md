@@ -23,7 +23,8 @@ Platsdelning är avstängd som standard. Användaren slår själv på `Dela min 
 Inställningar. Appen förklarar först vad delningen innebär ("Dela din plats?") och ber sedan
 om platsåtkomst medan appen används. Direkt efter det förklarar appen bakgrundsdelningen
 ("Dela även när appen är stängd?", med knappen "Inte nu") innan Android ber om "Tillåt
-alltid". Säger användaren nej delas platsen bara medan appen är öppen. Appen visar en foreground-service-notis medan bakgrundsdelningen är aktiv.
+alltid". Har användaren sagt nej visar Inställningar raden "Dela även när appen är stängd",
+som visar samma förklaring innan Android frågar. Säger användaren nej delas platsen bara medan appen är öppen. Appen visar en foreground-service-notis medan bakgrundsdelningen är aktiv.
 Användaren kan slå på spökläge, stänga av delningen i Inställningar eller återkalla behörigheten i Androids
 inställningar.
 

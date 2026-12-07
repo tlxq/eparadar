@@ -4,7 +4,8 @@ import { upsertLocation } from '@/lib/api';
 import { requestLocationPermissions, startLocationSharing } from '@/lib/location-task';
 
 type EnableResult =
-  { ok: true } | { ok: false; reason: string; blocked: boolean; cancelled: boolean };
+  | { ok: true; background: boolean }
+  | { ok: false; reason: string; blocked: boolean; cancelled: boolean };
 
 async function currentPosition() {
   const known = await Location.getLastKnownPositionAsync();
@@ -14,6 +15,12 @@ async function currentPosition() {
   } catch {
     return null;
   }
+}
+
+export function sharingStartedMessage(background: boolean) {
+  return background
+    ? 'Nu ser dina kompisar dig på kartan!'
+    : 'Dina kompisar ser dig när appen är öppen. Slå på "Dela även när appen är stängd" i Inställningar.';
 }
 
 export async function enableLocationSharing(userId: string): Promise<EnableResult> {
@@ -42,5 +49,5 @@ export async function enableLocationSharing(userId: string): Promise<EnableResul
     sharingEnabled: true,
   });
   if (permission.background) await startLocationSharing();
-  return { ok: true };
+  return { ok: true, background: permission.background };
 }

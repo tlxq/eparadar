@@ -16,11 +16,19 @@ import { CONTACT_EMAIL } from '@eparadar/legal';
 import { setLocationApproximate, setLocationSharing, signOut } from '@/lib/api';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
-import { stopLocationSharing, stopLocationSharingQuietly } from '@/lib/location-task';
+import {
+  startLocationSharing,
+  stopLocationSharing,
+  stopLocationSharingQuietly,
+} from '@/lib/location-task';
 import { queryKeys } from '@/lib/query-keys';
 import { useMyLocation } from '@/features/map/hooks';
 import { BlockedSection } from '@/features/friends/components/blocked-section';
-import { showSharingFailure, useSharingToggle } from '@/features/map/use-sharing-toggle';
+import {
+  showSharingFailure,
+  showSharingOutcome,
+  useSharingToggle,
+} from '@/features/map/use-sharing-toggle';
 import { useUserId } from '@/hooks/use-user-id';
 import { shareMyData } from '@/features/profile/export';
 import { NotificationSection } from '@/features/profile/components/notification-section';
@@ -45,16 +53,25 @@ const HELP_LINKS: {
   { href: '/privacy', label: 'Integritetspolicy', icon: 'shield-checkmark-outline' },
 ];
 
+async function startLocationSharingQuietly() {
+  try {
+    await startLocationSharing();
+  } catch {
+    return;
+  }
+}
+
 export default function SettingsScreen() {
   const userId = useUserId();
   const queryClient = useQueryClient();
-  const { setSharing, busy } = useSharingToggle();
+  const { setSharing, enableBackground, busy } = useSharingToggle();
   const { data: isAdmin } = useIsAdmin();
   const [error, setError] = useState<string | null>(null);
 
   const { data: location, refetch, isPending: locationLoading } = useMyLocation();
   const sharingEnabled = location?.sharing_enabled ?? false;
   const approximateEnabled = location?.approximate_enabled ?? false;
+  const [backgroundGranted, setBackgroundGranted] = useState<boolean | null>(null);
   const [approximateBusy, setApproximateBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
 
@@ -70,15 +87,25 @@ export default function SettingsScreen() {
           return;
         }
         const background = await Location.getBackgroundPermissionsAsync();
-        if (background.status !== 'granted') await stopLocationSharingQuietly();
+        setBackgroundGranted(background.status === 'granted');
+        if (background.status === 'granted') await startLocationSharingQuietly();
+        else await stopLocationSharingQuietly();
       });
     }, [userId, sharingEnabled, refetch]),
   );
 
   async function handleToggle(value: boolean) {
     setError(null);
-    const failure = await setSharing(value);
+    const outcome = await setSharing(value);
+    showSharingOutcome(outcome, value);
+    if (!outcome.failure && value) setBackgroundGranted(outcome.background);
+  }
+
+  async function handleBackground() {
+    setError(null);
+    const failure = await enableBackground();
     if (failure) showSharingFailure(failure);
+    else setBackgroundGranted(true);
   }
 
   async function handleApproximateToggle(value: boolean) {
@@ -140,6 +167,17 @@ export default function SettingsScreen() {
               onValueChange={handleToggle}
               disabled={busy}
             />
+            {sharingEnabled && backgroundGranted === false ? (
+              <LinkRow
+                testID="background-sharing"
+                icon="navigate-outline"
+                label="Dela även när appen är stängd"
+                role="button"
+                chevron
+                busy={busy}
+                onPress={handleBackground}
+              />
+            ) : null}
             <SwitchRow
               testID="approximate-toggle"
               title="Ungefärlig plats"
