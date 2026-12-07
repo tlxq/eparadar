@@ -4,7 +4,7 @@
   "ignoreBinaries": ["supabase", "tools/db-test"],
   "workspaces": {
     ".": {
-      "entry": [".maestro/scripts/*.js"]
+      "entry": [".maestro/scripts/*.js", "tools/*.test.js"]
     },
     "apps/mobile": {
       "entry": ["src/**/*.web.{ts,tsx}"]

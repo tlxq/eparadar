@@ -101,12 +101,35 @@ countIs('pgTAP tests', claimed(/(\d+) pgTAP tests/, 'pgTAP tests'), pgtap);
 const flows = fs.readdirSync('.maestro/flows').filter((f) => f.endsWith('.yaml')).length;
 countIs('Maestro flows', claimed(/(\d+) Maestro flows/, 'Maestro flows'), flows);
 
-const jestFile = 'apps/mobile/.cache/jest.json';
+const mobile = 'apps/mobile';
+const jestFile = `${mobile}/.cache/jest.json`;
 const jestSaid = claimed(/(\d+) Jest tests/, 'Jest tests');
+const rerun = `run the Jest tests again (npm run test:ci --workspace ${mobile})`;
 if (!fs.existsSync(jestFile)) {
-  problems.push(`${jestFile} is missing: run the Jest tests first (npm run check)`);
+  problems.push(`${jestFile} is missing: ${rerun}`);
 } else {
-  countIs('Jest tests', jestSaid, JSON.parse(fs.readFileSync(jestFile, 'utf8')).numTotalTests);
+  const result = JSON.parse(fs.readFileSync(jestFile, 'utf8'));
+  const ranAt = fs.statSync(jestFile).mtimeMs;
+  const ran = new Set(result.testResults.map((t) => path.relative(root, t.name)));
+  const testFiles = execFileSync(
+    'git',
+    ['ls-files', '--cached', '--others', '--exclude-standard', mobile],
+    { encoding: 'utf8' },
+  )
+    .split('\n')
+    .filter((f) => /(\/__tests__\/.+|\.(test|spec))\.[mc]?[jt]sx?$/.test(f) && fs.existsSync(f));
+  const stale = [
+    ...testFiles.filter((f) => !ran.has(f)).map((f) => `${f} not in it`),
+    ...[...ran].filter((f) => !testFiles.includes(f)).map((f) => `${f} no longer a test`),
+    ...testFiles.filter((f) => fs.statSync(f).mtimeMs > ranAt).map((f) => `${f} changed since`),
+  ];
+  if (stale.length) {
+    problems.push(
+      `${jestFile} is stale (${stale[0]}${stale.length > 1 ? `, +${stale.length - 1} more` : ''}): ${rerun}`,
+    );
+  } else {
+    countIs('Jest tests', jestSaid, result.numTotalTests);
+  }
 }
 
 if (problems.length) {
