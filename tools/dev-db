@@ -8,7 +8,7 @@ logs=""
 finish() {
   [ -z "$logs" ] || kill "$logs" 2>/dev/null || true
   if [ "$started" = 1 ]; then
-    echo "Stoppar lokala Supabase..."
+    echo "Stopping local Supabase..."
     supabase stop >/dev/null
   fi
   exit 0
@@ -16,7 +16,7 @@ finish() {
 trap finish INT TERM HUP
 
 if tools/wait-supabase 0 2>/dev/null; then
-  echo "Lokala Supabase körde redan och får köra vidare när dev slutar."
+  echo "Local Supabase was already running and keeps running when dev ends."
 else
   started=1
   supabase stop >/dev/null 2>&1 || true

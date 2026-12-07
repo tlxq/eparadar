@@ -10,7 +10,7 @@ PROJECT="$(sed -n 's/^project_id = "\(.*\)"$/\1/p' supabase/config.toml)"
 SCRIPTS='^bash (apps/mobile/)?scripts/(e2e|pictures|phone)\.sh|/turbo run dev'
 
 usage() {
-  echo "Användning: tools/stack status|stop" >&2
+  echo "Usage: tools/stack status|stop" >&2
   exit 1
 }
 
@@ -43,20 +43,20 @@ scripts() {
 
 status() {
   local pid serial found
-  if supabase_up; then echo "Lokala Supabase: körs"; else echo "Lokala Supabase: stoppad"; fi
+  if supabase_up; then echo "Local Supabase: running"; else echo "Local Supabase: stopped"; fi
   pid="$(port_pid "$METRO_PORT")"
   if [ -n "$pid" ]; then
-    echo "Metro: körs på $METRO_PORT mot $(metro_env "$pid" | grep . || echo "en okänd miljö") (pid $pid)"
+    echo "Metro: running on $METRO_PORT against $(metro_env "$pid" | grep . || echo "an unknown environment") (pid $pid)"
   else
-    echo "Metro: stoppad"
+    echo "Metro: stopped"
   fi
   pid="$(port_pid "$WEB_PORT")"
-  if [ -n "$pid" ]; then echo "Webbplatsen: körs på $WEB_PORT (pid $pid)"; else echo "Webbplatsen: stoppad"; fi
+  if [ -n "$pid" ]; then echo "Website: running on $WEB_PORT (pid $pid)"; else echo "Website: stopped"; fi
   serial="$(emulator_serial)"
-  if [ -n "$serial" ]; then echo "Emulatorn $AVD: körs ($serial)"; else echo "Emulatorn $AVD: stoppad"; fi
+  if [ -n "$serial" ]; then echo "Emulator $AVD: running ($serial)"; else echo "Emulator $AVD: stopped"; fi
   found="$(scripts)"
   if [ -n "$found" ]; then
-    echo "Skript som körs:"
+    echo "Scripts running:"
     printf '  %s\n' "$found"
   fi
 }
