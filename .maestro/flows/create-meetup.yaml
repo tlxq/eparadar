@@ -10,7 +10,8 @@ name: Skapa en träff på kartan
     visible: Tryck där träffen ska vara
     timeout: 10000
 - tapOn:
-    point: 50%,28%
+    text: avatar
+    index: 0
 - extendedWaitUntil:
     visible: Placera här
     timeout: 10000
