@@ -4,6 +4,7 @@ import { Words } from '@/constants/strings';
 import { useCreateMeetup } from '@/features/meetups/hooks';
 import { MeetupForm } from '@/features/meetups/meetup-form';
 import { useUserId } from '@/hooks/use-user-id';
+import { showToast } from '@/store/toast';
 
 export default function CreateMeetupScreen() {
   const userId = useUserId();
@@ -17,7 +18,11 @@ export default function CreateMeetupScreen() {
       submitIcon="location"
       pending={createMeetup.isPending}
       onSubmit={(values) => {
-        if (!userId || !lat || !lng) return;
+        if (!userId) return;
+        if (!lat || !lng) {
+          showToast({ tone: 'error', message: 'Välj var träffen ska vara på kartan först.' });
+          return;
+        }
         createMeetup.mutate(
           {
             creatorId: userId,
