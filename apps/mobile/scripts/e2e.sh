@@ -22,7 +22,7 @@ Startar det som saknas: Supabase, emulatorn (utan fönster) och Metro.
 Allt körs på datorn, inget går via GitHub. En riktig telefon rörs aldrig.
 
   --no-reset   behåll databasen som den är (annars: supabase db reset)
-  --setup      skapa emulatorn eparadar_play om den saknas (bygg sedan appen en gång)
+  --setup      skapa emulatorn eparadar_play om den saknas
   --pictures K spara flödenas bilder i katalogen K
 EOF
 }
@@ -57,7 +57,7 @@ fail() {
 our_emulator() {
   local serial
   for serial in $(adb devices | awk '$1 ~ /^emulator-[0-9]+$/ && $2 == "device" { print $1 }'); do
-    if adb -s "$serial" emu avd name 2>/dev/null | head -n 1 | tr -d '\r' | grep -qx "$AVD"; then
+    if adb -s "$serial" emu avd name 2>/dev/null | head -n 1 | tr -d '\r' | grep -x "$AVD" >/dev/null; then
       echo "$serial"
       return 0
     fi
@@ -83,6 +83,8 @@ serial=""
 gps_pid=""
 metro_pid=""
 functions_pid=""
+device() { adb -s "$serial" "$@"; }
+demo() { device shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
 cleanup() {
   for pid in "$functions_pid" "$metro_pid"; do
     [ -z "$pid" ] || kill -- "-$pid" 2>/dev/null || true
@@ -138,10 +140,10 @@ case "$serial" in
   *) fail "Bara emulatorn: en riktig telefon kan visa var du är." ;;
 esac
 echo "$serial ($AVD)"
-device() { adb -s "$serial" "$@"; }
 
-device shell pm path "$PACKAGE" >/dev/null 2>&1 ||
-  fail "Appen finns inte på emulatorn. Bygg den en gång: cd apps/mobile && npx expo prebuild --platform android --clean && npx expo run:android --no-bundler --device $AVD"
+step "Appen"
+ANDROID_SERIAL="$serial" bash apps/mobile/scripts/dev-build.sh "$AVD" --log "$LOG_DIR/build.log" ||
+  fail "Appen kunde inte byggas. Se $LOG_DIR/build.log"
 
 if device shell pm path "$STORE_PACKAGE" >/dev/null 2>&1; then
   echo "Tar bort $STORE_PACKAGE från emulatorn: den svarar på samma länk och stoppar flödena med en väljare."
@@ -157,8 +159,6 @@ for permission in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS
   device shell pm grant "$PACKAGE" "android.permission.$permission" 2>/dev/null || true
 done
 
-demo() { device shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
-
 (
   while true; do
     device emu geo fix 18.0450 59.3150 >/dev/null 2>&1 || true
@@ -167,7 +167,7 @@ demo() { device shell am broadcast -a com.android.systemui.demo -e command "$@" 
 ) &
 gps_pid=$!
 
-metro_running() { curl -fs "http://localhost:$METRO_PORT/status" 2>/dev/null | grep -q running; }
+metro_running() { curl -fs "http://localhost:$METRO_PORT/status" 2>/dev/null | grep running >/dev/null; }
 
 step "Metro"
 if ! metro_running; then

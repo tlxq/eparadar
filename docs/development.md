@@ -94,8 +94,9 @@ PR applies all migrations to a fresh database in `check` instead. `mise run e2e`
 
 Run every command through `mise exec --` so the pinned Node, Java and Android versions are used.
 
-`npm run phone` rebuilds only when the `@expo/fingerprint` hash differs from the one saved per phone
-in `apps/mobile/.expo/`, and it reaches Metro through `adb reverse`, so the phone needs no route to
+`npm run phone` and `mise run e2e` rebuild the dev app only when the `@expo/fingerprint` hash differs
+from the one saved per device in `apps/mobile/.expo/` (`apps/mobile/scripts/dev-build.sh`; the e2e build log is
+`build.log` next to the other e2e logs). `npm run phone` reaches Metro through `adb reverse`, so the phone needs no route to
 the computer's address.
 
 ### A phone that is somewhere else
