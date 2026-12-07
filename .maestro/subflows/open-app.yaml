@@ -3,21 +3,20 @@ appId: com.tlxq.eparadar.dev
 - launchApp:
     stopApp: true
     clearState: true
-- openLink: exp+eparadar://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081
+- openLink: exp+eparadar://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081&disableOnboarding=1&disableFab=1&disableAutoLaunch=1
 - extendedWaitUntil:
     visible:
-      text: 'Flöde|Välkommen tillbaka|Continue|Go home|Development Build'
+      text: 'Flöde|Välkommen tillbaka|Development Build'
     timeout: 60000
 - runFlow:
     when:
       visible: Development Build
     commands:
-      - openLink: exp+eparadar://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081
+      - openLink: exp+eparadar://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081&disableOnboarding=1&disableFab=1&disableAutoLaunch=1
       - extendedWaitUntil:
           visible:
-            text: 'Flöde|Välkommen tillbaka|Continue|Go home'
+            text: 'Flöde|Välkommen tillbaka'
           timeout: 90000
-- runFlow: close-dev-menu.yaml
 - runFlow:
     when:
       visible: Välkommen tillbaka
@@ -33,13 +32,3 @@ appId: com.tlxq.eparadar.dev
 - extendedWaitUntil:
     visible: Flöde
     timeout: 30000
-- runFlow: close-dev-menu.yaml
-- runFlow:
-    when:
-      visible: Tools
-    commands:
-      - tapOn: Tools
-      - scrollUntilVisible:
-          element: Tools button
-      - tapOn: Tools button
-      - back
