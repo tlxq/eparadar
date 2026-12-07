@@ -43,8 +43,8 @@ export function AuthShell({ title, subtitle, children, footer, top }: AuthShellP
               </View>
               <View style={styles.fields}>{children}</View>
             </View>
-            <View style={styles.footer}>{footer}</View>
           </ScrollView>
+          <View style={styles.footer}>{footer}</View>
         </KeyboardAvoider>
       </SafeAreaView>
     </ScreenBackground>
@@ -55,7 +55,6 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   scroll: {
     flexGrow: 1,
-    justifyContent: 'space-between',
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.five,
     paddingBottom: Spacing.three,
@@ -64,6 +63,6 @@ const styles = StyleSheet.create({
   top: { gap: Spacing.four },
   titles: { gap: Spacing.one },
   fields: { gap: Spacing.three },
-  footer: { gap: Spacing.two },
+  footer: { gap: Spacing.two, paddingHorizontal: Spacing.four, paddingBottom: Spacing.three },
   mark: { width: 56, height: 56, borderRadius: Radius.lg },
 });

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Avatar } from '@/components/avatar';
@@ -81,6 +81,36 @@ export default function NewChatScreen() {
       title="Ny chatt"
       footer={
         <>
+          {selected.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chips}
+            >
+              {selected.map((user) => (
+                <Pressable
+                  key={user.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Ta bort ${user.display_name}`}
+                  onPress={() => toggleSelected(user)}
+                  style={[styles.chip, { backgroundColor: theme.backgroundElement }]}
+                >
+                  <Avatar name={user.display_name} avatarPath={user.avatar_url} size={24} />
+                  <ThemedText type="smallBold">{user.display_name}</ThemedText>
+                  <Ionicons name="close" size={16} color={theme.textSecondary} />
+                </Pressable>
+              ))}
+            </ScrollView>
+          ) : null}
+          {selected.length > 1 ? (
+            <TextField
+              label="Gruppnamn (valfritt)"
+              placeholder="Traktorgänget"
+              value={groupName}
+              onChangeText={setGroupName}
+              maxLength={40}
+            />
+          ) : null}
           {error ? <ThemedText type="error">{error}</ThemedText> : null}
           <Button
             label={
@@ -102,32 +132,6 @@ export default function NewChatScreen() {
           autoCapitalize="none"
           value={query}
           onChangeText={setQuery}
-        />
-      ) : null}
-      {selected.length > 0 ? (
-        <View style={styles.chips}>
-          {selected.map((user) => (
-            <Pressable
-              key={user.id}
-              accessibilityRole="button"
-              accessibilityLabel={`Ta bort ${user.display_name}`}
-              onPress={() => toggleSelected(user)}
-              style={[styles.chip, { backgroundColor: theme.backgroundElement }]}
-            >
-              <Avatar name={user.display_name} avatarPath={user.avatar_url} size={24} />
-              <ThemedText type="smallBold">{user.display_name}</ThemedText>
-              <Ionicons name="close" size={16} color={theme.textSecondary} />
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
-      {selected.length > 1 ? (
-        <TextField
-          label="Gruppnamn (valfritt)"
-          placeholder="Traktorgänget"
-          value={groupName}
-          onChangeText={setGroupName}
-          maxLength={40}
         />
       ) : null}
       {isLoading ? (
@@ -179,7 +183,7 @@ export default function NewChatScreen() {
 
 const styles = StyleSheet.create({
   skeleton: { paddingHorizontal: 0 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  chips: { gap: Spacing.two },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',

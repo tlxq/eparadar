@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View, type TextInput } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Button } from '@/components/button';
@@ -35,6 +35,9 @@ export function CarForm({ car }: { car?: Car }) {
   const theme = useTheme();
   const userId = useUserId();
   const queryClient = useQueryClient();
+  const modelRef = useRef<TextInput>(null);
+  const yearRef = useRef<TextInput>(null);
+  const nicknameRef = useRef<TextInput>(null);
   const [make, setMake] = useState(car?.make ?? '');
   const [model, setModel] = useState(car?.model ?? '');
   const [year, setYear] = useState(car?.year ? String(car.year) : '');
@@ -155,6 +158,7 @@ export function CarForm({ car }: { car?: Car }) {
         <View style={styles.flex}>
           <TextField
             label="Märke"
+            nextField={modelRef}
             placeholder="Volvo"
             value={make}
             onChangeText={(text) => {
@@ -167,6 +171,8 @@ export function CarForm({ car }: { car?: Car }) {
         <View style={styles.flex}>
           <TextField
             label="Modell"
+            ref={modelRef}
+            nextField={yearRef}
             placeholder="240"
             value={model}
             onChangeText={(text) => {
@@ -179,6 +185,8 @@ export function CarForm({ car }: { car?: Car }) {
       </View>
       <TextField
         label="Årsmodell"
+        ref={yearRef}
+        nextField={nicknameRef}
         placeholder="1988"
         value={year}
         onChangeText={(text) => {
@@ -192,6 +200,7 @@ export function CarForm({ car }: { car?: Car }) {
       />
       <TextField
         label="Smeknamn (valfritt)"
+        ref={nicknameRef}
         placeholder="Röda faran"
         value={nickname}
         onChangeText={setNickname}

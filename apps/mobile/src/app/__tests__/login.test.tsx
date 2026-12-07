@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native';
+import { TextInput } from 'react-native';
 
 let mockCanSwitch = true;
 const mockSignIn = jest.fn((_email: string, _password: string): Promise<void> => Promise.resolve());
@@ -14,7 +15,7 @@ jest.mock('@/components/auth-shell', () => ({
     return (
       <View>
         {children}
-        {footer}
+        <View testID="auth-footer">{footer}</View>
       </View>
     );
   },
@@ -28,6 +29,11 @@ jest.mock('expo-router', () => ({
 
 jest.mock('@/lib/api', () => ({
   signIn: (email: string, password: string) => mockSignIn(email, password),
+}));
+
+jest.mock('@/features/auth/api', () => ({
+  isUnconfirmedEmailError: jest.fn(),
+  resendConfirmation: jest.fn(),
 }));
 
 jest.mock('@/features/dev/test-users', () => ({
@@ -53,6 +59,13 @@ describe('LoginScreen test users', () => {
     const screen = await render(<LoginScreen />);
     expect(screen.getByText('Logga in som testanvändare')).toBeTruthy();
     expect(screen.getByText('Alva Sund')).toBeTruthy();
+  });
+
+  it('keeps the test users out of the pinned footer', async () => {
+    const screen = await render(<LoginScreen />);
+    const footer = within(screen.getByTestId('auth-footer'));
+    expect(footer.getByText('Logga in')).toBeTruthy();
+    expect(footer.queryByText('Alva Sund')).toBeNull();
   });
 
   it('hides the test users otherwise', async () => {
@@ -86,11 +99,29 @@ describe('LoginScreen test users', () => {
         }),
     );
     const screen = await render(<LoginScreen />);
-    const first = fireEvent.press(screen.getByText('Ella Ek'));
-    const second = fireEvent.press(screen.getByText('Alva Sund'));
-    finish();
-    await Promise.all([first, second]);
+    const ella = screen.getByText('Ella Ek');
+    const alva = screen.getByText('Alva Sund');
+    await act(async () => {
+      const first = fireEvent.press(ella);
+      const second = fireEvent.press(alva);
+      finish();
+      await Promise.all([first, second]);
+    });
     expect(mockSignIn).toHaveBeenCalledTimes(1);
     expect(mockSignIn).toHaveBeenCalledWith('ella@test.se', 'testtest');
+  });
+});
+
+describe('LoginScreen keyboard', () => {
+  it('Enter in the email field focuses the password field', async () => {
+    const focus = jest.spyOn(TextInput.prototype, 'focus').mockImplementation(() => {});
+    const screen = await render(<LoginScreen />);
+    await fireEvent(screen.getByLabelText('E-post'), 'submitEditing', {
+      nativeEvent: { text: '' },
+    });
+    expect(focus).toHaveBeenCalledTimes(1);
+    const focused = focus.mock.contexts[0] as { props: { accessibilityLabel?: string } };
+    expect(focused.props.accessibilityLabel).toBe('Lösenord');
+    focus.mockRestore();
   });
 });

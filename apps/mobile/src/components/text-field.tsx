@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type Ref, type RefObject } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
@@ -11,6 +11,8 @@ type TextFieldProps = TextInputProps & {
   error?: string | null;
   hint?: string;
   trailing?: ReactNode;
+  ref?: Ref<TextInput>;
+  nextField?: RefObject<TextInput | null>;
 };
 
 export function TextField({
@@ -19,6 +21,8 @@ export function TextField({
   error,
   hint,
   trailing,
+  nextField,
+  onSubmitEditing,
   onFocus,
   onBlur,
   ...props
@@ -38,6 +42,12 @@ export function TextField({
       onBlur={(event) => {
         setFocused(false);
         onBlur?.(event);
+      }}
+      returnKeyType={nextField ? 'next' : undefined}
+      submitBehavior={nextField ? 'submit' : undefined}
+      onSubmitEditing={(event) => {
+        onSubmitEditing?.(event);
+        nextField?.current?.focus();
       }}
       style={[
         styles.input,
