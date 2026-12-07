@@ -49,7 +49,7 @@ export function OnMapRow({ friends }: { friends: FriendLocation[] }) {
               style={({ pressed }) => [styles.item, pressed && styles.pressed]}
             >
               <View style={[styles.ring, { borderColor: ring }]}>
-                <Avatar name={name} imageUrl={friend.profile.avatar_url} size={AVATAR} />
+                <Avatar name={name} avatarPath={friend.profile.avatar_url} size={AVATAR} />
               </View>
               {status ? (
                 <View

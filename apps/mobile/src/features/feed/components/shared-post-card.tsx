@@ -63,7 +63,7 @@ export function SharedPostCard({
       ) : null}
       <View style={styles.body}>
         <View style={styles.author}>
-          <Avatar name={name} imageUrl={post.author?.avatar_url} size={20} />
+          <Avatar name={name} avatarPath={post.author?.avatar_url} size={20} />
           <ThemedText type="smallBold" numberOfLines={1} style={styles.name}>
             {name}
           </ThemedText>

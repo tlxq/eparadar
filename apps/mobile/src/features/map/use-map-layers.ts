@@ -17,6 +17,7 @@ import { useDevicePosition } from '@/features/map/use-device-position';
 import { useMeetups } from '@/features/meetups/hooks';
 import { useMyCars, useProfile } from '@/features/profile/hooks';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
+import { useSignedUrls } from '@/hooks/use-signed-url';
 import { useUserId } from '@/hooks/use-user-id';
 import { queryKeys } from '@/lib/query-keys';
 
@@ -85,7 +86,15 @@ export function useMapLayers() {
     },
   });
 
-  const friends = useMemo(() => friendMarkers(friendLocations), [friendLocations]);
+  const avatarUrls = useSignedUrls('avatars', [
+    myProfile?.avatar_url,
+    ...(friendLocations ?? []).map((f) => f.profile.avatar_url),
+    ...(mapPosts ?? []).map((post) => post.author?.avatar_url),
+  ]);
+  const friends = useMemo(
+    () => friendMarkers(friendLocations, avatarUrls),
+    [friendLocations, avatarUrls],
+  );
   const me = useMemo(
     () =>
       meMarker({
@@ -94,11 +103,12 @@ export function useMapLayers() {
         location: myLocation,
         profile: myProfile,
         cars: myCars,
+        avatarUrls,
       }),
-    [device.position, device.motion, myLocation, myProfile, myCars],
+    [device.position, device.motion, myLocation, myProfile, myCars, avatarUrls],
   );
   const meetupLayer = useMemo(() => meetupMarkers(meetups), [meetups]);
-  const postLayer = useMemo(() => postMarkers(mapPosts), [mapPosts]);
+  const postLayer = useMemo(() => postMarkers(mapPosts, avatarUrls), [mapPosts, avatarUrls]);
   const spotLayer = useMemo(
     () => spotMarkers(spots, friends, me, photoCounts, userId),
     [spots, friends, me, photoCounts, userId],

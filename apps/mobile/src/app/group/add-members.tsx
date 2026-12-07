@@ -149,7 +149,7 @@ export default function AddMembersScreen() {
                 title={friend.display_name}
                 subtitle={`@${friend.username}`}
                 leading={
-                  <Avatar name={friend.display_name} imageUrl={friend.avatar_url} size={44} />
+                  <Avatar name={friend.display_name} avatarPath={friend.avatar_url} size={44} />
                 }
                 trailing={
                   <Ionicons

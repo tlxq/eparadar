@@ -8,7 +8,7 @@ import { Radius, Spacing } from '@/constants/theme';
 
 type CandidateRowProps = {
   displayName: string;
-  avatarUrl: string | null;
+  avatarPath: string | null;
   topLine?: string;
   subLine?: string;
   buttonVariant?: 'primary' | 'secondary';
@@ -19,7 +19,7 @@ type CandidateRowProps = {
 
 export function CandidateRow({
   displayName,
-  avatarUrl,
+  avatarPath,
   topLine,
   subLine,
   buttonVariant = 'secondary',
@@ -29,7 +29,7 @@ export function CandidateRow({
 }: CandidateRowProps) {
   return (
     <ThemedView type="backgroundElement" style={styles.row}>
-      <Avatar name={displayName} imageUrl={avatarUrl} size={44} />
+      <Avatar name={displayName} avatarPath={avatarPath} size={44} />
       <View style={styles.text}>
         {topLine ? (
           <ThemedText type="small" themeColor="brandOnSurface">

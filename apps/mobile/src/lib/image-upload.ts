@@ -34,7 +34,7 @@ async function uploadImage(bucket: string, pathPrefix: string, uri: string): Pro
 }
 
 export function uploadAvatar(userId: string, uri: string): Promise<string> {
-  return uploadImage('avatars', `${userId}/avatar`, uri);
+  return uploadFile('avatars', `${userId}/avatar-${Date.now()}`, uri);
 }
 
 export function uploadCarPhoto(userId: string, uri: string): Promise<string> {

@@ -238,7 +238,7 @@ The project rules (privacy, database, workflow) live in [CLAUDE.md](../CLAUDE.md
 
 - [Architecture](architecture.md): the parts and how they talk.
 - [Decisions](decisions/README.md): why the map is a WebView, builds are local, there is no
-  Dependabot and the avatars bucket is public.
+  Dependabot and the avatars bucket is private.
 - [Maestro flows](../.maestro/README.md): how to add one.
 - [App icon](../packages/theme/assets/README.md): how the icon is drawn.
 - Store texts: [listing](store-listing-sv.md) and the

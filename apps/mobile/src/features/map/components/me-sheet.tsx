@@ -73,7 +73,7 @@ export function MeSheet({ visible, profile, location, onClose, onStatus }: MeShe
       onClose={onClose}
       header={
         <View style={styles.header}>
-          <Avatar name={profile?.display_name ?? ''} imageUrl={profile?.avatar_url} size={56} />
+          <Avatar name={profile?.display_name ?? ''} avatarPath={profile?.avatar_url} size={56} />
           <View style={styles.text}>
             <ThemedText type="smallBold">Så ser kompisarna dig</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">

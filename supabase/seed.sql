@@ -167,7 +167,7 @@ values
   ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000008', 'Jag är med om tändstiften sitter i 😅', now() - interval '20 minutes', null);
 
 update profiles
-set avatar_url = 'http://127.0.0.1:54321/storage/v1/object/public/avatars/' || id || '/avatar.jpg'
+set avatar_url = id || '/avatar.jpg'
 where id in (select owner_id from cars);
 
 update cars

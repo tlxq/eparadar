@@ -145,7 +145,7 @@ function PersonProfile({ personId }: { personId: string }) {
               ]}
             >
               {profile ? (
-                <Avatar name={name} imageUrl={profile.avatar_url} size={AVATAR_SIZE} />
+                <Avatar name={name} avatarPath={profile.avatar_url} size={AVATAR_SIZE} />
               ) : (
                 <Skeleton width={AVATAR_SIZE} height={AVATAR_SIZE} radius={AVATAR_SIZE / 2} />
               )}
@@ -287,7 +287,7 @@ function PersonProfile({ personId }: { personId: string }) {
                       onPress={() => openProfile(friend.id)}
                       style={({ pressed }) => [styles.mutual, pressed && styles.pressed]}
                     >
-                      <Avatar name={friend.display_name} imageUrl={friend.avatar_url} size={52} />
+                      <Avatar name={friend.display_name} avatarPath={friend.avatar_url} size={52} />
                       <ThemedText type="caption" numberOfLines={1} style={styles.center}>
                         {friend.display_name}
                       </ThemedText>

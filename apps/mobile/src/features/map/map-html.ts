@@ -363,7 +363,7 @@ export const MAP_HTML = `<!DOCTYPE html>
     }
     function faceHtml(p) {
       return p.avatarUrl
-        ? '<img src="' + escapeHtml(p.avatarUrl) + '" />'
+        ? '<img alt="avatar" src="' + escapeHtml(p.avatarUrl) + '" />'
         : '<span class="initials">' + initials(p.label) + '</span>';
     }
     function isDriving(p) {

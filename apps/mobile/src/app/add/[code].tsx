@@ -152,7 +152,7 @@ export default function RedeemFriendCodeScreen() {
                 {result?.user_id ? (
                   <Avatar
                     name={result.display_name ?? '?'}
-                    imageUrl={result.avatar_url}
+                    avatarPath={result.avatar_url}
                     size={96}
                   />
                 ) : (

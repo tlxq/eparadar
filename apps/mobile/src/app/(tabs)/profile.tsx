@@ -27,6 +27,8 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import {
   deleteCar,
   removeAvatar,
+  fetchProfile,
+  removeAvatarFile,
   setCarColor,
   updateProfile,
   type Car,
@@ -102,15 +104,22 @@ export default function ProfileScreen() {
     if (!uri) return;
 
     setUploadingAvatar(true);
+    let avatarPath: string | null = null;
     try {
-      const publicUrl = await uploadAvatar(userId, uri);
+      const previousPath = (await fetchProfile(userId))?.avatar_url ?? null;
+      avatarPath = await uploadAvatar(userId, uri);
       await updateProfile({
         displayName: profile.display_name,
         bio: profile.bio,
-        avatarUrl: publicUrl,
+        avatarPath,
       });
+      avatarPath = null;
       await queryClient.invalidateQueries({ queryKey: queryKeys.profile(userId) });
+      if (previousPath) {
+        removeAvatarFile(previousPath).catch(() => undefined);
+      }
     } catch (error) {
+      if (avatarPath) removeAvatarFile(avatarPath).catch(() => undefined);
       showToast({
         tone: 'error',
         message: `Bilden kunde inte laddas upp. ${getErrorMessage(error)}`,
@@ -122,7 +131,7 @@ export default function ProfileScreen() {
 
   function handleRemoveAvatar() {
     if (!userId || !profile) return;
-    const avatarUrl = profile.avatar_url;
+    const avatarPath = profile.avatar_url;
     const key = queryKeys.profile(userId);
     queryClient.setQueryData<typeof profile>(key, (current) =>
       current ? { ...current, avatar_url: null } : current,
@@ -132,7 +141,7 @@ export default function ProfileScreen() {
       onUndo: () => queryClient.invalidateQueries({ queryKey: key }),
       onCommit: async () => {
         try {
-          await removeAvatar(userId, avatarUrl);
+          await removeAvatar(userId, avatarPath);
         } catch (error) {
           showToast({ tone: 'error', message: getErrorMessage(error) });
         }
@@ -204,7 +213,7 @@ export default function ProfileScreen() {
                   {profile ? (
                     <Avatar
                       name={profile.display_name}
-                      imageUrl={profile.avatar_url}
+                      avatarPath={profile.avatar_url}
                       size={AVATAR_SIZE}
                     />
                   ) : profileError ? (

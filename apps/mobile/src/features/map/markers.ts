@@ -8,6 +8,13 @@ import type { Car, FriendLocation, Profile } from '@/lib/api';
 import type { DbRow } from '@/lib/db-types';
 
 type LatLng = { lat: number; lng: number };
+type AvatarUrls = Map<string, string>;
+
+const NO_AVATARS: AvatarUrls = new Map();
+
+function avatarUrl(avatarUrls: AvatarUrls, path: string | null | undefined): string | null {
+  return path ? (avatarUrls.get(path) ?? null) : null;
+}
 type Motion = { moving: boolean; heading: number | null };
 
 export function latestCarColor(
@@ -20,13 +27,16 @@ export function latestCarColor(
   );
 }
 
-export function friendMarkers(friends: FriendLocation[] | undefined) {
+export function friendMarkers(
+  friends: FriendLocation[] | undefined,
+  avatarUrls: AvatarUrls = NO_AVATARS,
+) {
   return (friends ?? []).map((f) => ({
     id: f.user_id,
     lat: f.lat,
     lng: f.lng,
     label: f.profile.display_name,
-    avatarUrl: f.profile.avatar_url,
+    avatarUrl: avatarUrl(avatarUrls, f.profile.avatar_url),
     approximate: f.approximate_enabled,
     ring: carColorHex(latestCarColor(f.profile.cars)),
     heading: f.heading,
@@ -45,12 +55,14 @@ export function meMarker({
   location,
   profile,
   cars,
+  avatarUrls = NO_AVATARS,
 }: {
   devicePosition: LatLng | null;
   motion: Motion;
   location: DbRow<'locations'> | null | undefined;
   profile: Profile | null | undefined;
   cars: Car[] | undefined;
+  avatarUrls?: AvatarUrls;
 }) {
   const stored =
     location?.lat != null && location.lng != null ? { lat: location.lat, lng: location.lng } : null;
@@ -61,7 +73,7 @@ export function meMarker({
     lat: position.lat,
     lng: position.lng,
     label: profile.display_name,
-    avatarUrl: profile.avatar_url,
+    avatarUrl: avatarUrl(avatarUrls, profile.avatar_url),
     ring: carColorHex(latestCarColor(cars)),
     ghost,
     approximate: !ghost && !!location?.approximate_enabled,
@@ -120,13 +132,13 @@ export function spotMarkers(
   }));
 }
 
-export function postMarkers(posts: MapPost[] | undefined) {
+export function postMarkers(posts: MapPost[] | undefined, avatarUrls: AvatarUrls = NO_AVATARS) {
   return (posts ?? []).map((post) => ({
     id: post.post_id,
     lat: post.lat,
     lng: post.lng,
     label: post.author?.display_name ?? 'Post',
-    imageUrl: post.image_signed_url ?? post.author?.avatar_url ?? null,
+    imageUrl: post.image_signed_url ?? avatarUrl(avatarUrls, post.author?.avatar_url),
     expiresAt: new Date(post.expires_at).getTime(),
   }));
 }

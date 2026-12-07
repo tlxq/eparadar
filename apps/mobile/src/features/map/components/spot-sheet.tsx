@@ -153,7 +153,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
               }
               creator={
                 creator
-                  ? { id: creator.id, name: creator.display_name, avatarUrl: creator.avatar_url }
+                  ? { id: creator.id, name: creator.display_name, avatarPath: creator.avatar_url }
                   : null
               }
               isMine={spot.creator_id === userId}

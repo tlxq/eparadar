@@ -124,7 +124,7 @@ file_size_limit = "50MiB"
 # objects_path = "./images"
 
 [storage.buckets.avatars]
-public = true
+public = false
 file_size_limit = "10MiB"
 allowed_mime_types = ["image/jpeg", "image/png", "image/webp"]
 objects_path = "./seed/assets/avatars"

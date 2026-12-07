@@ -30,7 +30,7 @@ export function RequestRow({ request, myUserId }: { request: Friendship; myUserI
       title={requester.display_name}
       subtitle={`@${requester.username}`}
       onPress={() => openPerson(requester.id)}
-      leading={<Avatar name={requester.display_name} imageUrl={requester.avatar_url} size={52} />}
+      leading={<Avatar name={requester.display_name} avatarPath={requester.avatar_url} size={52} />}
       trailing={
         <View style={styles.actions}>
           <Button
@@ -92,7 +92,7 @@ export function OutgoingRequestRow({
     <ListRow
       title={addressee.display_name}
       subtitle={`@${addressee.username} · väntar på svar`}
-      leading={<Avatar name={addressee.display_name} imageUrl={addressee.avatar_url} size={52} />}
+      leading={<Avatar name={addressee.display_name} avatarPath={addressee.avatar_url} size={52} />}
       trailing={
         <Button
           label={Common.cancel}
@@ -126,7 +126,7 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
       title={friend.display_name}
       subtitle={`@${friend.username}`}
       onPress={() => openPerson(friend.id)}
-      leading={<Avatar name={friend.display_name} imageUrl={friend.avatar_url} size={52} />}
+      leading={<Avatar name={friend.display_name} avatarPath={friend.avatar_url} size={52} />}
       trailing={
         <View style={styles.actions}>
           <IconButton

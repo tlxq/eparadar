@@ -278,7 +278,7 @@ export default function GroupInfoScreen() {
                         leading={
                           <Avatar
                             name={member.profiles.display_name}
-                            imageUrl={member.profiles.avatar_url}
+                            avatarPath={member.profiles.avatar_url}
                             size={44}
                           />
                         }

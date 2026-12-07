@@ -40,7 +40,7 @@ export function ReactorsSheet({ message, conversation, myUserId, onClose }: Reac
                 accessible
                 accessibilityLabel={`${name} ${reaction.emoji}`}
               >
-                <Avatar name={name} imageUrl={person?.avatar_url} size={36} />
+                <Avatar name={name} avatarPath={person?.avatar_url} size={36} />
                 <ThemedText type="headline" style={styles.name} numberOfLines={1}>
                   {name}
                 </ThemedText>

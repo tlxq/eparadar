@@ -190,7 +190,7 @@ export default function CarScreen() {
                   ]}
                 >
                   {owner ? (
-                    <Avatar name={ownerName} imageUrl={owner.avatar_url} size={40} />
+                    <Avatar name={ownerName} avatarPath={owner.avatar_url} size={40} />
                   ) : (
                     <Skeleton width={40} height={40} radius={20} />
                   )}

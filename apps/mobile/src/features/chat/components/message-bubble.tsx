@@ -225,7 +225,7 @@ export function ReadReceipt({
         <Avatar
           key={reader.user_id}
           name={reader.profiles.display_name}
-          imageUrl={reader.profiles.avatar_url}
+          avatarPath={reader.profiles.avatar_url}
           size={16}
         />
       ))}
@@ -306,7 +306,7 @@ export function MessageBubble({
           joinsNext ? (
             <View style={styles.avatarSpacer} />
           ) : (
-            <Avatar name={senderName} imageUrl={message.sender?.avatar_url} size={AVATAR_SIZE} />
+            <Avatar name={senderName} avatarPath={message.sender?.avatar_url} size={AVATAR_SIZE} />
           )
         ) : null}
         <View

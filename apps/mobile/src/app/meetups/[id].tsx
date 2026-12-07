@@ -64,7 +64,9 @@ function PeopleSection({
               key={person.id}
               title={person.display_name}
               subtitle={subtitle}
-              leading={<Avatar name={person.display_name} imageUrl={person.avatar_url} size={40} />}
+              leading={
+                <Avatar name={person.display_name} avatarPath={person.avatar_url} size={40} />
+              }
               accessibilityLabel={`Visa ${person.display_name}`}
               onPress={() => openPerson(person.id)}
             />
@@ -211,7 +213,7 @@ export default function MeetupDetailScreen() {
                 ? {
                     id: meetup.creator.id,
                     name: meetup.creator.display_name,
-                    avatarUrl: meetup.creator.avatar_url,
+                    avatarPath: meetup.creator.avatar_url,
                   }
                 : null
             }
