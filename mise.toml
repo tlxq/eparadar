@@ -26,7 +26,7 @@ description = "Local Supabase, Edge Functions, Metro and the website in one scre
 run = "npx --no turbo run dev dev:db dev:functions --ui=tui --continue=always --env-mode=loose"
 
 [tasks.phone]
-description = "The dev app on the connected phone (a real phone before the emulator) with Metro against the local database; --env production for the live one"
+description = "The dev app on the connected phone (a real phone before the emulator, which it starts when no phone is on) with Metro against the local database; --env production for the live one"
 dir = "apps/mobile"
 run = "bash scripts/phone.sh"
 

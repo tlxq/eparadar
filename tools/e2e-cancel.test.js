@@ -32,6 +32,10 @@ const stack = () => {
     path.join(root, 'apps', 'mobile', 'scripts', 'e2e.sh'),
     path.join(scripts, 'e2e.sh'),
   );
+  fs.copyFileSync(
+    path.join(root, 'apps', 'mobile', 'scripts', 'emulator.sh'),
+    path.join(scripts, 'emulator.sh'),
+  );
   fs.writeFileSync(path.join(scripts, 'dev-build.sh'), 'exit 0\n');
   const long = (name) => `exec -a "$STACK/${name}" sleep 600`;
   stub(dir, 'supabase', [
