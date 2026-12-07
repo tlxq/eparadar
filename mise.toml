@@ -25,6 +25,14 @@ run = "mise install && mise exec -- tools/setup"
 description = "Local Supabase, Edge Functions, Metro and the website in one screen; quitting stops what it started"
 run = "npx --no turbo run dev dev:db dev:functions --ui=tui --continue=always --env-mode=loose"
 
+[tasks.status]
+description = "Shows what the local stack runs: local Supabase, Metro, the website, the eparadar_play emulator and running e2e, pictures, phone or dev"
+run = "tools/stack status"
+
+[tasks.stop]
+description = "Stops everything the local stack runs, also what an earlier session left behind"
+run = "tools/stack stop"
+
 [tasks.format]
 description = "Prettier on the files given (pre-commit passes the staged ones and restages them)"
 run = "npx prettier --write --ignore-unknown"
