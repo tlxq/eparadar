@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -14,7 +14,8 @@ const BOX_INDEXES = Array.from({ length: FRIEND_CODE_LENGTH }, (_, index) => ind
 export default function EnterFriendCodeScreen() {
   const theme = useTheme();
   const inputRef = useRef<TextInput>(null);
-  const [code, setCode] = useState('');
+  const params = useLocalSearchParams<{ code?: string }>();
+  const [code, setCode] = useState(normalizeFriendCode(params.code ?? ''));
   const [focused, setFocused] = useState(true);
   const complete = code.length === FRIEND_CODE_LENGTH;
 

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type TextInput } from 'react-native';
 
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
@@ -19,6 +19,7 @@ import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
 
 export default function LoginScreen() {
+  const passwordRef = useRef<TextInput>(null);
   const params = useLocalSearchParams<{ email?: string }>();
   const [email, setEmail] = useState(params.email ?? '');
   const [password, setPassword] = useState('');
@@ -111,6 +112,7 @@ export default function LoginScreen() {
         autoComplete="email"
         keyboardType="email-address"
         textContentType="emailAddress"
+        nextField={passwordRef}
         value={email}
         onChangeText={(value) => {
           setEmail(value);
@@ -119,6 +121,7 @@ export default function LoginScreen() {
         error={emailProblem}
       />
       <PasswordField
+        ref={passwordRef}
         label="Lösenord"
         autoComplete="password"
         textContentType="password"

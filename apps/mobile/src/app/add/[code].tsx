@@ -185,7 +185,16 @@ export default function RedeemFriendCodeScreen() {
             <Button
               label={typed ? 'Skriv in igen' : 'Skanna igen'}
               icon={typed ? 'keypad-outline' : 'scan-outline'}
-              onPress={() => router.replace(typed ? '/friends/enter-code' : '/friends/scan')}
+              onPress={() =>
+                router.replace(
+                  typed
+                    ? {
+                        pathname: '/friends/enter-code',
+                        params: { code: normalizeFriendCode(rawCode ?? '') },
+                      }
+                    : '/friends/scan',
+                )
+              }
             />
           ) : null}
           {canChat ? (
