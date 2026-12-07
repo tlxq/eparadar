@@ -1,7 +1,10 @@
 # Maestro flows
 
 Each file in `flows/` clicks through one main task on the `eparadar_play` emulator, signed in as
-`test@test.se` against the local demo data. `mise run e2e` runs them all and starts Supabase, the
+`test@test.se` against the local demo data. `login.yaml` and `sign-up.yaml` start signed out: they
+begin with `subflows/launch-app.yaml`, the first half of `open-app.yaml` without the sign-in.
+`sign-up.yaml` makes a new account each run and confirms its email through the local Mailpit, so
+`mise run e2e` also starts the edge functions when they are down. `mise run e2e` runs them all and starts Supabase, the
 emulator and Metro if they are not running; `mise run e2e -- flows/chat.yaml` runs one.
 
 ## Add a flow
@@ -18,5 +21,7 @@ emulator and Metro if they are not running; `mise run e2e -- flows/chat.yaml` ru
 5. Add `- takeScreenshot: <screen>` once per screen. `mise run pictures` uses these names for the
    before/after page, so keep a name when the screen stays the same.
 6. End where the next flow can start (`- back`), and leave the demo data as it was, or the flows
-   that run after it see different data.
+   that run after it see different data. A flow that has to add data (a new account, meetup or
+   group chat) adds something no other flow looks for; the db reset at the start of each
+   `mise run e2e` removes it.
 7. Name the new flow in the README count and in the `eparadar-verify` skill.

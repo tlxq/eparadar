@@ -1,0 +1,25 @@
+appId: com.tlxq.eparadar.dev
+name: Starta en gruppchatt
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: 'Chatt.*'
+- runFlow: ../subflows/settle.yaml
+- tapOn: Ny chatt
+- tapOn: Välj Ella Ek
+- tapOn: Välj Liam Berg
+- tapOn: Gruppnamn \(valfritt\)
+- inputText: Fredagsgänget
+- hideKeyboard
+- takeScreenshot: ny-gruppchatt
+- tapOn: 'Starta grupp med 2 .*'
+- extendedWaitUntil:
+    visible: 'Skriv ett meddelande.*'
+    timeout: 15000
+- assertVisible: '.*Fredagsgänget.*'
+- tapOn: 'Skriv ett meddelande.*'
+- inputText: Vem kör ikväll
+- tapOn: Skicka
+- assertVisible: Vem kör ikväll
+- hideKeyboard
+- takeScreenshot: gruppchatt
+- back

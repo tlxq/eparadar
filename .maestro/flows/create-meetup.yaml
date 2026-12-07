@@ -1,0 +1,31 @@
+appId: com.tlxq.eparadar.dev
+name: Skapa en träff på kartan
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: Karta
+- runFlow: ../subflows/settle-map.yaml
+- tapOn: Placera på kartan
+- tapOn: Träff på kartan
+- extendedWaitUntil:
+    visible: Tryck där träffen ska vara
+    timeout: 10000
+- tapOn:
+    point: 50%,28%
+- extendedWaitUntil:
+    visible: Placera här
+    timeout: 10000
+- tapOn: Placera här
+- extendedWaitUntil:
+    visible: Ny träff
+    timeout: 15000
+- tapOn: Namn på träffen
+- inputText: Fika vid macken
+- hideKeyboard
+- takeScreenshot: ny-traff
+- tapOn:
+    text: Placera
+    index: -1
+- extendedWaitUntil:
+    notVisible: Ny träff
+    timeout: 15000
+- assertNotVisible: '.*gick inte.*'

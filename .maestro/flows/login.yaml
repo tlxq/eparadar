@@ -1,0 +1,25 @@
+appId: com.tlxq.eparadar.dev
+name: Logga in
+---
+- runFlow: ../subflows/launch-app.yaml
+- assertVisible: Välkommen tillbaka
+- tapOn: E-post
+- eraseText: 60
+- inputText: test@test.se
+- tapOn: Lösenord
+- eraseText: 60
+- inputText: fellosen
+- hideKeyboard
+- tapOn: Logga in
+- extendedWaitUntil:
+    visible: Fel e-post eller lösenord.
+    timeout: 15000
+- takeScreenshot: inloggning
+- tapOn: Lösenord
+- eraseText: 60
+- inputText: testtest
+- hideKeyboard
+- tapOn: Logga in
+- extendedWaitUntil:
+    visible: Flöde
+    timeout: 30000

@@ -79,6 +79,19 @@ if [ ! -d node_modules/expo-router ]; then
 fi
 [ -f apps/mobile/src/features/map/maplibre-inline.generated.ts ] || npm run -s maplibre -w apps/mobile
 
+serial=""
+gps_pid=""
+metro_pid=""
+functions_pid=""
+cleanup() {
+  for pid in "$functions_pid" "$metro_pid"; do
+    [ -z "$pid" ] || kill -- "-$pid" 2>/dev/null || true
+  done
+  [ -z "$gps_pid" ] || kill "$gps_pid" 2>/dev/null || true
+  [ -z "$serial" ] || demo exit || true
+}
+trap cleanup EXIT
+
 step "Lokala Supabase"
 if ! curl -fs -o /dev/null "$SUPABASE_URL/auth/v1/health"; then
   supabase start >"$LOG_DIR/supabase.log" 2>&1 || fail "Supabase startade inte. Se $LOG_DIR/supabase.log"
@@ -86,6 +99,22 @@ fi
 if [ "$reset" = 1 ]; then
   supabase db reset --local >"$LOG_DIR/reset.log" 2>&1 || fail "Demodatan kunde inte återställas. Se $LOG_DIR/reset.log"
   echo "Demodatan är ny."
+fi
+curl -fs -o /dev/null "http://127.0.0.1:54324/api/v1/info" ||
+  fail "Mailpit svarar inte, och registreringen behöver mejlet. Kör supabase stop och sedan mise run e2e igen."
+functions_up() {
+  [ "$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "$SUPABASE_URL/functions/v1/check-sign-up-age")" -lt 500 ]
+}
+if ! functions_up; then
+  setsid supabase functions serve >"$LOG_DIR/functions.log" 2>&1 &
+  functions_pid=$!
+  deadline=$((SECONDS + 120))
+  until functions_up; do
+    kill -0 "$functions_pid" 2>/dev/null || fail "Edge-funktionerna startade inte. Se $LOG_DIR/functions.log"
+    [ "$SECONDS" -lt "$deadline" ] || fail "Edge-funktionerna svarade inte på 2 minuter. Se $LOG_DIR/functions.log"
+    sleep 2
+  done
+  echo "Startade edge-funktionerna."
 fi
 
 step "Emulatorn"
@@ -141,18 +170,9 @@ gps_pid=$!
 metro_running() { curl -fs "http://localhost:$METRO_PORT/status" 2>/dev/null | grep -q running; }
 
 step "Metro"
-metro_pid=""
-cleanup() {
-  kill "$gps_pid" 2>/dev/null || true
-  demo exit || true
-  if [ -n "$metro_pid" ]; then
-    kill -- "-$metro_pid" 2>/dev/null || true
-  fi
-}
-trap cleanup EXIT
 if ! metro_running; then
-  anon_key="$(supabase status -o env 2>/dev/null | sed -n 's/^ANON_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' || true)"
-  [ -n "$anon_key" ] || fail "Hittade ingen anon-nyckel i supabase status."
+  anon_key="$(supabase status -o env 2>/dev/null | sed -n 's/^PUBLISHABLE_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' || true)"
+  [ -n "$anon_key" ] || fail "Hittade ingen publishable-nyckel i supabase status."
   (
     cd apps/mobile
     EXPO_PUBLIC_APP_ENV=local EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_ANON_KEY="$anon_key" \
