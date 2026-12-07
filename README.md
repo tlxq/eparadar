@@ -33,7 +33,7 @@ taken apart, so the rules live in the database instead.
   a status after 1 hour, a warning after 2 hours, other spots after 24 hours, a meetup a day after it
   starts. A `pg_cron` job clears them every 10 minutes.
 - 564 pgTAP tests cover every table and function, each as four callers: logged out, a stranger, a
-  friend and the owner. 192 Jest tests cover the app's logic, and 12 Maestro flows click
+  friend and the owner. 198 Jest tests cover the app's logic, and 12 Maestro flows click
   through the main tasks on an Android emulator. The tests run before every merge, the flows for
   every change to the app's screens.
 - Other people's posts, photos and messages can be reported, and anyone can be blocked.
