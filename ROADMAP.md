@@ -31,7 +31,6 @@ Listed 2026-11-13, still open on 2026-12-06. Check each against master, then fix
 - [ ] Drop the birth-year sign-up path, the `user_ages` insert policy and the year trigger once no old
       build is in use (`docs/decisions/age-check.md`)
 - [ ] A repeated profile report makes a second row
-- [ ] Content shows under the floating tab bar
 - [ ] Weekday short names are written out twice (`features/meetups/time.ts`, `lib/relative-time.ts`),
       and the chat screen opens the report sheet for images its own way
 - [ ] `mise run phone` hangs when it has to rebuild: start Metro before the build

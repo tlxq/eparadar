@@ -9,7 +9,7 @@ import { ScreenHeader } from '@/components/screen-header';
 import { Skeleton } from '@/components/skeleton';
 import { Words, loadError } from '@/constants/strings';
 import { Radius, Spacing } from '@/constants/theme';
-import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
+import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
 import { fetchPosts, type Post } from '@/lib/api';
 import { queryKeys } from '@/lib/query-keys';
@@ -45,7 +45,7 @@ function FeedSkeleton() {
 
 export default function FeedScreen() {
   const theme = useTheme();
-  const tabBarInset = useTabBarInset();
+  const contentStyle = useTabContentStyle({ fab: true });
   const [selected, setSelected] = useState<Post | null>(null);
   const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
     usePostPages(queryKeys.posts(), (page) => fetchPosts(page));
@@ -83,7 +83,7 @@ export default function FeedScreen() {
           renderItem={({ item }) => (
             <PostItem post={item} openable onMore={() => setSelected(item)} />
           )}
-          contentContainerStyle={{ paddingBottom: tabBarInset + Spacing.six }}
+          contentContainerStyle={contentStyle}
           refreshControl={
             <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
           }

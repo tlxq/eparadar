@@ -9,7 +9,7 @@ import { SectionLabel } from '@/components/section-label';
 import { Words, loadError } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { useFriendRequests, useFriends, useOutgoingRequests } from '@/features/friends/hooks';
-import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
+import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useUserId } from '@/hooks/use-user-id';
 import { ErrorState } from '@/components/error-state';
 import { useQueryErrorToast } from '@/hooks/use-query-error-toast';
@@ -24,7 +24,7 @@ import { useWithoutPendingRemovals } from '@/store/pending-removals';
 
 export default function FriendsScreen() {
   const userId = useUserId();
-  const tabBarInset = useTabBarInset();
+  const contentStyle = useTabContentStyle();
 
   const { data: allFriends, isLoading: friendsLoading, isError, refetch } = useFriends();
   const friends = useWithoutPendingRemovals(allFriends);
@@ -46,7 +46,7 @@ export default function FriendsScreen() {
           data={friends ?? []}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <FriendRow friendship={item} myUserId={userId!} />}
-          contentContainerStyle={{ paddingBottom: tabBarInset }}
+          contentContainerStyle={contentStyle}
           refreshControl={
             <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
           }
