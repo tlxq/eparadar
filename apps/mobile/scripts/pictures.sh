@@ -54,7 +54,7 @@ count="$(find "$here" -maxdepth 1 -name '*.png' | wc -l)"
 if [ "$branch" = master ] || [ "$save_base" = 1 ]; then
   if [ "$here" != "$base" ]; then
     rm -rf "$base"
-    cp -r "$here" "$base"
+    cp -R "$here" "$base"
   fi
   echo "Sparade $count bilder som jämförelse."
   exit 0
