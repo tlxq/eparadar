@@ -31,7 +31,10 @@ function escapeHtml(value: string): string {
 
 export default {
   fetch: withSupabase({ auth: ['secret'] }, async (req, ctx) => {
-    const { report_id: reportId } = (await req.json().catch(() => ({}))) as { report_id?: string };
+    const { report_id: reportId, rolled_up: rolledUp = 0 } = (await req.json().catch(() => ({}))) as {
+      report_id?: string;
+      rolled_up?: number;
+    };
     if (!reportId) return json(400, { error: 'report_id saknas' });
 
     const resendKey = Deno.env.get('RESEND_API_KEY');
@@ -58,7 +61,11 @@ export default {
       ['Kommentar', report.details ?? ''],
       ['Tid', report.created_at],
     ];
-    const html = `<table>${rows
+    const extra =
+      rolledUp > 0
+        ? `<p>+${rolledUp} nya anmälningar sedan förra mejlet. Se alla i modereringsvyn.</p>`
+        : '';
+    const html = `${extra}<table>${rows
       .map(([key, value]) => `<tr><th align="left">${key}</th><td>${escapeHtml(value)}</td></tr>`)
       .join('')}</table>`;
 
