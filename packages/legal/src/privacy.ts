@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
 export const privacyPolicy: LegalDocument = {
   title: 'Integritetspolicy',
-  updated: '7 december 2026',
+  updated: '8 december 2026',
   intro: [
     'Den här policyn beskriver hur epaRadar hanterar personuppgifter i mobilappen och på eparadar.se. epaRadar är en app för dig med EPA-traktor: du kan skapa en profil, visa upp din EPA, hitta kompisar, chatta, ordna träffar och dela din plats med kompisar.',
   ],
@@ -69,6 +69,7 @@ export const privacyPolicy: LegalDocument = {
           'Träffar raderas ett dygn efter att de började, tillsammans med intresse och incheckningar.',
           'Radarn: 2 minuter.',
           'Konto, profil, poster, reaktioner och meddelanden: tills du tar bort dem eller raderar kontot.',
+          'Konto där e-postadressen inte bekräftas inom 7 dagar: raderas automatiskt.',
           'Rapporter: så länge vi behöver dem för att hantera ärendet.',
           'Väntelistan: tills lanseringsbeskedet har skickats eller du ber oss radera adressen.',
           'Hashad IP-adress från väntelistans formulär: 10 minuter.',
