@@ -1,0 +1,11 @@
+---
+import { childSafety } from '@eparadar/legal';
+import LegalPage from '../components/LegalPage.astro';
+import { SITE } from '../config/site';
+---
+
+<LegalPage
+  doc={childSafety}
+  description="Så skyddar epaRadar barn och unga mot sexuellt utnyttjande, och hur du rapporterar."
+  path={SITE.routes.childSafety}
+/>
