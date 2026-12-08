@@ -4,7 +4,7 @@ AVD="eparadar_play"
 DEMO_LON="18.0450"
 DEMO_LAT="59.3150"
 export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/.config/.android/avd}"
-LOG_DIR="${TMPDIR:-/tmp}/eparadar-e2e"
+LOG_DIR="${E2E_LOG_DIR:-${TMPDIR:-/tmp}/eparadar-e2e}"
 mkdir -p "$LOG_DIR"
 
 our_emulator() {

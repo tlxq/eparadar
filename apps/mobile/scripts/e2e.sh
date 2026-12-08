@@ -18,7 +18,7 @@ Usage: mise run e2e [-- flow.yaml ...]
 Runs the Maestro flows in .maestro on the emulator eparadar_play against the local demo data.
 Starts what is missing: Supabase, the emulator (without a window) and Metro, and stops it again when
 the run ends or is cancelled.
-Everything runs on this computer, nothing goes through GitHub. A real phone is never touched.
+A real phone is never touched. GitHub runs the same script in .github/workflows/e2e.yml (E2E_LOG_DIR sets the log folder).
 
   --no-reset   keep the database as it is (otherwise: supabase db reset)
   --setup      create the emulator eparadar_play if it is missing
