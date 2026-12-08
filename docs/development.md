@@ -267,7 +267,7 @@ themselves. The CLI version is the one in `mise.toml`, and `tools/pin-check` fai
 action that is not pinned to a commit SHA. Why Approve: [decisions/migrations-by-approve.md](decisions/migrations-by-approve.md).
 
 The Approve can also come from the chat: `mise run db:approve` (`tools/db-approve`) finds the one
-deploy run waiting on master, prints its commit and the migration files it adds, and approves it
+deploy run waiting on master, prints its commit and the migrations live lacks (from `supabase migration list --linked`), and approves it
 with Tom's `gh` login, so GitHub records him as the approver. Claude's project settings make Claude
 Code ask Tom before each `db:approve`, and deny a direct `gh api` call to `pending_deployments`. Claude
 runs it only after Tom says yes to that migration.
