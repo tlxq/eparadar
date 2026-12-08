@@ -4,7 +4,11 @@ import { RESEND_COOLDOWN_S } from '@/features/auth/api';
 import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
 
-export function useResend(send: () => Promise<void>, startCoolingDown = true) {
+export function useResend(
+  send: () => Promise<void>,
+  startCoolingDown = true,
+  words = { idle: 'Skicka mejlet igen', sent: 'Nytt mejl på väg!' },
+) {
   const [secondsLeft, setSecondsLeft] = useState(startCoolingDown ? RESEND_COOLDOWN_S : 0);
   const [sending, setSending] = useState(false);
 
@@ -20,7 +24,7 @@ export function useResend(send: () => Promise<void>, startCoolingDown = true) {
     try {
       await send();
       setSecondsLeft(RESEND_COOLDOWN_S);
-      showToast({ tone: 'success', message: 'Nytt mejl på väg!' });
+      showToast({ tone: 'success', message: words.sent });
     } catch (err) {
       showToast({ tone: 'error', message: getErrorMessage(err) });
     } finally {
@@ -28,7 +32,7 @@ export function useResend(send: () => Promise<void>, startCoolingDown = true) {
     }
   }
 
-  const label = secondsLeft > 0 ? `Skicka igen om ${secondsLeft} s` : 'Skicka mejlet igen';
+  const label = secondsLeft > 0 ? `Skicka igen om ${secondsLeft} s` : words.idle;
 
   return { resend, sending, waiting: secondsLeft > 0, label };
 }

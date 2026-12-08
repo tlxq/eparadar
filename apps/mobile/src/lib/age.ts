@@ -1,16 +1,7 @@
-export const BIRTH_DATE_PLACEHOLDER = 'ÅÅÅÅ-MM-DD';
-
-export function formatBirthDateInput(input: string): string {
-  const digits = input.replace(/\D/g, '').slice(0, 8);
-  if (digits.length <= 4) return digits;
-  if (digits.length <= 6) return `${digits.slice(0, 4)}-${digits.slice(4)}`;
-  return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
-}
-
 export function birthDateError(input: string, now = new Date()): string | null {
   const value = input.trim();
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return 'Skriv hela datumet med siffror: år, månad och dag.';
+  if (!match) return 'Välj hela datumet: dag, månad och år.';
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
@@ -20,4 +11,37 @@ export function birthDateError(input: string, now = new Date()): string | null {
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   if (!real || year < 1900 || date.getTime() > today) return 'Det datumet ser inte rätt ut.';
   return null;
+}
+
+export const MONTH_NAMES = [
+  'januari',
+  'februari',
+  'mars',
+  'april',
+  'maj',
+  'juni',
+  'juli',
+  'augusti',
+  'september',
+  'oktober',
+  'november',
+  'december',
+];
+
+export type DateParts = { year: number; month: number; day: number };
+
+export function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+export function toBirthDate({ year, month, day }: DateParts): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
+export function ageOn(birthDate: string, now = new Date()): number {
+  const [year, month, day] = birthDate.split('-').map(Number);
+  const hadBirthday =
+    now.getMonth() + 1 > month || (now.getMonth() + 1 === month && now.getDate() >= day);
+  return now.getFullYear() - year - (hadBirthday ? 0 : 1);
 }

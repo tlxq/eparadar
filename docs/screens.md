@@ -8,7 +8,7 @@ The web pages in `apps/web/src/pages` are covered by the web pictures of #72 (th
 | ------------------------ | ---------------------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------- |
 | `add/[code]`             | lagg-till-ogiltig: invalid                                                   | friend-tools.yaml                    | filled, sent, own code, already friends                   |
 | `admin`                  | none                                                                         | none                                 | all (no admin in the demo data)                           |
-| `age-refused`            | aldersgrans                                                                  | age-refused.yaml                     | none                                                      |
+| `age-refused`            | aldersgrans: under 15 at sign-up                                             | age-refused.yaml                     | signed-in refusal                                         |
 | `age`                    | none                                                                         | none                                 | all (a user with a birth date is sent on)                 |
 | `community`              | communityregler                                                              | legal.yaml                           | none                                                      |
 | `delete-account`         | radera-konto                                                                 | settings.yaml                        | error                                                     |
@@ -17,10 +17,11 @@ The web pages in `apps/web/src/pages` are covered by the web pictures of #72 (th
 | `reset-password`         | nytt-losenord: form                                                          | reset-password.yaml                  | no link, loading                                          |
 | `settings`               | installningar, installningar-nederst                                         | settings.yaml                        | admin rows                                                |
 | `terms`                  | anvandarvillkor                                                              | legal.yaml                           | none                                                      |
-| `(auth)/check-email`     | kolla-mejlen                                                                 | sign-up.yaml                         | none                                                      |
+| `(auth)/check-email`     | kolla-mejlen: code field                                                     | sign-up.yaml                         | wrong code, resend wait                                   |
 | `(auth)/forgot-password` | glomt-losenord, glomt-losenord-skickat: sent                                 | forgot-password.yaml                 | error                                                     |
 | `(auth)/login`           | inloggning: error                                                            | login.yaml                           | filled, loading                                           |
-| `(auth)/sign-up`         | registrering: first step                                                     | sign-up.yaml                         | later steps, error                                        |
+| `(auth)/sign-up`         | registrering: birth date wheels                                              | sign-up.yaml                         | later steps, error                                        |
+| `(auth)/start`           | start                                                                        | login.yaml                           | none                                                      |
 | `(tabs)/chat`            | chattlista: filled; chattlista-ingen-traff: search with no match             | chat-list.yaml                       | loading, error                                            |
 | `(tabs)/friends`         | kompisar; kompis-meny                                                        | block-and-report.yaml                | empty, loading                                            |
 | `(tabs)/index`           | flode                                                                        | write-post.yaml                      | empty, loading, error                                     |

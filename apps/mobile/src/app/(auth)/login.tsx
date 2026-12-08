@@ -12,6 +12,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { isUnconfirmedEmailError, resendConfirmation } from '@/features/auth/api';
 import { emailError } from '@/features/auth/validation';
+import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
 import { canSwitchTestUser, TEST_USER_PASSWORD, TEST_USERS } from '@/features/dev/test-users';
 import { signIn } from '@/lib/api';
 import { APP_ENV } from '@/lib/app-env';
@@ -74,14 +75,20 @@ export default function LoginScreen() {
     }
   }
 
+  function toStart() {
+    if (router.canGoBack()) router.back();
+    else router.replace('/(auth)/start');
+  }
+
   return (
     <AuthShell
       title="Välkommen tillbaka"
       subtitle="Logga in och kolla vad kompisarna hittar på."
+      top={<AuthTopBar onBack={toStart} />}
       footer={
         <>
           <Button label="Logga in" onPress={handleSubmit} loading={loading} />
-          <Link href="/(auth)/sign-up" style={styles.link}>
+          <Link href="/(auth)/sign-up" replace style={styles.link}>
             <ThemedText type="small" themeColor="textSecondary">
               Ny här?{' '}
               <ThemedText type="smallBold" themeColor="brandOnSurface">

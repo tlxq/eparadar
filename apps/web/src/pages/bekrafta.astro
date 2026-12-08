@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title="Bekräfta e-post — epaRadar"
+  description="Bekräfta e-postadressen till ditt epaRadar-konto."
+  canonicalPath={SITE.routes.confirmEmail}
+  robotsNoindex
+>
+  <Header narrow />
+  <main
+    id="confirm"
+    data-state="ready"
+    data-endpoint={SITE.api.verify}
+    data-key={SITE.api.publishableKey}
+  >
+    <section data-show="ready">
+      <h1>Bekräfta din e-post</h1>
+      <p>Tryck på knappen så är ditt epaRadar-konto klart.</p>
+      <button class="pill" id="confirm-button" type="button">Bekräfta e-post</button>
+      <p class="error" id="confirm-error" role="alert"></p>
+    </section>
+    <section data-show="done">
+      <h1>Klart!</h1>
+      <p>Din e-post är bekräftad. Logga in i appen med din e-post och ditt lösenord.</p>
+      <a class="pill" id="open-app" href="eparadar://login">Öppna appen</a>
+    </section>
+    <section data-show="broken">
+      <h1>Länken funkar inte</h1>
+      <p>
+        Den har gått ut eller redan använts. Skriv koden från mejlet i appen, eller be om en ny kod
+        där.
+      </p>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  const root = document.getElementById('confirm') as HTMLElement;
+  const button = document.getElementById('confirm-button') as HTMLButtonElement;
+  const error = document.getElementById('confirm-error') as HTMLElement;
+  const openApp = document.getElementById('open-app') as HTMLElement;
+  const params = new URLSearchParams(location.search);
+  const tokenHash = params.get('token_hash');
+  const type = params.get('type') ?? 'email';
+
+  if (!matchMedia('(pointer: coarse)').matches) openApp.hidden = true;
+  if (!tokenHash) root.dataset.state = 'broken';
+
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    button.textContent = 'Bekräftar…';
+    error.textContent = '';
+    try {
+      const response = await fetch(root.dataset.endpoint as string, {
+        method: 'POST',
+        headers: { apikey: root.dataset.key as string, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token_hash: tokenHash, type }),
+      });
+      if (response.ok) {
+        root.dataset.state = 'done';
+      } else if (response.status >= 400 && response.status < 500) {
+        root.dataset.state = 'broken';
+      } else {
+        throw new Error(String(response.status));
+      }
+    } catch {
+      error.textContent = 'Kunde inte bekräfta just nu. Kolla nätet och försök igen.';
+      button.disabled = false;
+      button.textContent = 'Bekräfta e-post';
+    }
+  });
+</script>
+
+<style>
+  main {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 48px 24px 64px;
+    line-height: 1.6;
+  }
+  section {
+    display: none;
+  }
+  main[data-state='ready'] [data-show='ready'],
+  main[data-state='done'] [data-show='done'],
+  main[data-state='broken'] [data-show='broken'] {
+    display: block;
+  }
+  h1 {
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    font-weight: 800;
+    margin: 0 0 12px;
+  }
+  p {
+    color: var(--text);
+    margin: 0 0 24px;
+  }
+  .pill {
+    display: inline-block;
+    min-height: 48px;
+    padding: 14px 28px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--brand);
+    color: var(--brand-text);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .pill:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+  .pill[hidden] {
+    display: none;
+  }
+  .error {
+    color: var(--danger);
+    margin-top: 16px;
+  }
+</style>

@@ -1,13 +1,17 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+
+const mockReplace = jest.fn();
 
 jest.mock('expo-router', () => ({
   Link: ({ children }: { children: unknown }) => children,
-  router: { replace: jest.fn(), canGoBack: () => false, back: jest.fn() },
+  router: {
+    replace: (...args: unknown[]) => mockReplace(...args),
+    canGoBack: () => false,
+    back: jest.fn(),
+  },
   useFocusEffect: () => undefined,
 }));
-jest.mock('@/lib/confirm', () => ({ confirm: async () => true }));
 jest.mock('@/lib/age-signal', () => ({ phoneSaysTooYoung: async () => false }));
 jest.mock('@/features/auth/api', () => ({
   checkSignUpAge: async () => true,
@@ -18,21 +22,27 @@ jest.mock('@/features/auth/api', () => ({
 import SignUpScreen from '@/app/(auth)/sign-up';
 
 describe('sign-up', () => {
-  beforeEach(async () => {
-    await AsyncStorage.clear();
+  beforeEach(() => {
+    jest.clearAllMocks();
   });
+
+  async function pickBirthDate(screen: Awaited<ReturnType<typeof render>>, year: string) {
+    await fireEvent.press(screen.getByLabelText('Månad mars'));
+    await fireEvent.press(screen.getByLabelText('Dag 14'));
+    await fireEvent.press(screen.getByLabelText(`År ${year}`));
+  }
 
   it('asks the birth date before name, e-mail and password', async () => {
     const screen = await render(<SignUpScreen />);
-    expect(screen.getByText('När är du född?')).toBeTruthy();
-    await fireEvent.changeText(screen.getByLabelText('Födelsedatum'), '2009-03-14');
+    expect(screen.getByText('Födelsedatum')).toBeTruthy();
+    await pickBirthDate(screen, '2009');
     await fireEvent.press(screen.getByText('Nästa'));
     expect(await screen.findByText('Vad heter du?')).toBeTruthy();
   });
 
   it('does not keep a stale username error when submitting right after typing', async () => {
     const screen = await render(<SignUpScreen />);
-    await fireEvent.changeText(screen.getByLabelText('Födelsedatum'), '2009-03-14');
+    await pickBirthDate(screen, '2009');
     await fireEvent.press(screen.getByText('Nästa'));
     await fireEvent.changeText(await screen.findByLabelText('Visningsnamn'), 'Kim');
     await fireEvent.press(screen.getByText('Nästa'));
@@ -46,5 +56,19 @@ describe('sign-up', () => {
     });
     expect(screen.queryByText('Minst 3 tecken.')).toBeNull();
     expect(await screen.findByText('Din e-post')).toBeTruthy();
+  });
+
+  it('asks for a date before going on', async () => {
+    const screen = await render(<SignUpScreen />);
+    await fireEvent.press(screen.getByText('Nästa'));
+    expect(await screen.findByText('Välj ditt födelsedatum.')).toBeTruthy();
+  });
+
+  it('explains and goes to the age page when under the age limit, without a lock', async () => {
+    const screen = await render(<SignUpScreen />);
+    const year = String(new Date().getFullYear() - 10);
+    await pickBirthDate(screen, year);
+    await fireEvent.press(screen.getByText('Nästa'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/age-refused'));
   });
 });

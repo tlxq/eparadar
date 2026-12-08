@@ -5,13 +5,21 @@ name: Skapa ett konto och kom igång
 - runScript: ../scripts/new-account.js
 - tapOn: '.*Skapa konto'
 - extendedWaitUntil:
-    visible: När är du född\?
+    visible: Födelsedatum
     timeout: 15000
 - takeScreenshot: registrering
-- tapOn: Födelsedatum
-- inputText: '20090314'
+- repeat:
+    times: 30
+    while:
+      notVisible: År 2009
+    commands:
+      - swipe:
+          from:
+            id: birth-year
+          direction: DOWN
+          duration: 600
+- tapOn: År 2009
 - tapOn: Nästa
-- tapOn: Det stämmer
 - assertVisible: Vad heter du\?
 - tapOn: Visningsnamn
 - inputText: Kim Test
@@ -36,11 +44,10 @@ name: Skapa ett konto och kom igång
     maxRetries: 5
     commands:
       - runScript: ../scripts/confirm-email.js
-- tapOn: Till inloggning
-- tapOn: Lösenord
-- inputText: hemligt123
-- hideKeyboard
-- tapOn: Logga in
+- tapOn:
+    id: sign-up-code
+- inputText: ${output.code}
+- tapOn: Bekräfta
 - extendedWaitUntil:
     visible: Välkommen till epaRadar, Kim!
     timeout: 30000

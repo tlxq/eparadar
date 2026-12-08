@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { MINIMUM_AGE } from '@eparadar/legal';
 import { Link, router, useFocusEffect } from 'expo-router';
 import { BackHandler, Platform, StyleSheet } from 'react-native';
 
 import { AuthShell } from '@/components/auth-shell';
+import { BirthDatePicker, todayParts } from '@/components/birth-date-picker';
 import { Button } from '@/components/button';
 import { PasswordField } from '@/components/password-field';
 import { TextField } from '@/components/text-field';
@@ -18,10 +20,8 @@ import {
   usernameError,
 } from '@/features/auth/validation';
 import { useTheme } from '@/hooks/use-theme';
-import { BIRTH_DATE_PLACEHOLDER, birthDateError, formatBirthDateInput } from '@/lib/age';
-import { deviceIsRefused, markDeviceRefused } from '@/lib/age-refusal';
+import { ageOn, birthDateError, toBirthDate, type DateParts } from '@/lib/age';
 import { phoneSaysTooYoung } from '@/lib/age-signal';
-import { confirm } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 
 const STEPS = ['birthDate', 'name', 'username', 'email', 'password'] as const;
@@ -31,7 +31,7 @@ type Values = Record<Step, string>;
 const VALIDATORS: Record<Step, (value: string) => string | null> = {
   name: displayNameError,
   username: usernameError,
-  birthDate: (value) => birthDateError(value),
+  birthDate: (value) => (value ? birthDateError(value) : 'Välj ditt födelsedatum.'),
   email: emailError,
   password: passwordError,
 };
@@ -46,13 +46,13 @@ const COPY: Record<Step, { title: string; subtitle: string }> = {
     subtitle: 'Det syns som @namn på din profil.',
   },
   birthDate: {
-    title: 'När är du född?',
+    title: 'Födelsedatum',
     subtitle:
-      'Vi frågar för att hålla epaRadar tryggt. Vi sparar bara födelseåret, och bara du ser det.',
+      'Vi frågar för att hålla epaRadar tryggt. Vi sparar bara födelseåret, och bara du ser det. Går inte att ändra senare.',
   },
   email: {
     title: 'Din e-post',
-    subtitle: 'Vi mejlar en länk så att du kan bekräfta att det är du.',
+    subtitle: 'Vi mejlar en kod så att du kan bekräfta att det är du.',
   },
   password: {
     title: 'Välj ett lösenord',
@@ -73,12 +73,7 @@ export default function SignUpScreen() {
   const valuesRef = useRef(values);
   const [errors, setErrors] = useState<Partial<Record<Step, string | null>>>({});
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    deviceIsRefused().then((refused) => {
-      if (refused) router.replace('/age-refused');
-    });
-  }, []);
+  const [birthParts, setBirthParts] = useState<DateParts>(() => todayParts());
 
   const step = STEPS[stepIndex];
   const isLast = stepIndex === STEPS.length - 1;
@@ -89,7 +84,7 @@ export default function SignUpScreen() {
       return true;
     }
     if (router.canGoBack()) router.back();
-    else router.replace('/(auth)/login');
+    else router.replace('/(auth)/start');
     return true;
   }, [stepIndex]);
 
@@ -102,10 +97,14 @@ export default function SignUpScreen() {
   );
 
   function setValue(value: string) {
-    const next = step === 'birthDate' ? formatBirthDateInput(value) : value;
-    valuesRef.current = { ...valuesRef.current, [step]: next };
+    valuesRef.current = { ...valuesRef.current, [step]: value };
     setValues(valuesRef.current);
-    if (errors[step]) setErrors((current) => ({ ...current, [step]: VALIDATORS[step](next) }));
+    if (errors[step]) setErrors((current) => ({ ...current, [step]: VALIDATORS[step](value) }));
+  }
+
+  function setBirthDate(parts: DateParts) {
+    setBirthParts(parts);
+    setValue(toBirthDate(parts));
   }
 
   function showError(target: Step, message: string) {
@@ -113,8 +112,7 @@ export default function SignUpScreen() {
     setStepIndex(STEPS.indexOf(target));
   }
 
-  async function refuse(final = false) {
-    await markDeviceRefused({ final });
+  function refuse() {
     router.replace('/age-refused');
   }
 
@@ -124,16 +122,8 @@ export default function SignUpScreen() {
     setErrors((current) => ({ ...current, [step]: problem }));
     if (problem || loading) return;
     if (step === 'birthDate') {
-      const ok = await confirm({
-        title: 'Stämmer datumet?',
-        message: `Du är född ${entered.birthDate}. Det går inte att ändra senare.`,
-        confirmLabel: 'Det stämmer',
-        cancelLabel: 'Ändra',
-        icon: 'calendar-outline',
-      });
-      if (!ok) return;
-      if (await phoneSaysTooYoung()) {
-        await refuse(true);
+      if (ageOn(entered.birthDate) < MINIMUM_AGE || (await phoneSaysTooYoung())) {
+        refuse();
         return;
       }
     }
@@ -146,7 +136,7 @@ export default function SignUpScreen() {
       const email = entered.email.trim();
       const allowed = await checkSignUpAge(email, entered.birthDate);
       if (!allowed) {
-        await refuse();
+        refuse();
         return;
       }
       const result = await signUpWithProfile({
@@ -210,16 +200,6 @@ export default function SignUpScreen() {
             </ThemedText>
           ) : null}
           <Button label={isLast ? 'Skapa konto' : 'Nästa'} onPress={next} loading={loading} />
-          {stepIndex === 0 ? (
-            <Link href="/(auth)/login" replace style={styles.link}>
-              <ThemedText type="small" themeColor="textSecondary">
-                Har du redan ett konto?{' '}
-                <ThemedText type="smallBold" themeColor="brandOnSurface">
-                  Logga in
-                </ThemedText>
-              </ThemedText>
-            </Link>
-          ) : null}
         </>
       }
     >
@@ -250,15 +230,14 @@ export default function SignUpScreen() {
         />
       ) : null}
       {step === 'birthDate' ? (
-        <TextField
-          key={step}
-          label="Födelsedatum"
-          placeholder={BIRTH_DATE_PLACEHOLDER}
-          keyboardType="number-pad"
-          maxLength={10}
-          hint="Går inte att ändra senare."
-          {...fieldProps}
-        />
+        <>
+          <BirthDatePicker value={birthParts} onChange={setBirthDate} />
+          {errors.birthDate ? (
+            <ThemedText type="error" accessibilityLiveRegion="polite">
+              {errors.birthDate}
+            </ThemedText>
+          ) : null}
+        </>
       ) : null}
       {step === 'email' ? (
         <TextField
@@ -288,6 +267,5 @@ export default function SignUpScreen() {
 }
 
 const styles = StyleSheet.create({
-  link: { alignSelf: 'center', paddingVertical: 12 },
   consent: { textAlign: 'center' },
 });
