@@ -12,8 +12,7 @@
       "dependsOn": ["transit"]
     },
     "test:ci": {
-      "dependsOn": ["transit"],
-      "outputs": [".cache/jest.json"]
+      "dependsOn": ["transit"]
     },
     "build": {
       "dependsOn": ["transit"],

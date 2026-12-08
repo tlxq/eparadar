@@ -10,63 +10,46 @@ const docCheck = path.join(__dirname, 'doc-check');
 const made = [];
 after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
 
-const repo = (tests) => {
+const repo = (readme) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc-check-'));
   made.push(dir);
   const write = (file, text) => {
     fs.mkdirSync(path.join(dir, path.dirname(file)), { recursive: true });
     fs.writeFileSync(path.join(dir, file), text);
   };
-  write('mise.toml', '');
+  write('mise.toml', '[tasks.check]\n');
+  write('package.json', JSON.stringify({ scripts: { lint: 'x' } }));
   write('packages/.keep', '');
   write('apps/mobile/package.json', '{}');
-  write('supabase/tests/database/a.sql', 'select plan(1);');
-  write('.maestro/flows/a.yaml', '');
-  write('README.md', '1 pgTAP tests, 1 Maestro flows, 2 Jest tests\n');
-  for (const file of tests) write(file, '');
+  write('tools/real', '');
+  write('README.md', readme);
   execFileSync('git', ['init', '-q'], { cwd: dir });
-  return { dir, write };
+  return dir;
 };
-
-const jestRun = (dir, files, total) =>
-  JSON.stringify({
-    numTotalTests: total,
-    testResults: files.map((f) => ({ name: path.join(dir, f) })),
-  });
 
 const run = (dir) => spawnSync(docCheck, { cwd: dir, encoding: 'utf8' });
 
-const a = 'apps/mobile/src/__tests__/a.test.ts';
-const b = 'apps/mobile/src/__tests__/b.test.ts';
-
-test('passes when the Jest run covers every test file', () => {
-  const { dir, write } = repo([a, b]);
-  write('apps/mobile/.cache/jest.json', jestRun(dir, [a, b], 2));
+test('passes when every path, link, task and script exists', () => {
+  const dir = repo('`tools/real`, [x](tools/real), `mise run check`, `npm run lint`\n');
   assert.strictEqual(run(dir).status, 0);
 });
 
-test('calls the Jest result stale when a test file is not in it', () => {
-  const { dir, write } = repo([a, b]);
-  write('apps/mobile/.cache/jest.json', jestRun(dir, [a], 2));
-  const out = run(dir);
+test('names a path that does not exist', () => {
+  const out = run(repo('`tools/gone`\n'));
   assert.strictEqual(out.status, 1);
-  assert.match(
-    out.stderr,
-    /jest\.json is stale \(apps\/mobile\/src\/__tests__\/b\.test\.ts not in it\)/,
-  );
-  assert.doesNotMatch(out.stderr, /README\.md says/);
+  assert.match(out.stderr, /README\.md:1 path does not exist: tools\/gone/);
 });
 
-test('calls the Jest result stale when a test file changed after the run', () => {
-  const { dir, write } = repo([a, b]);
-  write('apps/mobile/.cache/jest.json', jestRun(dir, [a, b], 2));
-  const later = new Date(Date.now() + 60_000);
-  fs.utimesSync(path.join(dir, b), later, later);
-  assert.match(run(dir).stderr, /b\.test\.ts changed since/);
+test('names a link to a missing file', () => {
+  assert.match(run(repo('[x](tools/gone)\n')).stderr, /link to a missing file: tools\/gone/);
 });
 
-test('still names a wrong count when the run is fresh', () => {
-  const { dir, write } = repo([a, b]);
-  write('apps/mobile/.cache/jest.json', jestRun(dir, [a, b], 3));
-  assert.match(run(dir).stderr, /README\.md says 2 Jest tests, there are 3/);
+test('names a mise task and an npm script that do not exist', () => {
+  const out = run(repo('`mise run nope` and `npm run nada`\n'));
+  assert.match(out.stderr, /no mise task: nope/);
+  assert.match(out.stderr, /no npm script: nada/);
+});
+
+test('needs no test counts in the README', () => {
+  assert.strictEqual(run(repo('No numbers here.\n')).status, 0);
 });

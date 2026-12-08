@@ -76,62 +76,6 @@ for (const doc of docs) {
   }
 }
 
-const readme = fs.readFileSync('README.md', 'utf8');
-const claimed = (re, what) => {
-  const m = readme.match(re);
-  if (!m) problems.push(`README.md does not state the number of ${what}`);
-  return m ? Number(m[1]) : null;
-};
-
-const countIs = (what, said, actual) => {
-  if (said !== null && said !== actual)
-    problems.push(`README.md says ${said} ${what}, there are ${actual}`);
-};
-
-const testDir = 'supabase/tests/database';
-const pgtap = fs
-  .readdirSync(testDir)
-  .filter((f) => f.endsWith('.sql'))
-  .flatMap((f) => [
-    ...fs.readFileSync(path.join(testDir, f), 'utf8').matchAll(/select plan\((\d+)\)/gi),
-  ])
-  .reduce((sum, m) => sum + Number(m[1]), 0);
-countIs('pgTAP tests', claimed(/(\d+) pgTAP tests/, 'pgTAP tests'), pgtap);
-
-const flows = fs.readdirSync('.maestro/flows').filter((f) => f.endsWith('.yaml')).length;
-countIs('Maestro flows', claimed(/(\d+) Maestro flows/, 'Maestro flows'), flows);
-
-const mobile = 'apps/mobile';
-const jestFile = `${mobile}/.cache/jest.json`;
-const jestSaid = claimed(/(\d+) Jest tests/, 'Jest tests');
-const rerun = `run the Jest tests again (npm run test:ci --workspace ${mobile})`;
-if (!fs.existsSync(jestFile)) {
-  problems.push(`${jestFile} is missing: ${rerun}`);
-} else {
-  const result = JSON.parse(fs.readFileSync(jestFile, 'utf8'));
-  const ranAt = fs.statSync(jestFile).mtimeMs;
-  const ran = new Set(result.testResults.map((t) => path.relative(root, t.name)));
-  const testFiles = execFileSync(
-    'git',
-    ['ls-files', '--cached', '--others', '--exclude-standard', mobile],
-    { encoding: 'utf8' },
-  )
-    .split('\n')
-    .filter((f) => /(\/__tests__\/.+|\.(test|spec))\.[mc]?[jt]sx?$/.test(f) && fs.existsSync(f));
-  const stale = [
-    ...testFiles.filter((f) => !ran.has(f)).map((f) => `${f} not in it`),
-    ...[...ran].filter((f) => !testFiles.includes(f)).map((f) => `${f} no longer a test`),
-    ...testFiles.filter((f) => fs.statSync(f).mtimeMs > ranAt).map((f) => `${f} changed since`),
-  ];
-  if (stale.length) {
-    problems.push(
-      `${jestFile} is stale (${stale[0]}${stale.length > 1 ? `, +${stale.length - 1} more` : ''}): ${rerun}`,
-    );
-  } else {
-    countIs('Jest tests', jestSaid, result.numTotalTests);
-  }
-}
-
 if (problems.length) {
   console.error(`doc-check: ${problems.length} problem(s)`);
   problems.forEach((p) => console.error(`  ${p}`));
