@@ -1,0 +1,177 @@
+begin;
+
+select plan(21);
+
+select tests.create_user('aaaaaaaa-0000-0000-0000-000000000001', 'test-cap-alice', 'Alice');
+select tests.create_user('bbbbbbbb-0000-0000-0000-000000000002', 'test-cap-bob', 'Bob');
+select tests.create_user('cccccccc-0000-0000-0000-000000000003', 'test-cap-carol', 'Carol');
+select tests.create_user('dddddddd-0000-0000-0000-000000000004', 'test-cap-dave', 'Dave');
+select tests.create_user('eeeeeeee-0000-0000-0000-000000000005', 'test-cap-erin', 'Erin');
+
+insert into public.friendships (requester_id, addressee_id, status) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'accepted');
+
+delete from vault.secrets where name in ('edge_function_secret_key', 'notify_report_function_url');
+select vault.create_secret('test-key', 'edge_function_secret_key');
+select vault.create_secret('http://localhost:9/notify-report', 'notify_report_function_url');
+
+select tests.login_anon();
+
+select throws_ok(
+  $$select count(*) from public.report_mails$$,
+  '42501',
+  null,
+  'a logged-out caller cannot read the mail log'
+);
+
+select tests.login_as('cccccccc-0000-0000-0000-000000000003');
+
+select lives_ok(
+  $$select public.report_content('profile', 'aaaaaaaa-0000-0000-0000-000000000001', 'spam')$$,
+  'a stranger files a report'
+);
+
+select lives_ok(
+  $$select public.report_content('profile', 'bbbbbbbb-0000-0000-0000-000000000002', 'spam')$$,
+  'the stranger files a second report straight away'
+);
+
+select throws_ok(
+  $$select count(*) from public.report_mails$$,
+  '42501',
+  null,
+  'a stranger cannot read the mail log'
+);
+
+select tests.login_as('bbbbbbbb-0000-0000-0000-000000000002');
+
+select throws_ok(
+  $$select count(*) from public.report_mails$$,
+  '42501',
+  null,
+  'a friend cannot read the mail log'
+);
+
+select tests.login_as('aaaaaaaa-0000-0000-0000-000000000001');
+
+select throws_ok(
+  $$select count(*) from public.report_mails$$,
+  '42501',
+  null,
+  'the reported owner cannot read the mail log'
+);
+
+select tests.logout();
+
+select is(
+  (select count(*)::int from public.reports where reporter_id = 'cccccccc-0000-0000-0000-000000000003'),
+  2,
+  'both reports are stored'
+);
+
+select is(
+  (select count(*)::int from public.report_mails where reporter_id = 'cccccccc-0000-0000-0000-000000000003'),
+  1,
+  'one reporter gets one mail within the hour'
+);
+
+select tests.login_as('dddddddd-0000-0000-0000-000000000004');
+select lives_ok(
+  $$select public.report_content('profile', 'aaaaaaaa-0000-0000-0000-000000000001', 'hat')$$,
+  'a second reporter files a report'
+);
+select tests.logout();
+
+select is(
+  (select count(*)::int from public.report_mails),
+  2,
+  'another reporter gets their own mail'
+);
+
+select is(
+  (select count(*)::int from public.reports where mailed_at is null),
+  0,
+  'the held report is rolled into the next mail'
+);
+
+insert into public.report_mails (report_id, reporter_id, sent_at)
+select (select id from public.reports limit 1), 'cccccccc-0000-0000-0000-000000000003', now() - interval '2 hours'
+from generate_series(1, 30);
+
+select tests.login_as('eeeeeeee-0000-0000-0000-000000000005');
+select lives_ok(
+  $$select public.report_content('profile', 'aaaaaaaa-0000-0000-0000-000000000001', 'mobbning')$$,
+  'a report over the daily cap is accepted'
+);
+select tests.logout();
+
+select is(
+  (select count(*)::int from public.report_mails where reporter_id = 'eeeeeeee-0000-0000-0000-000000000005'),
+  0,
+  'no mail is sent over the daily cap'
+);
+
+select is(
+  (select count(*)::int from public.reports where reporter_id = 'eeeeeeee-0000-0000-0000-000000000005'),
+  1,
+  'the report is still stored over the daily cap'
+);
+
+select is(
+  (select count(*)::int from public.reports where mailed_at is null),
+  1,
+  'it waits for the next mail'
+);
+
+select tests.logout();
+
+update public.report_mails set sent_at = now() - interval '2 hours';
+delete from public.report_mails where id in (select id from public.report_mails order by id limit 20);
+update public.report_mails set sent_at = now() - interval '3 days'
+where id in (select id from public.report_mails order by id limit 5);
+
+select is(
+  (select count(*)::int from public.report_mails where sent_at > now() - interval '1 day'),
+  7,
+  'the daily count is below the cap again'
+);
+
+select lives_ok($$select public.flush_report_mails()$$, 'the job runs over a held report');
+
+select is(
+  (select count(*)::int from public.reports where mailed_at is null),
+  0,
+  'the job mails a held report when the cap allows'
+);
+
+select is(
+  (select count(*)::int from public.report_mails where sent_at < now() - interval '2 days'),
+  0,
+  'the job deletes mail log rows older than two days'
+);
+
+insert into public.report_mails (report_id, reporter_id)
+select id, reporter_id from public.reports where reporter_id = 'cccccccc-0000-0000-0000-000000000003' limit 1;
+
+select tests.login_as('cccccccc-0000-0000-0000-000000000003');
+select lives_ok(
+  $$select public.report_content('profile', 'dddddddd-0000-0000-0000-000000000004', 'hat')$$,
+  'a report is held within the hour'
+);
+select tests.logout();
+
+insert into public.report_mails (report_id, reporter_id, sent_at)
+select (select id from public.reports limit 1), 'dddddddd-0000-0000-0000-000000000004', now() - interval '2 hours'
+from generate_series(1, 30);
+update public.report_mails set sent_at = now() - interval '2 hours' where reporter_id = 'cccccccc-0000-0000-0000-000000000003';
+do $$ begin perform public.flush_report_mails(); end $$;
+
+select is(
+  (select count(*)::int from public.reports where mailed_at is null and reporter_id = 'cccccccc-0000-0000-0000-000000000003'),
+  1,
+  'the job does not mail while the daily cap is full'
+);
+
+select * from finish();
+
+rollback;
