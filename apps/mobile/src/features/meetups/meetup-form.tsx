@@ -1,6 +1,6 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 
@@ -85,6 +85,7 @@ export function MeetupForm({
   const [time, setTime] = useState<{ choice: TimeChoice; date: Date }>(() =>
     initial ? { choice: 'custom', date: initial.startsAt } : firstQuickTime(now),
   );
+  const titleInput = useRef<TextInput>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [titleError, setTitleError] = useState<string | null>(null);
   const [timeError, setTimeError] = useState<string | null>(null);
@@ -92,6 +93,7 @@ export function MeetupForm({
   const handleSubmit = () => {
     if (!title.trim()) {
       setTitleError('Ge träffen ett namn först.');
+      titleInput.current?.focus();
       return;
     }
     const timeChanged = !initial || time.date.getTime() !== initial.startsAt.getTime();
@@ -132,7 +134,7 @@ export function MeetupForm({
                       <SvgXml xml={item.icon} width={36} height={36} />
                       <View style={styles.vibeText}>
                         <ThemedText type="smallBold">{item.label}</ThemedText>
-                        <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1}>
+                        <ThemedText type="caption" themeColor="textSecondary">
                           {item.hint}
                         </ThemedText>
                       </View>
@@ -143,6 +145,7 @@ export function MeetupForm({
             </View>
 
             <TextField
+              ref={titleInput}
               label="Namn på träffen"
               value={title}
               onChangeText={(text) => {
