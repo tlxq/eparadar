@@ -1,6 +1,6 @@
 begin;
 
-select plan(8);
+select plan(10);
 
 select tests.create_user('c1000001-0000-0000-0000-000000000001', 'test-purge-old', 'PurgeOld');
 select tests.create_user('c1000002-0000-0000-0000-000000000001', 'test-purge-new', 'PurgeNew');
@@ -11,6 +11,9 @@ update auth.users set created_at = now() - interval '6 days' where id = 'c100000
 update auth.users set created_at = now() - interval '30 days', email_confirmed_at = now() - interval '29 days'
 where id = 'c1000003-0000-0000-0000-000000000001';
 
+insert into public.friendships (requester_id, addressee_id, status) values
+  ('c1000001-0000-0000-0000-000000000001', 'c1000003-0000-0000-0000-000000000001', 'accepted');
+
 select tests.login_anon();
 select throws_ok(
   $$select public.purge_unconfirmed_signups()$$,
@@ -20,7 +23,19 @@ select throws_ok(
 select tests.login_as('c1000002-0000-0000-0000-000000000001');
 select throws_ok(
   $$select public.purge_unconfirmed_signups()$$,
-  '42501', null, 'a signed-in user cannot run the purge'
+  '42501', null, 'a stranger cannot run the purge'
+);
+
+select tests.login_as('c1000003-0000-0000-0000-000000000001');
+select throws_ok(
+  $$select public.purge_unconfirmed_signups()$$,
+  '42501', null, 'a friend of the old account cannot run the purge'
+);
+
+select tests.login_as('c1000001-0000-0000-0000-000000000001');
+select throws_ok(
+  $$select public.purge_unconfirmed_signups()$$,
+  '42501', null, 'the old account itself cannot run the purge'
 );
 
 select tests.logout();
