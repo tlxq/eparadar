@@ -21,7 +21,7 @@ import { Skeleton } from '@/components/skeleton';
 import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
+import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import {
@@ -59,7 +59,7 @@ const AVATAR_SIZE = 96;
 
 export default function ProfileScreen() {
   const theme = useTheme();
-  const tabBarInset = useTabBarInset();
+  const contentStyle = useTabContentStyle();
   const userId = useUserId();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
@@ -184,7 +184,7 @@ export default function ProfileScreen() {
       <SafeAreaView style={styles.container} edges={['top']}>
         <ScrollView
           ref={scrollRef}
-          contentContainerStyle={{ paddingBottom: tabBarInset }}
+          contentContainerStyle={contentStyle}
           refreshControl={
             <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
           }

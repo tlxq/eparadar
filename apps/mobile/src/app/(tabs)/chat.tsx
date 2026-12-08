@@ -18,7 +18,7 @@ import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { Words, loadError } from '@/constants/strings';
 import { Fonts, Radius, Spacing, Typography } from '@/constants/theme';
-import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
+import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
 import { conversationTitle, markConversationRead, type Conversation } from '@/lib/api';
 import { isMuted, isUnread, readersOf } from '@/lib/chat-state';
@@ -133,7 +133,7 @@ export default function ChatListScreen() {
   const now = useTicker(anyTyping);
   const userId = useUserId();
   const queryClient = useQueryClient();
-  const tabBarInset = useTabBarInset();
+  const contentStyle = useTabContentStyle({ fab: true });
   const [query, setQuery] = useState('');
   const [menuFor, setMenuFor] = useState<Conversation | null>(null);
   const [muteFor, setMuteFor] = useState<Conversation | null>(null);
@@ -246,7 +246,7 @@ export default function ChatListScreen() {
               />
             );
           }}
-          contentContainerStyle={{ paddingBottom: tabBarInset + Spacing.six }}
+          contentContainerStyle={contentStyle}
           refreshControl={
             <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
           }

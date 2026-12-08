@@ -12,3 +12,8 @@ export function useTabBarOffset() {
 export function useTabBarInset() {
   return useTabBarOffset() + TAB_BAR_HEIGHT + Spacing.three;
 }
+
+export function useTabContentStyle({ fab = false }: { fab?: boolean } = {}) {
+  const inset = useTabBarInset();
+  return { paddingBottom: fab ? inset + Spacing.six : inset };
+}
