@@ -69,7 +69,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "test:ci": "mkdir -p .cache && jest --runInBand --json --outputFile=.cache/jest.json"
+    "test:ci": "jest --runInBand"
   },
   "jest": {
     "preset": "jest-expo",
