@@ -31,9 +31,20 @@ if [ -z "$env_id" ]; then
 fi
 
 git fetch -q origin master
+listing=$(supabase migration list --linked)
+live=$(awk -F'|' '{ gsub(/[ `]/, "", $2); if ($2 ~ /^[0-9]+$/) print $2 }' <<<"$listing")
+missing=$(git ls-tree --name-only "$sha" supabase/migrations/ | while read -r file; do
+  name=${file##*/}
+  grep -qx "${name%%_*}" <<<"$live" || echo "  $name"
+done)
+
 echo "Run $run_id ($created): $title"
-echo "Commit $sha. Migrations it adds:"
-git diff --name-only --diff-filter=AM "$sha~1" "$sha" -- supabase/migrations | sed 's/^/  /'
+if [ -z "$missing" ]; then
+  echo "Commit $sha. Live already has every migration."
+else
+  echo "Commit $sha. Migrations live lacks:"
+  echo "$missing"
+fi
 
 gh api -X POST "repos/$repo/actions/runs/$run_id/pending_deployments" \
   -F "environment_ids[]=$env_id" -f state=approved \
