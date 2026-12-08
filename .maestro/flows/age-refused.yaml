@@ -1,0 +1,8 @@
+appId: com.tlxq.eparadar.dev
+name: Åldersgräns
+---
+- runFlow: ../subflows/open-app.yaml
+- openLink: eparadar://age-refused
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Du kan inte använda epaRadar
+- takeScreenshot: aldersgrans

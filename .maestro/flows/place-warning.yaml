@@ -14,3 +14,11 @@ name: Placera en varning
     notVisible: Halka
     timeout: 15000
 - assertNotVisible: '.*gick inte.*'
+- tapOn: 'Varning: Halka'
+- tapOn: Ta bort spot
+- tapOn:
+    text: Ta bort
+    index: -1
+- extendedWaitUntil:
+    notVisible: 'Varning: Halka'
+    timeout: 15000

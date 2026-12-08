@@ -1,0 +1,14 @@
+appId: com.tlxq.eparadar.dev
+name: Post, ny och öppen
+---
+- runFlow: ../subflows/open-app.yaml
+- openLink: eparadar://post/new
+- runFlow: ../subflows/settle.yaml
+- takeScreenshot: ny-post
+- openLink: eparadar://post/00000000-0000-4000-d000-000000000001
+- runFlow: ../subflows/settle.yaml
+- takeScreenshot: post
+- openLink: eparadar://post/00000000-0000-4000-d000-999999999999
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Posten finns inte
+- takeScreenshot: post-saknas

@@ -1,0 +1,21 @@
+appId: com.tlxq.eparadar.dev
+name: Kompiskod, skriv kod och radar
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: 'Kompisar.*'
+- runFlow: ../subflows/settle.yaml
+- openLink: eparadar://friends/code
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Min kod
+- takeScreenshot: min-kod
+- openLink: eparadar://friends/enter-code
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Skriv kod
+- takeScreenshot: skriv-kod
+- openLink: eparadar://friends/nearby
+- runFlow: ../subflows/settle.yaml
+- takeScreenshot: radar
+- openLink: eparadar://add/XXXXXX
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Koden har gått ut eller finns inte
+- takeScreenshot: lagg-till-ogiltig

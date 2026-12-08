@@ -1,0 +1,10 @@
+appId: com.tlxq.eparadar.dev
+name: Mitt val på kartan
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: Karta
+- runFlow: ../subflows/settle-map.yaml
+- tapOn: Min plats, visa val
+- assertVisible: Så ser kompisarna dig
+- takeScreenshot: min-plats-sheet
+- back

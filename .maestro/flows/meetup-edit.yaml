@@ -1,0 +1,14 @@
+appId: com.tlxq.eparadar.dev
+name: Skapa och ändra en träff
+---
+- runFlow: ../subflows/open-app.yaml
+- openLink: eparadar://meetups/create
+- runFlow: ../subflows/settle.yaml
+- takeScreenshot: skapa-traff
+- openLink: eparadar://meetups/00000000-0000-4000-b000-000000000005
+- runFlow: ../subflows/settle.yaml
+- tapOn: Fler val för träffen
+- tapOn: Redigera
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Flytta på kartan
+- takeScreenshot: redigera-traff

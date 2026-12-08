@@ -1,0 +1,19 @@
+appId: com.tlxq.eparadar.dev
+name: Inställningar
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: Profil
+- runFlow: ../subflows/settle.yaml
+- tapOn: Inställningar
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Dela min plats
+- takeScreenshot: installningar
+- scrollUntilVisible:
+    element: Radera konto
+- takeScreenshot: installningar-nederst
+- tapOn: Radera konto
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Radera mitt konto
+- takeScreenshot: radera-konto
+- back
+- back
