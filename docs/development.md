@@ -27,8 +27,8 @@ or migrations.
 
 `mise run phone` starts the local database and passes its URL and anon key to Metro itself. `.env`
 holds only the dev login, plus the Supabase values for a plain `npx expo start`. Store builds and updates use
-the hosted project's values and the Turnstile site key, all in the EAS environment `production`; `app.config.ts`
-stops a store build or production update without the site key. Never put a service-role key in `.env`.
+the hosted project's values and the Turnstile site key, all in the EAS environment `production`; `metro.config.js`
+stops the bundle of a store build or production update without the site key. Never put a service-role key in `.env`.
 
 The Android build needs a Firebase project for push: download its `google-services.json` and put
 it in `apps/mobile/`. It stays out of git; EAS builds read it from the file variable
