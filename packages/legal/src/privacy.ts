@@ -17,6 +17,7 @@ export const privacyPolicy: LegalDocument = {
       heading: 'Vem appen är till för',
       blocks: [
         `Du måste vara minst ${MINIMUM_AGE} år för att använda epaRadar. Vi frågar efter ditt födelsedatum när du skapar konto. Vi kontrollerar det och sparar bara födelseåret. Om du är under gränsen får du inget konto, och vi sparar inget om dig. Om du redan hade loggat in med en bekräftad e-postadress sparar vi en avidentifierad kod av adressen (ett hashvärde, inte själva adressen), så att kontot inte kan användas. På iPhone och Android kan vi också fråga telefonen om du är under gränsen. Telefonen svarar bara med ett åldersintervall, och vi sparar inte svaret. Många som använder appen är minderåriga, så allt som visar var du är är privat från början och delas bara med dina kompisar.`,
+        'Av säkerhetsskäl delas användarna in i två åldersgrupper efter födelseår: den yngre gruppen är de som fyller högst 18 år i år, den äldre de som fyller 19 år eller mer. De två grupperna kan inte hitta, lägga till eller skriva till varandra. Vi använder det sparade födelseåret för det.',
       ],
     },
     {

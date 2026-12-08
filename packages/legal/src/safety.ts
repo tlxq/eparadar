@@ -21,6 +21,12 @@ export const safety: LegalDocument = {
       ],
     },
     {
+      heading: 'Åldersgrupper',
+      blocks: [
+        'Av säkerhetsskäl delas användarna in i två åldersgrupper efter födelseår: den yngre gruppen är de som fyller högst 18 år i år, den äldre de som fyller 19 år eller mer. De två grupperna kan inte hitta, lägga till eller skriva till varandra.',
+      ],
+    },
+    {
       heading: 'Så rapporterar du',
       blocks: [
         'Tryck på … eller håll inne på innehållet och välj Rapportera, eller öppna personen och välj Rapportera eller Blockera. Den du blockerar kan inte se dig, din plats eller skriva till dig, och får inget besked om det.',
