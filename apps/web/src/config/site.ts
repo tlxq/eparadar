@@ -12,6 +12,7 @@ export const SITE = {
     privacy: '/integritetspolicy',
     terms: '/anvandarvillkor',
     community: '/communityregler',
+    childSafety: '/barnsakerhet',
     deleteAccount: '/radera-konto',
     confirmEmail: '/bekrafta',
   },

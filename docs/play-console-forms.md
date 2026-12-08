@@ -36,6 +36,18 @@ starts collecting something new, update this file in the same PR as the privacy 
   apply. The app itself requires 15+ and checks the birth date at sign-up.
 - Could the app unintentionally appeal to children: no.
 
+## Child safety standards
+
+Play asks every social app for these before it can publish.
+
+- Published standards against CSAE: `https://www.eparadar.se/barnsakerhet` (text in
+  `packages/legal/src/child-safety.ts`).
+- In-app feedback: Rapportera and Blockera on every screen with user content.
+- Addressing CSAM: the content is removed, the account banned and the case reported to Polisen.
+- Compliance with child safety laws: yes, self-certified in the form.
+- Child safety point of contact: entered straight into the form by Tom (a named person who can
+  speak for the app), never in the repo.
+
 ## Data safety
 
 General answers:
