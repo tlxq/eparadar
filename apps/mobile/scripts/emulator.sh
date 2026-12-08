@@ -22,6 +22,13 @@ set_demo_location() {
   adb -s "$1" emu geo fix "$DEMO_LON" "$DEMO_LAT" >/dev/null 2>&1 || true
 }
 
+emulator_alive() {
+  kill -0 "$emulator_pid" 2>/dev/null && return 0
+  echo "The emulator stopped while starting. Last lines of $LOG_DIR/emulator.log:" >&2
+  tail -n 5 "$LOG_DIR/emulator.log" >&2
+  return 1
+}
+
 start_emulator() {
   local deadline
   serial="$(our_emulator)"
@@ -32,11 +39,21 @@ start_emulator() {
     echo "The emulator $AVD does not exist. Run: mise run e2e -- --setup" >&2
     return 1
   fi
+  case " $* " in
+    *" -no-window "*) ;;
+    *)
+      if [ -z "${DISPLAY:-}" ]; then
+        echo "No display (DISPLAY is empty), so the emulator window cannot open. Run this from a desktop terminal." >&2
+        return 1
+      fi
+      ;;
+  esac
   setsid emulator -avd "$AVD" -no-snapshot-save -no-audio -no-boot-anim "$@" >"$LOG_DIR/emulator.log" 2>&1 &
   emulator_pid=$!
   export emulator_pid
   deadline=$((SECONDS + 180))
   until serial="$(our_emulator)" && [ -n "$serial" ]; do
+    emulator_alive || return 1
     if [ "$SECONDS" -ge "$deadline" ]; then
       echo "The emulator did not start in 3 minutes. See $LOG_DIR/emulator.log" >&2
       return 1
@@ -44,6 +61,7 @@ start_emulator() {
     sleep 2
   done
   until [ "$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
+    emulator_alive || return 1
     if [ "$SECONDS" -ge "$deadline" ]; then
       echo "The emulator was not ready in 3 minutes." >&2
       return 1
