@@ -25,12 +25,16 @@ if [ -z "$name" ] || [ -z "${ANDROID_SERIAL:-}" ]; then
   exit 1
 fi
 
-device_id="$(adb shell getprop ro.serialno | tr -d '\r')"
-stamp=".expo/last-install-fingerprint-${device_id:-$name}"
+DEVICE_STAMP="/data/local/tmp/eparadar-dev-stamp"
+
+installed_at() {
+  grep -m1 -o 'lastUpdateTime=[^[:cntrl:]]*' < <(adb shell dumpsys package "$PACKAGE" 2>/dev/null) || true
+}
 
 fingerprint="$(npx @expo/fingerprint . | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).hash))')"
 installed="$(adb shell pm path "$PACKAGE" 2>/dev/null || true)"
-previous="$(cat "$stamp" 2>/dev/null || true)"
+previous="$(adb shell "cat $DEVICE_STAMP 2>/dev/null" 2>/dev/null | tr -d '\r' || true)"
+installed_now="$(installed_at)"
 
 native_inputs() {
   for f in app.json app.config.ts app.config.js google-services.json package.json; do
@@ -56,7 +60,7 @@ if [ ! -d android ] || [ "$native_hash" != "$prebuild_previous" ]; then
   need_prebuild=1
 fi
 
-if [ "$force_build" = 0 ] && [ "$need_prebuild" = 0 ] && [ -n "$installed" ] && [ "$fingerprint" = "$previous" ]; then
+if [ "$force_build" = 0 ] && [ "$need_prebuild" = 0 ] && [ -n "$installed" ] && [ -n "$installed_now" ] && [ "$fingerprint $installed_now" = "$previous" ]; then
   echo "No native changes, skipping the build."
   exit 0
 fi
@@ -68,5 +72,4 @@ if [ "$need_prebuild" = 1 ]; then
 fi
 echo "Native parts changed, building the app..."
 logged npx expo run:android --no-bundler --device "$name"
-mkdir -p "$(dirname "$stamp")"
-echo "$fingerprint" >"$stamp"
+printf '%s' "$fingerprint $(installed_at)" | adb shell "cat > $DEVICE_STAMP" || echo "Could not save the build stamp on the device; the next run rebuilds." >&2

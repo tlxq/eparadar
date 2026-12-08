@@ -114,9 +114,10 @@ first time (`npx playwright-core install chromium`).
 
 Run every command through `mise exec --` so the pinned Node, Java and Android versions are used.
 
-`mise run phone` and `mise run e2e` rebuild the dev app only when the `@expo/fingerprint` hash differs
-from the one saved per device in `apps/mobile/.expo/` (`apps/mobile/scripts/dev-build.sh`; the e2e build log is
-`build.log` next to the other e2e logs). `mise run phone` reaches Metro through `adb reverse`, so the phone needs no route to
+`mise run phone` and `mise run e2e` rebuild the dev app only when the `@expo/fingerprint` hash or the app's
+install time differs from the stamp saved on the device (`/data/local/tmp/eparadar-dev-stamp`,
+`apps/mobile/scripts/dev-build.sh`). The stamp lives on the device, so an app installed from another worktree,
+PC or EAS is rebuilt. The e2e build log is `build.log` next to the other e2e logs. `mise run phone` reaches Metro through `adb reverse`, so the phone needs no route to
 the computer's address.
 
 ### A phone that is somewhere else
