@@ -4,7 +4,7 @@ import { requestCaptchaToken } from '@/lib/captcha';
 import { supabase } from '@/lib/supabase';
 
 export const RESEND_COOLDOWN_S = 60;
-export const CODE_LENGTH = 6;
+export const CODE_LENGTH = 8;
 const WRONG_CODE = 'Koden stämmer inte eller har gått ut. Be om en ny kod.';
 
 function authRedirectUrl(path: '/' | '/reset-password') {
