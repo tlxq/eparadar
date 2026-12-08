@@ -31,10 +31,9 @@ insert into public.post_reactions (post_id, user_id, emoji) values
 select is(
   (select count(*)::int from pg_policies
     where schemaname = 'public'
-      and roles <> '{authenticated}'
-      and not (tablename = 'analytics_events' and cmd = 'INSERT')),
+      and roles <> '{authenticated}'),
   0,
-  'every policy in public is scoped to authenticated, except the analytics insert'
+  'every policy in public is scoped to authenticated'
 );
 
 select tests.login_anon();
