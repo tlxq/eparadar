@@ -4,7 +4,7 @@ select plan(11);
 
 select tests.create_user('a8000001-0000-0000-0000-000000000001', 'test-gavatar-a', 'GAvatarA');
 select tests.create_user('a8000002-0000-0000-0000-000000000001', 'test-gavatar-b', 'GAvatarB');
-select tests.create_user('a8000003-0000-0000-0000-000000000001', 'test-gavatar-outsider', 'GAvatarOutsider');
+select tests.create_user('a8000003-0000-0000-0000-000000000001', 'test-gav-outsider', 'GAvatarOutsider');
 
 insert into public.conversations (id, is_group, name) values
   ('a8000000-1111-0000-0000-000000000001', true, 'Traktorgänget'),

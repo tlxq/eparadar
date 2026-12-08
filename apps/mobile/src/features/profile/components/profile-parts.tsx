@@ -163,6 +163,7 @@ export function EditProfileSheet({ profile, visible, onClose }: EditProfileSheet
         label="Visningsnamn"
         value={displayName}
         onChangeText={setDisplayName}
+        maxLength={40}
         error={error}
         autoFocus
       />

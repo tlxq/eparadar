@@ -160,6 +160,7 @@ export function CarForm({ car }: { car?: Car }) {
             label="Märke"
             nextField={modelRef}
             placeholder="Volvo"
+            maxLength={40}
             value={make}
             onChangeText={(text) => {
               setMake(text);
@@ -174,6 +175,7 @@ export function CarForm({ car }: { car?: Car }) {
             ref={modelRef}
             nextField={yearRef}
             placeholder="240"
+            maxLength={40}
             value={model}
             onChangeText={(text) => {
               setModel(text);
@@ -204,6 +206,7 @@ export function CarForm({ car }: { car?: Car }) {
         placeholder="Röda faran"
         value={nickname}
         onChangeText={setNickname}
+        maxLength={40}
       />
       <CarColorPicker value={color} onChange={setColor} />
       <PhotoSourceSheet
