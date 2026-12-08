@@ -1,0 +1,13 @@
+appId: com.tlxq.eparadar.dev
+name: Regler, villkor och integritet
+---
+- runFlow: ../subflows/open-app.yaml
+- openLink: eparadar://community
+- runFlow: ../subflows/settle.yaml
+- takeScreenshot: communityregler
+- openLink: eparadar://terms
+- runFlow: ../subflows/settle.yaml
+- takeScreenshot: anvandarvillkor
+- openLink: eparadar://privacy
+- runFlow: ../subflows/settle.yaml
+- takeScreenshot: integritetspolicy

@@ -113,7 +113,9 @@ values
   ('00000000-0000-4000-b000-000000000003', '00000000-0000-4000-a000-000000000003',
    'Kvällsrunda', 'cruising', 'Lugn runda runt Söder, samling vid Hornstull.', 59.3157, 18.0339, now() + interval '3 hours'),
   ('00000000-0000-4000-b000-000000000004', '00000000-0000-4000-a000-000000000008',
-   'Mekkväll', 'hang', 'Byter tändstift och lagar bakljus. Alla får hjälpa till.', 59.3140, 18.0225, now() + interval '1 day');
+   'Mekkväll', 'hang', 'Byter tändstift och lagar bakljus. Alla får hjälpa till.', 59.3140, 18.0225, now() + interval '1 day'),
+  ('00000000-0000-4000-b000-000000000005', '00000000-0000-4000-a000-000000000001',
+   'Söndagsrunda', 'cruising', 'Lugn runda och fika på slutet.', 59.3152, 18.0332, now() + interval '2 days');
 
 insert into meetup_interests (meetup_id, user_id)
 values

@@ -1,0 +1,16 @@
+appId: com.tlxq.eparadar.dev
+name: EPA:n, ny och redigera
+---
+- runFlow: ../subflows/open-app.yaml
+- openLink: eparadar://cars/new
+- runFlow: ../subflows/settle.yaml
+- takeScreenshot: ny-epa
+- openLink: eparadar://cars/00000000-0000-4000-c000-000000000001
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Tegelstenen
+- takeScreenshot: epa
+- tapOn: 'Fler val för.*'
+- tapOn: Redigera EPA
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Märke
+- takeScreenshot: redigera-epa

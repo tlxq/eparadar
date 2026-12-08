@@ -1,0 +1,11 @@
+appId: com.tlxq.eparadar.dev
+name: Gruppinfo och lägg till medlemmar
+---
+- runFlow: ../subflows/open-app.yaml
+- openLink: eparadar://group/00000000-0000-4000-f000-000000000002
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Medlemmar
+- takeScreenshot: gruppinfo
+- tapOn: Lägg till medlemmar
+- runFlow: ../subflows/settle.yaml
+- takeScreenshot: lagg-till-medlemmar

@@ -445,6 +445,8 @@ export const MAP_HTML = `<!DOCTYPE html>
       const html = personHtml(me, '', true);
       if (!meMarker) {
         const el = makeEl(cls, html);
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', 'Min plats, visa val');
         el.addEventListener('click', function (e) { e.stopPropagation(); sendToNative({ type: 'ME_TAP' }); });
         meMarker = new maplibregl.Marker({ element: el }).setLngLat([me.lng, me.lat]).addTo(map);
       } else {
@@ -586,6 +588,9 @@ export const MAP_HTML = `<!DOCTYPE html>
       return tileHtml(spotKindClass(sp), sp.icon, timerHtml(sp), false) +
         (step === 'street' ? '<span class="below pill">' + chip + '</span>' : '');
     }
+    function spotLabel(sp) {
+      return (sp.kind === 'varning' ? 'Varning: ' : 'Häng: ') + sp.title;
+    }
     function renderSpots() {
       const now = Date.now();
       const live = spots.filter(function (sp) { return !sp.expiresAt || sp.expiresAt > now; });
@@ -599,10 +604,13 @@ export const MAP_HTML = `<!DOCTYPE html>
           const el = spotMarkers[sp.id].getElement();
           setClasses(el, cls);
           el.innerHTML = spotHtml(sp);
+          el.setAttribute('aria-label', spotLabel(sp));
           spotMarkers[sp.id].setLngLat([sp.lng, sp.lat]);
           return;
         }
         const el = makeEl(cls, spotHtml(sp));
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', spotLabel(sp));
         el.addEventListener('click', function (e) { e.stopPropagation(); sendToNative({ type: 'SPOT_TAP', id: sp.id }); });
         spotMarkers[sp.id] = new maplibregl.Marker({ element: el }).setLngLat([sp.lng, sp.lat]).addTo(map);
       });

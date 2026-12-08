@@ -46,10 +46,14 @@ name: Skapa ett konto och kom igång
     timeout: 30000
 - takeScreenshot: kom-igang
 - tapOn: Kör igång
+- assertVisible: Vem kör du med\?
+- takeScreenshot: onboarding-kompisar
 - tapOn: Jag gör det sen
 - assertVisible: Synas på kartan\?
+- takeScreenshot: onboarding-plats
 - tapOn: Inte nu
 - assertVisible: Klart, nu rullar vi!
+- takeScreenshot: onboarding-klart
 - tapOn: Till flödet
 - extendedWaitUntil:
     visible: Flöde

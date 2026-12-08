@@ -1,0 +1,7 @@
+appId: com.tlxq.eparadar.dev
+name: Min profil
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: Profil
+- runFlow: ../subflows/settle.yaml
+- takeScreenshot: profil
