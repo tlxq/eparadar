@@ -26,8 +26,9 @@ the local database and fills it with the demo data. Run it again after a pull th
 or migrations.
 
 `mise run phone` starts the local database and passes its URL and anon key to Metro itself. `.env`
-holds only the dev login, plus the Supabase values for a plain `npx expo start`. Store builds use
-the hosted project's values, set in EAS. Never put a service-role key in `.env`.
+holds only the dev login, plus the Supabase values for a plain `npx expo start`. Store builds and updates use
+the hosted project's values and the Turnstile site key, all in the EAS environment `production`; `app.config.ts`
+stops a store build or production update without the site key. Never put a service-role key in `.env`.
 
 The Android build needs a Firebase project for push: download its `google-services.json` and put
 it in `apps/mobile/`. It stays out of git; EAS builds read it from the file variable
@@ -98,8 +99,8 @@ checked against `supabase/seed.sql`.
 There is no staging project, a deliberate choice: every PR applies all migrations to a fresh
 database in `check` instead. `mise run e2e` and `mise run pictures` always run local.
 
-Captcha: the Turnstile site key is public, so it lives in the code: `eas.json` sets it for the preview and
-production builds, and the website uses it on Vercel Production. Vercel Preview and local runs use Cloudflare's
+Captcha: the Turnstile site key is public, but it lives in one place for the app: the EAS environment
+`production`, read by store builds and `release:update`. The website uses it on Vercel Production. Vercel Preview and local runs use Cloudflare's
 always-pass test key, because the real key only works on eparadar.se. Development EAS builds have no key and
 send no token, so once captcha is on in the live project they cannot sign in against it.
 
@@ -242,7 +243,7 @@ the wrong app. It uploads with a Google service account key that EAS keeps for `
 bundle has gone into the Play Console by hand.
 
 `release:update <channel>` sends the JS of the current commit to the builds on that channel
-(`eas.json` gives the preview and production profiles their channel) and takes the Supabase values
+(`eas.json` gives the preview and production profiles their channel) and takes the Supabase values and the site key
 from the EAS environment `production`, never from `.env`. It builds the store variant
 (`APP_VARIANT=store`) with `APP_ENV=production`, so its fingerprint matches the store builds. An update reaches only builds with the
 same runtime fingerprint (`runtimeVersion` policy `fingerprint`): the same native modules, config
