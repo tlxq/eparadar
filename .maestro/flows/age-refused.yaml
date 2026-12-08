@@ -1,8 +1,26 @@
 appId: com.tlxq.eparadar.dev
 name: Åldersgräns
 ---
-- runFlow: ../subflows/open-app.yaml
-- openLink: eparadar://age-refused
-- runFlow: ../subflows/settle.yaml
-- assertVisible: Du kan inte använda epaRadar
+- runFlow: ../subflows/launch-app.yaml
+- tapOn: Skapa konto
+- extendedWaitUntil:
+    visible: Födelsedatum
+    timeout: 15000
+- repeat:
+    times: 30
+    while:
+      notVisible: År 2024
+    commands:
+      - swipe:
+          from:
+            id: birth-year
+          direction: DOWN
+          duration: 600
+- tapOn: År 2024
+- tapOn: Nästa
+- extendedWaitUntil:
+    visible: epaRadar är för dig som är 15 år eller äldre
+    timeout: 15000
 - takeScreenshot: aldersgrans
+- tapOn: Till start
+- assertVisible: Se var kompisarna kör.*

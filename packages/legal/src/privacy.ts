@@ -16,7 +16,7 @@ export const privacyPolicy: LegalDocument = {
     {
       heading: 'Vem appen är till för',
       blocks: [
-        `Du måste vara minst ${MINIMUM_AGE} år för att använda epaRadar. Vi frågar efter ditt födelsedatum när du skapar konto. Vi kontrollerar det och sparar bara födelseåret. Om du är under gränsen får du inget konto. Då sparar vi ett märke på telefonen och, om du redan hade loggat in med en bekräftad e-postadress, en avidentifierad kod av adressen (ett hashvärde, inte själva adressen), så att det inte går att försöka igen. På iPhone och Android kan vi också fråga telefonen om du är under gränsen. Telefonen svarar bara med ett åldersintervall, och vi sparar inte svaret. Många som använder appen är minderåriga, så allt som visar var du är är privat från början och delas bara med dina kompisar.`,
+        `Du måste vara minst ${MINIMUM_AGE} år för att använda epaRadar. Vi frågar efter ditt födelsedatum när du skapar konto. Vi kontrollerar det och sparar bara födelseåret. Om du är under gränsen får du inget konto, och vi sparar inget om dig. Om du redan hade loggat in med en bekräftad e-postadress sparar vi en avidentifierad kod av adressen (ett hashvärde, inte själva adressen), så att kontot inte kan användas. På iPhone och Android kan vi också fråga telefonen om du är under gränsen. Telefonen svarar bara med ett åldersintervall, och vi sparar inte svaret. Många som använder appen är minderåriga, så allt som visar var du är är privat från början och delas bara med dina kompisar.`,
       ],
     },
     {

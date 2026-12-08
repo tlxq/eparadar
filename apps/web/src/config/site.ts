@@ -1,5 +1,8 @@
 import { CONTACT_EMAIL } from '@eparadar/legal';
 
+const SUPABASE_URL =
+  import.meta.env.PUBLIC_SUPABASE_URL || 'https://irdwhxbruxdbjfsmwcnp.supabase.co';
+
 export const SITE = {
   url: 'https://www.eparadar.se',
   contactEmail: CONTACT_EMAIL,
@@ -10,9 +13,14 @@ export const SITE = {
     terms: '/anvandarvillkor',
     community: '/communityregler',
     deleteAccount: '/radera-konto',
+    confirmEmail: '/bekrafta',
   },
   api: {
-    waitlist: 'https://irdwhxbruxdbjfsmwcnp.supabase.co/functions/v1/join-waitlist',
+    waitlist: `${SUPABASE_URL}/functions/v1/join-waitlist`,
+    verify: `${SUPABASE_URL}/auth/v1/verify`,
+    publishableKey:
+      import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+      'sb_publishable_6s5T-aUW-0fp5jWT5890Hw_CPDx13De',
   },
   favicon: '/favicon.svg',
   ogImage: '/og-image.jpg',

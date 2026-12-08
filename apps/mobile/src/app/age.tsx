@@ -3,55 +3,44 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 
 import { AuthShell } from '@/components/auth-shell';
+import { BirthDatePicker, todayParts } from '@/components/birth-date-picker';
 import { Button } from '@/components/button';
-import { TextField } from '@/components/text-field';
+import { ThemedText } from '@/components/themed-text';
 import { saveBirthDate } from '@/features/profile/age';
 import { useUserId } from '@/hooks/use-user-id';
-import { BIRTH_DATE_PLACEHOLDER, birthDateError, formatBirthDateInput } from '@/lib/age';
-import { markDeviceRefused } from '@/lib/age-refusal';
+import { birthDateError, toBirthDate, type DateParts } from '@/lib/age';
 import { phoneSaysTooYoung } from '@/lib/age-signal';
 import { signOut } from '@/lib/api';
-import { confirm } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 
 export default function AgeScreen() {
   const userId = useUserId();
   const queryClient = useQueryClient();
-  const [birthDate, setBirthDate] = useState('');
+  const [parts, setParts] = useState<DateParts>(() => todayParts());
+  const [picked, setPicked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  async function refuse() {
-    await markDeviceRefused();
-    router.replace('/age-refused');
+  function handleChange(next: DateParts) {
+    setParts(next);
+    setPicked(true);
+    setError(null);
   }
 
   async function handleSave() {
-    const problem = birthDateError(birthDate);
+    const birthDate = toBirthDate(parts);
+    const problem = picked ? birthDateError(birthDate) : 'Välj ditt födelsedatum.';
     if (problem) {
       setError(problem);
       return;
     }
     if (!userId || saving) return;
-    const ok = await confirm({
-      title: 'Stämmer datumet?',
-      message: `Du är född ${birthDate}. Det går inte att ändra senare.`,
-      confirmLabel: 'Det stämmer',
-      cancelLabel: 'Ändra',
-      icon: 'calendar-outline',
-    });
-    if (!ok) return;
     setSaving(true);
     setError(null);
     try {
-      if (await phoneSaysTooYoung()) {
-        await refuse();
-        return;
-      }
-      const allowed = await saveBirthDate(birthDate);
-      if (!allowed) {
-        await refuse();
+      if ((await phoneSaysTooYoung()) || !(await saveBirthDate(birthDate))) {
+        router.replace('/age-refused');
         return;
       }
       queryClient.setQueryData(queryKeys.birthYear(userId), Number(birthDate.slice(0, 4)));
@@ -63,16 +52,10 @@ export default function AgeScreen() {
     }
   }
 
-  function handleChange(value: string) {
-    const next = formatBirthDateInput(value);
-    setBirthDate(next);
-    if (error) setError(birthDateError(next));
-  }
-
   return (
     <AuthShell
-      title="När är du född?"
-      subtitle="Vi frågar för att hålla epaRadar tryggt. Vi sparar bara födelseåret, och bara du ser det."
+      title="Födelsedatum"
+      subtitle="Vi frågar för att hålla epaRadar tryggt. Vi sparar bara födelseåret, och bara du ser det. Går inte att ändra senare."
       footer={
         <>
           <Button label="Fortsätt" onPress={handleSave} loading={saving} />
@@ -80,17 +63,12 @@ export default function AgeScreen() {
         </>
       }
     >
-      <TextField
-        label="Födelsedatum"
-        placeholder={BIRTH_DATE_PLACEHOLDER}
-        keyboardType="number-pad"
-        maxLength={10}
-        value={birthDate}
-        onChangeText={handleChange}
-        hint="Går inte att ändra senare."
-        error={error}
-        autoFocus
-      />
+      <BirthDatePicker value={parts} onChange={handleChange} />
+      {error ? (
+        <ThemedText type="error" accessibilityLiveRegion="polite">
+          {error}
+        </ThemedText>
+      ) : null}
     </AuthShell>
   );
 }

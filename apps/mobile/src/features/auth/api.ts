@@ -3,6 +3,8 @@ import * as Linking from 'expo-linking';
 import { supabase } from '@/lib/supabase';
 
 export const RESEND_COOLDOWN_S = 60;
+export const CODE_LENGTH = 6;
+const WRONG_CODE = 'Koden stämmer inte eller har gått ut. Be om en ny kod.';
 
 function authRedirectUrl(path: '/' | '/reset-password') {
   return Linking.createURL(path);
@@ -47,6 +49,12 @@ export async function resendConfirmation(email: string): Promise<void> {
     email,
     options: { emailRedirectTo: authRedirectUrl('/') },
   });
+  if (error) throw error;
+}
+
+export async function verifySignUpCode(email: string, code: string): Promise<void> {
+  const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
+  if (error?.code === 'otp_expired') throw new Error(WRONG_CODE);
   if (error) throw error;
 }
 

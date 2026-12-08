@@ -475,3 +475,38 @@ enabled = true
 verify_jwt = true
 import_map = "./functions/delete-account/deno.json"
 entrypoint = "./functions/delete-account/index.ts"
+
+[remotes.production]
+project_id = "irdwhxbruxdbjfsmwcnp"
+
+[remotes.production.auth]
+site_url = "https://www.eparadar.se"
+additional_redirect_urls = ["https://www.eparadar.se/**", "https://eparadar.se/**", "https://eparadar.vercel.app/**", "https://eparadar-*-tlxq.vercel.app/**", "eparadar://**", "https://eparadar-tlxq.vercel.app/", "https://eparadar-tlxq.vercel.app/**", "https://eparadar-*-tlxq.vercel.app", "https://eparadar-*-tlxq.vercel.app/**"]
+
+[remotes.production.auth.rate_limit]
+email_sent = 60
+sign_in_sign_ups = 150
+token_verifications = 150
+
+[remotes.production.auth.email]
+max_frequency = "60s"
+
+[remotes.production.auth.email.smtp]
+enabled = true
+host = "smtp.resend.com"
+port = 465
+user = "resend"
+pass = "env(SUPABASE_AUTH_SMTP_PASS)"
+admin_email = "contact@eparadar.se"
+sender_name = "epaRadar"
+
+[remotes.production.auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[remotes.production.db.pooler]
+default_pool_size = 15
+max_client_conn = 200
+
+[remotes.production.storage.vector]
+enabled = false

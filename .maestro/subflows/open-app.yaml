@@ -3,8 +3,12 @@ appId: com.tlxq.eparadar.dev
 - runFlow: launch-app.yaml
 - runFlow:
     when:
-      visible: Välkommen tillbaka
+      visible: Se var kompisarna kör.*
     commands:
+      - tapOn: Logga in
+      - extendedWaitUntil:
+          visible: Välkommen tillbaka
+          timeout: 15000
       - scrollUntilVisible:
           element: Alva Sund
       - tapOn: Alva Sund
