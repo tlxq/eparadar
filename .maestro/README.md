@@ -31,6 +31,6 @@ emulator and Metro if they are not running; `mise run e2e -- flows/chat.yaml` ru
 ## Captcha
 
 Sign-up, login and password reset ask Cloudflare Turnstile for a token. The local stack and the Metro that
-`tools/e2e.sh` starts use Cloudflare's always-pass test keys, and the widget is invisible
+`apps/mobile/scripts/e2e.sh` starts use Cloudflare's always-pass test keys, and the widget is invisible
 (`interaction-only`), so the flows need no extra step. The emulator needs internet, because the widget
 loads from `challenges.cloudflare.com`.
