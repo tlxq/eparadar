@@ -77,7 +77,7 @@ stops all of it, also what an earlier terminal or Claude session left behind. `e
 `mise run phone` stop what they started themselves when they end or are cancelled: Metro, the
 emulator and local Supabase; a Supabase that was already running keeps running.
 
-`mise run phone` runs only the Metro part. It finds the phone over Wi-Fi or USB, takes a real phone before the emulator (a menu when
+`mise run phone` runs only the Metro part. It finds the phone over Wi-Fi or USB, takes a real phone before the emulator, starts the emulator when no phone is on (a menu when
 two phones are on), rebuilds the app only when native code changed, starts
 Metro against the local database and opens the app. Code changes then show up on the phone right
 away.

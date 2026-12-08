@@ -3,6 +3,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+# shellcheck source=/dev/null
+. scripts/emulator.sh
+
 PACKAGE="com.tlxq.eparadar.dev"
 PHONE_HOST="${PHONE_HOST:-}"
 METRO_PORT=8081
@@ -57,6 +60,11 @@ if [ -z "$(adb devices | awk 'NR > 1 && $2 == "device"')" ] && [ -n "$port" ] &&
 fi
 
 picked="$(bash scripts/pick-device.sh "$wanted")"
+if [ -z "$picked" ] && [ -z "$wanted" ] && [ "$dev" = 0 ]; then
+  echo "No phone found: starting the emulator $AVD."
+  start_emulator || exit 1
+  picked="$(bash scripts/pick-device.sh "$wanted")"
+fi
 if [ -z "$picked" ] && [ "$dev" = 1 ]; then
   echo "No phone found: Metro starts anyway. Run mise run phone once the phone is on."
 elif [ -z "$picked" ]; then
@@ -71,7 +79,10 @@ if [ -n "$picked" ]; then
   read -r serial model <<<"$picked"
   export ANDROID_SERIAL="$serial"
   case "$serial" in
-    emulator-*) model="$(adb emu avd name | head -n 1 | tr -d '\r')" ;;
+    emulator-*)
+      model="$(adb emu avd name | head -n 1 | tr -d '\r')"
+      set_demo_location "$serial"
+      ;;
   esac
   echo "Phone: $model ($serial)"
 

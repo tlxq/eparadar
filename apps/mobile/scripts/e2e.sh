@@ -3,15 +3,13 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../../.."
 
-AVD="eparadar_play"
 STORE_PACKAGE="com.tlxq.eparadar"
 PACKAGE="$STORE_PACKAGE.dev"
 METRO_PORT=8081
 SUPABASE_URL="http://127.0.0.1:54321"
 IMAGE="system-images;android-35;google_apis_playstore;x86_64"
-export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/.config/.android/avd}"
-LOG_DIR="${TMPDIR:-/tmp}/eparadar-e2e"
-mkdir -p "$LOG_DIR"
+# shellcheck source=/dev/null
+. apps/mobile/scripts/emulator.sh
 
 usage() {
   cat <<'EOF'
@@ -53,17 +51,6 @@ step() { printf '\n▸ %s\n' "$1"; }
 fail() {
   echo "$1" >&2
   exit 1
-}
-
-our_emulator() {
-  local serial
-  for serial in $(adb devices | awk '$1 ~ /^emulator-[0-9]+$/ && $2 == "device" { print $1 }'); do
-    if adb -s "$serial" emu avd name 2>/dev/null | head -n 1 | tr -d '\r' | grep -x "$AVD" >/dev/null; then
-      echo "$serial"
-      return 0
-    fi
-  done
-  return 0
 }
 
 if [ "$setup" = 1 ] && [ ! -d "$ANDROID_AVD_HOME/$AVD.avd" ]; then
@@ -124,22 +111,7 @@ until functions_up; do
 done
 
 step "Emulator"
-serial="$(our_emulator)"
-if [ -z "$serial" ]; then
-  [ -d "$ANDROID_AVD_HOME/$AVD.avd" ] || fail "The emulator $AVD does not exist. Run: mise run e2e -- --setup"
-  emulator -avd "$AVD" -skin 1080x2340 -no-window -no-snapshot-save -no-audio -no-boot-anim \
-    -gpu swiftshader_indirect >"$LOG_DIR/emulator.log" 2>&1 &
-  emulator_pid=$!
-  deadline=$((SECONDS + 180))
-  until serial="$(our_emulator)" && [ -n "$serial" ]; do
-    [ "$SECONDS" -lt "$deadline" ] || fail "The emulator did not start in 3 minutes. See $LOG_DIR/emulator.log"
-    sleep 2
-  done
-  until [ "$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
-    [ "$SECONDS" -lt "$deadline" ] || fail "The emulator was not ready in 3 minutes."
-    sleep 2
-  done
-fi
+start_emulator -skin 1080x2340 -no-window -gpu swiftshader_indirect || exit 1
 case "$serial" in
   emulator-*) ;;
   *) fail "Only the emulator: a real phone can show where you are." ;;
@@ -166,7 +138,7 @@ done
 
 (
   while true; do
-    device emu geo fix 18.0450 59.3150 >/dev/null 2>&1 || true
+    set_demo_location "$serial"
     sleep 3
   done
 ) &
