@@ -37,6 +37,10 @@ const stack = () => {
     path.join(scripts, 'emulator.sh'),
   );
   fs.writeFileSync(path.join(scripts, 'dev-build.sh'), 'exit 0\n');
+  fs.mkdirSync(path.join(dir, 'tools'));
+  fs.writeFileSync(path.join(dir, 'tools', 'ensure-env'), '#!/usr/bin/env bash\nexit 0\n', {
+    mode: 0o755,
+  });
   const long = (name) => `exec -a "$STACK/${name}" sleep 600`;
   stub(dir, 'supabase', [
     'echo "supabase $*" >>"$STACK/calls"',

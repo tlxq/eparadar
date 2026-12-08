@@ -1,3 +1,4 @@
+import { requestCaptchaToken } from '@/lib/captcha';
 import { supabase } from '@/lib/supabase';
 import { signedUrls, storagePathFromPublicUrl } from '@/lib/storage';
 import { lastActivity } from '@/lib/chat-state';
@@ -33,7 +34,12 @@ const POST_SELECT =
   `*, author:profiles!posts_author_id_fkey(${PROFILE_CARD}), car:cars(id, make, model, nickname, photo_url), reactions:post_reactions(user_id, emoji, profile:profiles!post_reactions_user_id_fkey(${PROFILE_CARD_NO_USERNAME})), place:post_places(lat, lng, expires_at)` as const;
 
 export async function signIn(email: string, password: string) {
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const captchaToken = await requestCaptchaToken();
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken },
+  });
   if (error) throw error;
 }
 
@@ -43,10 +49,15 @@ export async function signOut() {
 }
 
 export async function deleteAccount(password: string): Promise<void> {
-  const { error } = await supabase.functions.invoke('delete-account', { body: { password } });
+  const captchaToken = await requestCaptchaToken();
+  const { error } = await supabase.functions.invoke('delete-account', {
+    body: { password, captchaToken },
+  });
   if (error) {
     const body = await (error.context as Response | undefined)?.json?.().catch(() => null);
-    throw new Error(body?.error ?? 'Kontot kunde inte raderas. Försök igen.');
+    throw Object.assign(new Error(body?.error ?? 'Kontot kunde inte raderas. Försök igen.'), {
+      code: body?.code,
+    });
   }
   await supabase.auth.signOut({ scope: 'local' });
 }

@@ -15,6 +15,7 @@ import { useColorScheme } from 'react-native';
 
 import '@/lib/location-task';
 
+import { CaptchaHost } from '@/components/captcha-host';
 import { ConfirmSheetHost } from '@/components/confirm-sheet';
 import { EnvBadge } from '@/components/env-badge';
 import { ErrorFallback } from '@/components/error-fallback';
@@ -139,6 +140,7 @@ function RootLayout() {
         {session ? <ShareSheetHost /> : null}
         <ConfirmSheetHost />
         <EnvBadge />
+        <CaptchaHost />
         <ToastHost />
       </ThemeProvider>
     </QueryClientProvider>

@@ -20,6 +20,7 @@ else
 fi
 
 step "Local Supabase with the demo data"
+tools/ensure-env
 tools/wait-supabase 0 2>/dev/null || supabase start
 supabase db reset --local
 

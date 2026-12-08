@@ -11,18 +11,32 @@ function json(status: number, body: Record<string, unknown>): Response {
   });
 }
 
-async function passwordMatches(email: string, password: string): Promise<boolean> {
+type PasswordCheck = 'ok' | 'wrong' | 'captcha';
+
+async function checkPassword(
+  email: string,
+  password: string,
+  captchaToken: string | undefined,
+): Promise<PasswordCheck> {
   const client = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { error } = await client.auth.signInWithPassword({ email, password });
-  return !error;
+  const { error } = await client.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken },
+  });
+  if (!error) return 'ok';
+  return error.code === 'captcha_failed' ? 'captcha' : 'wrong';
 }
 
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
     const userId = ctx.userClaims!.id;
-    const { password } = (await req.json().catch(() => ({}))) as { password?: string };
+    const { password, captchaToken } = (await req.json().catch(() => ({}))) as {
+      password?: string;
+      captchaToken?: string;
+    };
     if (!password) return json(400, { error: 'Skriv ditt lösenord.' });
 
     const admin = ctx.supabaseAdmin;
@@ -30,9 +44,18 @@ export default {
     const email = userData?.user?.email;
     if (userError || !email) return json(400, { error: 'Kontot hittades inte.' });
 
-    if (!(await passwordMatches(email, password))) {
-      return json(403, { error: 'Fel lösenord.' });
+    const check = await checkPassword(
+      email,
+      password,
+      typeof captchaToken === 'string' && captchaToken ? captchaToken : undefined,
+    );
+    if (check === 'captcha') {
+      return json(403, {
+        error: 'Kunde inte bekräfta att du är en människa. Försök igen.',
+        code: 'captcha_failed',
+      });
     }
+    if (check === 'wrong') return json(403, { error: 'Fel lösenord.' });
 
     const { data: files, error: prepareError } = await admin.rpc('prepare_account_deletion', {
       p_user_id: userId,

@@ -2,7 +2,15 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
-type FormMessages = Record<'sending' | 'done' | 'empty' | 'bad' | 'slow' | 'many' | 'fail', string>;
+type FormMessages = Record<
+  'sending' | 'done' | 'empty' | 'bad' | 'slow' | 'many' | 'human' | 'fail',
+  string
+>;
+
+type Turnstile = {
+  render: (el: HTMLElement, options: Record<string, unknown>) => string;
+  reset: (id: string) => void;
+};
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const LAST = 6;
@@ -290,6 +298,78 @@ function startMotion() {
   });
 }
 
+function startCaptcha(
+  form: HTMLFormElement,
+  onProblem: () => void,
+  onChallenge: (open: boolean) => void,
+) {
+  let token = '';
+  let widget = '';
+  let waiting: (() => void) | null = null;
+  let timer = 0;
+  const holder = byId('captcha');
+  const turnstile = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
+  const restart = () => {
+    token = '';
+    holder.classList.remove('open');
+    onChallenge(false);
+    if (widget) turnstile()?.reset(widget);
+  };
+  const fail = () => {
+    restart();
+    waiting?.();
+    onProblem();
+    return true;
+  };
+  const render = () => {
+    const api = turnstile();
+    if (!api || widget) return;
+    widget = api.render(holder, {
+      sitekey: form.dataset.sitekey,
+      appearance: 'interaction-only',
+      language: document.documentElement.lang || 'sv',
+      callback: (value: string) => {
+        token = value;
+        holder.classList.remove('open');
+        onChallenge(false);
+        waiting?.();
+      },
+      'expired-callback': restart,
+      'timeout-callback': fail,
+      'error-callback': fail,
+      'before-interactive-callback': () => {
+        holder.classList.add('open');
+        onChallenge(true);
+        holder.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      },
+      'after-interactive-callback': () => {
+        holder.classList.remove('open');
+        onChallenge(false);
+      },
+    });
+  };
+  const script = document.createElement('script');
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  script.async = true;
+  script.onload = render;
+  script.onerror = onProblem;
+  document.head.append(script);
+  return {
+    async take() {
+      if (!token)
+        await new Promise<void>((resolve) => {
+          waiting = resolve;
+          timer = window.setTimeout(resolve, 60000);
+        });
+      window.clearTimeout(timer);
+      waiting = null;
+      const value = token;
+      restart();
+      return value;
+    },
+  };
+}
+
 function startForm() {
   const form = byId<HTMLFormElement>('form');
   const email = byId<HTMLInputElement>('email');
@@ -299,6 +379,15 @@ function startForm() {
   const label = button.textContent;
   const msg = JSON.parse(form.dataset.msg ?? '{}') as FormMessages;
   let sending = false;
+  const captcha = startCaptcha(
+    form,
+    () => {
+      if (!sending) done.textContent = msg.human;
+    },
+    (open) => {
+      if (sending) button.textContent = open ? label : msg.sending;
+    },
+  );
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -312,10 +401,12 @@ function startForm() {
     button.textContent = msg.sending;
     done.textContent = '';
     try {
+      const token = await captcha.take();
+      if (!token) return void (done.textContent = msg.human);
       const res = await fetch(form.dataset.endpoint ?? '', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: value }),
+        body: JSON.stringify({ email: value, token }),
         signal: AbortSignal.timeout(10000),
       });
       if (res.ok) {
@@ -324,7 +415,14 @@ function startForm() {
         done.focus();
         return;
       }
-      done.textContent = res.status === 400 ? msg.bad : res.status === 429 ? msg.many : msg.fail;
+      done.textContent =
+        res.status === 400
+          ? msg.bad
+          : res.status === 403
+            ? msg.human
+            : res.status === 429
+              ? msg.many
+              : msg.fail;
     } catch (err) {
       const name = err instanceof Error ? err.name : '';
       done.textContent = name === 'TimeoutError' || name === 'AbortError' ? msg.slow : msg.fail;

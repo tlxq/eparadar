@@ -21,7 +21,8 @@
       "environment": "production",
       "env": {
         "APP_VARIANT": "store",
-        "EXPO_PUBLIC_APP_ENV": "production"
+        "EXPO_PUBLIC_APP_ENV": "production",
+        "EXPO_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAGmM5p9gIkRvP6aB"
       },
       "distribution": "internal",
       "android": {
@@ -31,7 +32,8 @@
     "production": {
       "env": {
         "APP_VARIANT": "store",
-        "EXPO_PUBLIC_APP_ENV": "production"
+        "EXPO_PUBLIC_APP_ENV": "production",
+        "EXPO_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAGmM5p9gIkRvP6aB"
       },
       "channel": "production",
       "distribution": "store",

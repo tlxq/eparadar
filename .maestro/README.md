@@ -27,3 +27,10 @@ emulator and Metro if they are not running; `mise run e2e -- flows/chat.yaml` ru
    group chat) adds something no other flow looks for; the db reset at the start of each
    `mise run e2e` removes it.
 7. Name the new flow in the README count and in the `eparadar-verify` skill.
+
+## Captcha
+
+Sign-up, login and password reset ask Cloudflare Turnstile for a token. The local stack and the Metro that
+`scripts/e2e.sh` starts use Cloudflare's always-pass test keys, and the widget is invisible
+(`interaction-only`), so the flows need no extra step. The emulator needs internet, because the widget
+loads from `challenges.cloudflare.com`.

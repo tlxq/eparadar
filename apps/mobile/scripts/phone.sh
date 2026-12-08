@@ -111,6 +111,7 @@ if [ "$app_env" = local ]; then
   elif ! curl -fs -o /dev/null "http://127.0.0.1:$SUPABASE_PORT/auth/v1/health"; then
     echo "Starting the local Supabase. It stops again when Metro ends."
     started_supabase=1
+    ../../tools/ensure-env
     supabase --workdir ../.. start >/dev/null
   fi
   supabase_host="$host"
@@ -125,6 +126,7 @@ if [ "$app_env" = local ]; then
   fi
   export EXPO_PUBLIC_SUPABASE_URL="http://$supabase_host:$SUPABASE_PORT"
   export EXPO_PUBLIC_SUPABASE_ANON_KEY
+  export EXPO_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
 else
   export EXPO_PUBLIC_SUPABASE_URL="" EXPO_PUBLIC_SUPABASE_ANON_KEY=""
 fi

@@ -100,11 +100,13 @@ functions_checkout() {
 step "Local Supabase"
 if ! curl -fs -o /dev/null "$SUPABASE_URL/auth/v1/health"; then
   started_supabase=1
+  tools/ensure-env
   supabase start >"$LOG_DIR/supabase.log" 2>&1 || fail "Supabase did not start. See $LOG_DIR/supabase.log"
 else
   other="$(functions_checkout)"
   if [ -n "$other" ] && [ "$other" != "$PWD" ]; then
     echo "Local Supabase serves the Edge Functions of $other. Restarting it from this checkout."
+    tools/ensure-env
     { supabase stop && supabase start; } >"$LOG_DIR/supabase.log" 2>&1 ||
       fail "Supabase did not restart. See $LOG_DIR/supabase.log"
   fi
@@ -167,6 +169,7 @@ if ! metro_running; then
   (
     cd apps/mobile
     EXPO_PUBLIC_APP_ENV=local EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_ANON_KEY="$anon_key" \
+      EXPO_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA \
       exec setsid npx expo start --dev-client --port "$METRO_PORT"
   ) >"$LOG_DIR/metro.log" 2>&1 &
   metro_pid=$!

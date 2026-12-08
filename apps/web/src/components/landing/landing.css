@@ -427,6 +427,15 @@ body.lp::before {
 .lp .form input::placeholder {
   color: var(--lp-muted);
 }
+.lp .captcha {
+  flex: 1 1 100%;
+  display: flex;
+  justify-content: center;
+}
+.lp .captcha.open {
+  min-height: 70px;
+  margin-top: 8px;
+}
 .lp .hp {
   position: absolute;
   left: -9999px;
