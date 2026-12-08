@@ -7,7 +7,7 @@ const PATHS = [
   SITE.routes.privacy,
   SITE.routes.terms,
   SITE.routes.community,
-  SITE.routes.childSafety,
+  SITE.routes.safety,
   SITE.routes.deleteAccount,
 ];
 

@@ -1,11 +1,11 @@
 ---
-import { childSafety } from '@eparadar/legal';
+import { safety } from '@eparadar/legal';
 import LegalPage from '../components/LegalPage.astro';
 import { SITE } from '../config/site';
 ---
 
 <LegalPage
-  doc={childSafety}
+  doc={safety}
   description="Så skyddar epaRadar barn och unga mot sexuellt utnyttjande, och hur du rapporterar."
-  path={SITE.routes.childSafety}
+  path={SITE.routes.safety}
 />

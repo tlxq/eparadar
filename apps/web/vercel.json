@@ -13,5 +13,6 @@
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
       ]
     }
-  ]
+  ],
+  "redirects": [{ "source": "/barnsakerhet", "destination": "/sakerhet", "permanent": true }]
 }
