@@ -43,6 +43,27 @@ function clientIp(req: Request): string | null {
   return hops[hops.length - 1]?.trim() || null;
 }
 
+async function humanVerified(token: string, ip: string): Promise<boolean> {
+  const secret = Deno.env.get('TURNSTILE_SECRET_KEY');
+  if (!secret) {
+    console.error('TURNSTILE_SECRET_KEY is not set: every waitlist signup is refused');
+    return false;
+  }
+  if (!token) return false;
+  try {
+    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: new URLSearchParams({ secret, response: token, remoteip: ip }),
+    });
+    if (!response.ok) return false;
+    const result = (await response.json()) as { success?: boolean };
+    return result.success === true;
+  } catch (err) {
+    console.error('turnstile verify failed', err);
+    return false;
+  }
+}
+
 async function sendConfirmation(email: string): Promise<void> {
   const resendKey = Deno.env.get('RESEND_API_KEY');
   if (!resendKey) return;
@@ -67,13 +88,20 @@ async function sendConfirmation(email: string): Promise<void> {
 export default {
   fetch: withSupabase({ auth: 'none' }, async (req, ctx) => {
     if (req.method !== 'POST') return json(405, { error: 'Method not allowed' });
-    const { email } = (await req.json().catch(() => ({}))) as { email?: unknown };
+    const { email, token } = (await req.json().catch(() => ({}))) as {
+      email?: unknown;
+      token?: unknown;
+    };
     const value = typeof email === 'string' ? email : '';
 
     const ip = clientIp(req);
     if (!ip) {
       console.error('waitlist join without a client address');
       return json(502, { error: FAIL });
+    }
+
+    if (!(await humanVerified(typeof token === 'string' ? token : '', ip))) {
+      return json(403, { error: 'Kunde inte bekräfta att du är en människa. Försök igen.' });
     }
 
     const { data, error } = await ctx.supabaseAdmin.rpc('join_waitlist', {
@@ -84,7 +112,8 @@ export default {
       console.error('waitlist join failed', error.message);
       return json(502, { error: FAIL });
     }
-    if (data === 'limited') return json(429, { error: 'För många försök. Vänta en stund och försök igen.' });
+    if (data === 'limited')
+      return json(429, { error: 'För många försök. Vänta en stund och försök igen.' });
     if (data === 'ok') await sendConfirmation(value);
     else if (data !== 'duplicate') return json(400, { error: 'Ogiltig e-postadress.' });
     return json(200, { ok: true });

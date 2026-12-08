@@ -14,6 +14,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { deleteAccount } from '@/lib/api';
 import { confirmDestructive } from '@/lib/confirm';
+import { isCaptchaCancelled } from '@/lib/captcha';
 import { getErrorMessage } from '@/lib/errors';
 import { stopLocationSharingQuietly } from '@/lib/location-task';
 import { showToast } from '@/store/toast';
@@ -49,8 +50,9 @@ export default function DeleteAccountScreen() {
       queryClient.clear();
       showToast({ message: 'Ditt konto är raderat.' });
     } catch (err) {
-      setError(getErrorMessage(err));
       setBusy(false);
+      if (isCaptchaCancelled(err)) return;
+      setError(getErrorMessage(err));
     }
   }
 

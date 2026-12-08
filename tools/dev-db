@@ -19,6 +19,7 @@ if tools/wait-supabase 0 2>/dev/null; then
   echo "Local Supabase was already running and keeps running when dev ends."
 else
   started=1
+  tools/ensure-env
   supabase stop >/dev/null 2>&1 || true
   supabase start
 fi

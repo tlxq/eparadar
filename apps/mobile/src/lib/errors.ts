@@ -1,3 +1,5 @@
+import { Captcha } from '@/constants/strings';
+
 export const fallbackError = 'Något gick fel. Försök igen.';
 export const networkError = 'Ingen kontakt med servern. Kolla nätet och försök igen.';
 
@@ -11,6 +13,7 @@ const authCodes: Record<string, string> = {
   validation_failed: 'Kolla att e-post och lösenord stämmer.',
   over_email_send_rate_limit: 'För många mejl på kort tid. Vänta en stund och försök igen.',
   over_request_rate_limit: 'För många försök. Vänta en stund och försök igen.',
+  captcha_failed: Captcha.failed,
   same_password: 'Det nya lösenordet måste skilja sig från det gamla.',
   session_not_found: 'Du har loggats ut. Logga in igen.',
   session_expired: 'Du har loggats ut. Logga in igen.',

@@ -89,6 +89,7 @@ export const privacyPolicy: LegalDocument = {
           'Supabase lagrar databas, bilder och inloggning i EU (Irland).',
           'Expo skickar aviseringar vidare till Google (Android) och Apple (iOS). Aviseringar för meddelanden innehåller bara avsändarens namn och, i grupper, gruppens namn, aldrig texten. Du väljer vilka sorters aviseringar du får under Inställningar → Aviseringar. Expo levererar också appens uppdateringar: när appen startar frågar den Expo om det finns en ny version och skickar då appversion, plattform och ett slumpat id för installationen. Expo ser din IP-adress men inte vem du är.',
           'Resend skickar e-post från väntelistan, mejl när du bekräftar din e-post eller byter lösenord, och rapporter till oss.',
+          'Cloudflare Turnstile kontrollerar att det är en människa och inte ett program som skapar konton eller skriver upp sig på väntelistan. Kontrollen körs när du skapar konto, loggar in, byter lösenord, ber om ett nytt bekräftelsemejl, raderar kontot och när du skriver upp dig på väntelistan på webbplatsen. Cloudflare får då din IP-adress och uppgifter om din enhet och webbläsare eller app, och svarar ja eller nej. Vi sparar inget av det själva.',
           'Kartan använder MapLibre (laddas från unpkg) och kartbilder från OpenFreeMap. De ser din IP-adress men inte vem du är.',
           'Webbplatsen laddar typsnittet Inter från Google Fonts och ligger hos Vercel.',
         ],

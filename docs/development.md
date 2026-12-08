@@ -98,6 +98,11 @@ checked against `supabase/seed.sql`.
 There is no staging project, a deliberate choice: every PR applies all migrations to a fresh
 database in `check` instead. `mise run e2e` and `mise run pictures` always run local.
 
+Captcha: the Turnstile site key is public, so it lives in the code: `eas.json` sets it for the preview and
+production builds, and the website uses it on Vercel Production. Vercel Preview and local runs use Cloudflare's
+always-pass test key, because the real key only works on eparadar.se. Development EAS builds have no key and
+send no token, so once captcha is on in the live project they cannot sign in against it.
+
 `mise run pictures:web` builds the website and shoots every page it built (found in the build output,
 so new pages and `en/` are included) full-page at 390 and 1440 px wide with Playwright. It serves the
 build itself, uses no Docker and no local database, and writes the pictures and an `index.html` to

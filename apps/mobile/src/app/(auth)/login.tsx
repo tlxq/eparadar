@@ -16,6 +16,7 @@ import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
 import { canSwitchTestUser, TEST_USER_PASSWORD, TEST_USERS } from '@/features/dev/test-users';
 import { signIn } from '@/lib/api';
 import { APP_ENV } from '@/lib/app-env';
+import { isCaptchaCancelled } from '@/lib/captcha';
 import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
 
@@ -52,6 +53,7 @@ export default function LoginScreen() {
     setUnconfirmed(false);
     if (emailIssue || !password) return;
     await runSignIn(email.trim(), password, (err) => {
+      if (isCaptchaCancelled(err)) return;
       setUnconfirmed(isUnconfirmedEmailError(err));
       setError(getErrorMessage(err));
     });
@@ -60,7 +62,9 @@ export default function LoginScreen() {
   async function signInAsTestUser(testEmail: string) {
     setError(null);
     setUnconfirmed(false);
-    await runSignIn(testEmail, TEST_USER_PASSWORD, (err) => setError(getErrorMessage(err)));
+    await runSignIn(testEmail, TEST_USER_PASSWORD, (err) => {
+      if (!isCaptchaCancelled(err)) setError(getErrorMessage(err));
+    });
   }
 
   async function resend() {
@@ -69,7 +73,7 @@ export default function LoginScreen() {
       await resendConfirmation(email.trim());
       router.push({ pathname: '/(auth)/check-email', params: { email: email.trim() } });
     } catch (err) {
-      showToast({ tone: 'error', message: getErrorMessage(err) });
+      if (!isCaptchaCancelled(err)) showToast({ tone: 'error', message: getErrorMessage(err) });
     } finally {
       setResending(false);
     }

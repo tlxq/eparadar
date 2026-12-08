@@ -1,5 +1,6 @@
 import * as Linking from 'expo-linking';
 
+import { requestCaptchaToken } from '@/lib/captcha';
 import { supabase } from '@/lib/supabase';
 
 export const RESEND_COOLDOWN_S = 60;
@@ -27,11 +28,13 @@ export async function signUpWithProfile(input: {
   displayName: string;
   birthDate: string;
 }): Promise<SignUpResult> {
+  const captchaToken = await requestCaptchaToken();
   const { data, error } = await supabase.auth.signUp({
     email: input.email,
     password: input.password,
     options: {
       emailRedirectTo: authRedirectUrl('/'),
+      captchaToken,
       data: {
         username: input.username,
         display_name: input.displayName,
@@ -44,10 +47,11 @@ export async function signUpWithProfile(input: {
 }
 
 export async function resendConfirmation(email: string): Promise<void> {
+  const captchaToken = await requestCaptchaToken();
   const { error } = await supabase.auth.resend({
     type: 'signup',
     email,
-    options: { emailRedirectTo: authRedirectUrl('/') },
+    options: { emailRedirectTo: authRedirectUrl('/'), captchaToken },
   });
   if (error) throw error;
 }
@@ -59,8 +63,10 @@ export async function verifySignUpCode(email: string, code: string): Promise<voi
 }
 
 export async function sendPasswordReset(email: string): Promise<void> {
+  const captchaToken = await requestCaptchaToken();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: authRedirectUrl('/reset-password'),
+    captchaToken,
   });
   if (error) throw error;
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { RESEND_COOLDOWN_S } from '@/features/auth/api';
+import { isCaptchaCancelled } from '@/lib/captcha';
 import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
 
@@ -26,7 +27,7 @@ export function useResend(
       setSecondsLeft(RESEND_COOLDOWN_S);
       showToast({ tone: 'success', message: words.sent });
     } catch (err) {
-      showToast({ tone: 'error', message: getErrorMessage(err) });
+      if (!isCaptchaCancelled(err)) showToast({ tone: 'error', message: getErrorMessage(err) });
     } finally {
       setSending(false);
     }

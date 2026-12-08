@@ -20,6 +20,11 @@ function hasAndroidClient(file: string | undefined, packageName: string): boolea
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   const isStore = process.env.APP_VARIANT === 'store';
+  if (isStore && process.env.EAS_BUILD === 'true' && !process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY) {
+    throw new Error(
+      'EXPO_PUBLIC_TURNSTILE_SITE_KEY is not set in the EAS environment of this build. Without it the app sends no captcha token and sign-up, login and account deletion fail for every user.',
+    );
+  }
   const packageName = isStore ? STORE_PACKAGE : DEV_PACKAGE;
   const googleServicesFile = process.env.GOOGLE_SERVICES_JSON ?? config.android?.googleServicesFile;
 

@@ -15,6 +15,7 @@ import {
 import { useTheme } from '@/hooks/use-theme';
 import { signIn } from '@/lib/api';
 import { APP_ENV, type AppEnv } from '@/lib/app-env';
+import { isCaptchaCancelled } from '@/lib/captcha';
 import { getErrorMessage } from '@/lib/errors';
 import { stopLocationSharingQuietly } from '@/lib/location-task';
 import { useAuthStore } from '@/store/auth';
@@ -37,6 +38,7 @@ export function EnvBadge({ env = APP_ENV, dev = __DEV__ }: EnvBadgeProps) {
       await stopLocationSharingQuietly();
       await signIn(user.email, TEST_USER_PASSWORD);
     } catch (err) {
+      if (isCaptchaCancelled(err)) return;
       showToast({
         message: `Kunde inte logga in som ${user.displayName}. ${getErrorMessage(err)}`,
         tone: 'error',

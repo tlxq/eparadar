@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+for example in supabase/.env.example supabase/functions/.env.example; do
+  target="${example%.example}"
+  [ -f "$target" ] || cp "$example" "$target"
+done

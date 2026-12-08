@@ -161,6 +161,7 @@ const heroWidths = [640, 960, 1280, 1600, 1920, 2400];
         id="form"
         novalidate
         data-endpoint={SITE.api.waitlist}
+        data-sitekey={SITE.turnstileSiteKey}
         data-msg={JSON.stringify(t.form)}
       >
         <input
@@ -172,6 +173,7 @@ const heroWidths = [640, 960, 1280, 1600, 1920, 2400];
           autocomplete="email"
         />
         <button class="pill fill" type="submit">{t.send}</button>
+        <div id="captcha" class="captcha"></div>
         <div class="hp" aria-hidden="true">
           <label for="company">Företag</label>
           <input type="text" id="company" name="company" tabindex="-1" autocomplete="off" />

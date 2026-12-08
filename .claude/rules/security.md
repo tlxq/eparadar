@@ -69,8 +69,8 @@ stranger cases must return zero rows.
 
 ## Client
 
-- Every `EXPO_PUBLIC_*` value is bundled into the app. Only the Supabase URL and the
-  anon key belong there.
+- Every `EXPO_PUBLIC_*` value is bundled into the app. Only the Supabase URL, the
+  anon key and the Turnstile site key belong there.
 - Do not log positions, tokens or message text.
 
 ## Live project

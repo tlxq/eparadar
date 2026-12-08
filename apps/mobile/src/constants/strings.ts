@@ -41,6 +41,11 @@ export const Words = {
   sharedPost: '🔗 Post',
 } as const;
 
+export const Captcha = {
+  heading: 'Bekräfta att du är en människa',
+  failed: 'Kunde inte bekräfta att du är en människa. Försök igen.',
+} as const;
+
 export const Days = {
   today: 'i dag',
   tonight: 'i kväll',
