@@ -79,6 +79,12 @@ cleanup() {
   local code=$?
   if [ "$code" != 0 ] && [ -n "$serial" ]; then
     timeout 20 adb -s "$serial" exec-out screencap -p >"$LOG_DIR/failure.png" 2>/dev/null || true
+    {
+      ss -ltnp 2>&1 || true
+      adb -s "$serial" reverse --list 2>&1 || true
+      curl -sS -m 5 "http://localhost:$METRO_PORT/status" 2>&1 || true
+      curl -sS -m 5 "http://127.0.0.1:$METRO_PORT/status" 2>&1 || true
+    } >"$LOG_DIR/network.txt" 2>&1
     timeout 30 adb -s "$serial" logcat -d -t 4000 >"$LOG_DIR/logcat.txt" 2>/dev/null || true
   fi
   [ -z "$maestro_pid" ] || kill "$maestro_pid" 2>/dev/null || true
