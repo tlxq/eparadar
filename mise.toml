@@ -14,8 +14,8 @@ shellcheck = "0.12.0"
 TURBO_TELEMETRY_DISABLED = "1"
 
 [tasks.check]
-description = "Everything the pre-push hook runs: mobile lint + typecheck + tests, web typecheck + build, pgTAP database tests, the tools' own tests, shellcheck on the bash scripts (Turborepo, cached), unused code (knip), docs name only real paths, tasks and counts (doc-check), every tool and Edge Function import pinned and matching (pin-check), known high/critical holes in shipped packages (osv-gate)"
-run = "tools/quiet check bash -c '([ -d node_modules ] || npm ci) && npm run check && tools/doc-check && tools/pin-check && tools/osv-gate --ships maplibre-gl'"
+description = "Everything the pre-push hook runs: mobile lint + typecheck + tests, web typecheck + build, pgTAP database tests, the tools' own tests, shellcheck on the bash scripts (Turborepo, cached), unused code (knip), docs name only real paths, tasks and counts (doc-check), every new migration newer than the newest on master (migration-order), every tool and Edge Function import pinned and matching (pin-check), known high/critical holes in shipped packages (osv-gate)"
+run = "tools/quiet check bash -c '([ -d node_modules ] || npm ci) && npm run check && tools/doc-check && tools/migration-order && tools/pin-check && tools/osv-gate --ships maplibre-gl'"
 
 [tasks.setup]
 description = "Everything once: tools, packages, git hooks, apps/mobile/.env and the local database with the demo data"

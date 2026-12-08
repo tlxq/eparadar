@@ -1,0 +1,35 @@
+#!/usr/bin/env node
+const { execFileSync } = require('node:child_process');
+
+const base = process.argv[2] ?? 'origin/master';
+const dir = 'supabase/migrations';
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
+
+try {
+  git('rev-parse', '--verify', '-q', `${base}^{commit}`);
+} catch {
+  console.log(`migration-order: no ${base} here, skipped`);
+  process.exit(0);
+}
+
+const stamp = (f) => f.split('/').pop().split('_')[0];
+const list = (ref) =>
+  git('ls-tree', '-r', '--name-only', ref, '--', dir)
+    .split('\n')
+    .filter((f) => f.endsWith('.sql'));
+
+const onBase = list(base);
+const newest = onBase.map(stamp).sort().pop() ?? '';
+const known = new Set(onBase);
+const late = list('HEAD').filter((f) => !known.has(f) && stamp(f) <= newest);
+
+if (late.length) {
+  for (const f of late)
+    console.error(
+      `migration-order: ${f} is not newer than ${newest}, the newest migration on ${base}`,
+    );
+  console.error(
+    'Live refuses a migration older than one it already has. Give it a later timestamp.',
+  );
+  process.exit(1);
+}
