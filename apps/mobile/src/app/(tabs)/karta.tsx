@@ -34,7 +34,7 @@ import { useMapLoadTimeout } from '@/features/map/use-map-load-timeout';
 import { useMapFilters, visibleLayers } from '@/features/map/use-map-filters';
 import { useMapLayers } from '@/features/map/use-map-layers';
 import { useNearbyWarning } from '@/features/map/use-nearby-warning';
-import { showSharingFailure, useSharingToggle } from '@/features/map/use-sharing-toggle';
+import { showSharingOutcome, useSharingToggle } from '@/features/map/use-sharing-toggle';
 import { updateMeetup } from '@/features/meetups/api';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { useUserId } from '@/hooks/use-user-id';
@@ -298,15 +298,12 @@ export default function MapScreen() {
   };
 
   const toggleGhost = async () => {
-    const failure = await setSharing(ghost);
-    if (failure) {
-      showSharingFailure(failure);
-      return;
-    }
-    showToast({
-      tone: 'success',
-      message: ghost ? 'Du syns igen för dina kompisar!' : 'Spökläge på! Ingen ser dig nu.',
-    });
+    const outcome = await setSharing(ghost);
+    showSharingOutcome(
+      outcome,
+      ghost,
+      ghost ? 'Du syns igen för dina kompisar!' : 'Spökläge på! Ingen ser dig nu.',
+    );
   };
 
   const startPlacing = () => {

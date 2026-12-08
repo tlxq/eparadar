@@ -24,7 +24,11 @@ jest.mock('expo-location', () => ({
   startLocationUpdatesAsync: () => mockStartUpdates(),
 }));
 
-import { requestLocationPermissions, startLocationSharing } from '@/lib/location-task';
+import {
+  requestBackgroundLocation,
+  requestLocationPermissions,
+  startLocationSharing,
+} from '@/lib/location-task';
 
 const granted = { status: 'granted', canAskAgain: true };
 const askable = { status: 'undetermined', canAskAgain: true };
@@ -41,13 +45,46 @@ describe('requestLocationPermissions', () => {
     mockGetForeground.mockResolvedValue(askable);
     mockRequestForeground.mockResolvedValue(granted);
     mockGetBackground.mockResolvedValue(askable);
-    mockConfirm.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    mockRequestBackground.mockResolvedValue({ status: 'denied', canAskAgain: true });
 
     const result = await requestLocationPermissions();
 
     expect(result).toEqual({ granted: true, background: false });
     expect(mockConfirm).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps foreground-only sharing when the background disclosure is declined', async () => {
+    mockGetForeground.mockResolvedValue(askable);
+    mockRequestForeground.mockResolvedValue(granted);
+    mockGetBackground.mockResolvedValue(askable);
+    mockConfirm.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+
+    const result = await requestLocationPermissions();
+
+    expect(result).toEqual({ granted: true, background: false });
     expect(mockRequestBackground).not.toHaveBeenCalled();
+  });
+
+  it('asks in the app before each system dialog for first-time sharing', async () => {
+    const order: string[] = [];
+    mockGetForeground.mockResolvedValue(askable);
+    mockGetBackground.mockResolvedValue(askable);
+    mockConfirm.mockImplementation(async () => {
+      order.push('confirm');
+      return true;
+    });
+    mockRequestForeground.mockImplementation(async () => {
+      order.push('foreground');
+      return granted;
+    });
+    mockRequestBackground.mockImplementation(async () => {
+      order.push('background');
+      return granted;
+    });
+
+    await requestLocationPermissions();
+
+    expect(order).toEqual(['confirm', 'foreground', 'confirm', 'background']);
   });
 
   it('shows the explainer before the system dialog', async () => {
@@ -68,7 +105,7 @@ describe('requestLocationPermissions', () => {
     expect(order).toEqual(['confirm', 'system']);
   });
 
-  it('upgrades to background only when the person says yes', async () => {
+  it('upgrades to background after the disclosure', async () => {
     mockGetForeground.mockResolvedValue(askable);
     mockRequestForeground.mockResolvedValue(granted);
     mockGetBackground.mockResolvedValue(askable);
@@ -118,6 +155,38 @@ describe('requestLocationPermissions', () => {
     expect(result).toMatchObject({ granted: false, blocked: true });
     expect(mockConfirm).not.toHaveBeenCalled();
     expect(mockRequestForeground).not.toHaveBeenCalled();
+  });
+});
+
+describe('requestBackgroundLocation', () => {
+  it('explains, then asks the system', async () => {
+    mockGetBackground.mockResolvedValue(askable);
+    mockRequestBackground.mockResolvedValue(granted);
+
+    const result = await requestBackgroundLocation();
+
+    expect(result).toEqual({ granted: true });
+    expect(mockConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('does nothing when the person says not now', async () => {
+    mockGetBackground.mockResolvedValue(askable);
+    mockConfirm.mockResolvedValue(false);
+
+    const result = await requestBackgroundLocation();
+
+    expect(result).toMatchObject({ granted: false, cancelled: true });
+    expect(mockRequestBackground).not.toHaveBeenCalled();
+  });
+
+  it('points to settings when the system cannot ask again', async () => {
+    mockGetBackground.mockResolvedValue(blocked);
+
+    const result = await requestBackgroundLocation();
+
+    expect(result).toMatchObject({ granted: false, blocked: true });
+    expect(mockConfirm).not.toHaveBeenCalled();
+    expect(mockRequestBackground).not.toHaveBeenCalled();
   });
 });
 

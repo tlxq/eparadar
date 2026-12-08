@@ -79,6 +79,7 @@ type LinkRowProps = {
   danger?: boolean;
   chevron?: boolean;
   busy?: boolean;
+  testID?: string;
 };
 
 export function LinkRow({
@@ -89,10 +90,12 @@ export function LinkRow({
   danger,
   chevron,
   busy,
+  testID,
 }: LinkRowProps) {
   const theme = useTheme();
   return (
     <Pressable
+      testID={testID}
       accessibilityRole={role}
       accessibilityState={busy ? { busy } : undefined}
       disabled={busy}

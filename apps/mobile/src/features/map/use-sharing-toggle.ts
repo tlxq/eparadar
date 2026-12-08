@@ -5,12 +5,40 @@ import { Linking } from 'react-native';
 import { useUserId } from '@/hooks/use-user-id';
 import { setLocationSharing } from '@/lib/api';
 import { getErrorMessage } from '@/lib/errors';
-import { enableLocationSharing } from '@/lib/location-sharing';
-import { stopLocationSharing } from '@/lib/location-task';
+import { enableLocationSharing, sharingStartedMessage } from '@/lib/location-sharing';
+import {
+  requestBackgroundLocation,
+  startLocationSharing,
+  stopLocationSharing,
+} from '@/lib/location-task';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 
 type SharingFailure = { message: string; blocked: boolean; cancelled: boolean };
+
+type SharingOutcome = { failure: SharingFailure | null; background: boolean };
+
+export function showSharingOutcome(
+  outcome: SharingOutcome,
+  value: boolean,
+  successMessage?: string,
+) {
+  if (outcome.failure) {
+    showSharingFailure(outcome.failure);
+    return;
+  }
+  if (!value) {
+    if (successMessage) showToast({ tone: 'success', message: successMessage });
+    return;
+  }
+  showToast({
+    tone: outcome.background ? 'success' : 'info',
+    message:
+      outcome.background && successMessage
+        ? successMessage
+        : sharingStartedMessage(outcome.background),
+  });
+}
 
 export function showSharingFailure(failure: SharingFailure) {
   showToast({
@@ -27,24 +55,49 @@ export function useSharingToggle() {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
 
-  async function setSharing(value: boolean): Promise<SharingFailure | null> {
-    if (!userId) return null;
+  async function setSharing(value: boolean): Promise<SharingOutcome> {
+    if (!userId) return { failure: null, background: false };
+    let background = false;
     setBusy(true);
     try {
       if (value) {
         const result = await enableLocationSharing(userId);
         if (!result.ok) {
           return {
-            message: result.reason,
-            blocked: result.blocked,
-            cancelled: result.cancelled,
+            failure: {
+              message: result.reason,
+              blocked: result.blocked,
+              cancelled: result.cancelled,
+            },
+            background: false,
           };
         }
+        background = result.background;
       } else {
         await stopLocationSharing();
         await setLocationSharing(userId, false);
       }
       await queryClient.invalidateQueries({ queryKey: queryKeys.myLocation(userId) });
+      return { failure: null, background };
+    } catch (error) {
+      return {
+        failure: { message: getErrorMessage(error), blocked: false, cancelled: false },
+        background: false,
+      };
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function enableBackground(): Promise<SharingFailure | null> {
+    setBusy(true);
+    try {
+      const result = await requestBackgroundLocation();
+      if (!result.granted) {
+        return { message: result.reason, blocked: result.blocked, cancelled: result.cancelled };
+      }
+      await startLocationSharing();
+      showToast({ tone: 'success', message: 'Nu syns du även när appen är stängd.' });
       return null;
     } catch (error) {
       return { message: getErrorMessage(error), blocked: false, cancelled: false };
@@ -53,5 +106,5 @@ export function useSharingToggle() {
     }
   }
 
-  return { setSharing, busy };
+  return { setSharing, enableBackground, busy };
 }

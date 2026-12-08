@@ -42,7 +42,7 @@ type LocationPermission =
 const EXPLAINER = {
   title: 'Dela din plats?',
   message:
-    'Dina kompisar ser var du är på kartan medan du kör. Ingen annan ser dig. Du stänger av det när du vill med spökläge.',
+    'Dina kompisar ser var du är på kartan medan du kör. Ingen annan ser dig. Spökläge stänger av det.',
   confirmLabel: 'Fortsätt',
   cancelLabel: Common.cancel,
   icon: 'location-outline',
@@ -51,7 +51,7 @@ const EXPLAINER = {
 const BACKGROUND_EXPLAINER = {
   title: 'Dela även när appen är stängd?',
   message:
-    'Då ser dina kompisar var du är även när epaRadar ligger i bakgrunden. Välj "Tillåt alltid" på nästa skärm. Spökläge stänger av det.',
+    'Då ser dina kompisar var du är även när epaRadar ligger i bakgrunden, så att kartan stämmer när du kör. Välj "Tillåt alltid" på nästa skärm. Spökläge stänger av det.',
   confirmLabel: 'Fortsätt',
   cancelLabel: 'Inte nu',
   icon: 'navigate-outline',
@@ -93,6 +93,39 @@ export async function requestLocationPermissions(): Promise<LocationPermission> 
     }
   }
   return { granted: true, background: background.status === 'granted' };
+}
+
+type BackgroundResult =
+  { granted: true } | { granted: false; blocked: boolean; cancelled: boolean; reason: string };
+
+export async function requestBackgroundLocation(): Promise<BackgroundResult> {
+  const current = await Location.getBackgroundPermissionsAsync();
+  if (current.status === 'granted') return { granted: true };
+  if (!current.canAskAgain) {
+    return {
+      granted: false,
+      blocked: true,
+      cancelled: false,
+      reason:
+        'Välj "Tillåt alltid" för plats i telefonens inställningar så syns du även när appen är stängd.',
+    };
+  }
+  if (!(await confirm(BACKGROUND_EXPLAINER))) {
+    return {
+      granted: false,
+      blocked: false,
+      cancelled: true,
+      reason: 'Okej, du syns bara när appen är öppen.',
+    };
+  }
+  const result = await Location.requestBackgroundPermissionsAsync();
+  if (result.status === 'granted') return { granted: true };
+  return {
+    granted: false,
+    blocked: !result.canAskAgain,
+    cancelled: false,
+    reason: 'Du syns bara när appen är öppen. Du kan ändra det i Inställningar.',
+  };
 }
 
 export async function startLocationSharing(): Promise<void> {
