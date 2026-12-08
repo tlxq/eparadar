@@ -36,12 +36,11 @@ function json(status: number, body: Record<string, unknown>): Response {
   });
 }
 
-function clientIp(req: Request): string {
-  return (
-    req.headers.get('cf-connecting-ip') ??
-    req.headers.get('x-forwarded-for')?.split(',')[0].trim() ??
-    'unknown'
-  );
+function clientIp(req: Request): string | null {
+  const cloudflare = req.headers.get('cf-connecting-ip')?.trim();
+  if (cloudflare) return cloudflare;
+  const hops = req.headers.get('x-forwarded-for')?.split(',') ?? [];
+  return hops[hops.length - 1]?.trim() || null;
 }
 
 async function sendConfirmation(email: string): Promise<void> {
@@ -71,18 +70,23 @@ export default {
     const { email } = (await req.json().catch(() => ({}))) as { email?: unknown };
     const value = typeof email === 'string' ? email : '';
 
+    const ip = clientIp(req);
+    if (!ip) {
+      console.error('waitlist join without a client address');
+      return json(502, { error: FAIL });
+    }
+
     const { data, error } = await ctx.supabaseAdmin.rpc('join_waitlist', {
       p_email: value,
-      p_ip: clientIp(req),
+      p_ip: ip,
     });
     if (error) {
       console.error('waitlist join failed', error.message);
       return json(502, { error: FAIL });
     }
     if (data === 'limited') return json(429, { error: 'För många försök. Vänta en stund och försök igen.' });
-    if (data !== 'ok') return json(400, { error: 'Ogiltig e-postadress.' });
-
-    await sendConfirmation(value);
+    if (data === 'ok') await sendConfirmation(value);
+    else if (data !== 'duplicate') return json(400, { error: 'Ogiltig e-postadress.' });
     return json(200, { ok: true });
   }),
 };

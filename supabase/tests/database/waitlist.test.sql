@@ -1,6 +1,6 @@
 begin;
 
-select plan(13);
+select plan(14);
 
 select tests.create_user('aaaaaaaa-0000-0000-0000-00000000a001', 'test-wl-owner', 'Owner');
 select tests.create_user('bbbbbbbb-0000-0000-0000-00000000b001', 'test-wl-stranger', 'Stranger');
@@ -46,7 +46,8 @@ select tests.logout();
 set local role service_role;
 
 select is(public.join_waitlist('  Ny@Example.com ', '203.0.113.7'), 'ok', 'the server adds an address');
-select is(public.join_waitlist('ny@example.com', '203.0.113.7'), 'ok', 'the same address again is fine');
+select is(public.join_waitlist('ny@example.com', '203.0.113.7'), 'duplicate', 'the same address again is reported as a duplicate');
+select is(public.join_waitlist(' NY@example.com ', '203.0.113.7'), 'duplicate', 'a duplicate is found whatever the case and spacing');
 select is(public.join_waitlist('inte-en-adress', '203.0.113.7'), 'invalid', 'a bad address is refused');
 
 select tests.logout();
