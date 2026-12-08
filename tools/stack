@@ -6,7 +6,7 @@ cd "$(git rev-parse --show-toplevel)"
 AVD="eparadar_play"
 METRO_PORT=8081
 WEB_PORT=4321
-PROJECT="$(sed -n 's/^project_id = "\(.*\)"$/\1/p' supabase/config.toml)"
+PROJECT="$(tools/project-id)"
 SCRIPTS='^bash (apps/mobile/)?scripts/(e2e|pictures|phone)\.sh|/turbo run dev'
 
 usage() {

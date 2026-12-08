@@ -8,7 +8,7 @@ tools/wait-supabase
 until [ "$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS http://127.0.0.1:54321/functions/v1/check-sign-up-age)" -lt 500 ]; do
   sleep 2
 done
-project="$(sed -n 's/^project_id = "\(.*\)"$/\1/p' supabase/config.toml)"
+project="$(tools/project-id)"
 echo "The Edge Functions run in local Supabase and reload when a file in supabase/functions changes."
 trap 'exit 0' INT TERM HUP
 docker logs -f --tail 0 "supabase_edge_runtime_$project" || true
