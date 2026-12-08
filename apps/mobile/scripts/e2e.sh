@@ -76,6 +76,11 @@ started_supabase=0
 device() { adb -s "$serial" "$@"; }
 demo() { device shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
 cleanup() {
+  local code=$?
+  if [ "$code" != 0 ] && [ -n "$serial" ]; then
+    timeout 20 adb -s "$serial" exec-out screencap -p >"$LOG_DIR/failure.png" 2>/dev/null || true
+    timeout 30 adb -s "$serial" logcat -d -t 4000 >"$LOG_DIR/logcat.txt" 2>/dev/null || true
+  fi
   [ -z "$maestro_pid" ] || kill "$maestro_pid" 2>/dev/null || true
   [ -z "$metro_pid" ] || kill -- "-$metro_pid" 2>/dev/null || true
   [ -z "$gps_pid" ] || kill "$gps_pid" 2>/dev/null || true
@@ -210,6 +215,6 @@ if [ -n "$pictures" ]; then
   mkdir -p "$pictures"
   output=(--test-output-dir "$pictures")
 fi
-maestro --device "$serial" test --format junit --output "$LOG_DIR/report.xml" "${output[@]}" "${flows[@]}" &
+maestro --device "$serial" test --format junit --output "$LOG_DIR/report.xml" --debug-output "$LOG_DIR/maestro" "${output[@]}" "${flows[@]}" &
 maestro_pid=$!
 wait "$maestro_pid"
