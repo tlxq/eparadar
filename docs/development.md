@@ -224,7 +224,8 @@ A release starts with `mise run release:pr`. release-please reads the Convention
 the last release (`apps/web` left out) and keeps one release PR open. It bumps the version in
 `package.json`, `apps/mobile/package.json`, `apps/mobile/app.json` and the lockfile, and writes
 `CHANGELOG.md`. Merge it when `check` is green. The next `release:pr` tags the merge `vX.Y.Z` and makes
-the GitHub release. Then run `release:build`. EAS counts the build numbers. It runs on the desk with
+the GitHub release. Then run `release:build`. EAS counts the build numbers and builds only what is committed
+(`requireCommit` in `eas.json`), so commit first. It runs on the desk with
 `gh auth token`, not as a GitHub Action: a PR opened by the Actions token never starts `check`, so the
 ruleset would hold it for good.
 
