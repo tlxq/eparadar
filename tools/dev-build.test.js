@@ -10,7 +10,13 @@ const scripts = path.join(__dirname, '..', 'apps', 'mobile', 'scripts');
 const made = [];
 after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
 
-const app = () => {
+const device = () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dev-build-device-'));
+  made.push(dir);
+  return dir;
+};
+
+const app = (phone = device()) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dev-build-'));
   made.push(dir);
   fs.mkdirSync(path.join(dir, 'scripts'));
@@ -28,8 +34,10 @@ const app = () => {
     'adb',
     [
       'case "$*" in',
-      '  "shell getprop ro.serialno") echo EMU1 ;;',
-      '  "shell pm path com.tlxq.eparadar.dev") [ -f "$APP/installed" ] && echo package:/data/app/base.apk || exit 1 ;;',
+      '  "shell pm path com.tlxq.eparadar.dev") [ -f "$DEVICE/updated" ] && echo package:/data/app/base.apk || exit 1 ;;',
+      '  "shell dumpsys package com.tlxq.eparadar.dev") [ -f "$DEVICE/updated" ] && echo "    lastUpdateTime=$(cat "$DEVICE/updated")" ;;',
+      '  "shell cat /data/local/tmp/eparadar-dev-stamp 2>/dev/null") cat "$DEVICE/stamp" 2>/dev/null ;;',
+      '  "shell cat > /data/local/tmp/eparadar-dev-stamp") cat >"$DEVICE/stamp" ;;',
       'esac',
     ].join('\n'),
   );
@@ -40,7 +48,7 @@ const app = () => {
       'case "$1 $2" in',
       '  "@expo/fingerprint .") printf \'{"hash":"%s"}\' "$(cat "$APP/fingerprint")" ;;',
       '  "expo prebuild") mkdir -p android ;;',
-      '  "expo run:android") touch "$APP/installed"; echo BUILD SUCCESSFUL ;;',
+      '  "expo run:android") [ -f "$APP/fail" ] && exit 1; date +%s%N >"$DEVICE/updated"; echo BUILD SUCCESSFUL ;;',
       'esac',
     ].join('\n'),
   );
@@ -50,19 +58,20 @@ const app = () => {
       env: {
         ...process.env,
         APP: dir,
+        DEVICE: phone,
         ANDROID_SERIAL: 'emulator-5554',
         PATH: `${dir}/bin:${process.env.PATH}`,
       },
       encoding: 'utf8',
     });
-    assert.strictEqual(r.status, 0, r.stderr);
+    assert.strictEqual(r.status, fs.existsSync(path.join(dir, 'fail')) ? 1 : 0, r.stderr);
     const calls = fs.existsSync(path.join(dir, 'calls'))
       ? fs.readFileSync(path.join(dir, 'calls'), 'utf8')
       : '';
     return calls.split('\n').filter((c) => c.startsWith('expo'));
   };
   const fingerprint = (hash) => fs.writeFileSync(path.join(dir, 'fingerprint'), hash);
-  return { dir, run, fingerprint };
+  return { dir, run, fingerprint, phone };
 };
 
 test('a device without the dev app gets android generated and the app built', () => {
@@ -86,6 +95,41 @@ test('a new fingerprint rebuilds the app without a new android folder', () => {
   a.fingerprint('one');
   a.run('eparadar_play');
   a.fingerprint('two');
+  assert.deepStrictEqual(a.run('eparadar_play'), [
+    'expo run:android --no-bundler --device eparadar_play',
+  ]);
+});
+
+test('an app another checkout installed is rebuilt', () => {
+  const a = app();
+  const b = app(a.phone);
+  a.fingerprint('one');
+  b.fingerprint('two');
+  a.run('eparadar_play');
+  b.run('eparadar_play');
+  assert.deepStrictEqual(a.run('eparadar_play'), [
+    'expo run:android --no-bundler --device eparadar_play',
+  ]);
+});
+
+test('an app installed outside dev-build is rebuilt', () => {
+  const a = app();
+  a.fingerprint('one');
+  a.run('eparadar_play');
+  fs.writeFileSync(path.join(a.phone, 'updated'), 'other');
+  assert.deepStrictEqual(a.run('eparadar_play'), [
+    'expo run:android --no-bundler --device eparadar_play',
+  ]);
+});
+
+test('a failed build saves no stamp, so the next run builds again', () => {
+  const a = app();
+  a.fingerprint('one');
+  a.run('eparadar_play');
+  a.fingerprint('two');
+  fs.writeFileSync(path.join(a.dir, 'fail'), '');
+  a.run('eparadar_play');
+  fs.rmSync(path.join(a.dir, 'fail'));
   assert.deepStrictEqual(a.run('eparadar_play'), [
     'expo run:android --no-bundler --device eparadar_play',
   ]);
