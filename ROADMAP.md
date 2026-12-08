@@ -26,6 +26,8 @@ Listed 2026-11-13, still open on 2026-12-06. Check each against master, then fix
 - [ ] First run and forms: welcome screen, autofocus, Enter moves to the next field, the Nästa
       button stays above the keyboard, a wrong friend code keeps what was typed, rows jumping in Ny
       chatt, cut-off text, colour swatches, the radar clipped, the info button overlapping
+- [ ] Report mails: `send_report_mail` marks reports mailed when pg_net queues the call, so a failed send is never retried
+- [ ] Report mails: the cap of 30 mails a day is global, so a flood of reports can hold back real ones until the next day
 - [ ] Migration `post_reactions_six` on the hosted database (ask first; until then posts there have
       three reactions)
 - [ ] Drop the birth-year sign-up path, the `user_ages` insert policy and the year trigger once no old

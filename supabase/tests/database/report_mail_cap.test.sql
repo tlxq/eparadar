@@ -1,6 +1,6 @@
 begin;
 
-select plan(21);
+select plan(29);
 
 select tests.create_user('aaaaaaaa-0000-0000-0000-000000000001', 'test-cap-alice', 'Alice');
 select tests.create_user('bbbbbbbb-0000-0000-0000-000000000002', 'test-cap-bob', 'Bob');
@@ -89,6 +89,26 @@ select is(
 );
 
 select is(
+  (
+    select jsonb_array_length((convert_from(body, 'utf8')::jsonb) -> 'rolled_up')
+    from net.http_request_queue
+    where (convert_from(body, 'utf8')::jsonb) -> 'rolled_up' <> '[]'::jsonb
+  ),
+  1,
+  'the mail payload lists the held report'
+);
+
+select is(
+  (
+    select (convert_from(body, 'utf8')::jsonb) -> 'rolled_up' ->> 0
+    from net.http_request_queue
+    where (convert_from(body, 'utf8')::jsonb) -> 'rolled_up' <> '[]'::jsonb
+  )::uuid,
+  (select r.id from public.reports r where r.reporter_id = 'cccccccc-0000-0000-0000-000000000003' and not exists (select 1 from public.report_mails m where m.report_id = r.id)),
+  'the listed report is the one that was held'
+);
+
+select is(
   (select count(*)::int from public.reports where mailed_at is null),
   0,
   'the held report is rolled into the next mail'
@@ -171,6 +191,54 @@ select is(
   1,
   'the job does not mail while the daily cap is full'
 );
+
+select tests.login_anon();
+
+select throws_ok(
+  $$select public.send_report_mail(gen_random_uuid(), gen_random_uuid())$$,
+  '42501',
+  null,
+  'a logged-out caller cannot run send_report_mail'
+);
+
+select throws_ok(
+  $$select public.flush_report_mails()$$,
+  '42501',
+  null,
+  'a logged-out caller cannot run flush_report_mails'
+);
+
+select throws_ok(
+  $$select public.notify_report()$$,
+  '42501',
+  null,
+  'a logged-out caller cannot run notify_report'
+);
+
+select tests.login_as('cccccccc-0000-0000-0000-000000000003');
+
+select throws_ok(
+  $$select public.send_report_mail(gen_random_uuid(), gen_random_uuid())$$,
+  '42501',
+  null,
+  'a signed-in user cannot run send_report_mail'
+);
+
+select throws_ok(
+  $$select public.flush_report_mails()$$,
+  '42501',
+  null,
+  'a signed-in user cannot run flush_report_mails'
+);
+
+select throws_ok(
+  $$select public.notify_report()$$,
+  '42501',
+  null,
+  'a signed-in user cannot run notify_report'
+);
+
+select tests.logout();
 
 select * from finish();
 

@@ -31,9 +31,9 @@ function escapeHtml(value: string): string {
 
 export default {
   fetch: withSupabase({ auth: ['secret'] }, async (req, ctx) => {
-    const { report_id: reportId, rolled_up: rolledUp = 0 } = (await req.json().catch(() => ({}))) as {
+    const { report_id: reportId, rolled_up: rolledUp = [] } = (await req.json().catch(() => ({}))) as {
       report_id?: string;
-      rolled_up?: number;
+      rolled_up?: string[];
     };
     if (!reportId) return json(400, { error: 'report_id saknas' });
 
@@ -41,33 +41,40 @@ export default {
     if (!resendKey) return json(200, { skipped: 'RESEND_API_KEY saknas' });
 
     const admin = ctx.supabaseAdmin;
-    const { data: report, error } = await admin
+    const ids = [reportId, ...rolledUp];
+    const { data, error } = await admin
       .from('reports')
       .select(
         'id, target_type, target_id, reason, details, snapshot, created_at, reporter:profiles!reports_reporter_id_fkey(username), reported:profiles!reports_reported_user_id_fkey(id, username)',
       )
-      .eq('id', reportId)
-      .single();
-    if (error || !report) return json(404, { error: 'Rapporten hittades inte' });
+      .in('id', ids);
+    if (error || !data) return json(404, { error: 'Rapporterna hittades inte' });
 
-    const reporter = (report.reporter as { username?: string } | null)?.username ?? 'okänd';
-    const reported = report.reported as { id?: string; username?: string } | null;
-    const rows: [string, string][] = [
-      ['Anledning', REASONS[report.reason] ?? report.reason],
-      ['Typ', `${report.target_type} ${report.target_id}`],
-      ['Rapporterad', `@${reported?.username ?? 'okänd'} (${reported?.id ?? '-'})`],
-      ['Av', `@${reporter}`],
-      ['Innehåll', report.snapshot ?? ''],
-      ['Kommentar', report.details ?? ''],
-      ['Tid', report.created_at],
-    ];
+    const reports = ids.flatMap((id) => data.filter((row) => row.id === id));
+    const main = reports[0];
+    if (!main) return json(404, { error: 'Rapporten hittades inte' });
+
+    const tables = reports.map((report) => {
+      const reporter = (report.reporter as { username?: string } | null)?.username ?? 'okänd';
+      const reported = report.reported as { id?: string; username?: string } | null;
+      const rows: [string, string][] = [
+        ['Anledning', REASONS[report.reason] ?? report.reason],
+        ['Typ', `${report.target_type} ${report.target_id}`],
+        ['Rapporterad', `@${reported?.username ?? 'okänd'} (${reported?.id ?? '-'})`],
+        ['Av', `@${reporter}`],
+        ['Innehåll', report.snapshot ?? ''],
+        ['Kommentar', report.details ?? ''],
+        ['Tid', report.created_at],
+      ];
+      return `<table>${rows
+        .map(([key, value]) => `<tr><th align="left">${key}</th><td>${escapeHtml(value)}</td></tr>`)
+        .join('')}</table>`;
+    });
     const extra =
-      rolledUp > 0
-        ? `<p>+${rolledUp} nya anmälningar sedan förra mejlet. Se alla i modereringsvyn.</p>`
+      reports.length > 1
+        ? `<p>${reports.length - 1} ${reports.length === 2 ? 'rapport' : 'rapporter'} till sedan förra mejlet.</p>`
         : '';
-    const html = `${extra}<table>${rows
-      .map(([key, value]) => `<tr><th align="left">${key}</th><td>${escapeHtml(value)}</td></tr>`)
-      .join('')}</table>`;
+    const html = `${tables[0]}${extra}${tables.slice(1).join('<hr>')}`;
 
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -75,7 +82,7 @@ export default {
       body: JSON.stringify({
         from: `epaRadar <${MODERATION_ADDRESS}>`,
         to: [MODERATION_ADDRESS],
-        subject: `Rapport: ${REASONS[report.reason] ?? report.reason} (${report.target_type})`,
+        subject: `Rapport: ${REASONS[main.reason] ?? main.reason} (${main.target_type})`,
         html,
       }),
     });

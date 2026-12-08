@@ -7,7 +7,7 @@ create index reports_unmailed_idx on public.reports (created_at) where mailed_at
 create table public.report_mails (
   id bigint generated always as identity primary key,
   report_id uuid not null,
-  reporter_id uuid not null references public.profiles (id) on delete cascade,
+  reporter_id uuid not null,
   sent_at timestamptz not null default now()
 );
 
@@ -26,7 +26,7 @@ as $$
 declare
   secret_key text;
   function_url text;
-  rolled_up int;
+  rolled_up uuid[];
 begin
   select decrypted_secret into secret_key
   from vault.decrypted_secrets
@@ -51,12 +51,18 @@ begin
     return false;
   end if;
 
-  with swept as (
-    update reports set mailed_at = now()
+  with held as (
+    select id from reports
     where mailed_at is null and id <> p_report_id
-    returning 1
+    order by created_at
+    limit 20
+    for update skip locked
+  ), swept as (
+    update reports r set mailed_at = now()
+    from held where r.id = held.id
+    returning r.id
   )
-  select count(*)::int into rolled_up from swept;
+  select coalesce(array_agg(id), '{}') into rolled_up from swept;
 
   update reports set mailed_at = now() where id = p_report_id;
   insert into report_mails (report_id, reporter_id) values (p_report_id, p_reporter_id);
@@ -64,7 +70,7 @@ begin
   perform net.http_post(
     url := function_url,
     headers := jsonb_build_object('Content-Type', 'application/json', 'apiKey', secret_key),
-    body := jsonb_build_object('report_id', p_report_id, 'rolled_up', rolled_up)
+    body := jsonb_build_object('report_id', p_report_id, 'rolled_up', to_jsonb(rolled_up))
   );
   return true;
 end;
