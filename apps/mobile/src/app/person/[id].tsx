@@ -122,6 +122,7 @@ function PersonProfile({ personId }: { personId: string }) {
           icon="person-outline"
           title="Profilen finns inte"
           message="Kontot kan ha tagits bort."
+          action={{ label: 'Tillbaka', onPress: () => router.back() }}
         />
       </Shell>
     );

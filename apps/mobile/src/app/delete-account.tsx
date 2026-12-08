@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
@@ -96,6 +97,12 @@ export default function DeleteAccountScreen() {
               loading={busy}
               disabled={!password}
               onPress={handleDelete}
+            />
+            <Button
+              label="Behåll kontot"
+              variant="secondary"
+              disabled={busy}
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             />
           </ScrollView>
         </KeyboardAvoider>

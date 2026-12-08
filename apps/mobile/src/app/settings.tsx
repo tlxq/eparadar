@@ -161,7 +161,7 @@ export default function SettingsScreen() {
             <SwitchRow
               testID="sharing-toggle"
               title="Dela min plats"
-              hint="Bara dina kompisar ser dig. Av = spökläge."
+              hint="På: kompisarna ser dig på kartan. Av: spökläge, ingen ser dig."
               loading={locationLoading}
               value={sharingEnabled}
               onValueChange={handleToggle}
@@ -181,7 +181,7 @@ export default function SettingsScreen() {
             <SwitchRow
               testID="approximate-toggle"
               title="Ungefärlig plats"
-              hint="Visar ett område på ca 300 m."
+              hint="Kompisarna ser bara ett område på ca 300 m, inte exakt var du är."
               loading={locationLoading}
               value={approximateEnabled}
               onValueChange={handleApproximateToggle}
@@ -209,7 +209,8 @@ export default function SettingsScreen() {
           ) : null}
 
           <SectionLabel style={styles.sectionLabel}>Sekretess</SectionLabel>
-          <BlockedSection>
+          <BlockedSection />
+          <SettingsGroup>
             <LinkRow
               role="button"
               icon="download-outline"
@@ -217,7 +218,7 @@ export default function SettingsScreen() {
               busy={exporting}
               onPress={handleExport}
             />
-          </BlockedSection>
+          </SettingsGroup>
 
           <SectionLabel style={styles.sectionLabel}>Hjälp</SectionLabel>
           <SettingsGroup>

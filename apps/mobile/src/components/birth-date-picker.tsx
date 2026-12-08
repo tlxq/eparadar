@@ -1,8 +1,10 @@
+import { MINIMUM_AGE } from '@eparadar/legal';
 import { StyleSheet, View } from 'react-native';
 
 import { WheelPicker } from '@/components/wheel-picker';
+import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { MONTH_NAMES, daysInMonth, type DateParts } from '@/lib/age';
+import { MONTH_NAMES, ageOn, daysInMonth, toBirthDate, type DateParts } from '@/lib/age';
 
 const FIRST_YEAR = 1900;
 
@@ -54,10 +56,38 @@ export function BirthDatePicker({ value, onChange, now = new Date() }: BirthDate
   );
 }
 
-export function todayParts(now = new Date()): DateParts {
-  return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+export function minimumAgeParts(now = new Date()): DateParts {
+  const month = now.getMonth() + 1;
+  const year = now.getFullYear() - MINIMUM_AGE;
+  return { year, month, day: Math.min(now.getDate(), daysInMonth(year, month)) };
+}
+
+export function PickedAge({
+  value,
+  picked,
+  now = new Date(),
+}: {
+  value: DateParts;
+  picked: boolean;
+  now?: Date;
+}) {
+  const age = ageOn(toBirthDate(value), now);
+  if (!picked) {
+    return (
+      <ThemedText type="smallBold" themeColor="textSecondary" style={styles.age}>
+        Välj ditt födelsedatum
+      </ThemedText>
+    );
+  }
+  if (age < 0) return null;
+  return (
+    <ThemedText type="smallBold" themeColor="textSecondary" style={styles.age}>
+      {age} år
+    </ThemedText>
+  );
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.two },
+  age: { textAlign: 'center' },
 });

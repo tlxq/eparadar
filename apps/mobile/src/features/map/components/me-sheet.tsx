@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { Avatar } from '@/components/avatar';
+import { GhostIcon } from '@/components/ghost-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import type { Profile } from '@/lib/api';
@@ -40,7 +41,7 @@ export function MeSheet({ visible, profile, location, onClose, onStatus }: MeShe
   const actions: SheetAction[] = [
     {
       label: ghost ? 'Stäng av spökläge' : 'Slå på spökläge',
-      icon: ghost ? 'eye-outline' : 'eye-off-outline',
+      icon: (color) => <GhostIcon size={22} color={color} on={ghost} />,
       hint: ghost ? 'Kompisarna ser dig på kartan igen' : 'Kompisarna slutar se dig direkt',
       disabled: busy,
       onPress: toggleGhost,

@@ -1,7 +1,8 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { GhostIcon } from '@/components/ghost-icon';
 import { DropdownMenu, useDropdown, type MenuItem } from '@/components/dropdown-menu';
 import { ThemedText } from '@/components/themed-text';
 import { Words } from '@/constants/strings';
@@ -22,7 +23,7 @@ type MapActionBarProps = {
 };
 
 type RoundButtonProps = {
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: ComponentProps<typeof Ionicons>['name'] | ((color: string) => ReactNode);
   accessibilityLabel: string;
   label?: string;
   active?: boolean;
@@ -62,7 +63,7 @@ function RoundButton({
         pressed && styles.pressed,
       ]}
     >
-      <Ionicons name={icon} size={22} color={color} />
+      {typeof icon === 'function' ? icon(color) : <Ionicons name={icon} size={22} color={color} />}
       {label ? (
         <ThemedText type="smallBold" style={{ color }} numberOfLines={1}>
           {label}
@@ -107,8 +108,8 @@ export function MapActionBar({
     <>
       <View style={[styles.column, { bottom }]} pointerEvents="box-none">
         <RoundButton
-          icon={ghost ? 'eye-off' : 'eye-outline'}
-          label={ghost ? 'Spökläge på' : undefined}
+          icon={(color) => <GhostIcon size={22} color={color} on={ghost} />}
+          label={ghost ? 'Spökläge på' : 'Spökläge'}
           active={ghost}
           accessibilityLabel={
             ghost ? 'Spökläge är på. Kompisarna ser dig inte' : 'Spökläge, kompisarna slutar se dig'

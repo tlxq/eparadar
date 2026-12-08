@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 
 import { AuthShell } from '@/components/auth-shell';
-import { BirthDatePicker, todayParts } from '@/components/birth-date-picker';
+import { BirthDatePicker, PickedAge, minimumAgeParts } from '@/components/birth-date-picker';
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { saveBirthDate } from '@/features/profile/age';
@@ -17,7 +17,7 @@ import { queryKeys } from '@/lib/query-keys';
 export default function AgeScreen() {
   const userId = useUserId();
   const queryClient = useQueryClient();
-  const [parts, setParts] = useState<DateParts>(() => todayParts());
+  const [parts, setParts] = useState<DateParts>(() => minimumAgeParts());
   const [picked, setPicked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -64,6 +64,7 @@ export default function AgeScreen() {
       }
     >
       <BirthDatePicker value={parts} onChange={handleChange} />
+      <PickedAge value={parts} picked={picked} />
       {error ? (
         <ThemedText type="error" accessibilityLiveRegion="polite">
           {error}
