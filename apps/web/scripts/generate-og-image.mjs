@@ -6,14 +6,14 @@ const WIDTH = 1200;
 const HEIGHT = 630;
 const PAD = 72;
 const FG = '#F4F6F9';
-const ICON = 64;
+const LOGO = 40;
 
 const FONT_URL = 'https://github.com/google/fonts/raw/main/ofl/intertight/InterTight%5Bwght%5D.ttf';
 const fontDir = fileURLToPath(new URL('../node_modules/.cache/og-fonts/', import.meta.url));
 const fontPath = `${fontDir}InterTight.ttf`;
 
 const photoPath = fileURLToPath(new URL('../src/assets/park-bokeh.webp', import.meta.url));
-const iconPath = fileURLToPath(new URL('../public/favicon.svg', import.meta.url));
+const wordmarkPath = fileURLToPath(new URL('../public/wordmark.svg', import.meta.url));
 const CARDS = [
   { file: 'og-image.jpg', headline: 'Kompisar på en karta.' },
   { file: 'og-image-en.jpg', headline: 'Friends on a map.' },
@@ -39,9 +39,15 @@ const text = (markup, size) =>
     .png()
     .toBuffer({ resolveWithObject: true });
 
-const name = await text('epaRadar', 34);
-
-const iconMarkup = readFileSync(iconPath, 'utf8').replace(/<\/?svg[^>]*>/g, '');
+const wordmark = readFileSync(wordmarkPath, 'utf8');
+const [, , logoWidth, logoHeight] = wordmark
+  .match(/viewBox="([^"]+)"/)[1]
+  .split(' ')
+  .map(Number);
+const logo = wordmark.replace(
+  '<svg ',
+  `<svg x="${PAD}" y="${PAD}" width="${(LOGO * logoWidth) / logoHeight}" height="${LOGO}" `,
+);
 
 const overlay = `
 <svg width="${WIDTH}" height="${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
@@ -54,7 +60,7 @@ const overlay = `
   </defs>
   <rect width="${WIDTH}" height="${HEIGHT}" fill="#000" fill-opacity="0.35" />
   <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#g)" />
-  <svg x="${PAD}" y="${PAD}" width="${ICON}" height="${ICON}" viewBox="0 0 64 64">${iconMarkup}</svg>
+  ${logo}
 </svg>
 `;
 
@@ -65,11 +71,6 @@ for (const card of CARDS) {
     .resize(WIDTH, HEIGHT, { fit: 'cover', position: 'centre' })
     .composite([
       { input: Buffer.from(overlay) },
-      {
-        input: name.data,
-        left: PAD + ICON + 18,
-        top: PAD + Math.round((ICON - name.info.height) / 2),
-      },
       { input: headline.data, left: PAD, top: HEIGHT - PAD - headline.info.height },
     ])
     .jpeg({ quality: 82 })

@@ -284,7 +284,7 @@ The project rules (privacy, database, workflow) live in [CLAUDE.md](../CLAUDE.md
 - [Decisions](decisions/README.md): why the map is a WebView, builds are local, there is no
   Dependabot and the avatars bucket is private.
 - [Maestro flows](../.maestro/README.md): how to add one.
-- [App icon](../packages/theme/assets/README.md): how the icon is drawn.
+- [Mark and app icon](../packages/theme/assets/README.md): how the mark is drawn and rendered.
 - Store texts: [listing](store-listing-sv.md) and the
   [background location declaration](play-background-location-declaration-sv.md) for Play.
 - [Security](../SECURITY.md): how to report a hole.

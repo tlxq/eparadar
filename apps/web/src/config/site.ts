@@ -24,6 +24,7 @@ export const SITE = {
       'sb_publishable_6s5T-aUW-0fp5jWT5890Hw_CPDx13De',
   },
   favicon: '/favicon.svg',
+  wordmark: '/wordmark.svg',
   ogImage: '/og-image.jpg',
   ogImageEn: '/og-image-en.jpg',
 } as const;

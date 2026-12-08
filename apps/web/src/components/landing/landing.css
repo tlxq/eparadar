@@ -65,16 +65,9 @@ body.lp::before {
 .lp .logo {
   display: flex;
   align-items: center;
-  gap: 10px;
   min-height: 48px;
-  text-decoration: none;
-  font: 600 17px var(--head);
-  letter-spacing: -0.02em;
 }
 .lp .logo img {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
   display: block;
 }
 .lp .pills {
