@@ -7,6 +7,9 @@ language plpgsql
 as $$
 begin
   insert into auth.users (id) values (p_id);
+  insert into public.user_ages (user_id, birth_year)
+  values (p_id, extract(year from current_date)::smallint - 25)
+  on conflict (user_id) do nothing;
   insert into public.profiles (id, username, display_name) values (p_id, p_username, p_display_name)
   on conflict (id) do update set username = excluded.username, display_name = excluded.display_name;
 end;
