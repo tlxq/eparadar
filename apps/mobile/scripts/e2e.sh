@@ -166,6 +166,8 @@ done
 (
   while true; do
     set_demo_location "$serial"
+    device reverse "tcp:$METRO_PORT" "tcp:$METRO_PORT" >/dev/null 2>&1 || true
+    device reverse tcp:54321 tcp:54321 >/dev/null 2>&1 || true
     sleep 3
   done
 ) &
