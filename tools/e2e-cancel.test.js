@@ -67,6 +67,10 @@ const stack = () => {
     'esac',
     'exit 0',
   ]);
+  stub(dir, 'docker', [
+    '[ -f "$STACK/state/functions" ] && cat "$STACK/state/functions"',
+    'exit 0',
+  ]);
   stub(dir, 'npx', ['touch "$STACK/state/metro"', long('metro')]);
   stub(dir, 'maestro', ['touch "$STACK/state/maestro"', long('maestro')]);
   return dir;
@@ -132,4 +136,43 @@ test('e2e leaves a Supabase that already ran running', async () => {
   await until(() => left(dir).length === 0, 'nothing left');
   assert.doesNotMatch(fs.readFileSync(path.join(dir, 'calls'), 'utf8'), /supabase stop/);
   assert.ok(fs.existsSync(path.join(dir, 'state', 'supabase')));
+});
+
+const runUntilMaestroThenCancel = async (dir) => {
+  const run = spawn('bash', [path.join(dir, 'apps', 'mobile', 'scripts', 'e2e.sh')], {
+    env: {
+      ...process.env,
+      STACK: dir,
+      TMPDIR: dir,
+      ANDROID_AVD_HOME: path.join(dir, 'avd'),
+      PATH: `${dir}/bin:${process.env.PATH}`,
+    },
+    stdio: 'ignore',
+  });
+  const ended = new Promise((r) => run.on('exit', r));
+  await until(() => fs.existsSync(path.join(dir, 'state', 'maestro')), 'maestro to start');
+  process.kill(run.pid, 'SIGTERM');
+  await ended;
+  await until(() => left(dir).length === 0, 'nothing left');
+};
+
+test('e2e restarts a running Supabase that serves the Edge Functions of another checkout', async () => {
+  const dir = stack();
+  fs.writeFileSync(path.join(dir, 'state', 'supabase'), '');
+  fs.writeFileSync(
+    path.join(dir, 'state', 'functions'),
+    '/home/someone/gone-checkout/supabase/functions\n/root/.cache/deno\n',
+  );
+  await runUntilMaestroThenCancel(dir);
+  const calls = fs.readFileSync(path.join(dir, 'calls'), 'utf8');
+  assert.match(calls, /supabase stop\nsupabase start/);
+  assert.ok(fs.existsSync(path.join(dir, 'state', 'supabase')));
+});
+
+test('e2e keeps a running Supabase that serves the Edge Functions of this checkout', async () => {
+  const dir = stack();
+  fs.writeFileSync(path.join(dir, 'state', 'supabase'), '');
+  fs.writeFileSync(path.join(dir, 'state', 'functions'), `${dir}/supabase/functions\n`);
+  await runUntilMaestroThenCancel(dir);
+  assert.doesNotMatch(fs.readFileSync(path.join(dir, 'calls'), 'utf8'), /supabase (stop|start)/);
 });
