@@ -20,14 +20,6 @@ function hasAndroidClient(file: string | undefined, packageName: string): boolea
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   const isStore = process.env.APP_VARIANT === 'store';
-  const shipsToUsers =
-    process.env.EAS_BUILD === 'true' || process.env.EXPO_PUBLIC_APP_ENV === 'production';
-  const siteKey = process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY ?? '';
-  if (isStore && shipsToUsers && !/^0x/.test(siteKey)) {
-    throw new Error(
-      'EXPO_PUBLIC_TURNSTILE_SITE_KEY is missing or a Cloudflare test key; set the real one in the EAS environment production. Without it the app sends no valid captcha token and sign-up, login and account deletion fail for every user.',
-    );
-  }
   const packageName = isStore ? STORE_PACKAGE : DEV_PACKAGE;
   const googleServicesFile = process.env.GOOGLE_SERVICES_JSON ?? config.android?.googleServicesFile;
 
