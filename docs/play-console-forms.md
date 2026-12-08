@@ -40,8 +40,8 @@ starts collecting something new, update this file in the same PR as the privacy 
 
 Play asks every social app for these before it can publish.
 
-- Published standards against CSAE: `https://www.eparadar.se/barnsakerhet` (text in
-  `packages/legal/src/child-safety.ts`).
+- Published standards against CSAE: `https://www.eparadar.se/sakerhet` (text in
+  `packages/legal/src/safety.ts`).
 - In-app feedback: Rapportera and Blockera on every screen with user content.
 - Addressing CSAM: the content is removed, the account banned and the case reported to Polisen.
 - Compliance with child safety laws: yes, self-certified in the form.

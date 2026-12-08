@@ -1,7 +1,7 @@
 import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
-export const childSafety: LegalDocument = {
-  title: 'Barnsäkerhet',
+export const safety: LegalDocument = {
+  title: 'Säkerhet',
   updated: '8 december 2026',
   intro: [
     'epaRadar har nolltolerans mot sexuellt utnyttjande och sexuella övergrepp mot barn (på engelska child sexual abuse and exploitation, CSAE). Många som använder appen är mellan 15 och 17 år. Här står vad som är förbjudet, hur du rapporterar och vad som händer sedan.',
