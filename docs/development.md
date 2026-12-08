@@ -231,6 +231,11 @@ the build on a fingerprint mismatch. It runs on the desk with
 `gh auth token`, not as a GitHub Action: a PR opened by the Actions token never starts `check`, so the
 ruleset would hold it for good.
 
+`release:submit` sets `APP_VARIANT=store`, or `app.config.ts` gives the dev package and EAS looks up
+the wrong app. It uploads with a Google service account key that EAS keeps for `com.tlxq.eparadar`
+(added once with `eas credentials`, never in the repo). Google takes no API upload until a first
+bundle has gone into the Play Console by hand.
+
 `release:update <channel>` sends the JS of the current commit to the builds on that channel
 (`eas.json` gives the preview and production profiles their channel) and takes the Supabase values
 from the EAS environment `production`, never from `.env`. It builds the store variant

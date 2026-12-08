@@ -67,7 +67,7 @@ run = "eas build --profile production --platform android"
 [tasks."release:submit"]
 description = "Send the latest production build to the Play closed test track (alpha)"
 dir = "apps/mobile"
-run = "eas submit --profile production --platform android --latest"
+run = "APP_VARIANT=store eas submit --profile production --platform android --latest --non-interactive"
 
 [tasks."release:update"]
 description = "Send the JS of this commit over the air to the Android builds on a channel (preview or production), with the production EAS environment's values"
