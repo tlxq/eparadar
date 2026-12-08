@@ -90,10 +90,24 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
 
+functions_checkout() {
+  local project
+  project="$(sed -n 's/^project_id = "\(.*\)"$/\1/p' supabase/config.toml 2>/dev/null || true)"
+  docker inspect "supabase_edge_runtime_$project" --format '{{range .Mounts}}{{println .Destination}}{{end}}' 2>/dev/null |
+    sed -n 's|/supabase/functions$||p' | head -n 1 || true
+}
+
 step "Local Supabase"
 if ! curl -fs -o /dev/null "$SUPABASE_URL/auth/v1/health"; then
   started_supabase=1
   supabase start >"$LOG_DIR/supabase.log" 2>&1 || fail "Supabase did not start. See $LOG_DIR/supabase.log"
+else
+  other="$(functions_checkout)"
+  if [ -n "$other" ] && [ "$other" != "$PWD" ]; then
+    echo "Local Supabase serves the Edge Functions of $other. Restarting it from this checkout."
+    { supabase stop && supabase start; } >"$LOG_DIR/supabase.log" 2>&1 ||
+      fail "Supabase did not restart. See $LOG_DIR/supabase.log"
+  fi
 fi
 if [ "$reset" = 1 ]; then
   supabase db reset --local >"$LOG_DIR/reset.log" 2>&1 || fail "The demo data could not be reset. See $LOG_DIR/reset.log"
