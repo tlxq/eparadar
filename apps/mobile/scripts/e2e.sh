@@ -92,7 +92,7 @@ trap 'exit 130' INT TERM HUP
 
 functions_checkout() {
   local project
-  project="$(sed -n 's/^project_id = "\(.*\)"$/\1/p' supabase/config.toml 2>/dev/null || true)"
+  project="$(tools/project-id)"
   docker inspect "supabase_edge_runtime_$project" --format '{{range .Mounts}}{{println .Destination}}{{end}}' 2>/dev/null |
     sed -n 's|/supabase/functions$||p' | head -n 1 || true
 }
