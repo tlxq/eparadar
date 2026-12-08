@@ -525,6 +525,7 @@ export default function ConversationScreen() {
               placeholder="Skriv ett meddelande…"
               placeholderTextColor={theme.textSecondary}
               accessibilityLabel="Meddelande"
+              maxLength={2000}
               multiline
               style={[
                 styles.input,
