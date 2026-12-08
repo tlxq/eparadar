@@ -57,17 +57,15 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('package-lock.json', 'apps/mobile/app.json', 'apps/mobile/app.config.ts') }}
           restore-keys: gradle-${{ runner.os }}-
       - run: mise exec -- npm ci
+      - name: Android tools on the PATH
+        run: |
+          {
+            echo "$ANDROID_HOME/cmdline-tools/latest/bin"
+            echo "$ANDROID_HOME/platform-tools"
+            echo "$ANDROID_HOME/emulator"
+          } >> "$GITHUB_PATH"
       - name: Maestro flows on the emulator
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: 35
-          target: google_apis_playstore
-          arch: x86_64
-          profile: pixel_7
-          avd-name: eparadar_play
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1080x2340
-          disable-animations: true
-          script: mise exec -- bash apps/mobile/scripts/e2e.sh
+        run: mise exec -- bash apps/mobile/scripts/e2e.sh --setup
       - name: logs and reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
