@@ -77,3 +77,12 @@ stranger cases must return zero rows.
 
 After a schema change is applied to the live project, run the Supabase security
 advisors and fix new warnings before moving on.
+
+Expected advisor results, not new warnings:
+
+- RLS enabled, no policy (`admins`, `age_refusals`, `friend_code_attempts`, `heat_points`,
+  `nearby_presence`, `report_mails`, `storage_cleanup`, `waitlist`, `waitlist_attempts`): server-only
+  tables, reached only through `security definer` functions or the service role.
+- Signed-in users can execute `security definer` functions: these are the app's RPCs. Each one checks
+  `auth.uid()`, and `function_access.test.sql` proves a stranger learns nothing from the helpers.
+- Leaked password protection off: Pro plan only; the project is on the free plan.
