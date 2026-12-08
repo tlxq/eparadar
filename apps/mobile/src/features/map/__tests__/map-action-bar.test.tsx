@@ -73,4 +73,16 @@ describe('MapActionBar buttons', () => {
     const { view } = await renderBar(true);
     expect(view.getByText('Spökläge på')).toBeTruthy();
   });
+
+  it('labels the ghost button when ghost mode is off', async () => {
+    const { view } = await renderBar(false);
+    expect(view.getByText('Spökläge')).toBeTruthy();
+  });
+
+  it('shows the ghost icon as an outline when off and filled when on', async () => {
+    const off = await renderBar(false);
+    expect(off.view.getByTestId('ghost-icon-off')).toBeTruthy();
+    const on = await renderBar(true);
+    expect(on.view.getByTestId('ghost-icon-on')).toBeTruthy();
+  });
 });

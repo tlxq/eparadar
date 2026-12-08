@@ -12,7 +12,7 @@ const CLOSE_DELAY_MS = 250;
 
 export type SheetAction = {
   label: string;
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: ComponentProps<typeof Ionicons>['name'] | ((color: string) => ReactNode);
   destructive?: boolean;
   disabled?: boolean;
   hint?: string;
@@ -77,7 +77,11 @@ export function ActionSheet({ visible, title, header, actions, onClose }: Action
                 pressed && { backgroundColor: theme.backgroundSelected },
               ]}
             >
-              <Ionicons name={action.icon} size={22} color={color} />
+              {typeof action.icon === 'function' ? (
+                action.icon(color)
+              ) : (
+                <Ionicons name={action.icon} size={22} color={color} />
+              )}
               <View style={styles.actionText}>
                 <ThemedText type="headline" style={{ color }}>
                   {action.label}

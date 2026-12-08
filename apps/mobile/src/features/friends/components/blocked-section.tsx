@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
@@ -14,7 +13,7 @@ import { friendProfile } from '@/lib/api';
 import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
 
-export function BlockedSection({ children }: { children?: ReactNode }) {
+export function BlockedSection() {
   const userId = useUserId();
   const { data: blocked, isPending, isError, refetch } = useBlockedUsers();
   const unblock = useUnblockUser();
@@ -88,7 +87,6 @@ export function BlockedSection({ children }: { children?: ReactNode }) {
           </ThemedText>
         </View>
         {body()}
-        {children}
       </SettingsGroup>
       {blocked?.length ? (
         <ThemedText type="caption" themeColor="textSecondary" style={styles.note}>

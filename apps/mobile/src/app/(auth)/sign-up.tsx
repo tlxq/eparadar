@@ -4,7 +4,7 @@ import { Link, router, useFocusEffect } from 'expo-router';
 import { BackHandler, Platform, StyleSheet } from 'react-native';
 
 import { AuthShell } from '@/components/auth-shell';
-import { BirthDatePicker, todayParts } from '@/components/birth-date-picker';
+import { BirthDatePicker, PickedAge, minimumAgeParts } from '@/components/birth-date-picker';
 import { Button } from '@/components/button';
 import { PasswordField } from '@/components/password-field';
 import { TextField } from '@/components/text-field';
@@ -74,7 +74,7 @@ export default function SignUpScreen() {
   const valuesRef = useRef(values);
   const [errors, setErrors] = useState<Partial<Record<Step, string | null>>>({});
   const [loading, setLoading] = useState(false);
-  const [birthParts, setBirthParts] = useState<DateParts>(() => todayParts());
+  const [birthParts, setBirthParts] = useState<DateParts>(() => minimumAgeParts());
 
   const step = STEPS[stepIndex];
   const isLast = stepIndex === STEPS.length - 1;
@@ -234,6 +234,7 @@ export default function SignUpScreen() {
       {step === 'birthDate' ? (
         <>
           <BirthDatePicker value={birthParts} onChange={setBirthDate} />
+          <PickedAge value={birthParts} picked={!!values.birthDate} />
           {errors.birthDate ? (
             <ThemedText type="error" accessibilityLiveRegion="polite">
               {errors.birthDate}

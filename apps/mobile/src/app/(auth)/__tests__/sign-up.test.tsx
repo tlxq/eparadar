@@ -58,6 +58,15 @@ describe('sign-up', () => {
     expect(await screen.findByText('Din e-post')).toBeTruthy();
   });
 
+  it('shows the age under the wheels once a date is picked', async () => {
+    const screen = await render(<SignUpScreen />);
+    expect(screen.getByText('Välj ditt födelsedatum')).toBeTruthy();
+    expect(screen.queryByText(/^\d+ år$/)).toBeNull();
+    await pickBirthDate(screen, '2009');
+    expect(screen.getByText(/^\d+ år$/)).toBeTruthy();
+    expect(screen.queryByText('Välj ditt födelsedatum')).toBeNull();
+  });
+
   it('asks for a date before going on', async () => {
     const screen = await render(<SignUpScreen />);
     await fireEvent.press(screen.getByText('Nästa'));

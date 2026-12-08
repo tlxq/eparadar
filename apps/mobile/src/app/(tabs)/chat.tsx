@@ -277,9 +277,12 @@ export default function ChatListScreen() {
             ) : isError ? (
               <ErrorState message={loadError('Chattarna')} onRetry={refetch} />
             ) : hasAny ? (
-              <ThemedText themeColor="textSecondary" style={styles.noMatch}>
-                Ingen chatt matchar &quot;{query.trim()}&quot;.
-              </ThemedText>
+              <EmptyState
+                icon="search-outline"
+                title="Inga träffar"
+                message={`Ingen chatt matchar "${query.trim()}".`}
+                action={{ label: 'Rensa sökning', onPress: () => setQuery('') }}
+              />
             ) : (
               <EmptyState
                 icon="chatbubbles-outline"
@@ -333,7 +336,6 @@ const styles = StyleSheet.create({
   metaStrong: { fontFamily: Fonts.inter.bold },
   unreadDot: { width: 12, height: 12, borderRadius: 6 },
   metaSpacer: { height: 16 },
-  noMatch: { paddingHorizontal: Spacing.three, paddingTop: Spacing.three },
   skeleton: { paddingHorizontal: Spacing.three, gap: Spacing.four, paddingTop: Spacing.two },
   skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   skeletonLines: { flex: 1, gap: Spacing.two },

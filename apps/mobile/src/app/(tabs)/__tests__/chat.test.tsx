@@ -1,0 +1,57 @@
+import { describe, expect, it, jest } from '@jest/globals';
+import { fireEvent, render } from '@testing-library/react-native';
+import { QueryClientProvider } from '@tanstack/react-query';
+
+import { createTestQueryClient } from '@/test-utils/query-client';
+
+jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'light' }));
+jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: ({ children }: { children: unknown }) => children,
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
+jest.mock('@/hooks/use-tab-bar-inset', () => ({
+  useTabContentStyle: () => ({}),
+  useTabBarInset: () => 0,
+}));
+jest.mock('@/hooks/use-query-error-toast', () => ({ useQueryErrorToast: jest.fn() }));
+jest.mock('@/hooks/use-pull-refresh', () => ({
+  usePullRefresh: () => ({ refreshing: false, onRefresh: jest.fn() }),
+}));
+jest.mock('@/features/chat/hooks', () => ({
+  useConversations: () => ({
+    data: [
+      { id: 'c1', name: 'Kartgänget', is_group: true, conversation_members: [], messages: [] },
+    ],
+    isLoading: false,
+    isError: false,
+    refetch: jest.fn(),
+  }),
+}));
+jest.mock('@/lib/api', () => ({
+  conversationTitle: (conversation: { name: string }) => conversation.name,
+  markConversationRead: jest.fn(),
+}));
+jest.mock('@/components/conversation-avatar', () => ({ ConversationAvatar: () => null }));
+
+import ChatListScreen from '@/app/(tabs)/chat';
+
+describe('ChatListScreen search', () => {
+  it('clears the search from the no-match state and brings the list back', async () => {
+    const screen = await render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <ChatListScreen />
+      </QueryClientProvider>,
+    );
+    const field = screen.getByLabelText('Sök i chattar');
+    await fireEvent.changeText(field, 'zzz');
+    expect(screen.getByText('Inga träffar')).toBeTruthy();
+    expect(screen.queryByText('Kartgänget')).toBeNull();
+
+    await fireEvent.press(screen.getByText('Rensa sökning'));
+    expect(screen.getByLabelText('Sök i chattar').props.value).toBe('');
+    expect(screen.getByText('Kartgänget')).toBeTruthy();
+    expect(screen.queryByText('Inga träffar')).toBeNull();
+  });
+});

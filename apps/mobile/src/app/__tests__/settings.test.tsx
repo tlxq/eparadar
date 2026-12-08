@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { StyleSheet } from 'react-native';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { QueryClientProvider } from '@tanstack/react-query';
 
@@ -59,6 +60,17 @@ jest.mock('expo-location', () => ({
   Accuracy: { Balanced: 3 },
 }));
 
+function cardOf(node: { parent: unknown }) {
+  let current = node.parent as { parent: unknown; props: { style?: unknown } } | null;
+  while (current) {
+    const style = StyleSheet.flatten(current.props.style as object | undefined) as
+      { backgroundColor?: string } | undefined;
+    if (style?.backgroundColor) return current;
+    current = current.parent as typeof current;
+  }
+  return null;
+}
+
 import * as Location from 'expo-location';
 import SettingsScreen from '@/app/settings';
 import { useToastStore } from '@/store/toast';
@@ -90,6 +102,20 @@ beforeEach(() => {
     meets: true,
   } as never);
   mockFetchBlocked.mockResolvedValue([] as never);
+});
+
+describe('SettingsScreen privacy section', () => {
+  it('puts the data download in its own card, apart from the blocked list', async () => {
+    mockFetchMyLocation.mockResolvedValue(null as never);
+    const { client, screen } = await renderSettings();
+    const blocked = await screen.findByText('Du har inte blockerat någon.');
+    const download = screen.getByText('Ladda ner mina uppgifter');
+    const downloadCard = cardOf(download);
+    expect(downloadCard).not.toBeNull();
+    expect(downloadCard).not.toBe(cardOf(blocked));
+    await screen.unmount();
+    client.clear();
+  });
 });
 
 describe('SettingsScreen sharing toggle', () => {
@@ -376,6 +402,17 @@ describe('SettingsScreen notifications and blocked', () => {
     await waitFor(() =>
       expect(mockSetNotificationSetting).toHaveBeenCalledWith('user-1', 'meets', false),
     );
+    await unmount();
+    client.clear();
+  });
+
+  it('says what friends see when sharing is on and when it is approximate', async () => {
+    mockFetchMyLocation.mockResolvedValue(null as never);
+
+    const { client, screen } = await renderSettings();
+    const { findByText, unmount } = screen;
+    await findByText('På: kompisarna ser dig på kartan. Av: spökläge, ingen ser dig.');
+    await findByText('Kompisarna ser bara ett område på ca 300 m, inte exakt var du är.');
     await unmount();
     client.clear();
   });

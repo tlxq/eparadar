@@ -1,0 +1,55 @@
+import { describe, expect, it, jest } from '@jest/globals';
+import { fireEvent, render } from '@testing-library/react-native';
+
+const mockBack = jest.fn();
+const mockIdle = { data: undefined, isError: false, isSuccess: false, refetch: jest.fn() };
+
+jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'light' }));
+jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: ({ children }: { children: unknown }) => children,
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+jest.mock('expo-router', () => ({
+  Redirect: () => null,
+  router: { back: () => mockBack() },
+  useLocalSearchParams: () => ({ id: 'gone' }),
+}));
+jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
+jest.mock('@/features/profile/hooks', () => ({
+  usePersonProfile: () => ({ ...mockIdle, isSuccess: true, data: null }),
+  useIsFriend: () => ({ isFriend: false }),
+  usePersonCars: () => mockIdle,
+  useMutualFriends: () => mockIdle,
+  usePersonPostCount: () => mockIdle,
+  usePersonPosts: () => mockIdle,
+}));
+jest.mock('@/features/friends/hooks', () => ({
+  useOutgoingRequests: () => mockIdle,
+  useSendFriendRequest: () => ({ mutate: jest.fn(), isPending: false }),
+}));
+jest.mock('@/features/map/hooks', () => ({ useFriendLocations: () => mockIdle }));
+jest.mock('@/features/profile/components/post-grid', () => ({
+  PostGrid: () => null,
+  PostGridSkeleton: () => null,
+}));
+jest.mock('@/features/profile/components/profile-parts', () => ({
+  CarCard: () => null,
+  Stat: () => null,
+}));
+jest.mock('@/features/moderation/use-moderation-items', () => ({
+  useModerationItems: () => () => [],
+}));
+jest.mock('@/features/chat/use-start-chat', () => ({
+  useStartChat: () => ({ startChat: jest.fn(), busy: false }),
+}));
+
+import PersonScreen from '@/app/person/[id]';
+
+describe('PersonScreen', () => {
+  it('offers a way back when the person does not exist', async () => {
+    const screen = await render(<PersonScreen />);
+    expect(screen.getByText('Profilen finns inte')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Tillbaka'));
+    expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+});
