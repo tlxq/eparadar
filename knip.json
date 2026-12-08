@@ -8,7 +8,7 @@
       "ignoreDependencies": ["playwright-core"]
     },
     "apps/mobile": {
-      "entry": ["src/**/*.web.{ts,tsx}"]
+      "entry": ["src/**/*.web.{ts,tsx}", "metro.config.js"]
     }
   }
 }
