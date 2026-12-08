@@ -187,6 +187,7 @@ What each role can see and do, as the database policies (RLS) allow it.
 - `purge-expired-map-data`, every 10 min: positions not updated for 12 h, expired statuses, radar presence after 2 min, heat points after 12 h, expired spots and photos, check-ins after 12 h, meetups 1 day after start; then asks for storage cleanup.
 - `purge-expired-post-places`, every 10 min: post places after 24 h.
 - `purge-expired-mutes`, hourly at :17.
+- `purge-unconfirmed-signups`, nightly at 03:23: accounts whose e-mail is still unconfirmed after 7 days.
 
 **Other expiry**
 
