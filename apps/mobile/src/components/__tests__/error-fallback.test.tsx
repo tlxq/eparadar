@@ -20,7 +20,7 @@ describe('ErrorFallback', () => {
 
     expect(screen.getByText('Något gick snett')).toBeTruthy();
 
-    await fireEvent.press(screen.getByText('Försök igen'));
+    await fireEvent.press(screen.getByText('Testa igen'));
     expect(retry).toHaveBeenCalledTimes(1);
   });
 });

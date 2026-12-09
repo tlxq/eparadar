@@ -197,7 +197,7 @@ export function DropdownButton({
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel ?? label ?? Common.more}
           accessibilityState={{ disabled: disabled || empty, expanded: !!anchor }}
-          hitSlop={Math.max(0, (44 - size) / 2)}
+          hitSlop={Math.max(0, (48 - size) / 2)}
           disabled={disabled || empty}
           onPress={open}
           style={({ pressed }) => [

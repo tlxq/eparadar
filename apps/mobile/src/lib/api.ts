@@ -55,7 +55,7 @@ export async function deleteAccount(password: string): Promise<void> {
   });
   if (error) {
     const body = await (error.context as Response | undefined)?.json?.().catch(() => null);
-    throw Object.assign(new Error(body?.error ?? 'Kontot kunde inte raderas. Försök igen.'), {
+    throw Object.assign(new Error(body?.error ?? 'Kunde inte radera kontot. Testa igen.'), {
       code: body?.code,
     });
   }

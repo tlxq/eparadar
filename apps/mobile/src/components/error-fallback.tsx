@@ -30,7 +30,7 @@ export function ErrorFallback({ retry }: ErrorFallbackProps) {
         Något gick snett
       </ThemedText>
       <ThemedText themeColor="textSecondary" style={styles.center}>
-        Appen stötte på ett fel. Oftast hjälper det att försöka igen.
+        Appen stötte på ett fel. Oftast hjälper det att testa igen.
       </ThemedText>
       <View style={styles.button}>
         <Button label={Common.retry} icon="refresh" onPress={() => retry()} />

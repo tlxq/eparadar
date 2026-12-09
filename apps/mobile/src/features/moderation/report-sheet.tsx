@@ -138,7 +138,6 @@ function ReportSheet({
       {reason ? (
         <TextField
           label={needsText ? 'Vad är det som är fel?' : 'Vill du berätta mer? (valfritt)'}
-          placeholder="Skriv här…"
           value={details}
           onChangeText={setDetails}
           multiline

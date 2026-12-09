@@ -70,7 +70,6 @@ export function StatusSheet({ userId, current, ghost, onClose, onSaved }: Status
       </View>
       <TextField
         label="Eller skriv själv"
-        placeholder="Kör till sjön"
         value={text}
         onChangeText={setText}
         maxLength={STATUS_MAX_LENGTH}

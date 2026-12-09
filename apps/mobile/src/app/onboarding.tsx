@@ -196,7 +196,7 @@ export default function OnboardingScreen() {
               accessibilityRole="button"
               onPress={() => finish()}
               disabled={finishing}
-              hitSlop={12}
+              hitSlop={14}
             >
               <ThemedText type="smallBold" themeColor="brandOnSurface">
                 Hoppa över

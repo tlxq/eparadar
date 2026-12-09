@@ -56,7 +56,7 @@ export function ReactorsSheet({ message, conversation, myUserId, onClose }: Reac
 
 const styles = StyleSheet.create({
   list: { gap: Spacing.two, paddingHorizontal: Spacing.two, paddingBottom: Spacing.two },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: 44 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: 48 },
   name: { flex: 1 },
   title: { textAlign: 'center' },
 });

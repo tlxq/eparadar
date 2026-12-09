@@ -56,6 +56,6 @@ export function PostReactors({ post }: { post: Post }) {
 const styles = StyleSheet.create({
   list: { gap: Spacing.three, padding: Spacing.three },
   group: { gap: Spacing.two },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: 44 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: 48 },
   name: { flex: 1 },
 });

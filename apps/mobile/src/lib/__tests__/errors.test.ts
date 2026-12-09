@@ -6,12 +6,12 @@ describe('getErrorMessage', () => {
   it('translates auth error codes', () => {
     expect(
       getErrorMessage({ code: 'invalid_credentials', message: 'Invalid login credentials' }),
-    ).toBe('Fel e-post eller lösenord.');
+    ).toBe('Kunde inte logga in. E-post eller lösenord stämmer inte. Testa igen.');
   });
 
   it('translates known English messages without a code', () => {
     expect(getErrorMessage(new Error('Invalid login credentials'))).toBe(
-      'Fel e-post eller lösenord.',
+      'Kunde inte logga in. E-post eller lösenord stämmer inte. Testa igen.',
     );
     expect(getErrorMessage(new TypeError('Network request failed'))).toBe(networkError);
   });

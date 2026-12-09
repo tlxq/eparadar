@@ -47,7 +47,7 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
-      hitSlop={small ? 4 : 0}
+      hitSlop={small ? 6 : 0}
       style={({ pressed }) => [
         styles.button,
         small ? styles.small : styles.medium,

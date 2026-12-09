@@ -152,7 +152,6 @@ export function MeetupForm({
                 setTitle(text);
                 if (titleError) setTitleError(null);
               }}
-              placeholder='T.ex. "Cruising vid torget"'
               maxLength={60}
               error={titleError}
             />
@@ -193,7 +192,6 @@ export function MeetupForm({
               label="Beskrivning (valfritt)"
               value={description}
               onChangeText={setDescription}
-              placeholder="Vad händer, vem är välkommen?"
               maxLength={DESCRIPTION_MAX}
               multiline
               hint={`${description.length}/${DESCRIPTION_MAX}`}

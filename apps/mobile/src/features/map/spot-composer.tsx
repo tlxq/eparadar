@@ -110,7 +110,6 @@ export function SpotComposer({
       {kind === 'ragg' ? (
         <TextField
           label="Namn"
-          placeholder="Max-rondellen"
           value={name}
           onChangeText={(text) => {
             setName(text);
