@@ -4,6 +4,6 @@ const found = json(
 );
 if (!found.messages || found.messages.length === 0) throw new Error('No mail to ' + output.email);
 const message = json(http.get(mailpit + '/message/' + found.messages[0].ID).body);
-const code = /\b(\d{6})\b/.exec(message.Text);
-if (!code) throw new Error('No 6-digit code in the mail');
+const code = /\b(\d{6}|\d{8})\b/.exec(message.Text);
+if (!code) throw new Error('No code in the mail');
 output.code = code[1];
