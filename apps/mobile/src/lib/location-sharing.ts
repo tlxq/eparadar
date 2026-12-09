@@ -3,6 +3,7 @@ import * as Location from 'expo-location';
 import { t } from '@/i18n';
 import { upsertLocation } from '@/features/map/api';
 import { requestLocationPermissions, startLocationSharing } from '@/lib/location-task';
+import { chooseSharingUntil } from '@/lib/sharing-duration';
 
 type EnableResult =
   | { ok: true; background: boolean }
@@ -32,6 +33,10 @@ export async function enableLocationSharing(userId: string): Promise<EnableResul
       cancelled: permission.cancelled,
     };
   }
+  const until = await chooseSharingUntil();
+  if (until === undefined) {
+    return { ok: false, reason: t('sharing.cancelled'), blocked: false, cancelled: true };
+  }
   const position = await currentPosition();
   if (!position) {
     return {
@@ -46,6 +51,7 @@ export async function enableLocationSharing(userId: string): Promise<EnableResul
     lat: position.coords.latitude,
     lng: position.coords.longitude,
     sharingEnabled: true,
+    sharingUntil: until,
   });
   if (permission.background) await startLocationSharing();
   return { ok: true, background: permission.background };

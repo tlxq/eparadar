@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useUserId } from '@/hooks/use-user-id';
 import { fetchFriendLocations, fetchMyLocation } from '@/features/map/api';
 import { queryKeys } from '@/lib/query-keys';
+import { isSharingNow } from '@/lib/sharing-duration';
 
 export function useFriendLocations() {
   const userId = useUserId();
@@ -19,5 +20,9 @@ export function useMyLocation() {
     queryKey: queryKeys.myLocation(userId),
     queryFn: () => fetchMyLocation(userId!),
     enabled: !!userId,
+    select: (location) =>
+      location && location.sharing_enabled && !isSharingNow(location)
+        ? { ...location, sharing_enabled: false, sharing_until: null }
+        : location,
   });
 }

@@ -13,6 +13,7 @@ import { ThemedText } from '@/components/themed-text';
 import { SectionLabel } from '@/components/section-label';
 import { Spacing } from '@/constants/theme';
 import { setLocationApproximate, setLocationSharing } from '@/features/map/api';
+import { sharingEndText } from '@/lib/sharing-duration';
 import { signOut } from '@/features/auth/api';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
@@ -72,6 +73,7 @@ export default function SettingsScreen() {
 
   const { data: location, refetch, isPending: locationLoading } = useMyLocation();
   const sharingEnabled = location?.sharing_enabled ?? false;
+  const sharingEndsAt = sharingEnabled ? sharingEndText(location?.sharing_until) : null;
   const approximateEnabled = location?.approximate_enabled ?? false;
   const [backgroundGranted, setBackgroundGranted] = useState<boolean | null>(null);
   const [approximateBusy, setApproximateBusy] = useState(false);
@@ -163,7 +165,11 @@ export default function SettingsScreen() {
             <SwitchRow
               testID="sharing-toggle"
               title={t('settings.share')}
-              hint={t('settings.shareHint')}
+              hint={
+                sharingEndsAt
+                  ? t('settings.shareUntilHint', { time: sharingEndsAt })
+                  : t('settings.shareHint')
+              }
               loading={locationLoading}
               value={pending ?? sharingEnabled}
               busyHint={

@@ -30,7 +30,8 @@ export async function upsertLocation(input: {
   heading?: number | null;
   moving?: boolean;
   sharingEnabled?: boolean;
-}): Promise<void> {
+  sharingUntil?: string | null;
+}): Promise<boolean> {
   const payload: DbTables['locations']['Insert'] = {
     user_id: input.userId,
     lat: input.lat,
@@ -42,14 +43,30 @@ export async function upsertLocation(input: {
   if (input.sharingEnabled !== undefined) {
     payload.sharing_enabled = input.sharingEnabled;
   }
-  const { error } = await supabase.from('locations').upsert(payload, { onConflict: 'user_id' });
+  if (input.sharingUntil !== undefined) {
+    payload.sharing_until = input.sharingUntil;
+  }
+  const { data, error } = await supabase
+    .from('locations')
+    .upsert(payload, { onConflict: 'user_id' })
+    .select('sharing_enabled')
+    .single();
   if (error) throw error;
+  return data.sharing_enabled;
 }
 
 export async function setLocationSharing(userId: string, enabled: boolean): Promise<void> {
   const { error } = await supabase
     .from('locations')
     .update({ sharing_enabled: enabled, updated_at: new Date().toISOString() })
+    .eq('user_id', userId);
+  if (error) throw error;
+}
+
+export async function setSharingUntil(userId: string, until: string | null): Promise<void> {
+  const { error } = await supabase
+    .from('locations')
+    .update({ sharing_until: until, updated_at: new Date().toISOString() })
     .eq('user_id', userId);
   if (error) throw error;
 }

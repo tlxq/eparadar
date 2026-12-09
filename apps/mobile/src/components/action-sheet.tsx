@@ -25,13 +25,21 @@ type ActionSheetProps = {
   header?: ReactNode;
   actions: SheetAction[];
   onClose: () => void;
+  onCancel?: () => void;
 };
 
-export function ActionSheet({ visible, title, header, actions, onClose }: ActionSheetProps) {
+export function ActionSheet({
+  visible,
+  title,
+  header,
+  actions,
+  onClose,
+  onCancel = onClose,
+}: ActionSheetProps) {
   const theme = useTheme();
 
   return (
-    <Sheet visible={visible} onClose={onClose}>
+    <Sheet visible={visible} onClose={onCancel}>
       {header}
       {title ? (
         <ThemedText type="caption" themeColor="textSecondary" style={styles.title}>
@@ -80,7 +88,7 @@ export function ActionSheet({ visible, title, header, actions, onClose }: Action
       })}
       <Pressable
         accessibilityRole="button"
-        onPress={onClose}
+        onPress={onCancel}
         style={({ pressed }) => [
           styles.cancel,
           { backgroundColor: pressed ? theme.backgroundSelected : theme.background },

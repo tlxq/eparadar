@@ -11,7 +11,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
-async function renderBar(ghost: boolean, ghostBusy = false) {
+async function renderBar(ghost: boolean, ghostBusy = false, sharingEndsAt: string | null = null) {
   const onToggleGhost = jest.fn();
   const onLocate = jest.fn();
   const view = await render(
@@ -19,6 +19,7 @@ async function renderBar(ghost: boolean, ghostBusy = false) {
       bottom={0}
       ghost={ghost}
       ghostBusy={ghostBusy}
+      sharingEndsAt={sharingEndsAt}
       onToggleGhost={onToggleGhost}
       onAddRagga={jest.fn()}
       onAddWarning={jest.fn()}
@@ -84,5 +85,11 @@ describe('MapActionBar buttons', () => {
     expect(off.view.getByTestId('ghost-icon-off')).toBeTruthy();
     const on = await renderBar(true);
     expect(on.view.getByTestId('ghost-icon-on')).toBeTruthy();
+  });
+
+  it('shows when timed sharing ends', async () => {
+    const { view, ghostSwitch } = await renderBar(false, false, '14:20');
+    expect(view.getByText('Till 14:20')).toBeTruthy();
+    expect(ghostSwitch().props.accessibilityLabel).toBe('Spökläge, du delar till 14:20');
   });
 });

@@ -28,6 +28,12 @@ const mockFetchNotificationSettings = jest.fn();
 const mockSetNotificationSetting = jest.fn();
 const mockFetchBlocked = jest.fn();
 
+const mockChooseSharingUntil = jest.fn<() => Promise<string | null | undefined>>();
+jest.mock('@/lib/sharing-duration', () => ({
+  ...jest.requireActual<object>('@/lib/sharing-duration'),
+  chooseSharingUntil: () => mockChooseSharingUntil(),
+}));
+
 jest.mock('@/features/map/api', () => ({
   fetchMyLocation: (...args: unknown[]) => mockFetchMyLocation(...args),
   setLocationSharing: (...args: unknown[]) => mockSetLocationSharing(...args),
@@ -97,6 +103,7 @@ async function renderSettings() {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockChooseSharingUntil.mockResolvedValue(null);
   jest.mocked(Location.getBackgroundPermissionsAsync).mockResolvedValue({
     status: 'granted',
   } as never);
@@ -153,6 +160,7 @@ describe('SettingsScreen sharing toggle', () => {
       lat: 59.3,
       lng: 18.1,
       sharingEnabled: true,
+      sharingUntil: null,
     });
     expect(mockStartLocationSharing).toHaveBeenCalledTimes(1);
     expect(useToastStore.getState().toast?.message).toBe('Nu ser dina kompisar dig på kartan!');
