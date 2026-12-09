@@ -277,6 +277,10 @@ out from a branch `release/<build>` off that build's commit: cherry-pick the fix
 `gh workflow run e2e.yml --ref release/<build>`, and send `release:update` from that branch once it is green
 (`tools/e2e-green` takes a green run from any branch whose commit is in the history).
 
+To stop old store builds (a database change their code can't handle), raise `minBuild` in
+`apps/web/public/app/version.json` to the first build that works and merge it: the website deploy
+puts it live, and older builds show only "Uppdatera appen" ([why](decisions/version-gate.md)).
+
 A shareable test APK: `cd apps/mobile && mise exec -- eas build --profile preview --platform android`.
 
 Migrations, Edge Functions and the website reach production through GitHub. Every push to master starts the

@@ -20,12 +20,14 @@ import { ConfirmSheetHost } from '@/components/confirm-sheet';
 import { EnvBadge } from '@/components/env-badge';
 import { ErrorFallback } from '@/components/error-fallback';
 import { ToastHost } from '@/components/toast-host';
+import { UpdateRequired } from '@/components/update-required';
 import { useAuthLinks } from '@/features/auth/use-auth-links';
 import { ReportSheetHost } from '@/features/moderation/report-sheet';
 import { PersonSheetHost } from '@/features/people/person-sheet';
 import { ProblemReportHost } from '@/features/problem-report/problem-report-sheet';
 import { ShareSheetHost } from '@/features/feed/components/share-sheet';
 import { trackEvent } from '@/lib/analytics';
+import { useStoreLinkIfTooOld } from '@/lib/app-version';
 import { queryClient } from '@/lib/queryClient';
 import { applySession } from '@/lib/session-change';
 import {
@@ -69,6 +71,7 @@ function RootLayout() {
   useEffect(() => setupNotificationResponseListener(), []);
 
   useAuthLinks();
+  const storeLink = useStoreLinkIfTooOld();
 
   const ready = !initializing && fontsLoaded && !!session;
   useEffect(() => {
@@ -83,6 +86,15 @@ function RootLayout() {
 
   if (initializing || !fontsLoaded) {
     return null;
+  }
+
+  if (storeLink) {
+    return (
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+        <UpdateRequired storeLink={storeLink} />
+      </ThemeProvider>
+    );
   }
 
   return (

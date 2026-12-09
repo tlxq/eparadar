@@ -397,6 +397,11 @@
     "subtitle": "Därför kan du inte skapa ett konto just nu. Välkommen tillbaka när du har fyllt {{age}}!",
     "toStart": "Till start"
   },
+  "updateRequired": {
+    "title": "Uppdatera appen",
+    "subtitle": "Den här versionen av epaRadar fungerar inte längre. Uppdatera i butiken, så fortsätter du där du var.",
+    "update": "Uppdatera"
+  },
   "deleteAccount": {
     "title": "Radera konto",
     "whatGoes": [
