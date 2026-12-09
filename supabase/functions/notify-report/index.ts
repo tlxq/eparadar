@@ -85,8 +85,11 @@ export default {
         subject: `Rapport: ${REASONS[main.reason] ?? main.reason} (${main.target_type})`,
         html,
       }),
-    });
-    if (!response.ok) return json(502, { error: 'E-post kunde inte skickas' });
+    }).catch(() => null);
+    if (!response?.ok) {
+      await admin.rpc('release_report_mail', { p_report_ids: ids });
+      return json(502, { error: 'E-post kunde inte skickas' });
+    }
 
     return json(200, { sent: true });
   }),

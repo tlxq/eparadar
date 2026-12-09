@@ -1,6 +1,6 @@
 begin;
 
-select plan(29);
+select plan(40);
 
 select tests.create_user('aaaaaaaa-0000-0000-0000-000000000001', 'test-cap-alice', 'Alice');
 select tests.create_user('bbbbbbbb-0000-0000-0000-000000000002', 'test-cap-bob', 'Bob');
@@ -239,6 +239,74 @@ select throws_ok(
 );
 
 select tests.logout();
+
+select tests.login_anon();
+select throws_ok(
+  $$select public.release_report_mail(array[gen_random_uuid()])$$,
+  '42501', null, 'a logged-out caller cannot run release_report_mail'
+);
+
+select tests.login_as('cccccccc-0000-0000-0000-000000000003');
+select throws_ok(
+  $$select public.release_report_mail(array[gen_random_uuid()])$$,
+  '42501', null, 'a stranger cannot run release_report_mail'
+);
+
+select tests.login_as('bbbbbbbb-0000-0000-0000-000000000002');
+select throws_ok(
+  $$select public.release_report_mail(array[gen_random_uuid()])$$,
+  '42501', null, 'a friend cannot run release_report_mail'
+);
+
+select tests.login_as('aaaaaaaa-0000-0000-0000-000000000001');
+select throws_ok(
+  $$select public.release_report_mail(array[gen_random_uuid()])$$,
+  '42501', null, 'the reported owner cannot run release_report_mail'
+);
+
+select tests.logout();
+delete from public.report_mails;
+update public.reports set mailed_at = now();
+
+select tests.login_as('bbbbbbbb-0000-0000-0000-000000000002');
+select lives_ok(
+  $$select public.report_content('profile', 'cccccccc-0000-0000-0000-000000000003', 'hot')$$,
+  'a report is filed and its mail goes out'
+);
+select tests.logout();
+
+select is(
+  (select count(*)::int from public.report_mails where reporter_id = 'bbbbbbbb-0000-0000-0000-000000000002'),
+  1,
+  'the mail is logged'
+);
+
+set local role service_role;
+select lives_ok(
+  $$select public.release_report_mail(array(select id from public.reports where reporter_id = 'bbbbbbbb-0000-0000-0000-000000000002'))$$,
+  'the function hands back a mail that could not be sent'
+);
+select tests.logout();
+
+select is(
+  (select count(*)::int from public.reports where mailed_at is null),
+  1,
+  'the report waits for the next mail again'
+);
+
+select is(
+  (select count(*)::int from public.report_mails),
+  0,
+  'the failed mail does not count against the caps'
+);
+
+select lives_ok($$select public.flush_report_mails()$$, 'the job runs after a failed mail');
+
+select is(
+  (select count(*)::int from public.reports where mailed_at is null),
+  0,
+  'the job sends the report again'
+);
 
 select * from finish();
 
