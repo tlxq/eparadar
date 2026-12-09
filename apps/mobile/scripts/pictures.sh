@@ -16,7 +16,7 @@ usage() {
 Usage: mise run pictures [-- --no-reset] [-- --baseline]
 
 Runs the Maestro flows with pictures, in dark and then light mode (<screen>-light.png), and compares
-each screen with master's latest pictures. Pictures of branches that no longer exist are removed.
+each screen with master's latest pictures. A failed flow keeps the pictures taken and ends the run with exit 1. Pictures of branches that no longer exist are removed.
 On master the pictures become the new baseline. On a branch it writes a before/after page:
   ~/.local/share/eparadar/pictures/<branch>/index.html
 --baseline saves the run as the baseline, for example once a change is approved.
@@ -27,6 +27,7 @@ EOF
 e2e_args=()
 save_base=0
 compare_only=0
+failed=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -h | --help)
@@ -55,7 +56,7 @@ if [ "$compare_only" = 0 ]; then
   rm -rf "$here"
   mkdir -p "$here"
   for theme in dark light; do
-    bash apps/mobile/scripts/e2e.sh --pictures "$run" --theme "$theme" "${e2e_args[@]}"
+    bash apps/mobile/scripts/e2e.sh --pictures "$run" --theme "$theme" "${e2e_args[@]}" || failed=1
     while IFS= read -r -d '' shot; do
       name="$(basename "$shot" .png)"
       [ "$theme" = dark ] || name="$name-light"
@@ -76,7 +77,7 @@ if [ "$branch" = master ] || [ "$save_base" = 1 ]; then
     cp -R "$here" "$base"
   fi
   echo "Saved $count pictures as the baseline."
-  exit 0
+  exit "$failed"
 fi
 
 [ -d "$base" ] || {
@@ -163,3 +164,7 @@ PY
 
 echo "$changed of $count screens differ from master."
 echo "Page: $page"
+[ "$failed" = 0 ] || {
+  echo "A flow failed: the pictures it took are kept, see the Maestro output above." >&2
+  exit 1
+}
