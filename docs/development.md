@@ -248,7 +248,9 @@ from the EAS environment `production`, never from `.env`. It builds the store va
 (`APP_VARIANT=store`) with `APP_ENV=production`, so its fingerprint matches the store builds. An update reaches only builds with the
 same runtime fingerprint (`runtimeVersion` policy `fingerprint`): the same native modules, config
 plugins and `app.json`, version included. A native change or a merged release PR needs a new build;
-the update then waits for it.
+the update then waits for it. `tools/ota-target` stops `release:update` when no finished build on the channel
+has this commit's fingerprint, since such an update would reach no phone. A fix for a frozen build then goes
+out from a branch off that build's commit.
 
 A shareable test APK: `cd apps/mobile && mise exec -- eas build --profile preview --platform android`.
 
