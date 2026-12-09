@@ -223,7 +223,7 @@ mise run release:submit    # latest production build to the Play closed test tra
 mise run release:update preview  # this commit's JS over the air (preview or production)
 mise run db:diff           # migrations the live project is missing (read-only, needs `supabase link`)
 mise run db:approve        # approve the waiting migrations run (Claude Code asks Tom first)
-mise run fn:deploy [name]  # deploy Edge Functions: asks for the project ref
+mise run fn:deploy [name]  # deploy Edge Functions by hand (fallback): asks for the project ref
 ```
 
 A release starts with `mise run release:pr`. release-please reads the Conventional Commits since
@@ -252,27 +252,29 @@ the update then waits for it.
 
 A shareable test APK: `cd apps/mobile && mise exec -- eas build --profile preview --platform android`.
 
-Migrations and the website reach production only through GitHub. Every push to master starts the
-`deploy` workflow (`.github/workflows/deploy.yml`). Its first job lists the migration files added
-since the last successful deploy run. When there are any, the second job uses the GitHub environment
+Migrations, Edge Functions and the website reach production through GitHub. Every push to master starts the
+`deploy` workflow (`.github/workflows/deploy.yml`). Its first job (`tools/deploy-changes`) lists the migration files and the
+Edge Functions (folders in `supabase/functions`) changed since the last successful deploy run. When
+there are any, the second job uses the GitHub environment
 `production`, where Tom is the required reviewer, so it waits for his Approve (run page, Review
 deployments). After the Approve it links the project, prints `supabase db push --dry-run` (the exact
-migrations, also in the run summary) and runs `supabase db push`. The environment holds the secrets
+migrations, also in the run summary), runs `supabase db push --include-all` (PRs merge out of
+timestamp order) and then `supabase functions deploy` for the changed functions. The environment holds the secrets
 `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` and the variable `SUPABASE_PROJECT_REF`, and only
 master may use it. The last job starts the Vercel production deploy through the deploy hook in the
 secret `VERCEL_DEPLOY_HOOK` of the environment `website` (master only, no reviewer), and runs only
-when the migrations went through or there were none. `apps/web/vercel.json` turns off Vercel's own
+when that job went through or had nothing to do. `apps/web/vercel.json` turns off Vercel's own
 deploy of master, so the website never runs ahead of the database; PR previews still deploy by
 themselves. The CLI version is the one in `mise.toml`, and `tools/pin-check` fails on a workflow
 action that is not pinned to a commit SHA. Why Approve: [decisions/migrations-by-approve.md](decisions/migrations-by-approve.md).
 
 The Approve can also come from the chat: `mise run db:approve` (`tools/db-approve`) finds the one
-deploy run waiting on master, prints its commit and the migrations live lacks (from `supabase migration list --linked`), and approves it
+deploy run waiting on master, prints its commit, the migrations live lacks (from `supabase migration list --linked`) and the Edge Functions it deploys, and approves it
 with Tom's `gh` login, so GitHub records him as the approver. Claude's project settings make Claude
 Code ask Tom before each `db:approve`, and deny a direct `gh api` call to `pending_deployments`. Claude
-runs it only after Tom says yes to that migration.
+runs it only after Tom says yes to those migrations and functions.
 
-`fn:deploy` goes through `tools/live-guard`: it refuses inside Claude Code and without a terminal, and
+`fn:deploy` is the fallback by hand. It goes through `tools/live-guard`: it refuses inside Claude Code and without a terminal, and
 goes on only when the linked project's ref is typed. Claude may run `db:diff`, never `fn:deploy`.
 
 History: daily builds moved from EAS cloud to the local toolchain above in September 2026, because
