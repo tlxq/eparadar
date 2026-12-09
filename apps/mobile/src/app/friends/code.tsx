@@ -13,12 +13,7 @@ import { ScreenBackground } from '@/components/screen-background';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import {
-  fetchFriendCode,
-  formatFriendCode,
-  friendCodeLink,
-  type FriendCode,
-} from '@/features/friends/friend-code';
+import { fetchFriendCode, type FriendCode } from '@/features/friends/friend-code';
 import { useTheme } from '@/hooks/use-theme';
 import { queryKeys } from '@/lib/query-keys';
 import { useProfile } from '@/features/profile/hooks';
@@ -125,7 +120,7 @@ export default function MyFriendCodeScreen() {
               {ready ? (
                 <View accessible accessibilityLabel={t('friendCode.qrLabel', { name })}>
                   <QRCode
-                    value={friendCodeLink(friendCode.code)}
+                    value={friendCode.code}
                     size={QR_SIZE}
                     color={theme.qrInk}
                     backgroundColor={theme.qrPaper}
@@ -151,17 +146,6 @@ export default function MyFriendCodeScreen() {
             </ThemedText>
             {ready ? (
               <>
-                <View style={[styles.codeChip, { backgroundColor: `${theme.brandText}29` }]}>
-                  <ThemedText
-                    type="codeDigit"
-                    style={[styles.code, { color: theme.brandText }]}
-                    accessibilityLabel={t('friendCode.codeLabel', {
-                      digits: friendCode.code.split('').join(' '),
-                    })}
-                  >
-                    {formatFriendCode(friendCode.code)}
-                  </ThemedText>
-                </View>
                 <View style={styles.timer}>
                   <CountdownRing fraction={Math.min(1, remainingMs / LIFETIME_MS)} />
                   <ThemedText type="caption" style={{ color: theme.brandText }}>
@@ -219,14 +203,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   qrAvatarBorder: { borderRadius: AVATAR_SIZE, borderWidth: 4 },
-  codeChip: {
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.one,
-  },
-  code: {
-    letterSpacing: 3,
-  },
   timer: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   center: { textAlign: 'center' },
   note: {

@@ -54,7 +54,6 @@
     "sent": "Skickad",
     "requestSent": "Förfrågan skickad",
     "scanCode": "Skanna kod",
-    "enterCode": "Skriv kod",
     "myCode": "Min kod",
     "mutualFriends": "Gemensamma kompisar",
     "send": "Skicka",
@@ -706,7 +705,6 @@
     "scan": "Skanna",
     "scanHint": "Läs kompisens QR",
     "myCodeHint": "Låt kompisen skanna",
-    "enterCodeHint": "Skriv kompisens kod",
     "onlyMet": "Lägg bara till folk du faktiskt träffat."
   },
   "blocked": {
@@ -720,16 +718,10 @@
   },
   "friendCode": {
     "qrLabel": "QR-kod för {{name}}",
-    "codeLabel": "Kod {{digits}}",
     "validFor": "Giltig i {{time}}",
     "loadFailed": "Koden kunde inte hämtas. Kontrollera din anslutning.",
     "note": "Visa bara koden för folk du träffar på riktigt. Den byts ut efter 10 minuter, så en skärmdump slutar fungera.",
     "newCode": "Ny kod"
-  },
-  "enterCode": {
-    "label": "Kompiskod",
-    "hint": "Står under kompisens QR.",
-    "inputLabel": "Kompiskod, sex tecken"
   },
   "scan": {
     "hint": "Rikta kameran mot kompisens kod",
@@ -737,7 +729,6 @@
     "cameraTitle": "Kameran behövs för att skanna",
     "cameraMessage": "epaRadar använder bara kameran här, för att läsa kompisens kod. Inga bilder sparas.",
     "allowCamera": "Tillåt kameran",
-    "typeInstead": "Skriv kod i stället",
     "torchOff": "Stäng av lampan",
     "torchOn": "Tänd lampan"
   },
@@ -775,7 +766,6 @@
     "theFriend": "kompisen",
     "failed": "Det gick inte att lägga till",
     "adding": "Lägger till…",
-    "typeAgain": "Skriv in igen",
     "scanAgain": "Skanna igen",
     "sendMessage": "Skicka meddelande"
   },

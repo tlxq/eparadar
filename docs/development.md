@@ -281,12 +281,6 @@ To stop old store builds (a database change their code can't handle), raise `min
 `apps/web/public/app/version.json` to the first build that works and merge it: the website deploy
 puts it live, and older builds show only "Uppdatera appen" ([why](decisions/version-gate.md)).
 
-The friend QR code holds `https://www.eparadar.se/add/<code>`. Builds before the app links read only
-`eparadar://add/`, so after the first store build with them, raise `minBuild` to it. Android checks
-`assetlinks.json` without following redirects, so the links use `www`, the host that answers. The
-fingerprint is the app signing key from Play Console (App integrity, App signing), which signs every
-Play install; a local or preview APK opens the link in the browser.
-
 A shareable test APK: `cd apps/mobile && mise exec -- eas build --profile preview --platform android`.
 
 Migrations, Edge Functions and the website reach production through GitHub. Every push to master starts the
