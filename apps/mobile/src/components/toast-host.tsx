@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { OfflineBar } from '@/components/offline-bar';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Shadow, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -42,7 +43,13 @@ export function ToastHost() {
     return () => subscription.remove();
   }, [dismiss]);
 
-  if (!toast) return null;
+  if (!toast) {
+    return (
+      <View pointerEvents="none" style={[styles.layer, { top: insets.top + Spacing.two }]}>
+        <OfflineBar />
+      </View>
+    );
+  }
 
   const toneColor =
     toast.tone === 'error'
@@ -59,6 +66,7 @@ export function ToastHost() {
 
   return (
     <View pointerEvents="box-none" style={[styles.layer, { top: insets.top + Spacing.two }]}>
+      <OfflineBar />
       <Animated.View
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
@@ -94,6 +102,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: Spacing.three,
     right: Spacing.three,
+    gap: Spacing.two,
     zIndex: 1000,
   },
   toast: {

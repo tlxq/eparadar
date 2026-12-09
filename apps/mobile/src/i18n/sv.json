@@ -67,6 +67,9 @@
     "deselectName": "Avmarkera {{name}}",
     "muted": "Tystad"
   },
+  "offline": {
+    "bar": "Ingen anslutning. Laddar om när nätet är tillbaka."
+  },
   "captcha": {
     "heading": "Bekräfta att du är en människa",
     "failed": "Kunde inte bekräfta att du är en människa. Testa igen."

@@ -40,6 +40,8 @@ screens.
 
 - "Kunde inte <vad>. <varför, om det är känt>. Testa igen." Next to the problem, what you typed kept.
 - Never "Något gick fel", "hoppsan", "vi" or blame on the user. The lint stops "Försök igen", "Något gick fel" and "hoppsan".
+- Without a connection a pill at the top says so ("Ingen anslutning") over what was last loaded; when the net is
+  back, the open screens reload by themselves. Like Snapchat and WhatsApp.
 
 ## Empty screens
 
