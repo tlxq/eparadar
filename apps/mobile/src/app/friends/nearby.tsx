@@ -72,7 +72,7 @@ function PersonRow({ person, myUserId }: { person: NearbyPerson; myUserId: strin
   function handleIgnore() {
     ignore(person.user_id);
     showUndoToast({
-      message: `${person.display_name} syns inte på din radar längre.`,
+      message: t('nearby.ignored', { name: person.display_name }),
       onUndo: () => unignore(person.user_id),
     });
   }
@@ -87,7 +87,7 @@ function PersonRow({ person, myUserId }: { person: NearbyPerson; myUserId: strin
       title={person.display_name}
       subtitle={
         person.request_state === 'received' && !accepted
-          ? 'Vill bli din kompis'
+          ? t('nearby.wantsToBeFriends')
           : `@${person.username}`
       }
       leading={<Avatar name={person.display_name} avatarPath={person.avatar_url} size={48} />}
@@ -104,12 +104,12 @@ function PersonRow({ person, myUserId }: { person: NearbyPerson; myUserId: strin
             <View style={styles.sent}>
               <Ionicons name="checkmark" size={16} color={theme.success} />
               <ThemedText type="smallBold" themeColor="success">
-                Skickad
+                {t('words.sent')}
               </ThemedText>
             </View>
           ) : (
             <Button
-              label={person.request_state === 'received' ? 'Acceptera' : 'Lägg till'}
+              label={person.request_state === 'received' ? t('words.accept') : t('words.add')}
               size="sm"
               loading={add.isPending}
               onPress={() => add.mutate({ userId: person.user_id, name: person.display_name })}
@@ -118,12 +118,12 @@ function PersonRow({ person, myUserId }: { person: NearbyPerson; myUserId: strin
           <DropdownButton
             variant="plain"
             size={36}
-            accessibilityLabel={`Fler val för ${person.display_name}`}
+            accessibilityLabel={t('common.moreFor', { name: person.display_name })}
             items={[
               {
-                label: 'Ignorera',
+                label: t('nearby.ignore'),
                 icon: 'eye-off-outline',
-                hint: 'Döljs bara på din radar',
+                hint: t('nearby.ignoreHint'),
                 onPress: handleIgnore,
               },
               ...moderationItems({
@@ -149,16 +149,16 @@ function PermissionPrompt({ blocked, onAllow }: { blocked: boolean; onAllow: () 
     <View style={styles.centerFill}>
       <EmptyState
         icon="location-outline"
-        title="Platsen behövs för radarn"
-        message="Din plats används bara medan den här skärmen är öppen, för att hitta folk inom 100 meter. Ingen ser var du är."
+        title={t('nearby.locationTitle')}
+        message={t('nearby.locationMessage')}
         action={
           blocked
             ? {
-                label: 'Öppna inställningar',
+                label: t('common.openSettings'),
                 icon: 'settings-outline',
                 onPress: () => Linking.openSettings(),
               }
-            : { label: 'Tillåt plats', icon: 'location', onPress: onAllow }
+            : { label: t('nearby.allowLocation'), icon: 'location', onPress: onAllow }
         }
       />
     </View>
@@ -199,17 +199,17 @@ export default function NearbyRadarScreen() {
           <View style={styles.centerFill} accessibilityLiveRegion="polite">
             <EmptyState
               icon="radio-outline"
-              title="Ingen hittad"
-              message="Skanna koden i stället. Radarn är avstängd nu, så ingen ser dig på den."
+              title={t('nearby.noneTitle')}
+              message={t('nearby.noneMessage')}
               action={{
-                label: 'Skanna kod',
+                label: t('words.scanCode'),
                 icon: 'scan-outline',
                 onPress: () => router.replace('/friends/scan'),
               }}
             />
             <View style={styles.retry}>
               <Button
-                label="Sök igen"
+                label={t('nearby.searchAgain')}
                 icon="refresh"
                 variant="ghost"
                 onPress={() => setTimedOut(false)}
@@ -225,15 +225,15 @@ export default function NearbyRadarScreen() {
             <View style={[styles.pill, { backgroundColor: theme.backgroundElement }]}>
               <View style={[styles.dot, { backgroundColor: theme.success }]} />
               <ThemedText type="caption" themeColor="textSecondary">
-                Du syns bara medan skärmen är öppen
+                {t('nearby.visibleWhileOpen')}
               </ThemedText>
             </View>
 
             {people.length > 0 ? (
               <View style={styles.list} accessibilityLiveRegion="polite">
-                <SectionLabel
-                  style={styles.sectionLabel}
-                >{`${people.length} i närheten`}</SectionLabel>
+                <SectionLabel style={styles.sectionLabel}>
+                  {t('nearby.count', { n: people.length })}
+                </SectionLabel>
                 {people.map((person) => (
                   <PersonRow key={person.user_id} person={person} myUserId={userId!} />
                 ))}
@@ -241,14 +241,14 @@ export default function NearbyRadarScreen() {
             ) : (
               <View style={styles.searching}>
                 <ThemedText type="headline" style={styles.center}>
-                  {locating ? 'Hittar din position…' : 'Söker efter folk i närheten…'}
+                  {locating ? t('nearby.locating') : t('nearby.searching')}
                 </ThemedText>
                 <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
-                  Be kompisen starta radarn samtidigt. Ni behöver vara inom ungefär 100 meter.
+                  {t('nearby.searchingHint')}
                 </ThemedText>
                 {isError ? (
                   <ThemedText type="error" style={styles.center}>
-                    Radarn tappade kontakten. Den försöker igen automatiskt.
+                    {t('nearby.lostContact')}
                   </ThemedText>
                 ) : null}
               </View>
@@ -258,7 +258,7 @@ export default function NearbyRadarScreen() {
 
         <View style={styles.footer}>
           <Button
-            label="Visa min kod i stället"
+            label={t('nearby.showCodeInstead')}
             icon="qr-code-outline"
             variant="secondary"
             onPress={() => router.replace('/friends/code')}

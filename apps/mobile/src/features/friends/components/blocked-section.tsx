@@ -23,7 +23,7 @@ export function BlockedSection() {
       return (
         <View style={styles.row}>
           <ThemedText type="small" themeColor="textSecondary" style={styles.text}>
-            Kunde inte ladda blockerade.
+            {t('blocked.loadFailed')}
           </ThemedText>
           <Button
             label={t('common.retry')}
@@ -46,7 +46,7 @@ export function BlockedSection() {
       return (
         <View style={styles.row}>
           <ThemedText type="small" themeColor="textSecondary">
-            Du har inte blockerat någon.
+            {t('blocked.none')}
           </ThemedText>
         </View>
       );
@@ -65,14 +65,14 @@ export function BlockedSection() {
             </ThemedText>
           </View>
           <Button
-            label="Avblockera"
+            label={t('blocked.unblock')}
             size="sm"
             variant="secondary"
             loading={unblock.isPending && unblock.variables === person.id}
             onPress={() =>
               unblock.mutate(person.id, {
                 onSuccess: () =>
-                  showToast({ message: `${person.display_name} är inte längre blockerad.` }),
+                  showToast({ message: t('blocked.unblocked', { name: person.display_name }) }),
                 onError: (error) => showToast({ tone: 'error', message: getErrorMessage(error) }),
               })
             }
@@ -86,16 +86,16 @@ export function BlockedSection() {
     <>
       <SettingsGroup>
         <View style={styles.header}>
-          <ThemedText type="headline">Blockerade</ThemedText>
+          <ThemedText type="headline">{t('blocked.title')}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            De kan inte se dig eller skriva till dig.
+            {t('blocked.what')}
           </ThemedText>
         </View>
         {body()}
       </SettingsGroup>
       {blocked?.length ? (
         <ThemedText type="caption" themeColor="textSecondary" style={styles.note}>
-          Avblockerar du någon blir ni inte kompisar igen av sig själv.
+          {t('blocked.note')}
         </ThemedText>
       ) : null}
     </>

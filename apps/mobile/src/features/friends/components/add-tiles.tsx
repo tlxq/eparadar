@@ -18,15 +18,25 @@ type Tile = {
 const TILES: Tile[] = [
   {
     label: t('words.radar'),
-    hint: 'Hitta folk inom 100 m',
+    hint: t('addFriends.radarHint'),
     icon: 'radio-outline',
     href: '/friends/nearby',
   },
-  { label: 'Skanna', hint: 'Läs kompisens QR', icon: 'scan-outline', href: '/friends/scan' },
-  { label: 'Min kod', hint: 'Låt kompisen skanna', icon: 'qr-code-outline', href: '/friends/code' },
   {
-    label: 'Skriv kod',
-    hint: 'Skriv kompisens kod',
+    label: t('addFriends.scan'),
+    hint: t('addFriends.scanHint'),
+    icon: 'scan-outline',
+    href: '/friends/scan',
+  },
+  {
+    label: t('words.myCode'),
+    hint: t('addFriends.myCodeHint'),
+    icon: 'qr-code-outline',
+    href: '/friends/code',
+  },
+  {
+    label: t('words.enterCode'),
+    hint: t('addFriends.enterCodeHint'),
     icon: 'keypad-outline',
     href: '/friends/enter-code',
   },

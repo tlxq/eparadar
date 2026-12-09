@@ -455,7 +455,7 @@ export default function MapScreen() {
             actionLabel={
               locationAccess === 'ask' || (locationAccess === 'off' && Platform.OS === 'android')
                 ? t('map.turnOnLocation')
-                : t('map.openSettings')
+                : t('common.openSettings')
             }
             onAction={fixLocation}
           />

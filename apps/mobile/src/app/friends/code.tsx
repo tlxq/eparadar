@@ -24,6 +24,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { useProfile } from '@/features/profile/hooks';
 import { useUserId } from '@/hooks/use-user-id';
 import { ModalHeader } from '@/components/modal-header';
+import { t } from '@/i18n';
 
 const QR_SIZE = 200;
 const AVATAR_SIZE = 56;
@@ -116,13 +117,13 @@ export default function MyFriendCodeScreen() {
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <ModalHeader title="Min kod" leading="close" />
+        <ModalHeader title={t('words.myCode')} leading="close" />
 
         <View style={styles.body}>
           <View style={[styles.card, { backgroundColor: theme.brand }]}>
             <View style={[styles.qrFrame, { backgroundColor: theme.qrPaper }]}>
               {ready ? (
-                <View accessible accessibilityLabel={`QR-kod för ${name}`}>
+                <View accessible accessibilityLabel={t('friendCode.qrLabel', { name })}>
                   <QRCode
                     value={friendCodeLink(friendCode.code)}
                     size={QR_SIZE}
@@ -154,7 +155,9 @@ export default function MyFriendCodeScreen() {
                   <ThemedText
                     type="codeDigit"
                     style={[styles.code, { color: theme.brandText }]}
-                    accessibilityLabel={`Kod ${friendCode.code.split('').join(' ')}`}
+                    accessibilityLabel={t('friendCode.codeLabel', {
+                      digits: friendCode.code.split('').join(' '),
+                    })}
                   >
                     {formatFriendCode(friendCode.code)}
                   </ThemedText>
@@ -162,7 +165,7 @@ export default function MyFriendCodeScreen() {
                 <View style={styles.timer}>
                   <CountdownRing fraction={Math.min(1, remainingMs / LIFETIME_MS)} />
                   <ThemedText type="caption" style={{ color: theme.brandText }}>
-                    Giltig i {formatRemaining(remainingMs)}
+                    {t('friendCode.validFor', { time: formatRemaining(remainingMs) })}
                   </ThemedText>
                 </View>
               </>
@@ -173,22 +176,21 @@ export default function MyFriendCodeScreen() {
 
           {isError ? (
             <ThemedText type="error" style={styles.center}>
-              Koden kunde inte hämtas. Kontrollera din anslutning.
+              {t('friendCode.loadFailed')}
             </ThemedText>
           ) : null}
 
           <View style={[styles.note, { backgroundColor: theme.backgroundElement }]}>
             <Ionicons name="shield-checkmark-outline" size={20} color={theme.brandOnSurface} />
             <ThemedText type="small" themeColor="textSecondary" style={styles.noteText}>
-              Visa bara koden för folk du träffar på riktigt. Den byts ut efter 10 minuter, så en
-              skärmdump slutar fungera.
+              {t('friendCode.note')}
             </ThemedText>
           </View>
         </View>
 
         <View style={styles.footer}>
           <Button
-            label="Ny kod"
+            label={t('friendCode.newCode')}
             icon="refresh"
             variant="secondary"
             loading={rotate.isPending}

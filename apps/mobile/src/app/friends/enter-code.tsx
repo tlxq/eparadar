@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { FRIEND_CODE_LENGTH, normalizeFriendCode } from '@/features/friends/friend-code';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 
 const BOX_INDEXES = Array.from({ length: FRIEND_CODE_LENGTH }, (_, index) => index);
 
@@ -25,11 +26,11 @@ export default function EnterFriendCodeScreen() {
 
   return (
     <FormScreen
-      title="Skriv kod"
-      footer={<Button label="Lägg till" disabled={!complete} onPress={submit} />}
+      title={t('words.enterCode')}
+      footer={<Button label={t('words.add')} disabled={!complete} onPress={submit} />}
     >
       <ThemedText type="smallBold" style={styles.center}>
-        Kompiskod
+        {t('enterCode.label')}
       </ThemedText>
       <Pressable
         accessibilityRole="none"
@@ -62,7 +63,7 @@ export default function EnterFriendCodeScreen() {
         })}
       </Pressable>
       <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
-        Står under kompisens QR.
+        {t('enterCode.hint')}
       </ThemedText>
       <TextInput
         ref={inputRef}
@@ -78,7 +79,7 @@ export default function EnterFriendCodeScreen() {
         keyboardType="default"
         returnKeyType="done"
         maxLength={FRIEND_CODE_LENGTH + 1}
-        accessibilityLabel="Kompiskod, sex tecken"
+        accessibilityLabel={t('enterCode.inputLabel')}
         style={styles.hiddenInput}
       />
     </FormScreen>

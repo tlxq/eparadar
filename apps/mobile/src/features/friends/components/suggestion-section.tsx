@@ -5,6 +5,7 @@ import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Radius, Spacing } from '@/constants/theme';
+import { t } from '@/i18n';
 
 type SuggestionSectionProps = {
   title: string;
@@ -26,7 +27,7 @@ export function SuggestionSection({
       <SectionLabel>{title}</SectionLabel>
       {isLoading ? (
         <ThemedText type="small" themeColor="textSecondary">
-          Söker…
+          {t('addFriends.searching')}
         </ThemedText>
       ) : isEmpty ? (
         <ThemedView type="backgroundElement" style={styles.emptyCard}>
