@@ -31,8 +31,7 @@ if [ -z "$env_id" ]; then
 fi
 
 git fetch -q origin master
-listing=$(supabase migration list --linked)
-live=$(awk -F'|' '{ gsub(/[ `]/, "", $2); if ($2 ~ /^[0-9]+$/) print $2 }' <<<"$listing")
+live=$(supabase migration list --linked | jq -r '.migrations[] | select(.remote != "") | .remote')
 missing=$(git ls-tree --name-only "$sha" supabase/migrations/ | while read -r file; do
   name=${file##*/}
   grep -qx "${name%%_*}" <<<"$live" || echo "  $name"

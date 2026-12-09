@@ -37,17 +37,17 @@ const setup = (files, live) => {
   const bin = temp('db-approve-bin-');
   const stub = (name, body) =>
     fs.writeFileSync(path.join(bin, name), `#!/usr/bin/env bash\n${body}\n`, { mode: 0o755 });
-  const rows = files
-    .map((name) => {
+  const listing = JSON.stringify({
+    migrations: files.map((name) => {
       const version = name.split('_')[0];
-      const remote = live.includes(version) ? `\`${version}\`` : '';
-      return `   \`${version}\` | ${remote.padEnd(16)} | \`2026-12-08 12:00:00\` `;
-    })
-    .join('\n');
-  stub(
-    'supabase',
-    `printf '%s\\n' '   Local            | Remote           | Time (UTC)            ' '  ------------------|------------------|-----------------------' '${rows.replace(/'/g, "'\\''")}'`,
-  );
+      return {
+        local: version,
+        remote: live.includes(version) ? version : '',
+        time: '2026-12-08 12:00:00',
+      };
+    }),
+  });
+  stub('supabase', `printf '%s\\n' '${listing}'`);
   stub(
     'gh',
     [
