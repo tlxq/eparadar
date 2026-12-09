@@ -39,7 +39,7 @@ import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { ScreenHeader } from '@/components/screen-header';
 import { useHeaderReveal } from '@/hooks/use-header-reveal';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 
 const TITLE_REVEAL_Y = 120;
 
@@ -131,7 +131,7 @@ export default function GroupInfoScreen() {
     const ok = await confirmDestructive({
       title: `Ta bort ${memberName(member)}?`,
       message: `${memberName(member)} kan inte längre läsa eller skriva i gruppen.`,
-      confirmLabel: Common.remove,
+      confirmLabel: t('common.remove'),
       icon: 'person-remove-outline',
     });
     if (!ok) return;
@@ -218,7 +218,7 @@ export default function GroupInfoScreen() {
                     <View style={styles.editActions}>
                       <View style={styles.flex}>
                         <Button
-                          label={Common.cancel}
+                          label={t('common.cancel')}
                           variant="secondary"
                           onPress={() => {
                             setEditing(false);
@@ -228,7 +228,7 @@ export default function GroupInfoScreen() {
                       </View>
                       <View style={styles.flex}>
                         <Button
-                          label={Common.save}
+                          label={t('common.save')}
                           loading={busy === 'rename'}
                           onPress={saveName}
                         />
@@ -288,7 +288,7 @@ export default function GroupInfoScreen() {
                             </View>
                           ) : amAdmin && !isMe ? (
                             <Button
-                              label={Common.remove}
+                              label={t('common.remove')}
                               size="sm"
                               variant="ghost"
                               tone="danger"

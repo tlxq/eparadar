@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { HeaderBar } from '@/components/header-bar';
 import { IconButton } from '@/components/icon-button';
 import { ThemedText } from '@/components/themed-text';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 
 type ScreenHeaderProps = {
@@ -44,7 +44,7 @@ export function ScreenHeader({ root, actions, ...bar }: ScreenHeaderProps) {
           <IconButton
             icon="chevron-back"
             variant="plain"
-            accessibilityLabel={Common.back}
+            accessibilityLabel={t('common.back')}
             onPress={() => router.back()}
           />
         )

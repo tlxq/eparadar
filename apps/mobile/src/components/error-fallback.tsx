@@ -7,7 +7,7 @@ import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { reportError } from '@/lib/crash-reports';
 
 type ErrorFallbackProps = {
@@ -38,7 +38,7 @@ export function ErrorFallback({ error, retry }: ErrorFallbackProps) {
         Appen stötte på ett fel. Oftast hjälper det att testa igen.
       </ThemedText>
       <View style={styles.button}>
-        <Button label={Common.retry} icon="refresh" onPress={() => retry()} />
+        <Button label={t('common.retry')} icon="refresh" onPress={() => retry()} />
       </View>
     </View>
   );

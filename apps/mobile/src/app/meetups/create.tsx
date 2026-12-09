@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { useCreateMeetup } from '@/features/meetups/hooks';
 import { MeetupForm } from '@/features/meetups/meetup-form';
 import { useUserId } from '@/hooks/use-user-id';
@@ -14,7 +14,7 @@ export default function CreateMeetupScreen() {
   return (
     <MeetupForm
       heading="Ny träff"
-      submitLabel={Words.place}
+      submitLabel={t('words.place')}
       submitIcon="location"
       pending={createMeetup.isPending}
       onSubmit={(values) => {

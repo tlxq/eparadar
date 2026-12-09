@@ -9,7 +9,7 @@ import { Button } from '@/components/button';
 import { ScreenBackground } from '@/components/screen-background';
 import { ThemedText } from '@/components/themed-text';
 import { SectionLabel } from '@/components/section-label';
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { completeOnboarding } from '@/features/profile/api';
@@ -45,7 +45,7 @@ const FRIEND_WAYS: {
   },
   {
     icon: 'radio-outline',
-    title: Words.radar,
+    title: t('words.radar'),
     detail: 'Se vilka som har radarn öppen inom 100 m',
     href: '/friends/nearby',
   },

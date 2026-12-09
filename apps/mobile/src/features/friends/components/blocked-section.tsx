@@ -4,7 +4,7 @@ import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 import { useBlockedUsers, useUnblockUser } from '@/features/friends/hooks';
 import { SettingsGroup } from '@/features/profile/components/settings-rows';
@@ -25,7 +25,12 @@ export function BlockedSection() {
           <ThemedText type="small" themeColor="textSecondary" style={styles.text}>
             Kunde inte ladda blockerade.
           </ThemedText>
-          <Button label={Common.retry} size="sm" variant="secondary" onPress={() => refetch()} />
+          <Button
+            label={t('common.retry')}
+            size="sm"
+            variant="secondary"
+            onPress={() => refetch()}
+          />
         </View>
       );
     }

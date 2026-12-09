@@ -1,4 +1,4 @@
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { useBlockPerson } from '@/features/moderation/use-block-person';
 import { openReport, type ReportTarget } from '@/store/report-sheet';
 
@@ -21,7 +21,7 @@ type ModerationOptions = {
 
 function reportItem(
   report: ReportTarget,
-  label: string = Common.report,
+  label: string = t('common.report'),
   disabled?: boolean,
 ): ModerationItem {
   return { label, icon: 'flag-outline', disabled, onPress: () => openReport(report) };
@@ -51,7 +51,7 @@ export function buildModerationItems(
   const blockUserId = report.userId;
   if (blockUserId) {
     items.push({
-      label: options.blockLabel ?? Common.block,
+      label: options.blockLabel ?? t('common.block'),
       icon: 'ban-outline',
       destructive: true,
       disabled,

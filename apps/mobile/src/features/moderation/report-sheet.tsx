@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { FormSheet } from '@/components/form-sheet';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { Common, reportThanks } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { REPORT_REASONS, reportContent, type ReportReason } from '@/features/moderation/api';
 import { useBlockPerson } from '@/features/moderation/use-block-person';
@@ -92,13 +92,18 @@ function ReportSheet({
     }
     successHaptic();
     onClose();
-    showToast({ tone: 'success', message: reportThanks(target.name) });
+    showToast({
+      tone: 'success',
+      message: target.name
+        ? t('moderation.reportThanks', { name: target.name })
+        : t('moderation.reportThanksUnnamed'),
+    });
     onSent(target);
   }
 
   return (
     <FormSheet
-      title={Common.report}
+      title={t('common.report')}
       onClose={onClose}
       gap="two"
       action={{ label: 'Skicka', onPress: submit, loading: sending, disabled: !canSend }}

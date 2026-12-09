@@ -1,4 +1,4 @@
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -37,7 +37,7 @@ export function PostItem({
 }) {
   const theme = useTheme();
   const [viewerOpen, setViewerOpen] = useState(false);
-  const authorName = post.author?.display_name ?? Words.unknownUser;
+  const authorName = post.author?.display_name ?? t('words.unknownUser');
   const car = carLabel(post.car);
   const age = formatPostAge(post.created_at);
 
@@ -137,7 +137,7 @@ export function PostItem({
           ]}
         >
           <Ionicons name="location" size={14} color={theme.accent} />
-          <ThemedText type="caption">{`${Words.placedOnMap} · visa`}</ThemedText>
+          <ThemedText type="caption">{`${t('words.placedOnMap')} · visa`}</ThemedText>
         </Pressable>
       ) : null}
       <ReactionBar post={post} />

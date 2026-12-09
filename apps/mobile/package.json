@@ -36,6 +36,7 @@
     "expo-system-ui": "~57.0.4",
     "expo-task-manager": "~57.0.24",
     "expo-updates": "~57.0.29",
+    "i18next": "^27.2.11",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.3",

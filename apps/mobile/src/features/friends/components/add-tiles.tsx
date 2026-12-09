@@ -4,7 +4,7 @@ import { router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -17,7 +17,7 @@ type Tile = {
 
 const TILES: Tile[] = [
   {
-    label: Words.radar,
+    label: t('words.radar'),
     hint: 'Hitta folk inom 100 m',
     icon: 'radio-outline',
     href: '/friends/nearby',

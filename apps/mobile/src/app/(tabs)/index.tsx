@@ -7,7 +7,7 @@ import { Fab } from '@/components/fab';
 import { ScreenBackground } from '@/components/screen-background';
 import { ScreenHeader } from '@/components/screen-header';
 import { Skeleton } from '@/components/skeleton';
-import { Words, loadError } from '@/constants/strings';
+import { loadError, t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
@@ -100,14 +100,14 @@ export default function FeedScreen() {
             isLoading || friendsLoading ? (
               <FeedSkeleton />
             ) : isError ? (
-              <ErrorState message={loadError('flödet')} onRetry={refetch} />
+              <ErrorState message={loadError('feed')} onRetry={refetch} />
             ) : !hasFriends ? (
               <EmptyState
                 icon="people-outline"
                 title="Flödet är tomt utan kompisar"
                 message="Här ser du poster från dina kompisar. Lägg till några så fylls det på!"
                 action={{
-                  label: Words.addFriend,
+                  label: t('words.addFriend'),
                   icon: 'person-add-outline',
                   onPress: () => router.push('/friends/add'),
                 }}
@@ -118,7 +118,7 @@ export default function FeedScreen() {
                 title="Inga poster än"
                 message="Dina kompisar har inte postat något än. Visa upp kärran eller dela en bild från helgens tur!"
                 action={{
-                  label: Words.postSomething,
+                  label: t('words.postSomething'),
                   icon: 'create-outline',
                   onPress: () => router.push('/post/new'),
                 }}
@@ -130,7 +130,7 @@ export default function FeedScreen() {
       <PostActionsSheet post={selected} onClose={() => setSelected(null)} />
       <Fab
         icon="create-outline"
-        accessibilityLabel={Words.newPost}
+        accessibilityLabel={t('words.newPost')}
         onPress={() => router.push('/post/new')}
       />
     </ScreenBackground>

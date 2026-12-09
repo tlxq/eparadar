@@ -6,7 +6,7 @@ import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { Ionicons } from '@expo/vector-icons';
 
 import { DetailSummary, type DetailRow } from '@/components/detail-summary';
-import { Common, Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 import { SpotPhotoStrip } from '@/features/map/spot-photo-strip';
 import { fetchProfile } from '@/features/profile/api';
@@ -73,7 +73,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
     const ok = await confirmDestructive({
       title: 'Ta bort spotten?',
       message: 'Den försvinner från kartan för alla.',
-      confirmLabel: Common.remove,
+      confirmLabel: t('common.remove'),
     });
     if (!ok) return;
     try {
@@ -110,7 +110,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
           userId: spot.creator_id,
           name: creator?.display_name ?? null,
         },
-        blockLabel: creator ? `${Common.block} ${creator.display_name}` : undefined,
+        blockLabel: creator ? `${t('common.block')} ${creator.display_name}` : undefined,
         onBlocked: onClose,
       }),
     );
@@ -143,7 +143,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
           <View style={styles.header}>
             <DetailSummary
               title={spotTitle(spot)}
-              kindLabel={spot.kind === 'ragg' ? Words.ragga : Words.warning}
+              kindLabel={spot.kind === 'ragg' ? t('words.ragga') : t('words.warning')}
               kindIcon={
                 <Ionicons
                   name={spot.kind === 'ragg' ? 'sparkles-outline' : 'warning-outline'}

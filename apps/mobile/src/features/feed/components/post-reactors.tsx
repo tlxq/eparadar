@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { ThemedText } from '@/components/themed-text';
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { REACTIONS } from '@/constants/reactions';
 import { Spacing, Typography } from '@/constants/theme';
 import { useUserId } from '@/hooks/use-user-id';
@@ -32,7 +32,7 @@ export function PostReactors({ post }: { post: Post }) {
               const name =
                 reaction.user_id === userId
                   ? 'Du'
-                  : (reaction.profile?.display_name ?? Words.unknownUser);
+                  : (reaction.profile?.display_name ?? t('words.unknownUser'));
               return (
                 <View
                   key={reaction.user_id}

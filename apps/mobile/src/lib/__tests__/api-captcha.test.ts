@@ -26,7 +26,7 @@ jest.mock('@/lib/captcha', () => ({ requestCaptchaToken: async () => 'tok-2' }))
 
 import { deleteAccount, signIn } from '@/features/auth/api';
 import { getErrorMessage } from '@/lib/errors';
-import { Captcha } from '@/constants/strings';
+import { t } from '@/i18n';
 
 describe('signIn and deleteAccount carry the captcha token', () => {
   beforeEach(() => {
@@ -52,12 +52,12 @@ describe('signIn and deleteAccount carry the captcha token', () => {
     mockSupabase.functions.invoke.mockResolvedValueOnce({
       error: {
         context: {
-          json: async () => ({ error: Captcha.failed, code: 'captcha_failed' }),
+          json: async () => ({ error: t('captcha.failed'), code: 'captcha_failed' }),
         },
       },
     });
     const err = await deleteAccount('pw').catch((e: unknown) => e);
     expect((err as { code?: string }).code).toBe('captcha_failed');
-    expect(getErrorMessage(err)).toBe(Captcha.failed);
+    expect(getErrorMessage(err)).toBe(t('captcha.failed'));
   });
 });

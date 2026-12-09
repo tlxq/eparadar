@@ -8,7 +8,7 @@ import { ScreenBackground } from '@/components/screen-background';
 import { ScreenHeader } from '@/components/screen-header';
 import { SkeletonList } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Common, loadError } from '@/constants/strings';
+import { loadError, t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { REPORT_REASONS } from '@/features/moderation/api';
 import {
@@ -48,7 +48,7 @@ function ReportCard({ report }: { report: AdminReport }) {
     const ok = await confirmDestructive({
       title: 'Ta bort innehållet?',
       message: 'Det försvinner för alla och går inte att ångra. Rapporten blir hanterad.',
-      confirmLabel: Common.remove,
+      confirmLabel: t('common.remove'),
       icon: 'trash-outline',
     });
     if (!ok) return;
@@ -134,7 +134,7 @@ export default function AdminScreen() {
         {isPending ? (
           <SkeletonList rows={4} style={styles.content} />
         ) : isError && !data ? (
-          <ErrorState message={loadError('rapporterna')} onRetry={refetch} />
+          <ErrorState message={loadError('reports')} onRetry={refetch} />
         ) : (
           <FlatList
             data={data}

@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/button';
 import { IconButton } from '@/components/icon-button';
 import { ThemedText } from '@/components/themed-text';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Shadow, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -62,7 +62,7 @@ export function MapBanner({
           icon="close"
           variant="plain"
           size={20}
-          accessibilityLabel={Common.close}
+          accessibilityLabel={t('common.close')}
           onPress={onClose}
         />
       ) : null}

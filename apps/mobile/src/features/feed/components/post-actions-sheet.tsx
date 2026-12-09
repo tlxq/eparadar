@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { deletePost, type Post } from '@/features/feed/api';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
@@ -20,7 +20,7 @@ export function usePostActions() {
     const ok = await confirmDestructive({
       title: 'Ta bort posten?',
       message: 'Posten och dess bild tas bort för alla. Det går inte att ångra.',
-      confirmLabel: Common.remove,
+      confirmLabel: t('common.remove'),
     });
     if (!ok) return;
     try {
@@ -55,7 +55,7 @@ export function usePostActions() {
       ...moderationItems({
         report: { type: 'post', id: target.id, userId: target.author_id, name },
         reportLabel: 'Rapportera post',
-        blockLabel: `${Common.block} ${name}`,
+        blockLabel: `${t('common.block')} ${name}`,
       }),
     ];
   }

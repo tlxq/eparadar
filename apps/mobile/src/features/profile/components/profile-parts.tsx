@@ -14,7 +14,7 @@ import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 import { FormSheet } from '@/components/form-sheet';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { carColorHex } from '@/features/map/car-colors';
 import { hasProfileChanges } from '@/features/profile/profile-changes';
 
@@ -151,7 +151,7 @@ export function EditProfileSheet({ profile, visible, onClose }: EditProfileSheet
       title="Redigera profil"
       visible={visible}
       onClose={onClose}
-      action={{ label: Common.save, onPress: handleSave, loading: saving, disabled: !changed }}
+      action={{ label: t('common.save'), onPress: handleSave, loading: saving, disabled: !changed }}
     >
       <TextField
         label="Användarnamn"

@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { ThemedText } from '@/components/themed-text';
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { openPerson } from '@/store/person-sheet';
@@ -61,7 +61,7 @@ export function DetailSummary({
           style={styles.creator}
         >
           <Avatar name={creator.name} avatarPath={creator.avatarPath} size={28} />
-          <ThemedText type="smallBold">{isMine ? Words.you : creator.name}</ThemedText>
+          <ThemedText type="smallBold">{isMine ? t('words.you') : creator.name}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             skapade den här
           </ThemedText>

@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 import { SettingsGroup, SwitchRow } from '@/features/profile/components/settings-rows';
 import {
@@ -32,7 +32,12 @@ export function NotificationSection() {
           <ThemedText type="small" themeColor="textSecondary" style={styles.text}>
             Kunde inte ladda aviseringarna.
           </ThemedText>
-          <Button label={Common.retry} size="sm" variant="secondary" onPress={() => refetch()} />
+          <Button
+            label={t('common.retry')}
+            size="sm"
+            variant="secondary"
+            onPress={() => refetch()}
+          />
         </View>
       </SettingsGroup>
     );

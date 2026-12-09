@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
-import { Common, Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -47,7 +47,7 @@ export function PlacingControls({
           style={[styles.button, { backgroundColor: theme.backgroundElement }]}
         >
           <ThemedText type="smallBold" themeColor="textSecondary">
-            {Common.cancel}
+            {t('common.cancel')}
           </ThemedText>
         </Pressable>
         {step === 'confirming' && (
@@ -57,7 +57,7 @@ export function PlacingControls({
             style={[styles.button, styles.primary, { backgroundColor: theme.brand }]}
           >
             <ThemedText type="smallBold" style={{ color: theme.brandText }}>
-              {moving ? 'Flytta hit' : `${Words.place} här`}
+              {moving ? 'Flytta hit' : `${t('words.place')} här`}
             </ThemedText>
           </Pressable>
         )}

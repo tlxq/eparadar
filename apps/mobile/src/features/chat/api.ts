@@ -1,4 +1,4 @@
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { type ProfileSummary, PROFILE_CARD } from '@/features/profile/api';
 import { lastActivity } from '@/lib/chat-state';
 import type { DbRow } from '@/lib/db-types';
@@ -35,7 +35,7 @@ export type Message = DbRow<'messages'> & {
 };
 
 export function memberName(member: ConversationMember): string {
-  return member.profiles?.display_name ?? Words.unknownUser;
+  return member.profiles?.display_name ?? t('words.unknownUser');
 }
 
 export function conversationTitle(conversation: Conversation, myUserId: string): string {
@@ -43,7 +43,7 @@ export function conversationTitle(conversation: Conversation, myUserId: string):
     return conversation.name ?? 'Gruppchatt';
   }
   const other = conversation.conversation_members.find((member) => member.user_id !== myUserId);
-  return other?.profiles?.display_name ?? Words.unknownUser;
+  return other?.profiles?.display_name ?? t('words.unknownUser');
 }
 
 export function conversationAvatarPath(

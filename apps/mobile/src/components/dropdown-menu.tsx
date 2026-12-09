@@ -4,7 +4,7 @@ import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Overlay, Radius, Shadow, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -89,7 +89,7 @@ export function DropdownMenu({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={Common.close}
+        accessibilityLabel={t('common.close')}
         style={styles.backdrop}
         onPress={onClose}
       />
@@ -195,7 +195,7 @@ export function DropdownButton({
       <View ref={ref} collapsable={false}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={accessibilityLabel ?? label ?? Common.more}
+          accessibilityLabel={accessibilityLabel ?? label ?? t('common.more')}
           accessibilityState={{ disabled: disabled || empty, expanded: !!anchor }}
           hitSlop={Math.max(0, (48 - size) / 2)}
           disabled={disabled || empty}

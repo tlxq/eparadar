@@ -14,7 +14,7 @@ import {
   useMutualSuggestions,
   useSendFriendRequest,
 } from '@/features/friends/hooks';
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 
 export default function AddFriendScreen() {
@@ -35,7 +35,7 @@ export default function AddFriendScreen() {
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-        <ModalHeader title={Words.addFriend} leading="close" />
+        <ModalHeader title={t('words.addFriend')} leading="close" />
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.intro}>
             <AddTiles />

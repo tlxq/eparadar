@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { IconButton } from '@/components/icon-button';
 import { ThemedText } from '@/components/themed-text';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -19,7 +19,7 @@ export function AuthTopBar({ onBack, step, total }: AuthTopBarProps) {
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
-        <IconButton icon="arrow-back" accessibilityLabel={Common.back} onPress={onBack} />
+        <IconButton icon="arrow-back" accessibilityLabel={t('common.back')} onPress={onBack} />
         {showSteps ? (
           <ThemedText type="smallBold" themeColor="textSecondary">
             Steg {step} av {total}

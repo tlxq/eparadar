@@ -6,7 +6,7 @@ import { Sheet } from '@/components/sheet';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 
 const CLOSE_DELAY_MS = 250;
 
@@ -86,7 +86,7 @@ export function ActionSheet({ visible, title, header, actions, onClose }: Action
           { backgroundColor: pressed ? theme.backgroundSelected : theme.background },
         ]}
       >
-        <ThemedText type="headline">{Common.cancel}</ThemedText>
+        <ThemedText type="headline">{t('common.cancel')}</ThemedText>
       </Pressable>
     </Sheet>
   );

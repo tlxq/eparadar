@@ -1,4 +1,4 @@
-import { Days, sentenceStart } from '@/constants/strings';
+import { sentenceStart, t } from '@/i18n';
 import { clockText, dayMonthText, DAY_MS, HOUR_MS, MINUTE_MS } from '@/lib/time';
 export type QuickTimeOption = 'tonight' | 'tomorrow' | 'weekend';
 
@@ -56,10 +56,11 @@ function dayLabel(startsAt: Date, now: Date): string {
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
   if (startsAt.toDateString() === now.toDateString()) {
-    return sentenceStart(startsAt.getHours() >= 17 ? Days.tonight : Days.today);
+    return sentenceStart(startsAt.getHours() >= 17 ? t('days.tonight') : t('days.today'));
   }
-  if (startsAt.toDateString() === tomorrow.toDateString()) return sentenceStart(Days.tomorrow);
-  if (startsAt.toDateString() === yesterday.toDateString()) return sentenceStart(Days.yesterday);
+  if (startsAt.toDateString() === tomorrow.toDateString()) return sentenceStart(t('days.tomorrow'));
+  if (startsAt.toDateString() === yesterday.toDateString())
+    return sentenceStart(t('days.yesterday'));
   return dayMonthText(startsAt);
 }
 
@@ -78,7 +79,7 @@ export function formatMeetupTime(startsAtIso: string, now = new Date()): string 
   if (phase === 'over') {
     const day =
       startsAt.toDateString() === now.toDateString()
-        ? Days.today
+        ? t('days.today')
         : dayLabel(startsAt, now).toLowerCase();
     return `Slut · ${day} ${time}`;
   }

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 import { showToast } from '@/store/toast';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 
 export function useQueryErrorToast(isError: boolean, message: string, retry: () => unknown) {
   useEffect(() => {
@@ -9,7 +9,7 @@ export function useQueryErrorToast(isError: boolean, message: string, retry: () 
       showToast({
         tone: 'error',
         message,
-        action: { label: Common.retry, onPress: () => retry() },
+        action: { label: t('common.retry'), onPress: () => retry() },
       });
     }
   }, [isError, message, retry]);

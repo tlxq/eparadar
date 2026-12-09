@@ -13,7 +13,7 @@ import { ListRow } from '@/components/list-row';
 import { SkeletonList } from '@/components/skeleton';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { Words, loadError } from '@/constants/strings';
+import { loadError, t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
@@ -100,7 +100,7 @@ export default function AddMembersScreen() {
             label={
               count === 0
                 ? 'Lägg till'
-                : `Lägg till ${count} ${count === 1 ? 'kompis' : Words.friends.toLowerCase()}`
+                : `Lägg till ${count} ${count === 1 ? 'kompis' : t('words.friends').toLowerCase()}`
             }
             onPress={() => mutation.mutate()}
             loading={mutation.isPending}
@@ -124,14 +124,14 @@ export default function AddMembersScreen() {
       {isLoading || !conversation ? (
         <SkeletonList style={styles.skeleton} />
       ) : isError ? (
-        <ErrorState message={loadError('kompisarna')} onRetry={refetch} />
+        <ErrorState message={loadError('friends')} onRetry={refetch} />
       ) : candidates.length === 0 ? (
         <EmptyState
           icon="people-outline"
           title="Alla är redan med"
           message="Alla dina kompisar är redan med i gruppen. Lägg till fler kompisar först."
           action={{
-            label: Words.addFriend,
+            label: t('words.addFriend'),
             icon: 'person-add-outline',
             onPress: () => router.replace('/friends/add'),
           }}

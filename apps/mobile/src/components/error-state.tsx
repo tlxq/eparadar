@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -34,7 +34,7 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
       <ThemedText style={[styles.center, styles.message]}>{message}</ThemedText>
       <View style={styles.action}>
         <Button
-          label={Common.retry}
+          label={t('common.retry')}
           icon="refresh"
           size="sm"
           variant="secondary"

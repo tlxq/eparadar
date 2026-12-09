@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/icon-button';
 import { ThemedText } from '@/components/themed-text';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import type { SpotPhoto } from '@/features/map/spots';
 import { useTheme } from '@/hooks/use-theme';
@@ -64,7 +64,7 @@ export function SpotPhotoViewer({
         />
         <SafeAreaView style={styles.top} edges={['top']}>
           <View style={styles.bar}>
-            <IconButton icon="close" accessibilityLabel={Common.close} onPress={onClose} />
+            <IconButton icon="close" accessibilityLabel={t('common.close')} onPress={onClose} />
             {photos.length > 1 ? (
               <View style={[styles.counter, { backgroundColor: theme.scrimSurface }]}>
                 <ThemedText type="smallBold" style={{ color: theme.onScrim }}>
@@ -76,14 +76,14 @@ export function SpotPhotoViewer({
               {canReport ? (
                 <IconButton
                   icon="flag-outline"
-                  accessibilityLabel={`${Common.report} bilden`}
+                  accessibilityLabel={`${t('common.report')} bilden`}
                   onPress={() => onReport(current)}
                 />
               ) : null}
               {canRemove ? (
                 <IconButton
                   icon="trash-outline"
-                  accessibilityLabel={`${Common.remove} bilden`}
+                  accessibilityLabel={`${t('common.remove')} bilden`}
                   onPress={() => onRemove(current)}
                 />
               ) : null}

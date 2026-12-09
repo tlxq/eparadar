@@ -52,7 +52,7 @@ import {
 import { buildImageDraft, deliverDraft } from '@/features/chat/image-draft';
 import { ImagePreview } from '@/features/chat/components/image-preview';
 import { ReactorsSheet } from '@/features/chat/components/reactors-sheet';
-import { Common, loadError } from '@/constants/strings';
+import { loadError, t } from '@/i18n';
 import { confirmDestructive } from '@/lib/confirm';
 import { openReport } from '@/store/report-sheet';
 import {
@@ -352,7 +352,7 @@ export default function ConversationScreen() {
   const selectedActions: SheetAction[] = selected?.failed
     ? [
         {
-          label: Common.retry,
+          label: t('common.retry'),
           icon: 'refresh-outline',
           onPress: () => handleRetry(selected),
         },
@@ -387,7 +387,7 @@ export default function ConversationScreen() {
               ]
             : moderationItems({
                 report: messageReportTarget(selected),
-                blockLabel: `${Common.block} ${selected.sender?.display_name ?? 'personen'}`,
+                blockLabel: `${t('common.block')} ${selected.sender?.display_name ?? 'personen'}`,
               })),
         ]
       : [];
@@ -476,7 +476,7 @@ export default function ConversationScreen() {
             onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
             ListEmptyComponent={
               messagesError && !messages ? (
-                <ErrorState message={loadError('meddelandena')} onRetry={refetchMessages} />
+                <ErrorState message={loadError('messages')} onRetry={refetchMessages} />
               ) : !messages ? (
                 <View
                   style={styles.loadingThread}
@@ -603,7 +603,7 @@ export default function ConversationScreen() {
                   accessibilityLabel="Fler val för bilden"
                   items={moderationItems({
                     report: messageReportTarget(viewer.message),
-                    blockLabel: `${Common.block} ${viewer.message.sender?.display_name ?? 'personen'}`,
+                    blockLabel: `${t('common.block')} ${viewer.message.sender?.display_name ?? 'personen'}`,
                     onBlocked: () => setViewer(null),
                   }).map((item) =>
                     item.icon === 'flag-outline'

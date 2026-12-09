@@ -1,4 +1,4 @@
-import { Captcha } from '@/constants/strings';
+import { t } from '@/i18n';
 
 export const fallbackError = 'Kunde inte göra det just nu. Testa igen.';
 export const networkError = 'Kunde inte nå servern. Kolla nätet. Testa igen.';
@@ -13,7 +13,7 @@ const authCodes: Record<string, string> = {
   validation_failed: 'Kolla att e-post och lösenord stämmer.',
   over_email_send_rate_limit: 'För många mejl på kort tid. Vänta en stund och testa igen.',
   over_request_rate_limit: 'För många försök. Vänta en stund och testa igen.',
-  captcha_failed: Captcha.failed,
+  captcha_failed: t('captcha.failed'),
   same_password: 'Det nya lösenordet måste skilja sig från det gamla.',
   session_not_found: 'Du har loggats ut. Logga in igen.',
   session_expired: 'Du har loggats ut. Logga in igen.',

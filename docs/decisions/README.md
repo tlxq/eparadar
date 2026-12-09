@@ -10,3 +10,4 @@ why, and what would change it.
 - [No staging database](no-staging.md)
 - [Migrations reach the live project by GitHub Approve](migrations-by-approve.md)
 - [Crash reports go to Crashlytics, not Sentry](crashlytics.md)
+- [App text in sv.json through i18next](i18n.md)

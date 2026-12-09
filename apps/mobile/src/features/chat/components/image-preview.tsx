@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/icon-button';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -23,7 +23,7 @@ export function ImagePreview({ uri, onCancel, onSend }: ImagePreviewProps) {
       <View style={[styles.container, { backgroundColor: theme.scrim }]}>
         <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
           <View style={styles.top}>
-            <IconButton icon="close" accessibilityLabel={Common.cancel} onPress={onCancel} />
+            <IconButton icon="close" accessibilityLabel={t('common.cancel')} onPress={onCancel} />
           </View>
           <KeyboardAvoider style={styles.container}>
             <View style={styles.imageWrap}>

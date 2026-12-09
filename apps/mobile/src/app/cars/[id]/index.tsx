@@ -15,7 +15,7 @@ import { ScreenBackground } from '@/components/screen-background';
 import { SectionLabel } from '@/components/section-label';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Common, Words, loadError } from '@/constants/strings';
+import { loadError, t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { PostItem } from '@/features/feed/components/post-item';
@@ -70,7 +70,7 @@ export default function CarScreen() {
     const ok = await confirmDestructive({
       title: `Ta bort ${name}?`,
       message: 'EPA:n och dess bild tas bort. Poster där den är taggad finns kvar, utan taggen.',
-      confirmLabel: Common.remove,
+      confirmLabel: t('common.remove'),
     });
     if (!ok) return;
     try {
@@ -113,7 +113,7 @@ export default function CarScreen() {
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top']}>
         <ScreenHeader
-          title={name || Words.vehicle}
+          title={name || t('words.vehicle')}
           titleVisible={reveal.revealed}
           actions={
             menu.length > 0 ? (
@@ -128,7 +128,7 @@ export default function CarScreen() {
             <Skeleton width="100%" height={120} radius={Radius.lg} />
           </View>
         ) : carQuery.isError ? (
-          <ErrorState message={loadError('EPA:n')} onRetry={carQuery.refetch} />
+          <ErrorState message={loadError('vehicle')} onRetry={carQuery.refetch} />
         ) : !car ? (
           <EmptyState
             icon="car-sport-outline"
@@ -210,7 +210,7 @@ export default function CarScreen() {
                 <SectionLabel>Bygglogg</SectionLabel>
                 {isOwner ? (
                   <Button
-                    label={Words.publishPost}
+                    label={t('words.publishPost')}
                     icon="create-outline"
                     size="sm"
                     variant="ghost"
@@ -231,7 +231,7 @@ export default function CarScreen() {
                 <Skeleton width="100%" height={96} radius={Radius.lg} />
               </View>
             ) : postsQuery.isError && posts.length === 0 ? (
-              <ErrorState message={loadError('posterna')} onRetry={postsQuery.refetch} />
+              <ErrorState message={loadError('posts')} onRetry={postsQuery.refetch} />
             ) : posts.length === 0 ? (
               <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
                 {isOwner

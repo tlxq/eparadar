@@ -9,7 +9,7 @@ import { setMapStatus, STATUS_MAX_LENGTH, STATUS_PRESETS } from '@/features/map/
 import { getErrorMessage } from '@/lib/errors';
 import { FormSheet } from '@/components/form-sheet';
 import { Chip } from '@/components/chip';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 
 type StatusSheetProps = {
   userId: string;
@@ -42,7 +42,7 @@ export function StatusSheet({ userId, current, ghost, onClose, onSaved }: Status
       title="Din status"
       onClose={onClose}
       action={{
-        label: Common.save,
+        label: t('common.save'),
         onPress: () => save(text),
         loading: saving,
         disabled: ghost || !text.trim(),
