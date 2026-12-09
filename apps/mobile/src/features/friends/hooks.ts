@@ -2,8 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   blockUser,
-  fetchMeetupSuggestions,
-  fetchMutualSuggestions,
   unblockUser,
   fetchBlocked,
   fetchFriends,
@@ -61,24 +59,6 @@ export function useOutgoingRequests() {
   });
 }
 
-export function useMeetupSuggestions() {
-  const userId = useUserId();
-  return useQuery({
-    queryKey: queryKeys.meetupSuggestions(userId),
-    queryFn: fetchMeetupSuggestions,
-    enabled: !!userId,
-  });
-}
-
-export function useMutualSuggestions() {
-  const userId = useUserId();
-  return useQuery({
-    queryKey: queryKeys.mutualSuggestions(userId),
-    queryFn: fetchMutualSuggestions,
-    enabled: !!userId,
-  });
-}
-
 export function useBlockUser() {
   const userId = useUserId();
   const queryClient = useQueryClient();
@@ -88,8 +68,6 @@ export function useBlockUser() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.friends(userId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.friendRequests(userId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.meetupSuggestions(userId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.mutualSuggestions(userId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.blocked(userId) });
     },
   });
@@ -121,8 +99,6 @@ export function useSendFriendRequest() {
       queryClient.invalidateQueries({ queryKey: queryKeys.outgoingRequests(userId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.friends(userId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.friendRequests(userId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.meetupSuggestions(userId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.mutualSuggestions(userId) });
       showToast({ tone: 'success', message: friendRequestToast(row.status, name) });
       if (userId)
         maybeRequestNotificationPermission(userId, friendRequestPermissionReason(row.status));

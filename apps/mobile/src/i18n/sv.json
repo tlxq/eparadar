@@ -707,12 +707,7 @@
     "scanHint": "Läs kompisens QR",
     "myCodeHint": "Låt kompisen skanna",
     "enterCodeHint": "Skriv kompisens kod",
-    "onlyMet": "Lägg bara till folk du faktiskt träffat.",
-    "metAtMeetup": "Möttes på en träff",
-    "noMeetups": "Inga träffar än. Gå på en träff eller skanna någons kod för att lägga till dem.",
-    "metAt": "Ni sågs på {{title}}",
-    "noMutual": "Inga gemensamma kompisar att visa än.",
-    "searching": "Söker…"
+    "onlyMet": "Lägg bara till folk du faktiskt träffat."
   },
   "blocked": {
     "loadFailed": "Kunde inte ladda blockerade.",
