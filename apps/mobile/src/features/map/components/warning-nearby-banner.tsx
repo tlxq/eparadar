@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { IconButton } from '@/components/icon-button';
 import { ThemedText } from '@/components/themed-text';
 import { Common } from '@/constants/strings';
-import { Radius, Spacing } from '@/constants/theme';
+import { Radius, Shadow, Spacing } from '@/constants/theme';
 import { roundedDistance, type NearbyWarning } from '@/features/map/use-nearby-warning';
 import { useWarningVote, WarningVoteButtons } from '@/features/map/warning-votes';
 import { useTheme } from '@/hooks/use-theme';
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.three,
     borderRadius: Radius.lg,
     borderWidth: 1.5,
-    boxShadow: '0 6px 18px rgba(0, 0, 0, 0.35)',
+    boxShadow: Shadow.md,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   title: { flex: 1 },

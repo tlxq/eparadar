@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { ThemedText } from '@/components/themed-text';
 import { Words } from '@/constants/strings';
-import { Radius, Spacing } from '@/constants/theme';
+import { Radius, Shadow, Spacing } from '@/constants/theme';
 import { useMapFilters, type MapLayer } from '@/features/map/use-map-filters';
 import { useTheme } from '@/hooks/use-theme';
 import { tapHaptic } from '@/lib/haptics';
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     borderRadius: Radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
-    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
+    boxShadow: Shadow.sm,
   },
   pressed: { opacity: 0.8 },
   off: { textDecorationLine: 'line-through' },

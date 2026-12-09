@@ -6,7 +6,7 @@ import { Button } from '@/components/button';
 import { IconButton } from '@/components/icon-button';
 import { ThemedText } from '@/components/themed-text';
 import { Common } from '@/constants/strings';
-import { Radius, Spacing } from '@/constants/theme';
+import { Radius, Shadow, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type MapBannerProps = {
@@ -81,10 +81,7 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
+    boxShadow: Shadow.sm,
   },
   icon: { marginTop: Spacing.half },
   body: { flex: 1, gap: Spacing.one },
