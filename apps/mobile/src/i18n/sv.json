@@ -1086,15 +1086,13 @@
     "title": "Profil",
     "changeAvatar": "Byt profilbild",
     "showsCars": "Visar dina EPA:or",
-    "opensFriends": "Öppnar Kompisar",
     "showsPosts": "Visar dina poster",
     "edit": "Redigera profil",
     "add": "Lägg till",
     "firstCar": "Lägg till din första EPA",
     "firstCarHint": "Den visas på din profil och kan taggas i poster.",
     "noPosts": "Du har inte postat något än. Dina poster syns här och i dina kompisars flöde.",
-    "avatar": "Profilbild",
-    "showCar": "Visa EPA"
+    "avatar": "Profilbild"
   },
   "report": {
     "reasons": {
