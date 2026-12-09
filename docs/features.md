@@ -188,6 +188,7 @@ What each role can see and do, as the database policies (RLS) allow it.
 - `purge-expired-post-places`, every 10 min: post places after 24 h.
 - `purge-expired-mutes`, hourly at :17.
 - `purge-unconfirmed-signups`, nightly at 03:23: accounts whose e-mail is still unconfirmed after 7 days.
+- `queue-orphan-storage-files`, nightly at 03:41: queues files older than 24 h in the six image buckets that no row points at (profile avatar, group avatar, car photo, spot photo, post image, chat image); the next `purge-storage` run deletes them through the Storage API (a direct SQL delete on `storage.objects` is blocked).
 
 **Other expiry**
 
