@@ -44,6 +44,17 @@ export default {
     const email = userData?.user?.email;
     if (userError || !email) return json(400, { error: 'Kontot hittades inte.' });
 
+    const { data: allowed, error: gateError } = await admin.rpc('delete_account_attempt', {
+      p_user_id: userId,
+    });
+    if (gateError) return json(500, { error: 'Kontot kunde inte raderas. Försök igen.' });
+    if (!allowed) {
+      return json(429, {
+        error: 'För många försök. Vänta en stund och försök igen.',
+        code: 'too_many_attempts',
+      });
+    }
+
     const check = await checkPassword(
       email,
       password,
@@ -56,6 +67,8 @@ export default {
       });
     }
     if (check === 'wrong') return json(403, { error: 'Fel lösenord.' });
+
+    await admin.rpc('clear_delete_account_attempts', { p_user_id: userId });
 
     const { data: files, error: prepareError } = await admin.rpc('prepare_account_deletion', {
       p_user_id: userId,

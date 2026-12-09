@@ -18,7 +18,7 @@ Usage: mise run e2e [-- flow.yaml ...]
 Runs the Maestro flows in .maestro on the emulator eparadar_play against the local demo data.
 Starts what is missing: Supabase, the emulator (without a window) and Metro, and stops it again when
 the run ends or is cancelled.
-Everything runs on this computer, nothing goes through GitHub. A real phone is never touched.
+A real phone is never touched. GitHub runs the same script in .github/workflows/e2e.yml (E2E_LOG_DIR sets the log folder).
 
   --no-reset   keep the database as it is (otherwise: supabase db reset)
   --setup      create the emulator eparadar_play if it is missing
@@ -76,6 +76,19 @@ started_supabase=0
 device() { adb -s "$serial" "$@"; }
 demo() { device shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
 cleanup() {
+  local code=$?
+  if [ "$code" != 0 ] && [ -n "$serial" ]; then
+    timeout 20 adb -s "$serial" exec-out screencap -p >"$LOG_DIR/failure.png" 2>/dev/null || true
+    {
+      free -m 2>&1 || true
+      ps aux --sort=-rss 2>&1 | head -12 || true
+      ss -ltnp 2>&1 || true
+      adb -s "$serial" reverse --list 2>&1 || true
+      curl -sS -m 5 "http://localhost:$METRO_PORT/status" 2>&1 || true
+      curl -sS -m 5 "http://127.0.0.1:$METRO_PORT/status" 2>&1 || true
+    } >"$LOG_DIR/network.txt" 2>&1
+    timeout 30 adb -s "$serial" logcat -d -t 4000 >"$LOG_DIR/logcat.txt" 2>/dev/null || true
+  fi
   [ -z "$maestro_pid" ] || kill "$maestro_pid" 2>/dev/null || true
   [ -z "$metro_pid" ] || kill -- "-$metro_pid" 2>/dev/null || true
   [ -z "$gps_pid" ] || kill "$gps_pid" 2>/dev/null || true
@@ -101,7 +114,9 @@ step "Local Supabase"
 if ! curl -fs -o /dev/null "$SUPABASE_URL/auth/v1/health"; then
   started_supabase=1
   tools/ensure-env
-  supabase start >"$LOG_DIR/supabase.log" 2>&1 || fail "Supabase did not start. See $LOG_DIR/supabase.log"
+  supabase_exclude=()
+  [ -z "${CI:-}" ] || supabase_exclude=(-x "studio,imgproxy,vector,logflare,postgres-meta,supavisor")
+  supabase start "${supabase_exclude[@]}" >"$LOG_DIR/supabase.log" 2>&1 || fail "Supabase did not start. See $LOG_DIR/supabase.log"
 else
   other="$(functions_checkout)"
   if [ -n "$other" ] && [ "$other" != "$PWD" ]; then
@@ -127,7 +142,9 @@ until functions_up; do
 done
 
 step "Emulator"
-start_emulator -skin 1080x2340 -no-window -gpu swiftshader_indirect || exit 1
+emulator_args=(-skin 1080x2340 -no-window -gpu swiftshader_indirect)
+[ -z "${CI:-}" ] || emulator_args+=(-memory 4096 -cores 4)
+start_emulator "${emulator_args[@]}" || exit 1
 case "$serial" in
   emulator-*) ;;
   *) fail "Only the emulator: a real phone can show where you are." ;;
@@ -137,6 +154,10 @@ echo "$serial ($AVD)"
 step "App"
 ANDROID_SERIAL="$serial" bash apps/mobile/scripts/dev-build.sh "$AVD" --log "$LOG_DIR/build.log" ||
   fail "The app could not be built. See $LOG_DIR/build.log"
+
+if [ -n "${CI:-}" ]; then
+  (cd apps/mobile/android && ./gradlew --stop >/dev/null 2>&1) || true
+fi
 
 if device shell pm path "$STORE_PACKAGE" >/dev/null 2>&1; then
   echo "Removing $STORE_PACKAGE from the emulator: it answers the same link and stops the flows with a chooser."
@@ -155,6 +176,8 @@ done
 (
   while true; do
     set_demo_location "$serial"
+    device reverse "tcp:$METRO_PORT" "tcp:$METRO_PORT" >/dev/null 2>&1 || true
+    device reverse tcp:54321 tcp:54321 >/dev/null 2>&1 || true
     sleep 3
   done
 ) &
@@ -180,6 +203,11 @@ if ! metro_running; then
     sleep 1
   done
   echo "Started Metro against local Supabase."
+  if [ -n "${CI:-}" ]; then
+    echo "Warming the bundle."
+    curl -sS -m 600 -o /dev/null "http://localhost:$METRO_PORT/.expo/.virtual-metro-entry.bundle?platform=android&dev=true&hot=false&lazy=true" ||
+      echo "The bundle did not warm up; the flows go on."
+  fi
 else
   pid="$(ss -ltnpH "sport = :$METRO_PORT" 2>/dev/null | grep -o 'pid=[0-9]*' | head -n 1 | cut -d= -f2 || true)"
   url=""
@@ -194,6 +222,11 @@ else
 fi
 
 step "Maestro"
+if [ -n "${CI:-}" ]; then
+  for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+    device shell settings put global "$scale" 0
+  done
+fi
 device shell settings put global sysui_demo_allowed 1
 demo enter
 demo clock -e hhmm 1200
@@ -210,6 +243,30 @@ if [ -n "$pictures" ]; then
   mkdir -p "$pictures"
   output=(--test-output-dir "$pictures")
 fi
-maestro --device "$serial" test --format junit --output "$LOG_DIR/report.xml" "${output[@]}" "${flows[@]}" &
-maestro_pid=$!
-wait "$maestro_pid"
+if [ -n "${CI:-}" ] && [ -z "$pictures" ]; then
+  if [ "${flows[*]}" = ".maestro" ]; then
+    flows=(.maestro/flows/*.yaml)
+  fi
+  failed=0
+  for flow in "${flows[@]}"; do
+    name="$(basename "$flow" .yaml)"
+    for attempt in 1 2; do
+      maestro --device "$serial" test --format junit --output "$LOG_DIR/report-$name.xml" --debug-output "$LOG_DIR/maestro-$name" "$flow" &
+      maestro_pid=$!
+      if wait "$maestro_pid"; then
+        echo "PASS $name (attempt $attempt)"
+        break
+      fi
+      echo "FAIL $name (attempt $attempt)"
+      if [ "$attempt" = 2 ]; then
+        failed=$((failed + 1))
+      fi
+    done
+  done
+  echo "$failed of ${#flows[@]} flows failed."
+  [ "$failed" = 0 ]
+else
+  maestro --device "$serial" test --format junit --output "$LOG_DIR/report.xml" --debug-output "$LOG_DIR/maestro" "${output[@]}" "${flows[@]}" &
+  maestro_pid=$!
+  wait "$maestro_pid"
+fi

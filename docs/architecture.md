@@ -42,3 +42,4 @@ The database decides who sees what. Every read goes through a policy that checks
 - `purge-expired-post-places`, every 10 minutes: the place on a post once it runs out.
 - `purge-expired-mutes`, every hour: mutes that have ended.
 - `purge-unconfirmed-signups`, nightly: accounts whose e-mail is unconfirmed after 7 days.
+- `queue-orphan-storage-files`, nightly: queues files older than 24 hours whose row is gone; `purge-storage` removes them.
