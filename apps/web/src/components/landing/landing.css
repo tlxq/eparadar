@@ -298,15 +298,8 @@ body.lp::before {
   color: var(--lp-muted);
 }
 .lp .stores {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.lp .store {
-  font: 500 13px/1 var(--head);
-  border-radius: 100px;
-  padding: 10px 14px;
-  box-shadow: inset 0 0 0 1px var(--lp-line);
+  margin: 0;
+  font: 500 14px/1.4 var(--head);
   color: var(--lp-muted);
 }
 

@@ -14,8 +14,7 @@ export const LANDING = {
     soon: 'Kommer snart',
     h0: 'Kompisar på en karta.',
     p0: 'För dig som kör EPA eller A-traktor. Bara kompisar du har godkänt ser var du är.',
-    play: 'Google Play · snart',
-    ios: 'App Store · snart',
+    stores: 'Kommer till Google Play och App Store.',
     screens: {
       map: { h: 'Kartan.', p: 'Kompisar, spots och träffar.' },
       feed: { h: 'Flödet.', p: 'Vilka som är ute just nu.' },
@@ -62,8 +61,7 @@ export const LANDING = {
     soon: 'Coming soon',
     h0: 'Friends on a map.',
     p0: 'For drivers of EPA and A-traktor cars. Only friends you have accepted see where you are.',
-    play: 'Google Play · soon',
-    ios: 'App Store · soon',
+    stores: 'Coming to Google Play and the App Store.',
     screens: {
       map: { h: 'The map.', p: 'Friends, spots and meetups.' },
       feed: { h: 'The feed.', p: 'Who is out right now.' },

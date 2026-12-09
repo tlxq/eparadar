@@ -25,7 +25,7 @@ import { SITE } from '../config/site';
     </section>
     <section data-show="done">
       <h1>Klart!</h1>
-      <p>Din e-post är bekräftad. Logga in i appen med din e-post och ditt lösenord.</p>
+      <p>Din e-post är bekräftad. Öppna appen på din telefon och logga in med din e-post och ditt lösenord.</p>
       <a class="pill" id="open-app" href="eparadar://login">Öppna appen</a>
     </section>
     <section data-show="broken">
@@ -33,6 +33,9 @@ import { SITE } from '../config/site';
       <p>
         Den har gått ut eller redan använts. Skriv koden från mejlet i appen, eller be om en ny kod
         där.
+      </p>
+      <p>
+        Funkar det fortfarande inte? Mejla <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
       </p>
     </section>
   </main>
@@ -98,6 +101,11 @@ import { SITE } from '../config/site';
   p {
     color: var(--text);
     margin: 0 0 24px;
+  }
+  main a:not(.pill) {
+    color: var(--brand-on-surface);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   .pill {
     display: inline-block;
