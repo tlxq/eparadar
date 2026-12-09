@@ -136,3 +136,32 @@ export async function handleAuthLink(url: string): Promise<AuthLinkResult> {
   if (error) return { kind: 'error', code: error.code ?? null };
   return { kind: 'session', type: params.type ?? null };
 }
+
+export async function signIn(email: string, password: string) {
+  const captchaToken = await requestCaptchaToken();
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken },
+  });
+  if (error) throw error;
+}
+
+export async function signOut() {
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
+}
+
+export async function deleteAccount(password: string): Promise<void> {
+  const captchaToken = await requestCaptchaToken();
+  const { error } = await supabase.functions.invoke('delete-account', {
+    body: { password, captchaToken },
+  });
+  if (error) {
+    const body = await (error.context as Response | undefined)?.json?.().catch(() => null);
+    throw Object.assign(new Error(body?.error ?? 'Kunde inte radera kontot. Testa igen.'), {
+      code: body?.code,
+    });
+  }
+  await supabase.auth.signOut({ scope: 'local' });
+}

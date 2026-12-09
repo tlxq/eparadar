@@ -15,7 +15,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Words } from '@/constants/strings';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { createPost } from '@/lib/api';
+import { createPost, dropPostOnMap } from '@/features/feed/api';
 import { getErrorMessage } from '@/lib/errors';
 import { uploadPostImage } from '@/lib/image-upload';
 import { queryKeys } from '@/lib/query-keys';
@@ -27,7 +27,6 @@ import { PhotoSource } from '@/components/photo-source-sheet';
 import { Chip } from '@/components/chip';
 import { successHaptic } from '@/lib/haptics';
 import { confirmDestructive } from '@/lib/confirm';
-import { dropPostOnMap } from '@/features/feed/api';
 import { Switch } from '@/components/switch';
 
 const MAX_LENGTH = 500;

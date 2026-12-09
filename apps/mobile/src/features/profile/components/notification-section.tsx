@@ -9,7 +9,7 @@ import {
   useNotificationSettings,
   useSetNotificationSetting,
 } from '@/features/profile/notification-settings';
-import type { NotificationKind } from '@/lib/api';
+import type { NotificationKind } from '@/features/profile/api';
 
 const KINDS: { kind: NotificationKind; title: string; hint: string }[] = [
   { kind: 'messages', title: 'Meddelanden', hint: 'När någon skriver till dig.' },

@@ -5,7 +5,7 @@ import { Avatar } from '@/components/avatar';
 import { ThemedText } from '@/components/themed-text';
 import { Words } from '@/constants/strings';
 import { Spacing, Typography } from '@/constants/theme';
-import type { Conversation, Message } from '@/lib/api';
+import type { Conversation, Message } from '@/features/chat/api';
 
 type ReactorsSheetProps = {
   message: Message | null;

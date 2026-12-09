@@ -9,7 +9,7 @@ import {
   memberName,
   type Conversation,
   type ConversationMember,
-} from '@/lib/api';
+} from '@/features/chat/api';
 
 const me: ConversationMember = {
   user_id: 'me',

@@ -26,7 +26,7 @@ import {
   renameConversation,
   setGroupAvatar,
   type ConversationMember,
-} from '@/lib/api';
+} from '@/features/chat/api';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';

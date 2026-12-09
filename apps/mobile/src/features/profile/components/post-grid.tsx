@@ -10,7 +10,7 @@ import { PostItem } from '@/features/feed/components/post-item';
 import { usePostActions } from '@/features/feed/components/post-actions-sheet';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
-import type { Post } from '@/lib/api';
+import type { Post } from '@/features/feed/api';
 
 const COLUMNS = 3;
 const GAP = Spacing.one;

@@ -8,7 +8,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { carColorHex } from '@/features/map/car-colors';
 import { latestCarColor } from '@/features/map/markers';
 import { useTheme } from '@/hooks/use-theme';
-import { type FriendLocation } from '@/lib/api';
+import { type FriendLocation } from '@/features/map/api';
 
 const AVATAR = 68;
 const ITEM_WIDTH = AVATAR + 24;

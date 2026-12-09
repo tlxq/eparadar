@@ -28,8 +28,9 @@ jest.mock('@/features/friends/hooks', () => ({
 }));
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'user-1' }));
 jest.mock('@/lib/push-notifications', () => ({ maybeRequestNotificationPermission: jest.fn() }));
-jest.mock('@/lib/api', () => ({
-  createConversation: jest.fn(),
+jest.mock('@/features/chat/api', () => ({ createConversation: jest.fn() }));
+jest.mock('@/features/friends/api', () => ({
+  ...jest.requireActual<typeof import('@/features/friends/api')>('@/features/friends/api'),
   friendProfile: (friend: unknown) => friend,
 }));
 

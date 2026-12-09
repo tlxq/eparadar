@@ -1,6 +1,6 @@
 import { Avatar } from '@/components/avatar';
 import { useSignedUrl } from '@/hooks/use-signed-url';
-import { conversationAvatarPath, conversationTitle, type Conversation } from '@/lib/api';
+import { conversationAvatarPath, conversationTitle, type Conversation } from '@/features/chat/api';
 
 type ConversationAvatarProps = {
   conversation: Conversation;

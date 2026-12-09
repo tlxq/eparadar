@@ -9,7 +9,7 @@ import { QUICK_REACTION } from '@/constants/reactions';
 import { Radius, Spacing } from '@/constants/theme';
 import { useSignedUrl } from '@/hooks/use-signed-url';
 import { useTheme } from '@/hooks/use-theme';
-import { type Conversation, type Message, memberName } from '@/lib/api';
+import { type Conversation, type Message, memberName } from '@/features/chat/api';
 import { readersOf } from '@/lib/chat-state';
 import { clockText, formatDayDivider, MINUTE_MS } from '@/lib/time';
 import { SharedPostCard } from '@/features/feed/components/shared-post-card';

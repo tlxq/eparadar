@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'user-1' }));
-jest.mock('@/lib/api', () => ({ setLocationSharing: jest.fn() }));
+jest.mock('@/features/map/api', () => ({ setLocationSharing: jest.fn() }));
 jest.mock('@/lib/location-sharing', () => ({
   ...(jest.requireActual('@/lib/location-sharing') as object),
   enableLocationSharing: jest.fn(),

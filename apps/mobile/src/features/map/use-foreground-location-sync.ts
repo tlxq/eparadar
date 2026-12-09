@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import { upsertLocation } from '@/lib/api';
+import { upsertLocation } from '@/features/map/api';
 
 const SYNC_INTERVAL_MS = 30000;
 

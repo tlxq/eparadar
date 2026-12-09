@@ -17,7 +17,7 @@ jest.mock('@/store/auth', () => ({
   useAuthStore: (selector: (state: { session: unknown }) => unknown) =>
     selector({ session: mockSession }),
 }));
-jest.mock('@/lib/api', () => ({ signOut: () => mockSignOut() }));
+jest.mock('@/features/auth/api', () => ({ signOut: () => mockSignOut() }));
 jest.mock('@/components/auth-shell', () => {
   const { View } = require('react-native');
   return {

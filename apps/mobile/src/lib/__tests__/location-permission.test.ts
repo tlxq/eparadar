@@ -9,7 +9,7 @@ const mockStartUpdates = jest.fn<() => Promise<void>>();
 const mockIsRegistered = jest.fn<() => Promise<boolean>>();
 
 jest.mock('@/lib/confirm', () => ({ confirm: (options: unknown) => mockConfirm(options) }));
-jest.mock('@/lib/api', () => ({ upsertLocation: jest.fn() }));
+jest.mock('@/features/map/api', () => ({ upsertLocation: jest.fn() }));
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 jest.mock('expo-task-manager', () => ({
   defineTask: jest.fn(),

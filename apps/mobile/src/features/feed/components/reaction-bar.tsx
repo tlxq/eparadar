@@ -10,7 +10,7 @@ import { REACTIONS } from '@/constants/reactions';
 import { usePostReaction } from '@/features/feed/hooks';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
-import { type Post } from '@/lib/api';
+import { type Post } from '@/features/feed/api';
 
 function whoReacted(post: Post) {
   const byPerson = new Map<string, { name: string; avatarPath: string | null; emojis: string[] }>();

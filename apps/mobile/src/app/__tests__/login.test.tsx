@@ -27,11 +27,8 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({}),
 }));
 
-jest.mock('@/lib/api', () => ({
-  signIn: (email: string, password: string) => mockSignIn(email, password),
-}));
-
 jest.mock('@/features/auth/api', () => ({
+  signIn: (email: string, password: string) => mockSignIn(email, password),
   isUnconfirmedEmailError: jest.fn(),
   resendConfirmation: jest.fn(),
 }));

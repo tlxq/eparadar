@@ -28,14 +28,23 @@ const mockFetchNotificationSettings = jest.fn();
 const mockSetNotificationSetting = jest.fn();
 const mockFetchBlocked = jest.fn();
 
-jest.mock('@/lib/api', () => ({
+jest.mock('@/features/map/api', () => ({
   fetchMyLocation: (...args: unknown[]) => mockFetchMyLocation(...args),
   setLocationSharing: (...args: unknown[]) => mockSetLocationSharing(...args),
   setLocationApproximate: (...args: unknown[]) => mockSetLocationApproximate(...args),
   upsertLocation: (...args: unknown[]) => mockUpsertLocation(...args),
+}));
+jest.mock('@/features/profile/api', () => ({
+  ...jest.requireActual<typeof import('@/features/profile/api')>('@/features/profile/api'),
   fetchNotificationSettings: (...args: unknown[]) => mockFetchNotificationSettings(...args),
   setNotificationSetting: (...args: unknown[]) => mockSetNotificationSetting(...args),
+}));
+jest.mock('@/features/friends/api', () => ({
+  ...jest.requireActual<typeof import('@/features/friends/api')>('@/features/friends/api'),
   fetchBlocked: (...args: unknown[]) => mockFetchBlocked(...args),
+}));
+jest.mock('@/features/auth/api', () => ({
+  ...jest.requireActual<typeof import('@/features/auth/api')>('@/features/auth/api'),
   signOut: jest.fn(),
 }));
 

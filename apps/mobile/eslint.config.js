@@ -9,14 +9,18 @@ module.exports = [
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/features/chat/use-start-chat.ts', 'src/app/chat/new.tsx', 'src/lib/api.ts'],
+    ignores: [
+      'src/features/chat/use-start-chat.ts',
+      'src/app/chat/new.tsx',
+      'src/features/chat/api.ts',
+    ],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           paths: [
             {
-              name: '@/lib/api',
+              name: '@/features/chat/api',
               importNames: ['createConversation'],
               message:
                 'Start a chat with useStartChat from @/features/chat/use-start-chat: it also asks for notification permission.',

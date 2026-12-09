@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useUserId } from '@/hooks/use-user-id';
-import { fetchConversation, fetchConversations } from '@/lib/api';
+import { fetchConversation, fetchConversations } from '@/features/chat/api';
 import { queryKeys } from '@/lib/query-keys';
 
 export function useConversations() {

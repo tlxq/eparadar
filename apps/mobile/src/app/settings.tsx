@@ -12,7 +12,8 @@ import { ScreenHeader } from '@/components/screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { SectionLabel } from '@/components/section-label';
 import { Spacing } from '@/constants/theme';
-import { setLocationApproximate, setLocationSharing, signOut } from '@/lib/api';
+import { setLocationApproximate, setLocationSharing } from '@/features/map/api';
+import { signOut } from '@/features/auth/api';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import {

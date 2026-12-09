@@ -29,7 +29,7 @@ jest.mock('@/features/chat/hooks', () => ({
     refetch: jest.fn(),
   }),
 }));
-jest.mock('@/lib/api', () => ({
+jest.mock('@/features/chat/api', () => ({
   conversationTitle: (conversation: { name: string }) => conversation.name,
   markConversationRead: jest.fn(),
 }));

@@ -18,7 +18,7 @@ import {
 import { fetchSpots } from '@/features/map/spots';
 import { useMeetups } from '@/features/meetups/hooks';
 import { useUserId } from '@/hooks/use-user-id';
-import { type FriendLocation } from '@/lib/api';
+import { type FriendLocation } from '@/features/map/api';
 import { queryKeys } from '@/lib/query-keys';
 
 const NIGHT = Colors.dark;

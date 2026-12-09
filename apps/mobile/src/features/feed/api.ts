@@ -1,4 +1,12 @@
-import { PROFILE_CARD_NO_USERNAME, signPostImages, type ProfileSummary } from '@/lib/api';
+import type { Car } from '@/features/cars/api';
+import {
+  type ProfileSummary,
+  PROFILE_CARD,
+  PROFILE_CARD_NO_USERNAME,
+} from '@/features/profile/api';
+import type { DbRow } from '@/lib/db-types';
+import { deleteOwnRow } from '@/lib/delete-own';
+import { signedUrls } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
 
 export async function addPostReaction(postId: string, userId: string, emoji: string) {
@@ -80,4 +88,101 @@ export async function sharePostToChat(input: {
     post_id: input.postId,
   });
   if (error) throw error;
+}
+
+export type PostReaction = {
+  user_id: string;
+  emoji: string;
+  profile: Pick<DbRow<'profiles'>, 'id' | 'display_name' | 'avatar_url'> | null;
+};
+
+export type PostPlace = Pick<DbRow<'post_places'>, 'lat' | 'lng' | 'expires_at'>;
+
+export type Post = DbRow<'posts'> & {
+  image_signed_url?: string | null;
+  author: ProfileSummary | null;
+  car: Pick<Car, 'id' | 'make' | 'model' | 'nickname' | 'photo_url'> | null;
+  reactions: PostReaction[];
+  place: PostPlace | null;
+};
+
+const POST_SELECT =
+  `*, author:profiles!posts_author_id_fkey(${PROFILE_CARD}), car:cars(id, make, model, nickname, photo_url), reactions:post_reactions(user_id, emoji, profile:profiles!post_reactions_user_id_fkey(${PROFILE_CARD_NO_USERNAME})), place:post_places(lat, lng, expires_at)` as const;
+
+export const POSTS_PAGE_SIZE = 20;
+
+export async function fetchPosts(page = 0, authorId?: string, carId?: string): Promise<Post[]> {
+  const from = page * POSTS_PAGE_SIZE;
+  let query = supabase
+    .from('posts')
+    .select(POST_SELECT)
+    .order('created_at', { ascending: false })
+    .range(from, from + POSTS_PAGE_SIZE - 1);
+  if (authorId) query = query.eq('author_id', authorId);
+  if (carId) query = query.eq('car_id', carId);
+  const { data, error } = await query;
+  if (error) throw error;
+  return signPostImages((data ?? []) as unknown as Post[]);
+}
+
+export async function fetchPost(postId: string): Promise<Post | null> {
+  const { data, error } = await supabase
+    .from('posts')
+    .select(POST_SELECT)
+    .eq('id', postId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const [post] = await signPostImages([data as unknown as Post]);
+  return post;
+}
+
+async function signPostImages<T extends { image_url: string | null }>(
+  posts: T[],
+): Promise<(T & { image_signed_url?: string | null })[]> {
+  const paths = posts.map((post) => post.image_url).filter((path): path is string => !!path);
+  if (paths.length === 0) return posts;
+  const byPath = await signedUrls('post-images', paths);
+  return posts.map((post) => ({
+    ...post,
+    image_signed_url: post.image_url ? (byPath.get(post.image_url) ?? null) : null,
+  }));
+}
+
+export async function countMyPosts(userId: string): Promise<number> {
+  const { count, error } = await supabase
+    .from('posts')
+    .select('id', { count: 'exact', head: true })
+    .eq('author_id', userId);
+  if (error) throw error;
+  return count ?? 0;
+}
+
+export async function createPost(input: {
+  body: string;
+  carId: string | null;
+  imageUrl?: string | null;
+}): Promise<string> {
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError) throw userError;
+  const authorId = userData.user?.id;
+  if (!authorId) throw new Error('Du måste vara inloggad.');
+
+  const { data, error } = await supabase
+    .from('posts')
+    .insert({
+      author_id: authorId,
+      car_id: input.carId,
+      body: input.body || null,
+      image_url: input.imageUrl ?? null,
+    })
+    .select('id')
+    .single();
+  if (error) throw error;
+  return data.id;
+}
+
+export async function deletePost(post: Pick<Post, 'id' | 'image_url'>): Promise<void> {
+  await deleteOwnRow('posts', post.id);
+  if (post.image_url) await supabase.storage.from('post-images').remove([post.image_url]);
 }

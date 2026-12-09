@@ -12,7 +12,7 @@ import { useConversations } from '@/features/chat/hooks';
 import { sharePostToChat } from '@/features/feed/api';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
-import { conversationTitle } from '@/lib/api';
+import { conversationTitle } from '@/features/chat/api';
 import { getErrorMessage } from '@/lib/errors';
 import { successHaptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';

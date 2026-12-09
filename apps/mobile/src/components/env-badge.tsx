@@ -13,7 +13,7 @@ import {
   type TestUser,
 } from '@/features/dev/test-users';
 import { useTheme } from '@/hooks/use-theme';
-import { signIn } from '@/lib/api';
+import { signIn } from '@/features/auth/api';
 import { APP_ENV, type AppEnv } from '@/lib/app-env';
 import { isCaptchaCancelled } from '@/lib/captcha';
 import { getErrorMessage } from '@/lib/errors';

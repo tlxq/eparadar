@@ -10,7 +10,7 @@ import { saveBirthDate } from '@/features/profile/age';
 import { useUserId } from '@/hooks/use-user-id';
 import { birthDateError, toBirthDate, type DateParts } from '@/lib/age';
 import { phoneSaysTooYoung } from '@/lib/age-signal';
-import { signOut } from '@/lib/api';
+import { signOut } from '@/features/auth/api';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 

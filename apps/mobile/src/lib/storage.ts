@@ -58,3 +58,8 @@ export function storagePathFromPublicUrl(bucket: string, url: string | null): st
   if (index === -1) return null;
   return decodeURIComponent(url.slice(index + marker.length).split('?')[0]);
 }
+
+export async function removeStoredFile(bucket: string, url: string | null) {
+  const path = storagePathFromPublicUrl(bucket, url);
+  if (path) await supabase.storage.from(bucket).remove([path]);
+}

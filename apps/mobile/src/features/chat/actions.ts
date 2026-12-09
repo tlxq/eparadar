@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 
-import { leaveConversation, MUTE_FOREVER, setConversationMute } from '@/lib/api';
+import { leaveConversation, MUTE_FOREVER, setConversationMute } from '@/features/chat/api';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';

@@ -14,7 +14,7 @@ import { useConversations } from '@/features/chat/hooks';
 import type { Meetup } from '@/features/meetups/api';
 import { formatMeetupTime } from '@/features/meetups/time';
 import { useUserId } from '@/hooks/use-user-id';
-import { conversationTitle, sendMessage, type Conversation } from '@/lib/api';
+import { conversationTitle, sendMessage, type Conversation } from '@/features/chat/api';
 import { getErrorMessage } from '@/lib/errors';
 import { successHaptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';
