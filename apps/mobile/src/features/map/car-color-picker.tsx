@@ -57,7 +57,7 @@ export function CarColorPicker({ value, onChange, disabled }: CarColorPickerProp
               accessibilityState={{ selected: isSelected, disabled }}
               disabled={disabled}
               onPress={() => onChange(color.key)}
-              hitSlop={4}
+              hitSlop={6}
               style={({ pressed }) => [
                 styles.swatch,
                 { backgroundColor: color.hex, borderColor: theme.border },

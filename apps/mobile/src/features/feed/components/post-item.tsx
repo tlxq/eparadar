@@ -78,7 +78,7 @@ export function PostItem({
                   accessibilityRole="button"
                   accessibilityLabel={`Visa EPA ${car}`}
                   onPress={() => post.car && openCar(post.car.id)}
-                  hitSlop={6}
+                  hitSlop={{ top: 16, bottom: 16, left: 8, right: 8 }}
                   style={({ pressed }) => [styles.car, pressed && styles.pressed]}
                 >
                   <Ionicons name="car-sport" size={13} color={theme.brandOnSurface} />

@@ -75,7 +75,7 @@ function copyFor(outcome: RedeemOutcome, name: string): Copy {
     case 'invalid':
       return {
         title: 'Koden har gått ut eller finns inte',
-        message: 'Be kompisen visa en ny kod och försök igen.',
+        message: 'Be kompisen visa en ny kod och testa igen.',
         icon: 'alert-circle-outline',
         tone: 'error',
       };

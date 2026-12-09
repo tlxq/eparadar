@@ -69,7 +69,7 @@ export function ToastHost() {
           {toast.message}
         </ThemedText>
         {toast.action ? (
-          <Pressable accessibilityRole="button" hitSlop={12} onPress={pressAction}>
+          <Pressable accessibilityRole="button" hitSlop={14} onPress={pressAction}>
             <ThemedText type="smallBold" themeColor="brandOnSurface">
               {toast.action.label}
             </ThemedText>

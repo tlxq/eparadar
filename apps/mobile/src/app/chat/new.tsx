@@ -105,7 +105,6 @@ export default function NewChatScreen() {
           {selected.length > 1 ? (
             <TextField
               label="Gruppnamn (valfritt)"
-              placeholder="Traktorgänget"
               value={groupName}
               onChangeText={setGroupName}
               maxLength={40}
@@ -188,7 +187,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    minHeight: 36,
+    minHeight: 48,
     paddingLeft: Spacing.one,
     paddingRight: Spacing.two + Spacing.one,
     borderRadius: Radius.pill,

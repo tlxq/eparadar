@@ -37,7 +37,7 @@ export async function enableLocationSharing(userId: string): Promise<EnableResul
   if (!position) {
     return {
       ok: false,
-      reason: 'epaRadar kunde inte hitta en aktuell plats. Öppna kartan och försök igen.',
+      reason: 'Kunde inte hitta var du är. Öppna kartan och testa igen.',
       blocked: false,
       cancelled: false,
     };

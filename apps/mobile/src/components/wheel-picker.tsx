@@ -9,10 +9,10 @@ import {
 } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Radius } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-const ITEM_HEIGHT = 44;
+const ITEM_HEIGHT = 48;
 const VISIBLE_ITEMS = 5;
 const PADDING = ITEM_HEIGHT * Math.floor(VISIBLE_ITEMS / 2);
 
@@ -52,50 +52,63 @@ export function WheelPicker({ label, items, index, onChange, testID, flex = 1 }:
   }
 
   return (
-    <View style={[styles.wheel, { flex }]} accessibilityLabel={label} testID={testID}>
-      <View
-        pointerEvents="none"
-        style={[styles.band, { backgroundColor: theme.backgroundSelected }]}
-      />
-      <ScrollView
-        ref={scrollRef}
-        showsVerticalScrollIndicator={false}
-        snapToInterval={ITEM_HEIGHT}
-        decelerationRate="fast"
-        nestedScrollEnabled
-        contentOffset={{ x: 0, y: index * ITEM_HEIGHT }}
-        contentContainerStyle={styles.content}
-        onMomentumScrollEnd={settle}
-        onScrollEndDrag={(event) => {
-          if (!event.nativeEvent.velocity?.y) settle(event);
-        }}
+    <View style={[styles.column, { flex }]}>
+      <ThemedText
+        type="smallBold"
+        themeColor="textSecondary"
+        style={styles.label}
+        importantForAccessibility="no"
+        accessibilityElementsHidden
       >
-        {items.map((item, itemIndex) => {
-          const selected = itemIndex === index;
-          return (
-            <Pressable
-              key={item}
-              style={styles.item}
-              accessibilityRole="button"
-              accessibilityLabel={`${label} ${item}`}
-              accessibilityState={{ selected }}
-              onPress={() => pick(itemIndex)}
-            >
-              <ThemedText
-                type={selected ? 'subtitle' : 'default'}
-                themeColor={selected ? 'text' : 'textSecondary'}
+        {label}
+      </ThemedText>
+      <View style={styles.wheel} accessibilityLabel={label} testID={testID}>
+        <View
+          pointerEvents="none"
+          style={[styles.band, { backgroundColor: theme.backgroundSelected }]}
+        />
+        <ScrollView
+          ref={scrollRef}
+          showsVerticalScrollIndicator={false}
+          snapToInterval={ITEM_HEIGHT}
+          decelerationRate="fast"
+          nestedScrollEnabled
+          contentOffset={{ x: 0, y: index * ITEM_HEIGHT }}
+          contentContainerStyle={styles.content}
+          onMomentumScrollEnd={settle}
+          onScrollEndDrag={(event) => {
+            if (!event.nativeEvent.velocity?.y) settle(event);
+          }}
+        >
+          {items.map((item, itemIndex) => {
+            const selected = itemIndex === index;
+            return (
+              <Pressable
+                key={item}
+                style={styles.item}
+                accessibilityRole="button"
+                accessibilityLabel={`${label} ${item}`}
+                accessibilityState={{ selected }}
+                onPress={() => pick(itemIndex)}
               >
-                {item}
-              </ThemedText>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+                <ThemedText
+                  type={selected ? 'subtitle' : 'default'}
+                  themeColor={selected ? 'text' : 'textSecondary'}
+                >
+                  {item}
+                </ThemedText>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  column: { gap: Spacing.one },
+  label: { textAlign: 'center' },
   wheel: { height: ITEM_HEIGHT * VISIBLE_ITEMS },
   band: {
     position: 'absolute',

@@ -29,7 +29,7 @@ export function IconButton({
         ? theme.backgroundElement
         : 'transparent';
   const color = variant === 'brand' ? theme.brandText : theme.text;
-  const slop = Math.max(0, (44 - size) / 2);
+  const slop = Math.max(0, (48 - size) / 2);
 
   return (
     <Pressable

@@ -1,18 +1,18 @@
 import { Captcha } from '@/constants/strings';
 
-export const fallbackError = 'Något gick fel. Försök igen.';
-export const networkError = 'Ingen kontakt med servern. Kolla nätet och försök igen.';
+export const fallbackError = 'Något gick fel. Testa igen.';
+export const networkError = 'Kunde inte nå servern. Kolla nätet. Testa igen.';
 
 const authCodes: Record<string, string> = {
-  invalid_credentials: 'Fel e-post eller lösenord.',
+  invalid_credentials: 'Kunde inte logga in. E-post eller lösenord stämmer inte. Testa igen.',
   email_not_confirmed: 'Du behöver bekräfta din e-post först. Kolla inkorgen och skräpposten.',
   user_already_exists: 'Det finns redan ett konto med den e-posten.',
   email_exists: 'Det finns redan ett konto med den e-posten.',
   weak_password: 'Lösenordet är för svagt. Välj minst 8 tecken.',
   email_address_invalid: 'Den e-postadressen funkar inte.',
   validation_failed: 'Kolla att e-post och lösenord stämmer.',
-  over_email_send_rate_limit: 'För många mejl på kort tid. Vänta en stund och försök igen.',
-  over_request_rate_limit: 'För många försök. Vänta en stund och försök igen.',
+  over_email_send_rate_limit: 'För många mejl på kort tid. Vänta en stund och testa igen.',
+  over_request_rate_limit: 'För många försök. Vänta en stund och testa igen.',
   captcha_failed: Captcha.failed,
   same_password: 'Det nya lösenordet måste skilja sig från det gamla.',
   session_not_found: 'Du har loggats ut. Logga in igen.',
@@ -38,7 +38,7 @@ const englishMessages: [RegExp, string][] = [
   [/duplicate key value/i, 'Det finns redan.'],
   [
     /violates check constraint|value too long/i,
-    'Något av fälten stämmer inte. Kolla och försök igen.',
+    'Något av fälten stämmer inte. Kolla och testa igen.',
   ],
   [/a conversation needs at least 2 members/i, 'En chatt behöver minst två personer.'],
   [/edge function returned a non-2xx/i, fallbackError],

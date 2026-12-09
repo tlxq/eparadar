@@ -167,14 +167,7 @@ export function EditProfileSheet({ profile, visible, onClose }: EditProfileSheet
         error={error}
         autoFocus
       />
-      <TextField
-        label="Bio"
-        value={bio}
-        onChangeText={setBio}
-        placeholder="Vad kör du, var brukar du hänga?"
-        multiline
-        maxLength={160}
-      />
+      <TextField label="Bio" value={bio} onChangeText={setBio} multiline maxLength={160} />
       <ThemedText type="caption" themeColor="textSecondary" style={styles.counter}>
         {bio.length}/160
       </ThemedText>

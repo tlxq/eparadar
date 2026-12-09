@@ -7,7 +7,7 @@ export const Common = {
   more: 'Fler val',
   remove: 'Ta bort',
   report: 'Rapportera',
-  retry: 'Försök igen',
+  retry: 'Testa igen',
   save: 'Spara',
   undo: 'Ångra',
 } as const;
@@ -23,7 +23,7 @@ export const Words = {
   placePostOnMap: 'Placera posten på kartan',
   mapLoading: 'Kartan laddar…',
   mapFailed: 'Kartan laddar inte.',
-  mapFailedHint: 'Kolla nätet och försök igen.',
+  mapFailedHint: 'Kolla nätet och testa igen.',
   ragga: 'Häng',
   meet: 'Träff',
   talk: 'Snack',
@@ -43,7 +43,7 @@ export const Words = {
 
 export const Captcha = {
   heading: 'Bekräfta att du är en människa',
-  failed: 'Kunde inte bekräfta att du är en människa. Försök igen.',
+  failed: 'Kunde inte bekräfta att du är en människa. Testa igen.',
 } as const;
 
 export const Days = {

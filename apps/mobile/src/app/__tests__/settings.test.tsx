@@ -335,7 +335,7 @@ describe('SettingsScreen sharing toggle', () => {
 
     await waitFor(() =>
       expect(useToastStore.getState().toast?.message).toBe(
-        'epaRadar kunde inte hitta en aktuell plats. Öppna kartan och försök igen.',
+        'Kunde inte hitta var du är. Öppna kartan och testa igen.',
       ),
     );
     expect(mockUpsertLocation).not.toHaveBeenCalled();

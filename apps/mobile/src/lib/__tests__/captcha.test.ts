@@ -44,9 +44,7 @@ describe('requestCaptchaToken', () => {
     const pending = captcha.requestCaptchaToken();
     await Promise.resolve();
     captcha.failCaptcha(captcha.useCaptchaStore.getState().requestId as number);
-    await expect(pending).rejects.toThrow(
-      'Kunde inte bekräfta att du är en människa. Försök igen.',
-    );
+    await expect(pending).rejects.toThrow('Kunde inte bekräfta att du är en människa. Testa igen.');
   });
 
   it('rejects with a cancel that callers can tell apart when the user cancels', async () => {
@@ -72,7 +70,7 @@ describe('requestCaptchaToken', () => {
     const caught = captcha.requestCaptchaToken().catch((error: Error) => error.message);
     await Promise.resolve();
     jest.advanceTimersByTime(60_000);
-    await expect(caught).resolves.toBe('Kunde inte bekräfta att du är en människa. Försök igen.');
+    await expect(caught).resolves.toBe('Kunde inte bekräfta att du är en människa. Testa igen.');
   });
 
   it('serves requests one at a time', async () => {

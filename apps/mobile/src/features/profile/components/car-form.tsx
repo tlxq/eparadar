@@ -159,7 +159,6 @@ export function CarForm({ car }: { car?: Car }) {
           <TextField
             label="Märke"
             nextField={modelRef}
-            placeholder="Volvo"
             maxLength={40}
             value={make}
             onChangeText={(text) => {
@@ -174,7 +173,6 @@ export function CarForm({ car }: { car?: Car }) {
             label="Modell"
             ref={modelRef}
             nextField={yearRef}
-            placeholder="240"
             maxLength={40}
             value={model}
             onChangeText={(text) => {
@@ -189,7 +187,6 @@ export function CarForm({ car }: { car?: Car }) {
         label="Årsmodell"
         ref={yearRef}
         nextField={nicknameRef}
-        placeholder="1988"
         value={year}
         onChangeText={(text) => {
           setYear(text);
@@ -203,7 +200,6 @@ export function CarForm({ car }: { car?: Car }) {
       <TextField
         label="Smeknamn (valfritt)"
         ref={nicknameRef}
-        placeholder="Röda faran"
         value={nickname}
         onChangeText={setNickname}
         maxLength={40}

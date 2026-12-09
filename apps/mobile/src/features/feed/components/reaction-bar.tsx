@@ -48,6 +48,7 @@ export function ReactionBar({ post }: { post: Post }) {
             accessibilityState={{ selected: mine }}
             accessibilityLabel={mine ? `Ta bort din ${emoji}` : `Reagera med ${emoji}`}
             onPress={() => react(post, emoji)}
+            hitSlop={8}
             style={({ pressed }) => [
               styles.chip,
               {
@@ -68,6 +69,7 @@ export function ReactionBar({ post }: { post: Post }) {
         accessibilityRole="button"
         accessibilityLabel="Reagera"
         onPress={() => setPickerOpen(true)}
+        hitSlop={8}
         style={({ pressed }) => [
           styles.chip,
           { backgroundColor: theme.backgroundElement, borderColor: 'transparent' },
@@ -81,7 +83,7 @@ export function ReactionBar({ post }: { post: Post }) {
           accessibilityRole="button"
           accessibilityLabel="Visa vem som reagerade"
           onPress={() => setListOpen(true)}
-          hitSlop={8}
+          hitSlop={14}
           style={({ pressed }) => [styles.who, pressed && styles.pressed]}
         >
           <View style={styles.faces}>
@@ -184,6 +186,6 @@ const styles = StyleSheet.create({
   },
   list: { maxHeight: 360 },
   listContent: { gap: Spacing.two, paddingBottom: Spacing.two },
-  person: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: 44 },
+  person: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: 48 },
   personName: { flex: 1 },
 });

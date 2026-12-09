@@ -31,6 +31,7 @@ export function Chip({
     <Pressable
       accessibilityRole={role}
       accessibilityState={{ selected }}
+      hitSlop={4}
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,

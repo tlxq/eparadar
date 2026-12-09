@@ -209,7 +209,6 @@ export default function SignUpScreen() {
         <TextField
           key={step}
           label="Visningsnamn"
-          placeholder="Elsa"
           autoComplete="name"
           textContentType="name"
           autoCapitalize="words"
@@ -221,7 +220,6 @@ export default function SignUpScreen() {
         <TextField
           key={step}
           label="Användarnamn"
-          placeholder="elsa_epa"
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="username-new"
@@ -246,7 +244,6 @@ export default function SignUpScreen() {
         <TextField
           key={step}
           label="E-post"
-          placeholder="namn@exempel.se"
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="email"

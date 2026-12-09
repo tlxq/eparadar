@@ -81,9 +81,9 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 48,
     maxHeight: 120,
-    borderRadius: 22,
+    borderRadius: 24,
     paddingHorizontal: Spacing.three,
     paddingTop: 11,
     paddingBottom: 11,

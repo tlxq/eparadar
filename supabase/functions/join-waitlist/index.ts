@@ -4,7 +4,7 @@ import { withSupabase } from '@supabase/server';
 import { CONTACT_EMAIL } from '../../../packages/legal/src/types.ts';
 import { Colors } from '../../../packages/theme/src/colors.ts';
 
-const FAIL = 'Något gick fel. Försök igen om en liten stund.';
+const FAIL = 'Något gick fel. Testa igen om en stund.';
 
 const CONFIRMATION_HTML = `
 <div style="font-family: -apple-system, sans-serif; max-width: 480px; margin: 0 auto; color: ${Colors.light.text};">
@@ -101,7 +101,7 @@ export default {
     }
 
     if (!(await humanVerified(typeof token === 'string' ? token : '', ip))) {
-      return json(403, { error: 'Kunde inte bekräfta att du är en människa. Försök igen.' });
+      return json(403, { error: 'Kunde inte bekräfta att du är en människa. Testa igen.' });
     }
 
     const { data, error } = await ctx.supabaseAdmin.rpc('join_waitlist', {
@@ -113,7 +113,7 @@ export default {
       return json(502, { error: FAIL });
     }
     if (data === 'limited')
-      return json(429, { error: 'För många försök. Vänta en stund och försök igen.' });
+      return json(429, { error: 'För många försök. Vänta en stund och testa igen.' });
     if (data === 'ok') await sendConfirmation(value);
     else if (data !== 'duplicate') return json(400, { error: 'Ogiltig e-postadress.' });
     return json(200, { ok: true });

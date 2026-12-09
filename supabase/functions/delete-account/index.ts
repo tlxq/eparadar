@@ -47,10 +47,10 @@ export default {
     const { data: allowed, error: gateError } = await admin.rpc('delete_account_attempt', {
       p_user_id: userId,
     });
-    if (gateError) return json(500, { error: 'Kontot kunde inte raderas. Försök igen.' });
+    if (gateError) return json(500, { error: 'Kunde inte radera kontot. Testa igen.' });
     if (!allowed) {
       return json(429, {
-        error: 'För många försök. Vänta en stund och försök igen.',
+        error: 'För många försök. Vänta en stund och testa igen.',
         code: 'too_many_attempts',
       });
     }
@@ -62,7 +62,7 @@ export default {
     );
     if (check === 'captcha') {
       return json(403, {
-        error: 'Kunde inte bekräfta att du är en människa. Försök igen.',
+        error: 'Kunde inte bekräfta att du är en människa. Testa igen.',
         code: 'captcha_failed',
       });
     }
@@ -73,7 +73,7 @@ export default {
     const { data: files, error: prepareError } = await admin.rpc('prepare_account_deletion', {
       p_user_id: userId,
     });
-    if (prepareError) return json(500, { error: 'Kontot kunde inte raderas. Försök igen.' });
+    if (prepareError) return json(500, { error: 'Kunde inte radera kontot. Testa igen.' });
 
     const byBucket = new Map<string, string[]>();
     for (const file of (files ?? []) as { bucket: string; path: string }[]) {
@@ -86,7 +86,7 @@ export default {
     }
 
     const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
-    if (deleteError) return json(500, { error: 'Kontot kunde inte raderas. Försök igen.' });
+    if (deleteError) return json(500, { error: 'Kunde inte radera kontot. Testa igen.' });
 
     return json(200, { deleted: true });
   }),

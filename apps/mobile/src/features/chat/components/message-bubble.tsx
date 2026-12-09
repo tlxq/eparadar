@@ -149,7 +149,7 @@ function ReactionChips({
           onPress={() => onToggle?.(group.emoji)}
           onLongPress={onShowWho}
           delayLongPress={300}
-          hitSlop={4}
+          hitSlop={{ top: 14, bottom: 14, left: 4, right: 4 }}
           style={({ pressed }) => [
             styles.reactionChip,
             {
@@ -355,7 +355,7 @@ export function MessageBubble({
               delayLongPress={300}
               accessibilityHint={
                 message.failed
-                  ? 'Tryck för att försöka igen'
+                  ? 'Tryck för att testa igen'
                   : `Tryck för tiden, dubbeltryck för ${QUICK_REACTION}, håll inne för fler val`
               }
               style={({ pressed }) => [
@@ -379,9 +379,9 @@ export function MessageBubble({
             onShowWho={() => onShowReactors(message)}
           />
           {message.failed ? (
-            <Pressable accessibilityRole="button" onPress={() => onRetry(message)} hitSlop={8}>
+            <Pressable accessibilityRole="button" onPress={() => onRetry(message)} hitSlop={16}>
               <ThemedText type="caption" style={{ color: theme.danger }}>
-                Skickades inte · Tryck för att försöka igen
+                Skickades inte · Tryck för att testa igen
               </ThemedText>
             </Pressable>
           ) : showTime ? (
