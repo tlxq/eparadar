@@ -104,14 +104,15 @@ screen. Screens are under `apps/mobile/src/app/`. Limits and expiry times are en
 
 ### 9. Settings and account
 
-| Feature        | What the user can do                                              | Screen                                     |
-| -------------- | ----------------------------------------------------------------- | ------------------------------------------ |
-| Location       | Share location on or off; exact or approximate                    | `settings.tsx`                             |
-| Notifications  | Choose pushes for messages, friend requests and meetups           | `settings.tsx`                             |
-| Blocked people | See and unblock                                                   | `settings.tsx`                             |
-| My data        | Download all your data as a file (JSON)                           | `settings.tsx`                             |
-| Info           | Terms, privacy policy, community rules, contact, version, log out | `settings.tsx`, `terms.tsx`, `privacy.tsx` |
-| Delete account | Type the password again; deletes data, files and login            | `delete-account.tsx`                       |
+| Feature          | What the user can do                                                                                                                                                                                        | Screen                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Location         | Share location on or off; exact or approximate                                                                                                                                                              | `settings.tsx`                             |
+| Notifications    | Choose pushes for messages, friend requests and meetups                                                                                                                                                     | `settings.tsx`                             |
+| Blocked people   | See and unblock                                                                                                                                                                                             | `settings.tsx`                             |
+| My data          | Download all your data as a file (JSON)                                                                                                                                                                     | `settings.tsx`                             |
+| Info             | Terms, privacy policy, community rules, version, log out                                                                                                                                                    | `settings.tsx`, `terms.tsx`, `privacy.tsx` |
+| Report a problem | Write what went wrong, optionally with a picture; from Settings, or by shaking the phone on any screen once "Skaka för att rapportera" is on (a screenshot then); sent to us by mail, deleted after 30 days | `settings.tsx`, `features/problem-report/` |
+| Delete account   | Type the password again; deletes data, files and login                                                                                                                                                      | `delete-account.tsx`                       |
 
 ## Part B: In the background
 

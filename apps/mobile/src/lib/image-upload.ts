@@ -9,7 +9,12 @@ function extensionFromUri(uri: string): string {
   return match ? match[1].toLowerCase() : 'jpg';
 }
 
-export async function uploadFile(bucket: string, pathPrefix: string, uri: string): Promise<string> {
+export async function uploadFile(
+  bucket: string,
+  pathPrefix: string,
+  uri: string,
+  { upsert = true }: { upsert?: boolean } = {},
+): Promise<string> {
   const ext = extensionFromUri(uri);
   const path = `${pathPrefix}.${ext}`;
   const contentType = ext === 'png' ? 'image/png' : 'image/jpeg';
@@ -19,9 +24,7 @@ export async function uploadFile(bucket: string, pathPrefix: string, uri: string
       ? await (await fetch(uri)).blob()
       : decode(await FileSystem.readAsStringAsync(uri, { encoding: 'base64' }));
 
-  const { error } = await supabase.storage
-    .from(bucket)
-    .upload(path, body, { contentType, upsert: true });
+  const { error } = await supabase.storage.from(bucket).upload(path, body, { contentType, upsert });
   if (error) throw error;
   return path;
 }
@@ -48,4 +51,8 @@ export function uploadPostImage(userId: string, uri: string): Promise<string> {
 export function uploadChatImage(conversationId: string, uri: string): Promise<string> {
   const unique = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   return uploadFile('chat-images', `${conversationId}/${unique}`, uri);
+}
+
+export function uploadProblemScreenshot(userId: string, uri: string): Promise<string> {
+  return uploadFile('problem-screenshots', `${userId}/${Date.now()}`, uri, { upsert: false });
 }

@@ -1,5 +1,6 @@
 import '@supabase/functions-js/edge-runtime.d.ts';
 import { withSupabase } from '@supabase/server';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 const MODERATION_ADDRESS = Deno.env.get('MODERATION_ADDRESS') ?? 'contact@eparadar.se';
 
@@ -29,18 +30,87 @@ function escapeHtml(value: string): string {
     .replaceAll('"', '&quot;');
 }
 
+function htmlTable(rows: [string, string][]): string {
+  return `<table>${rows
+    .map(([key, value]) => `<tr><th align="left">${key}</th><td>${escapeHtml(value)}</td></tr>`)
+    .join('')}</table>`;
+}
+
+function sendMail(resendKey: string, subject: string, html: string): Promise<Response | null> {
+  return fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${resendKey}` },
+    body: JSON.stringify({
+      from: `epaRadar <${MODERATION_ADDRESS}>`,
+      to: [MODERATION_ADDRESS],
+      subject,
+      html,
+    }),
+  }).catch(() => null);
+}
+
+async function mailProblem(admin: SupabaseClient, resendKey: string, problemId: string): Promise<Response> {
+  const { data: problem } = await admin
+    .from('problem_reports')
+    .select(
+      'message, screen, app_version, device, screenshot_path, created_at, expires_at, reporter:profiles!problem_reports_reporter_id_fkey(username)',
+    )
+    .eq('id', problemId)
+    .maybeSingle();
+  if (!problem) return json(404, { error: 'Rapporten hittades inte' });
+
+  let picture = '';
+  if (problem.screenshot_path) {
+    const seconds = Math.max(
+      60,
+      Math.floor((new Date(problem.expires_at).getTime() - Date.now()) / 1000),
+    );
+    const { data: signed } = await admin.storage
+      .from('problem-screenshots')
+      .createSignedUrl(problem.screenshot_path, seconds);
+    if (signed?.signedUrl) {
+      picture = `<p><a href="${escapeHtml(signed.signedUrl)}">Öppna bilden</a> (raderas ${escapeHtml(problem.expires_at.slice(0, 10))})</p>`;
+    }
+  }
+
+  const reporter = (problem.reporter as { username?: string } | null)?.username ?? 'okänd';
+  const html = `${htmlTable([
+    ['Vad hände', problem.message],
+    ['Skärm', problem.screen ?? ''],
+    ['Version', problem.app_version ?? ''],
+    ['Telefon', problem.device ?? ''],
+    ['Av', `@${reporter}`],
+    ['Tid', problem.created_at],
+  ])}${picture}`;
+
+  const subject = `Problem: ${problem.message.replace(/\s+/g, ' ').slice(0, 60)}`;
+  const response = await sendMail(resendKey, subject, html);
+  if (!response?.ok) {
+    await admin.rpc('release_problem_mail', { p_problem_id: problemId });
+    return json(502, { error: 'E-post kunde inte skickas' });
+  }
+  return json(200, { sent: true });
+}
+
 export default {
   fetch: withSupabase({ auth: ['secret'] }, async (req, ctx) => {
-    const { report_id: reportId, rolled_up: rolledUp = [] } = (await req.json().catch(() => ({}))) as {
+    const {
+      report_id: reportId,
+      rolled_up: rolledUp = [],
+      problem_id: problemId,
+    } = (await req.json().catch(() => ({}))) as {
       report_id?: string;
       rolled_up?: string[];
+      problem_id?: string;
     };
-    if (!reportId) return json(400, { error: 'report_id saknas' });
+    if (!reportId && !problemId) return json(400, { error: 'report_id eller problem_id saknas' });
 
     const resendKey = Deno.env.get('RESEND_API_KEY');
     if (!resendKey) return json(200, { skipped: 'RESEND_API_KEY saknas' });
 
     const admin = ctx.supabaseAdmin;
+    if (problemId) return await mailProblem(admin, resendKey, problemId);
+    if (!reportId) return json(400, { error: 'report_id saknas' });
     const ids = [reportId, ...rolledUp];
     const { data, error } = await admin
       .from('reports')
@@ -66,9 +136,7 @@ export default {
         ['Kommentar', report.details ?? ''],
         ['Tid', report.created_at],
       ];
-      return `<table>${rows
-        .map(([key, value]) => `<tr><th align="left">${key}</th><td>${escapeHtml(value)}</td></tr>`)
-        .join('')}</table>`;
+      return htmlTable(rows);
     });
     const extra =
       reports.length > 1
@@ -76,16 +144,11 @@ export default {
         : '';
     const html = `${tables[0]}${extra}${tables.slice(1).join('<hr>')}`;
 
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${resendKey}` },
-      body: JSON.stringify({
-        from: `epaRadar <${MODERATION_ADDRESS}>`,
-        to: [MODERATION_ADDRESS],
-        subject: `Rapport: ${REASONS[main.reason] ?? main.reason} (${main.target_type})`,
-        html,
-      }),
-    }).catch(() => null);
+    const response = await sendMail(
+      resendKey,
+      `Rapport: ${REASONS[main.reason] ?? main.reason} (${main.target_type})`,
+      html,
+    );
     if (!response?.ok) {
       await admin.rpc('release_report_mail', { p_report_ids: ids });
       return json(502, { error: 'E-post kunde inte skickas' });

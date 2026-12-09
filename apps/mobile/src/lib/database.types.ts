@@ -212,6 +212,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      delete_account_attempts: {
+        Row: {
+          attempted_at: string;
+          id: number;
+          user_id: string;
+        };
+        Insert: {
+          attempted_at?: string;
+          id?: never;
+          user_id: string;
+        };
+        Update: {
+          attempted_at?: string;
+          id?: never;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       friend_code_attempts: {
         Row: {
           attempted_at: string;
@@ -801,6 +819,50 @@ export type Database = {
           },
         ];
       };
+      problem_reports: {
+        Row: {
+          app_version: string | null;
+          created_at: string;
+          device: string | null;
+          expires_at: string;
+          id: string;
+          message: string;
+          reporter_id: string;
+          screen: string | null;
+          screenshot_path: string | null;
+        };
+        Insert: {
+          app_version?: string | null;
+          created_at?: string;
+          device?: string | null;
+          expires_at?: string;
+          id?: string;
+          message: string;
+          reporter_id: string;
+          screen?: string | null;
+          screenshot_path?: string | null;
+        };
+        Update: {
+          app_version?: string | null;
+          created_at?: string;
+          device?: string | null;
+          expires_at?: string;
+          id?: string;
+          message?: string;
+          reporter_id?: string;
+          screen?: string | null;
+          screenshot_path?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'problem_reports_reporter_id_fkey';
+            columns: ['reporter_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profile_bios: {
         Row: {
           bio: string;
@@ -886,11 +948,33 @@ export type Database = {
           },
         ];
       };
+      report_mails: {
+        Row: {
+          id: number;
+          report_id: string;
+          reporter_id: string;
+          sent_at: string;
+        };
+        Insert: {
+          id?: never;
+          report_id: string;
+          reporter_id: string;
+          sent_at?: string;
+        };
+        Update: {
+          id?: never;
+          report_id?: string;
+          reporter_id?: string;
+          sent_at?: string;
+        };
+        Relationships: [];
+      };
       reports: {
         Row: {
           created_at: string;
           details: string | null;
           id: string;
+          mailed_at: string | null;
           reason: string;
           reported_user_id: string | null;
           reporter_id: string;
@@ -903,6 +987,7 @@ export type Database = {
           created_at?: string;
           details?: string | null;
           id?: string;
+          mailed_at?: string | null;
           reason: string;
           reported_user_id?: string | null;
           reporter_id?: string;
@@ -915,6 +1000,7 @@ export type Database = {
           created_at?: string;
           details?: string | null;
           id?: string;
+          mailed_at?: string | null;
           reason?: string;
           reported_user_id?: string | null;
           reporter_id?: string;
@@ -1127,6 +1213,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      waitlist_attempts: {
+        Row: {
+          attempted_at: string;
+          id: number;
+          ip_hash: string;
+        };
+        Insert: {
+          attempted_at?: string;
+          id?: never;
+          ip_hash: string;
+        };
+        Update: {
+          attempted_at?: string;
+          id?: never;
+          ip_hash?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       meetups_with_stats: {
@@ -1232,6 +1336,7 @@ export type Database = {
         Args: { p_conversation_id: string; p_created_at: string };
         Returns: boolean;
       };
+      can_see_profile: { Args: { p_id: string }; Returns: boolean };
       check_in_at_meetup: {
         Args: { p_lat: number; p_lng: number; p_meetup_id: string };
         Returns: boolean;
@@ -1240,6 +1345,10 @@ export type Database = {
       check_sign_up_age: {
         Args: { p_birth_date: string; p_email: string };
         Returns: boolean;
+      };
+      clear_delete_account_attempts: {
+        Args: { p_user_id: string };
+        Returns: undefined;
       };
       create_conversation: {
         Args: { group_name?: string; other_user_ids: string[] };
@@ -1259,6 +1368,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      delete_account_attempt: { Args: { p_user_id: string }; Returns: boolean };
       evening_heat: {
         Args: never;
         Returns: {
@@ -1268,6 +1378,7 @@ export type Database = {
         }[];
       };
       export_my_data: { Args: never; Returns: Json };
+      flush_report_mails: { Args: never; Returns: undefined };
       generate_friend_code: { Args: never; Returns: string };
       has_any_friendship_row: {
         Args: { a: string; b: string };
@@ -1276,6 +1387,7 @@ export type Database = {
       hash_email: { Args: { p_email: string }; Returns: string };
       is_admin: { Args: never; Returns: boolean };
       is_blocked_between: { Args: { a: string; b: string }; Returns: boolean };
+      is_blocked_by_me: { Args: { p_user_id: string }; Returns: boolean };
       is_blocked_direct_chat: {
         Args: { p_conversation_id: string; p_user_id: string };
         Returns: boolean;
@@ -1289,6 +1401,10 @@ export type Database = {
         Args: { p_conversation_id: string; p_user_id: string };
         Returns: boolean;
       };
+      join_waitlist: {
+        Args: { p_email: string; p_ip: string };
+        Returns: string;
+      };
       leave_conversation: {
         Args: { p_conversation_id: string };
         Returns: undefined;
@@ -1300,10 +1416,6 @@ export type Database = {
       };
       meetup_here_now_count: { Args: { p_meetup_id: string }; Returns: number };
       meetup_interest_count: { Args: { p_meetup_id: string }; Returns: number };
-      update_my_profile: {
-        Args: { p_avatar_url?: string; p_bio: string; p_display_name: string };
-        Returns: undefined;
-      };
       mutual_friends: {
         Args: { p_user_id: string };
         Returns: {
@@ -1313,6 +1425,7 @@ export type Database = {
           username: string;
         }[];
       };
+      owns_storage_folder: { Args: { object_name: string }; Returns: boolean };
       prepare_account_deletion: {
         Args: { p_user_id: string };
         Returns: {
@@ -1320,9 +1433,15 @@ export type Database = {
           path: string;
         }[];
       };
+      purge_delete_account_attempts: { Args: never; Returns: undefined };
       purge_expired_map_data: { Args: never; Returns: undefined };
       purge_expired_mutes: { Args: never; Returns: undefined };
       purge_expired_post_places: { Args: never; Returns: undefined };
+      purge_expired_problem_reports: { Args: never; Returns: number };
+      purge_friend_code_attempts: { Args: never; Returns: undefined };
+      purge_unconfirmed_signups: { Args: never; Returns: undefined };
+      purge_waitlist_attempts: { Args: never; Returns: undefined };
+      queue_orphan_storage_files: { Args: never; Returns: number };
       redeem_friend_code: {
         Args: { friend_code: string };
         Returns: {
@@ -1331,6 +1450,10 @@ export type Database = {
           outcome: string;
           user_id: string;
         }[];
+      };
+      release_report_mail: {
+        Args: { p_report_ids: string[] };
+        Returns: undefined;
       };
       remove_member: {
         Args: { p_conversation_id: string; p_user_id: string };
@@ -1349,10 +1472,25 @@ export type Database = {
         };
         Returns: undefined;
       };
+      report_problem: {
+        Args: {
+          p_app_version?: string;
+          p_device?: string;
+          p_message: string;
+          p_screen?: string;
+          p_screenshot_path?: string;
+        };
+        Returns: undefined;
+      };
       request_storage_cleanup: { Args: never; Returns: undefined };
       respond_to_friend_request: {
         Args: { accept: boolean; request_id: string };
         Returns: undefined;
+      };
+      same_age_group: { Args: { p_other: string }; Returns: boolean };
+      same_age_group_pair: {
+        Args: { p_a: string; p_b: string };
+        Returns: boolean;
       };
       scan_nearby: {
         Args: { p_lat: number; p_lng: number };
@@ -1384,6 +1522,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      send_report_mail: {
+        Args: { p_report_id: string; p_reporter_id: string };
+        Returns: boolean;
+      };
       set_conversation_mute: {
         Args: { p_conversation_id: string; p_until: string };
         Returns: string;
@@ -1392,8 +1534,9 @@ export type Database = {
         Args: { p_conversation_id: string; p_path: string };
         Returns: string;
       };
-      set_my_birth_date: {
-        Args: { p_birth_date: string };
+      set_my_birth_date: { Args: { p_birth_date: string }; Returns: boolean };
+      storage_upload_allowed: {
+        Args: { p_bucket: string; p_name: string };
         Returns: boolean;
       };
       suggested_friends_from_meetups: {
@@ -1432,6 +1575,10 @@ export type Database = {
       };
       unblock_user: { Args: { target_user_id: string }; Returns: undefined };
       unsend_message: { Args: { p_message_id: string }; Returns: undefined };
+      update_my_profile: {
+        Args: { p_avatar_url?: string; p_bio: string; p_display_name: string };
+        Returns: undefined;
+      };
       vote_on_warning: {
         Args: { p_gone: boolean; p_spot_id: string };
         Returns: {

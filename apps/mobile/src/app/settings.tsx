@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
-import { Linking, ScrollView, StyleSheet } from 'react-native';
+import { Platform, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -12,7 +12,6 @@ import { ScreenHeader } from '@/components/screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { SectionLabel } from '@/components/section-label';
 import { Spacing } from '@/constants/theme';
-import { CONTACT_EMAIL } from '@eparadar/legal';
 import { setLocationApproximate, setLocationSharing, signOut } from '@/lib/api';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
@@ -39,6 +38,7 @@ import {
   SwitchRow,
 } from '@/features/profile/components/settings-rows';
 import { useIsAdmin } from '@/features/moderation/admin';
+import { openProblemReport, useShakeSetting } from '@/store/problem-report';
 import { showToast } from '@/store/toast';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '–';
@@ -74,6 +74,8 @@ export default function SettingsScreen() {
   const [backgroundGranted, setBackgroundGranted] = useState<boolean | null>(null);
   const [approximateBusy, setApproximateBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const shakeEnabled = useShakeSetting((state) => state.enabled);
+  const setShakeEnabled = useShakeSetting((state) => state.setEnabled);
 
   useFocusEffect(
     useCallback(() => {
@@ -133,10 +135,8 @@ export default function SettingsScreen() {
     }
   }
 
-  function handleContact() {
-    Linking.openURL(`mailto:${CONTACT_EMAIL}`).catch(() =>
-      showToast({ message: `Mejla oss på ${CONTACT_EMAIL}!` }),
-    );
+  function handleProblemReport() {
+    openProblemReport({ source: 'settings', screen: 'settings', screenshotUri: null });
   }
 
   async function handleSignOut() {
@@ -225,7 +225,22 @@ export default function SettingsScreen() {
 
           <SectionLabel style={styles.sectionLabel}>Hjälp</SectionLabel>
           <SettingsGroup>
-            <LinkRow icon="mail-outline" label="Kontakta oss" onPress={handleContact} />
+            <LinkRow
+              testID="problem-report"
+              role="button"
+              icon="bug-outline"
+              label="Rapportera ett problem"
+              onPress={handleProblemReport}
+            />
+            {Platform.OS === 'web' ? null : (
+              <SwitchRow
+                testID="shake-toggle"
+                title="Skaka för att rapportera"
+                hint="Skaka telefonen för att rapportera ett problem."
+                value={shakeEnabled}
+                onValueChange={setShakeEnabled}
+              />
+            )}
             {HELP_LINKS.map((link) => (
               <LinkRow
                 key={link.href}
