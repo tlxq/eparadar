@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+tools=$(dirname "$(realpath "$0")")
 cd "$(git rev-parse --show-toplevel)"
 
 repo=tlxq/eparadar
@@ -31,8 +32,7 @@ if [ -z "$env_id" ]; then
 fi
 
 git fetch -q origin master
-listing=$(supabase migration list --linked)
-live=$(awk -F'|' '{ gsub(/[ `]/, "", $2); if ($2 ~ /^[0-9]+$/) print $2 }' <<<"$listing")
+live=$(supabase migration list --linked | jq -r '.migrations[] | select(.remote != "") | .remote')
 missing=$(git ls-tree --name-only "$sha" supabase/migrations/ | while read -r file; do
   name=${file##*/}
   grep -qx "${name%%_*}" <<<"$live" || echo "  $name"
@@ -44,6 +44,11 @@ if [ -z "$missing" ]; then
 else
   echo "Commit $sha. Migrations live lacks:"
   echo "$missing"
+fi
+functions=$("$tools/deploy-changes" "$sha" | sed -n 's/^functions=//p')
+if [ -n "$functions" ]; then
+  echo "Edge Functions it deploys:"
+  tr ' ' '\n' <<<"$functions" | sed 's/^/  /'
 fi
 
 gh api -X POST "repos/$repo/actions/runs/$run_id/pending_deployments" \

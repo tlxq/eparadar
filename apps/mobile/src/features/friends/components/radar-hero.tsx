@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { MapColors } from '@eparadar/theme/colors';
 
-import { useTheme } from '@/hooks/use-theme';
 import { Radius } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 const BLIP_POSITIONS = [
   { top: '28%', left: '62%' },
@@ -102,7 +103,7 @@ export function RadarHero({ size = 176, blipCount = 0 }: RadarHeroProps) {
           ]}
         >
           <LinearGradient
-            colors={['rgba(47,111,237,0)', 'rgba(47,111,237,0.5)']}
+            colors={[MapColors.radarSweepFrom, MapColors.radarSweepTo]}
             start={{ x: 0.5, y: 0.5 }}
             end={{ x: 1, y: 0 }}
             style={StyleSheet.absoluteFill}

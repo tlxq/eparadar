@@ -1,12 +1,13 @@
 import { Platform } from 'react-native';
 
 import { Colors } from '@eparadar/theme/colors';
+import { Overlay, Shadow } from '@eparadar/theme/elevation';
 import { FontFamilies } from '@eparadar/theme/fonts';
 import { Radius } from '@eparadar/theme/radius';
 import { Spacing } from '@eparadar/theme/spacing';
 import { Typography } from '@eparadar/theme/typography';
 
-export { Colors, Radius, Spacing, Typography };
+export { Colors, Overlay, Radius, Shadow, Spacing, Typography };
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 

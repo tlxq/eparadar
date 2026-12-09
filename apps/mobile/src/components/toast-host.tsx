@@ -4,7 +4,7 @@ import { Animated, AppState, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Radius, Shadow, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useToastStore } from '@/store/toast';
 
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two + Spacing.one,
     paddingHorizontal: Spacing.three,
     borderRadius: Radius.lg,
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3)',
+    boxShadow: Shadow.md,
   },
   message: { flex: 1 },
 });

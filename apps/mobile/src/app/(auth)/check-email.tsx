@@ -4,7 +4,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
 import { TextField } from '@/components/text-field';
-import { CODE_LENGTH, resendConfirmation, verifySignUpCode } from '@/features/auth/api';
+import {
+  isWholeCode,
+  MAX_CODE_LENGTH,
+  resendConfirmation,
+  verifySignUpCode,
+} from '@/features/auth/api';
 import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
 import { MailSentCard } from '@/features/auth/components/mail-sent-card';
 import { useResend } from '@/features/auth/use-resend';
@@ -26,13 +31,13 @@ export default function CheckEmailScreen() {
   }
 
   function changeCode(value: string) {
-    setCode(value.replace(/\D/g, '').slice(0, CODE_LENGTH));
+    setCode(value.replace(/\D/g, '').slice(0, MAX_CODE_LENGTH));
     setError(null);
   }
 
   async function confirm() {
-    if (code.length !== CODE_LENGTH) {
-      setError(`Skriv alla ${CODE_LENGTH} siffrorna från mejlet.`);
+    if (!isWholeCode(code)) {
+      setError('Skriv hela koden från mejlet.');
       return;
     }
     setChecking(true);
@@ -62,7 +67,7 @@ export default function CheckEmailScreen() {
         </>
       }
     >
-      <MailSentCard email={email} action={`Mejlet har en kod på ${CODE_LENGTH} siffror.`} />
+      <MailSentCard email={email} action="Mejlet har en kod." />
       <TextField
         label="Kod"
         value={code}
@@ -71,7 +76,7 @@ export default function CheckEmailScreen() {
         keyboardType="number-pad"
         autoComplete="one-time-code"
         textContentType="oneTimeCode"
-        maxLength={CODE_LENGTH}
+        maxLength={MAX_CODE_LENGTH}
         returnKeyType="done"
         onSubmitEditing={confirm}
         testID="sign-up-code"

@@ -63,7 +63,7 @@ fi
 
 if [ ! -d node_modules/expo-router ]; then
   step "Installing the packages"
-  npm ci >"$LOG_DIR/npm.log" 2>&1 || fail "npm ci misslyckades. Se $LOG_DIR/npm.log"
+  npm ci >"$LOG_DIR/npm.log" 2>&1 || fail "npm ci failed. See $LOG_DIR/npm.log"
 fi
 [ -f apps/mobile/src/features/map/maplibre-inline.generated.ts ] || npm run -s maplibre -w apps/mobile
 

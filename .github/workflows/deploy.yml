@@ -19,39 +19,38 @@ jobs:
     timeout-minutes: 5
     outputs:
       migrations: ${{ steps.diff.outputs.migrations }}
+      functions: ${{ steps.diff.outputs.functions }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: list the migrations since the last deploy
+      - name: list the migrations and Edge Functions since the last deploy
         id: diff
         env:
           GH_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
         run: |
-          base=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --branch master \
-            --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
-          [ -n "$base" ] || base=$BEFORE
-          git cat-file -e "$base^{commit}" 2>/dev/null || base="$AFTER~1"
-          files=$(git diff --name-only --diff-filter=AM "$base" "$AFTER" -- supabase/migrations)
-          if [ -n "$files" ]; then echo migrations=true; else echo migrations=false; fi >> "$GITHUB_OUTPUT"
+          changes=$(tools/deploy-changes "$AFTER" "$BEFORE")
+          echo "$changes" >> "$GITHUB_OUTPUT"
+          base=$(sed -n 's/^base=//p' <<<"$changes")
+          migrations=$(sed -n 's/^migrations=//p' <<<"$changes")
+          functions=$(sed -n 's/^functions=//p' <<<"$changes")
           {
-            echo "### Since $(git rev-parse --short "$base")"
-            if [ -n "$files" ]; then
-              echo "Migrations:"
-              sed 's/^/- /' <<<"$files"
-              echo
-              echo "Approve to apply every migration the live project is missing. The next job prints the exact list (\`db push --dry-run\`) before it pushes. The website deploys after it."
+            echo "### Since $base"
+            if [ -n "$migrations$functions" ]; then
+              [ -z "$migrations" ] || { echo "Migrations:"; tr ' ' '\n' <<<"$migrations" | sed 's/^/- /'; echo; }
+              [ -z "$functions" ] || { echo "Edge Functions:"; tr ' ' '\n' <<<"$functions" | sed 's/^/- /'; echo; }
+              echo "Approve to apply every migration the live project is missing (the next job prints \`db push --dry-run\` first), then deploy these Edge Functions. The website deploys after it."
             else
-              echo "No migrations. The website deploys now."
+              echo "No migrations or Edge Functions. The website deploys now."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
   apply:
     needs: changes
-    if: needs.changes.outputs.migrations == 'true'
+    if: needs.changes.outputs.migrations != '' || needs.changes.outputs.functions != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: production
@@ -68,9 +67,16 @@ jobs:
           install_args: aqua:supabase/cli
       - run: mise exec -- supabase link --project-ref "$SUPABASE_PROJECT_REF"
       - name: what will be applied
+        if: needs.changes.outputs.migrations != ''
         shell: bash
-        run: mise exec -- supabase db push --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
-      - run: mise exec -- supabase db push
+        run: mise exec -- supabase db push --dry-run --include-all | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: needs.changes.outputs.migrations != ''
+        run: mise exec -- supabase db push --include-all
+      - name: deploy the changed Edge Functions
+        if: needs.changes.outputs.functions != ''
+        env:
+          FUNCTIONS: ${{ needs.changes.outputs.functions }}
+        run: read -ra names <<<"$FUNCTIONS" && mise exec -- supabase functions deploy "${names[@]}"
 
   website:
     needs: [changes, apply]

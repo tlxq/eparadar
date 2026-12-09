@@ -4,7 +4,8 @@ import { requestCaptchaToken } from '@/lib/captcha';
 import { supabase } from '@/lib/supabase';
 
 export const RESEND_COOLDOWN_S = 60;
-export const CODE_LENGTH = 6;
+const CODE_LENGTHS = [6, 8];
+export const MAX_CODE_LENGTH = Math.max(...CODE_LENGTHS);
 const WRONG_CODE = 'Koden stämmer inte eller har gått ut. Be om en ny kod.';
 
 function authRedirectUrl(path: '/' | '/reset-password') {
@@ -54,6 +55,10 @@ export async function resendConfirmation(email: string): Promise<void> {
     options: { emailRedirectTo: authRedirectUrl('/'), captchaToken },
   });
   if (error) throw error;
+}
+
+export function isWholeCode(code: string): boolean {
+  return CODE_LENGTHS.includes(code.length);
 }
 
 export async function verifySignUpCode(email: string, code: string): Promise<void> {

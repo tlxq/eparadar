@@ -8,7 +8,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ email: 'kim@example.com' }),
 }));
 jest.mock('@/features/auth/api', () => ({
-  CODE_LENGTH: 6,
+  ...jest.requireActual<typeof import('@/features/auth/api')>('@/features/auth/api'),
   RESEND_COOLDOWN_S: 60,
   resendConfirmation: jest.fn(),
   verifySignUpCode: (email: string, code: string) => mockVerify(email, code),
@@ -21,11 +21,11 @@ describe('check-email', () => {
     mockVerify.mockReset();
   });
 
-  it('keeps only digits and asks for all six', async () => {
+  it('keeps only digits and asks for the whole code', async () => {
     const screen = await render(<CheckEmailScreen />);
     await fireEvent.changeText(screen.getByLabelText('Kod'), '12 a3');
     await fireEvent.press(screen.getByText('Bekräfta'));
-    expect(screen.getByText('Skriv alla 6 siffrorna från mejlet.')).toBeTruthy();
+    expect(screen.getByText('Skriv hela koden från mejlet.')).toBeTruthy();
     expect(mockVerify).not.toHaveBeenCalled();
   });
 
@@ -35,6 +35,17 @@ describe('check-email', () => {
     await fireEvent.changeText(screen.getByLabelText('Kod'), '123456');
     await fireEvent.press(screen.getByText('Bekräfta'));
     await waitFor(() => expect(mockVerify).toHaveBeenCalledWith('kim@example.com', '123456'));
+  });
+
+  it('accepts an 8-digit code and refuses 7 digits', async () => {
+    mockVerify.mockResolvedValue(undefined);
+    const screen = await render(<CheckEmailScreen />);
+    await fireEvent.changeText(screen.getByLabelText('Kod'), '1234567');
+    await fireEvent.press(screen.getByText('Bekräfta'));
+    expect(screen.getByText('Skriv hela koden från mejlet.')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Kod'), '123456789');
+    await fireEvent.press(screen.getByText('Bekräfta'));
+    await waitFor(() => expect(mockVerify).toHaveBeenCalledWith('kim@example.com', '12345678'));
   });
 
   it('shows a wrong code next to the field', async () => {
