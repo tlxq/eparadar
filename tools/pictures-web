@@ -74,6 +74,19 @@ const serve = (dist) =>
     server.listen(0, '127.0.0.1', () => resolve(server));
   });
 
+const loadAllImages = () =>
+  Promise.all(
+    [...document.images].map((img) => {
+      img.loading = 'eager';
+      return img.complete
+        ? null
+        : new Promise((done) => {
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+          });
+    }),
+  );
+
 const main = async () => {
   const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
   const root = git('rev-parse', '--show-toplevel');
@@ -111,6 +124,7 @@ const main = async () => {
         await context.route('https://challenges.cloudflare.com/**', (route) => route.abort());
         const tab = await context.newPage();
         await tab.goto(base + page, { waitUntil: 'networkidle' });
+        await tab.evaluate(loadAllImages);
         const file = `${slugOf(page)}-${name}.png`;
         await tab.screenshot({ path: path.join(out, file), fullPage: true });
         shot[name] = file;
