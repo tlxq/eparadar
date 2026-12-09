@@ -9,11 +9,13 @@ slug="$(printf '%s' "$branch" | tr -c 'A-Za-z0-9._-' '-')"
 run="$STORE/run-$slug"
 here="$STORE/$slug"
 base="$STORE/master"
+release_base="$STORE/release"
+against=master
 page="$here/index.html"
 
 usage() {
   cat <<'EOF'
-Usage: mise run pictures [-- --no-reset] [-- --baseline]
+Usage: mise run pictures [-- --no-reset] [-- --baseline] [-- --release]
 
 Runs the Maestro flows with pictures, in dark and then light mode (<screen>-light.png), and compares
 each screen with master's latest pictures. A failed flow keeps the pictures taken and ends the run with exit 1. Pictures of branches that no longer exist are removed.
@@ -21,11 +23,16 @@ On master the pictures become the new baseline. On a branch it writes a before/a
   ~/.local/share/eparadar/pictures/<branch>/index.html
 --baseline saves the run as the baseline, for example once a change is approved.
 --compare-only rebuilds the page from the latest pictures without running the flows.
+A branch is only compared with a baseline shot from the commit it branched off, or from one with the
+same app: otherwise every screen differs and the run stops before the flows.
+--release on the release PR compares with the last release's pictures instead; on master it also saves
+the run as the release pictures.
 EOF
 }
 
 e2e_args=()
 save_base=0
+release=0
 compare_only=0
 failed=0
 while [ $# -gt 0 ]; do
@@ -36,6 +43,7 @@ while [ $# -gt 0 ]; do
       ;;
     --baseline) save_base=1 ;;
     --compare-only) compare_only=1 ;;
+    --release) release=1 ;;
     *) e2e_args+=("$1") ;;
   esac
   shift
@@ -44,13 +52,41 @@ done
 for folder in "$STORE"/*/; do
   name="$(basename "$folder")"
   name="${name#run-}"
-  [ "$name" = master ] || [ "$name" = web ] || [ "$name" = "$slug" ] && continue
+  [ "$name" = master ] || [ "$name" = release ] || [ "$name" = web ] || [ "$name" = "$slug" ] && continue
   keep=0
   while read -r local_branch; do
     [ "$(printf '%s' "$local_branch" | tr -c 'A-Za-z0-9._-' '-')" = "$name" ] && keep=1
   done < <(git for-each-ref --format='%(refname:short)' refs/heads)
   [ "$keep" = 1 ] || rm -rf "$folder"
 done
+
+app_paths=(apps/mobile packages supabase .maestro)
+if [ "$release" = 1 ] && [ "$branch" != master ]; then
+  [ -d "$release_base" ] || {
+    echo "There are no release pictures yet. After the release merge, run mise run pictures -- --release on master." >&2
+    exit 1
+  }
+  base="$release_base"
+  against="the last release"
+elif [ "$branch" != master ] && [ "$save_base" = 0 ]; then
+  [ -d "$base" ] || {
+    echo "There are no master pictures to compare with. Run mise run pictures on master first." >&2
+    exit 1
+  }
+  fork="$(git merge-base HEAD master)"
+  shot_from="$(cat "$base/commit" 2>/dev/null || true)"
+  if [ -z "$shot_from" ] || ! git cat-file -e "$shot_from^{commit}" 2>/dev/null ||
+    [ -n "$(git log -1 --format=%h "$shot_from..$fork" -- "${app_paths[@]}")" ]; then
+    echo "The master pictures are from ${shot_from:-an unknown commit}, and the app on master has changed since (this branch starts at $(git rev-parse --short "$fork"))." >&2
+    echo "Run mise run pictures on master first, then again here." >&2
+    exit 1
+  fi
+  if git merge-base --is-ancestor "$shot_from" master &&
+    [ -n "$(git log -1 --format=%h "$fork..$shot_from" -- "${app_paths[@]}")" ]; then
+    echo "The master pictures are newer than the commit this branch starts at. Rebase the branch onto master, then run again." >&2
+    exit 1
+  fi
+fi
 
 if [ "$compare_only" = 0 ]; then
   rm -rf "$here"
@@ -76,14 +112,14 @@ if [ "$branch" = master ] || [ "$save_base" = 1 ]; then
     rm -rf "$base"
     cp -R "$here" "$base"
   fi
+  git rev-parse HEAD >"$base/commit"
+  if [ "$release" = 1 ]; then
+    rm -rf "$release_base"
+    cp -R "$base" "$release_base"
+  fi
   echo "Saved $count pictures as the baseline."
   exit "$failed"
 fi
-
-[ -d "$base" ] || {
-  echo "There are no master pictures to compare with. Run mise run pictures on master first." >&2
-  exit 1
-}
 
 rows=""
 changed=0
@@ -110,7 +146,7 @@ for after in "$here"/*.png; do
     tone="changed"
     changed=$((changed + 1))
   fi
-  rows+="<section class=\"$tone\"><h2>$name <span>$status</span></h2><div class=\"pair\"><figure>$before_cell<figcaption>master</figcaption></figure><figure><img src=\"$name-after.jpg\" alt=\"$name after\"><figcaption>$branch</figcaption></figure></div></section>"
+  rows+="<section class=\"$tone\"><h2>$name <span>$status</span></h2><div class=\"pair\"><figure>$before_cell<figcaption>$against</figcaption></figure><figure><img src=\"$name-after.jpg\" alt=\"$name after\"><figcaption>$branch</figcaption></figure></div></section>"
 done
 
 for before in "$base"/*.png; do
@@ -145,7 +181,7 @@ figcaption { font-size: 12px; color: var(--muted); }
 </style>
 <main>
 <h1>Picture check: $branch</h1>
-<p>$changed of $count screens differ from master. Changed first, same at the bottom. The map redraws every time and the chat times follow the clock, so they always differ a little: look at them yourself.</p>
+<p>$changed of $count screens differ from $against. Changed first, same at the bottom. The map redraws every time and the chat times follow the clock, so they always differ a little: look at them yourself.</p>
 $rows
 </main>
 </html>
@@ -162,7 +198,7 @@ end = html.index(blocks[-1]) + len(blocks[-1])
 open(path, "w", encoding="utf-8").write(html[:start] + "".join(ordered) + html[end:])
 PY
 
-echo "$changed of $count screens differ from master."
+echo "$changed of $count screens differ from $against."
 echo "Page: $page"
 [ "$failed" = 0 ] || {
   echo "A flow failed: the pictures it took are kept, see the Maestro output above." >&2
