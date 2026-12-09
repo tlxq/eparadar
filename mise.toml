@@ -60,9 +60,9 @@ shell = "bash -c"
 run = "for step in github-release release-pr; do release-please $step --repo-url tlxq/eparadar --token <(gh auth token) \"$@\" || exit; done"
 
 [tasks."release:build"]
-description = "EAS production build for Android (the Play Store bundle; starts an EAS cloud build)"
+description = "EAS production build for Android (the Play Store bundle; starts an EAS cloud build), only from a commit a green e2e covers"
 dir = "apps/mobile"
-run = "eas build --profile production --platform android"
+run = "../../tools/e2e-green && eas build --profile production --platform android"
 
 [tasks."release:submit"]
 description = "Send the latest production build to the Play closed test track (alpha)"
@@ -70,10 +70,10 @@ dir = "apps/mobile"
 run = "APP_VARIANT=store eas submit --profile production --platform android --latest --non-interactive"
 
 [tasks."release:update"]
-description = "Send the JS of this commit over the air to the Android builds on a channel (preview or production), with the production EAS environment's values"
+description = "Send the JS of this commit over the air to the Android builds on a channel (preview or production), with the production EAS environment's values, only from a commit a green e2e covers"
 dir = "apps/mobile"
 usage = 'arg "<channel>" help="preview or production" { choices "preview" "production" }'
-run = "APP_VARIANT=store EXPO_PUBLIC_APP_ENV=production eas update --channel ${usage_channel} --environment production --platform android --auto"
+run = "../../tools/e2e-green && APP_VARIANT=store EXPO_PUBLIC_APP_ENV=production eas update --channel ${usage_channel} --environment production --platform android --auto"
 
 [tasks."db:diff"]
 description = "Migrations the live project is missing (read-only dry run against the linked project)"
