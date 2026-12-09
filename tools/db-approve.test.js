@@ -16,7 +16,7 @@ const temp = (prefix) => {
   return dir;
 };
 
-const setup = (files, live) => {
+const setup = (files, live, functions = []) => {
   const origin = temp('db-approve-origin-');
   execFileSync('git', ['init', '-q', '--bare', '-b', 'master', origin]);
   const dir = temp('db-approve-');
@@ -31,8 +31,15 @@ const setup = (files, live) => {
     git('add', '.');
     git('commit', '-qm', name);
   });
+  functions.forEach((name) => {
+    fs.mkdirSync(path.join(dir, 'supabase/functions', name), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'supabase/functions', name, 'index.ts'), '');
+    git('add', '.');
+    git('commit', '-qm', name);
+  });
   git('push', '-q', 'origin', 'master');
   const sha = git('rev-parse', 'HEAD');
+  const base = git('rev-list', '--max-parents=0', 'HEAD');
 
   const bin = temp('db-approve-bin-');
   const stub = (name, body) =>
@@ -52,6 +59,7 @@ const setup = (files, live) => {
     'gh',
     [
       'case "$*" in',
+      '  "run list"*success*) echo "$BASE_SHA" ;;',
       `  "run list"*) echo "42 ${sha} 2026-12-08T12:00:00Z deploy" ;;`,
       '  "api -X POST"*) echo approved >"$GH_LOG" ;;',
       '  "api "*) echo \'[{"environment":{"name":"production","id":7}}]\' ;;',
@@ -62,7 +70,7 @@ const setup = (files, live) => {
   const result = spawnSync(tool, [], {
     cwd: dir,
     encoding: 'utf8',
-    env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, GH_LOG: log },
+    env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, GH_LOG: log, BASE_SHA: base },
   });
   return { result, approved: fs.existsSync(log) };
 };
@@ -85,4 +93,16 @@ test('says so when live has every migration', () => {
   const { result } = setup(['20261208100000_a.sql'], ['20261208100000']);
   assert.strictEqual(result.status, 0, result.stderr);
   assert.match(result.stdout, /Live already has every migration\./);
+});
+
+test('lists the Edge Functions the run deploys', () => {
+  const { result } = setup(['20261208100000_a.sql'], ['20261208100000'], ['send-push']);
+  assert.strictEqual(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Edge Functions it deploys:\n {2}send-push\n/);
+});
+
+test('names no Edge Function when none changed', () => {
+  const { result } = setup(['20261208100000_a.sql', '20261208110000_b.sql'], []);
+  assert.strictEqual(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /Edge Functions/);
 });

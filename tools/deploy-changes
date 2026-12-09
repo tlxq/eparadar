@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+after=$1
+before=${2:-}
+
+base=$(gh run list --repo "${GITHUB_REPOSITORY:-tlxq/eparadar}" --workflow deploy.yml --branch master \
+  --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
+[ -n "$base" ] || base=$before
+[ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null || base="$after~1"
+
+migrations=$(git diff --name-only --diff-filter=AM "$base" "$after" -- supabase/migrations | xargs)
+functions=$(git diff --name-only "$base" "$after" -- supabase/functions | cut -d/ -f3 | sort -u |
+  while read -r name; do
+    if git cat-file -e "$after:supabase/functions/$name" 2>/dev/null; then echo "$name"; fi
+  done | xargs)
+
+echo "base=$(git rev-parse --short "$base")"
+echo "migrations=$migrations"
+echo "functions=$functions"

@@ -24,5 +24,9 @@ Vercel token for the CLI could reach the whole account.
 `mise run db:approve`. The brake is then Claude Code's permission prompt (an `ask` rule in the project
 settings, enforced by the harness, not by Claude), and GitHub still records Tom as the approver.
 
+**Edge Functions too (Tom 12-09):** a changed function folder rides the same Approve and deploys
+right after the migrations, so a function never runs ahead of the schema it needs and no step is left
+to a typed command in Tom's terminal. `fn:deploy` stays as the fallback by hand.
+
 **What would change it:** a staging project (see [no-staging.md](no-staging.md)), where migrations
 could go first without an Approve.
