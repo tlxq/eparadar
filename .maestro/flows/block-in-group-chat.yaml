@@ -1,0 +1,18 @@
+appId: com.tlxq.eparadar.dev
+name: Blockera avsändaren i en gruppchatt
+---
+- runFlow: ../subflows/open-app.yaml
+- openLink: eparadar://chat/00000000-0000-4000-f000-000000000002
+- extendedWaitUntil:
+    visible: 'Skriv ett meddelande.*'
+    timeout: 15000
+- longPressOn: '.*tändstiften sitter i.*'
+- assertVisible: Rapportera
+- assertVisible: Blockera Vilgot Nyberg
+- takeScreenshot: gruppchatt-meddelandemeny
+- tapOn: Blockera Vilgot Nyberg
+- assertVisible: Blockera Vilgot Nyberg\?
+- takeScreenshot: gruppchatt-blockera
+- tapOn: Avbryt
+- assertVisible: '.*tändstiften sitter i.*'
+- back
