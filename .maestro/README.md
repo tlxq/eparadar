@@ -7,7 +7,7 @@ begin with `subflows/launch-app.yaml`, the first half of `open-app.yaml` without
 test-user list, shown only in a local dev build.
 `forgot-password.yaml` also starts signed out. `sign-up.yaml` makes a new account each run and confirms its email through the local Mailpit, so
 `mise run e2e` also starts the edge functions when they are down. `mise run e2e` runs them all and starts Supabase, the
-emulator and Metro if they are not running; `mise run e2e -- flows/chat.yaml` runs one.
+emulator and Metro if they are not running; `mise run e2e -- .maestro/flows/chat.yaml` runs one.
 
 ## Add a flow
 

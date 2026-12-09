@@ -14,7 +14,7 @@ import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { ScreenBackground } from '@/components/screen-background';
 import { ThemedText } from '@/components/themed-text';
-import { loadError, Words } from '@/constants/strings';
+import { countText, loadError, Words } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { MapActionBar } from '@/features/map/components/map-action-bar';
@@ -31,7 +31,7 @@ import { StatusSheet } from '@/features/map/status-sheet';
 import { fixLocationAccess } from '@/features/map/use-device-position';
 import { useHeatHint } from '@/features/map/use-heat-hint';
 import { useMapLoadTimeout } from '@/features/map/use-map-load-timeout';
-import { useMapFilters, visibleLayers } from '@/features/map/use-map-filters';
+import { hiddenFriendCount, useMapFilters, visibleLayers } from '@/features/map/use-map-filters';
 import { useMapLayers } from '@/features/map/use-map-layers';
 import { useNearbyWarning } from '@/features/map/use-nearby-warning';
 import { showSharingOutcome, useSharingToggle } from '@/features/map/use-sharing-toggle';
@@ -75,6 +75,8 @@ export default function MapScreen() {
   const hiddenLayers = useMapFilters((state) => state.hidden);
   const toggleLayer = useMapFilters((state) => state.toggle);
   const shown = useMemo(() => visibleLayers(layers, hiddenLayers), [layers, hiddenLayers]);
+  const hiddenFriends = hiddenFriendCount(layers.friends, hiddenLayers);
+  const [friendsHintClosed, setFriendsHintClosed] = useState(false);
   const { setSharing, busy: ghostBusy } = useSharingToggle();
   const ghost = !myLocation?.sharing_enabled;
   const nearbyWarning = useNearbyWarning({
@@ -480,6 +482,17 @@ export default function MapScreen() {
             message="Det orangea skenet visar var minst två kompisar har varit de senaste timmarna. Det visar aldrig vem."
             actionLabel="Fattar!"
             onAction={heatHint.dismiss}
+          />
+        ) : hiddenFriends > 0 && !friendsHintClosed && placingStep === 'idle' ? (
+          <MapBanner
+            top={belowChips}
+            icon="eye-off-outline"
+            iconColor={theme.textSecondary}
+            title="Kompisar är dolda"
+            message={`${countText(hiddenFriends, 'kompis', 'kompisar')} delar sin plats men syns inte. Du har stängt av Kompisar uppe på kartan.`}
+            actionLabel="Visa kompisar"
+            onAction={() => toggleLayer('friends')}
+            onClose={() => setFriendsHintClosed(true)}
           />
         ) : null}
 
