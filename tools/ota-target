@@ -4,8 +4,16 @@ set -euo pipefail
 channel=${1:?usage: ota-target <channel>}
 cd "$(git rev-parse --show-toplevel)/apps/mobile"
 
-runtime=$(APP_VARIANT=store EXPO_PUBLIC_APP_ENV=production npx expo-updates fingerprint:generate --platform android |
-  node -e 'let s="";process.stdin.on("data",(d)=>(s+=d)).on("end",()=>console.log(JSON.parse(s).hash))')
+fingerprint=$(APP_VARIANT=store EXPO_PUBLIC_APP_ENV=production npx --no-install expo-updates fingerprint:generate --platform android) || {
+  echo "ota-target: expo-updates is not installed here. Run npm ci first, or the runtime is computed from the wrong packages." >&2
+  exit 1
+}
+read -r runtime firebase < <(node -e 'const f=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(f.hash,f.sources.some((s)=>s.filePath==="google-services.json"))' <<<"$fingerprint")
+
+if [ "$firebase" != true ]; then
+  echo "ota-target: apps/mobile/google-services.json is missing. Store builds hash it into the runtime, so copy it from the main checkout first." >&2
+  exit 1
+fi
 
 builds=$(eas build:list --platform android --channel "$channel" --runtime-version "$runtime" --status finished \
   --limit 1 --json --non-interactive |
