@@ -164,14 +164,8 @@ const heroWidths = [640, 960, 1280, 1600, 1920, 2400];
         data-sitekey={SITE.turnstileSiteKey}
         data-msg={JSON.stringify(t.form)}
       >
-        <input
-          id="email"
-          name="email"
-          type="email"
-          placeholder={t.emailPlaceholder}
-          aria-label={t.emailLabel}
-          autocomplete="email"
-        />
+        <label class="field" for="email">{t.emailLabel}</label>
+        <input id="email" name="email" type="email" autocomplete="email" />
         <button class="pill fill" type="submit">{t.send}</button>
         <div id="captcha" class="captcha"></div>
         <div class="hp" aria-hidden="true">
@@ -179,8 +173,8 @@ const heroWidths = [640, 960, 1280, 1600, 1920, 2400];
           <input type="text" id="company" name="company" tabindex="-1" autocomplete="off" />
         </div>
       </form>
-      <p class="small"><a href={SITE.routes.privacy}>{t.consent}</a></p>
       <p id="done" aria-live="polite" tabindex="-1"></p>
+      <p class="small"><a href={SITE.routes.privacy}>{t.consent}</a></p>
       <nav class="foot" aria-label={t.legalNav}>
         {legal.map((href, i) => <a href={href}>{t.legal[i]}</a>)}
       </nav>

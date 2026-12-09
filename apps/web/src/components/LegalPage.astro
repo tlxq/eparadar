@@ -60,6 +60,8 @@ const isList = (block: LegalBlock): block is string[] => Array.isArray(block);
 
 <style>
   .back-link {
+    display: inline-block;
+    padding: 12px 0;
     font-size: 0.85rem;
     color: var(--text-secondary);
     text-decoration: none;
@@ -74,7 +76,9 @@ const isList = (block: LegalBlock): block is string[] => Array.isArray(block);
     line-height: 1.65;
   }
   main :global(a) {
-    color: var(--brand);
+    color: var(--brand-on-surface);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   h1 {
     font-size: clamp(1.8rem, 4vw, 2.4rem);

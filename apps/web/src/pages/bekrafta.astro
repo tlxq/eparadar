@@ -68,7 +68,7 @@ import { SITE } from '../config/site';
         throw new Error(String(response.status));
       }
     } catch {
-      error.textContent = 'Kunde inte bekräfta just nu. Kolla nätet och försök igen.';
+      error.textContent = 'Kunde inte bekräfta. Kolla nätet. Testa igen.';
       button.disabled = false;
       button.textContent = 'Bekräfta e-post';
     }
