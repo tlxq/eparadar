@@ -1,0 +1,66 @@
+import { describe, expect, it, jest } from '@jest/globals';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import type { ReactElement } from 'react';
+import { Text } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { ActionSheet } from '@/components/action-sheet';
+import { Sheet } from '@/components/sheet';
+
+const metrics = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 0, left: 0, right: 0, bottom: 34 },
+};
+
+function inSafeArea(ui: ReactElement) {
+  return <SafeAreaProvider initialMetrics={metrics}>{ui}</SafeAreaProvider>;
+}
+
+describe('Sheet', () => {
+  it('closes when the dim background is tapped', async () => {
+    const onClose = jest.fn();
+    const view = await render(
+      inSafeArea(
+        <Sheet visible onClose={onClose} closeLabel="Avbryt">
+          <Text>Innehåll</Text>
+        </Sheet>,
+      ),
+    );
+    expect(view.getByText('Innehåll')).toBeTruthy();
+    fireEvent.press(view.getByLabelText('Avbryt', { includeHiddenElements: true }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows nothing when hidden', async () => {
+    const view = await render(
+      inSafeArea(
+        <Sheet visible={false} onClose={() => {}}>
+          <Text>Innehåll</Text>
+        </Sheet>,
+      ),
+    );
+    expect(view.queryByText('Innehåll')).toBeNull();
+  });
+});
+
+describe('ActionSheet', () => {
+  it('closes before it runs the action', async () => {
+    jest.useFakeTimers();
+    const calls: string[] = [];
+    const view = await render(
+      inSafeArea(
+        <ActionSheet
+          visible
+          onClose={() => calls.push('close')}
+          actions={[
+            { label: 'Ta bild', icon: 'camera-outline', onPress: () => calls.push('pick') },
+          ]}
+        />,
+      ),
+    );
+    fireEvent.press(view.getByText('Ta bild'));
+    await act(() => jest.runAllTimers());
+    expect(calls).toEqual(['close', 'pick']);
+    jest.useRealTimers();
+  });
+});

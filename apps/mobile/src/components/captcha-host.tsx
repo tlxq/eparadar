@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import { Button } from '@/components/button';
+import { SheetBackdrop, SheetPanel } from '@/components/sheet';
 import { ThemedText } from '@/components/themed-text';
 import { Captcha, Common } from '@/constants/strings';
-import { Overlay, Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useTheme } from '@/hooks/use-theme';
 import {
   CAPTCHA_SITE_KEY,
   cancelCaptcha,
@@ -43,7 +43,6 @@ function ready() {
 }
 
 export function CaptchaHost() {
-  const theme = useTheme();
   const dark = useColorScheme() === 'dark';
   const requestId = useCaptchaStore((state) => state.requestId);
   const interactive = useCaptchaStore((state) => state.interactive);
@@ -70,16 +69,8 @@ export function CaptchaHost() {
       pointerEvents={interactive ? 'auto' : 'none'}
       style={interactive ? styles.layer : styles.hidden}
     >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={Common.cancel}
-        style={styles.backdrop}
-        onPress={() => cancelCaptcha(requestId)}
-      />
-      <View
-        accessibilityViewIsModal={interactive}
-        style={[styles.card, { backgroundColor: theme.backgroundElement }]}
-      >
+      <SheetBackdrop closeLabel={Common.cancel} onClose={() => cancelCaptcha(requestId)} />
+      <SheetPanel modal={interactive} style={styles.card}>
         <ThemedText type="subtitle" accessibilityRole="header" style={styles.center}>
           {Captcha.heading}
         </ThemedText>
@@ -95,7 +86,7 @@ export function CaptchaHost() {
           />
         </View>
         <Button label={Common.cancel} variant="ghost" onPress={() => cancelCaptcha(requestId)} />
-      </View>
+      </SheetPanel>
     </View>
   );
 }
@@ -103,14 +94,7 @@ export function CaptchaHost() {
 const styles = StyleSheet.create({
   layer: { ...StyleSheet.absoluteFill, zIndex: 1100, justifyContent: 'flex-end' },
   hidden: { position: 'absolute', width: 1, height: 1, opacity: 0, overflow: 'hidden', bottom: 0 },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: Overlay.scrim },
-  card: {
-    borderTopLeftRadius: Radius.xl,
-    borderTopRightRadius: Radius.xl,
-    padding: Spacing.four,
-    gap: Spacing.three,
-    alignItems: 'stretch',
-  },
+  card: { paddingHorizontal: Spacing.four, gap: Spacing.three },
   center: { textAlign: 'center' },
   widget: { height: 70, alignItems: 'center' },
   webview: { width: 300, height: 70, backgroundColor: 'transparent' },
