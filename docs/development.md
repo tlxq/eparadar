@@ -273,9 +273,9 @@ there are any, the second job uses the GitHub environment
 `production`, where Tom is the required reviewer, so it waits for his Approve (run page, Review
 deployments). After the Approve it links the project, prints `supabase db push --dry-run` (the exact
 migrations, also in the run summary), runs `supabase db push --include-all` (PRs merge out of
-timestamp order) and then `supabase functions deploy` for the changed functions. The environment holds the secrets
-`SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` and the variable `SUPABASE_PROJECT_REF`, and only
-master may use it. The last job starts the Vercel production deploy through the deploy hook in the
+timestamp order) and then `supabase functions deploy` for the changed functions. The environment holds the secret
+`SUPABASE_ACCESS_TOKEN` and the variable `SUPABASE_PROJECT_REF`, and only master may use it. No database
+password: the CLI logs in with a short-lived login role made from the access token, as on the desk. The last job starts the Vercel production deploy through the deploy hook in the
 secret `VERCEL_DEPLOY_HOOK` of the environment `website` (master only, no reviewer), and runs only
 when that job went through or had nothing to do. `apps/web/vercel.json` turns off Vercel's own
 deploy of master, so the website never runs ahead of the database; PR previews still deploy by
