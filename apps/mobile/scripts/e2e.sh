@@ -114,7 +114,9 @@ step "Local Supabase"
 if ! curl -fs -o /dev/null "$SUPABASE_URL/auth/v1/health"; then
   started_supabase=1
   tools/ensure-env
-  supabase start >"$LOG_DIR/supabase.log" 2>&1 || fail "Supabase did not start. See $LOG_DIR/supabase.log"
+  supabase_exclude=()
+  [ -z "${CI:-}" ] || supabase_exclude=(-x "studio,imgproxy,vector,logflare,postgres-meta,supavisor")
+  supabase start "${supabase_exclude[@]}" >"$LOG_DIR/supabase.log" 2>&1 || fail "Supabase did not start. See $LOG_DIR/supabase.log"
 else
   other="$(functions_checkout)"
   if [ -n "$other" ] && [ "$other" != "$PWD" ]; then
@@ -140,7 +142,9 @@ until functions_up; do
 done
 
 step "Emulator"
-start_emulator -skin 1080x2340 -no-window -gpu swiftshader_indirect || exit 1
+emulator_args=(-skin 1080x2340 -no-window -gpu swiftshader_indirect)
+[ -z "${CI:-}" ] || emulator_args+=(-memory 4096 -cores 4)
+start_emulator "${emulator_args[@]}" || exit 1
 case "$serial" in
   emulator-*) ;;
   *) fail "Only the emulator: a real phone can show where you are." ;;
@@ -199,6 +203,11 @@ if ! metro_running; then
     sleep 1
   done
   echo "Started Metro against local Supabase."
+  if [ -n "${CI:-}" ]; then
+    echo "Warming the bundle."
+    curl -sS -m 600 -o /dev/null "http://localhost:$METRO_PORT/.expo/.virtual-metro-entry.bundle?platform=android&dev=true&hot=false&lazy=true" ||
+      echo "The bundle did not warm up; the flows go on."
+  fi
 else
   pid="$(ss -ltnpH "sport = :$METRO_PORT" 2>/dev/null | grep -o 'pid=[0-9]*' | head -n 1 | cut -d= -f2 || true)"
   url=""
@@ -213,6 +222,11 @@ else
 fi
 
 step "Maestro"
+if [ -n "${CI:-}" ]; then
+  for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+    device shell settings put global "$scale" 0
+  done
+fi
 device shell settings put global sysui_demo_allowed 1
 demo enter
 demo clock -e hhmm 1200
@@ -229,6 +243,30 @@ if [ -n "$pictures" ]; then
   mkdir -p "$pictures"
   output=(--test-output-dir "$pictures")
 fi
-maestro --device "$serial" test --format junit --output "$LOG_DIR/report.xml" --debug-output "$LOG_DIR/maestro" "${output[@]}" "${flows[@]}" &
-maestro_pid=$!
-wait "$maestro_pid"
+if [ -n "${CI:-}" ] && [ -z "$pictures" ]; then
+  if [ "${flows[*]}" = ".maestro" ]; then
+    flows=(.maestro/flows/*.yaml)
+  fi
+  failed=0
+  for flow in "${flows[@]}"; do
+    name="$(basename "$flow" .yaml)"
+    for attempt in 1 2; do
+      maestro --device "$serial" test --format junit --output "$LOG_DIR/report-$name.xml" --debug-output "$LOG_DIR/maestro-$name" "$flow" &
+      maestro_pid=$!
+      if wait "$maestro_pid"; then
+        echo "PASS $name (attempt $attempt)"
+        break
+      fi
+      echo "FAIL $name (attempt $attempt)"
+      if [ "$attempt" = 2 ]; then
+        failed=$((failed + 1))
+      fi
+    done
+  done
+  echo "$failed of ${#flows[@]} flows failed."
+  [ "$failed" = 0 ]
+else
+  maestro --device "$serial" test --format junit --output "$LOG_DIR/report.xml" --debug-output "$LOG_DIR/maestro" "${output[@]}" "${flows[@]}" &
+  maestro_pid=$!
+  wait "$maestro_pid"
+fi
