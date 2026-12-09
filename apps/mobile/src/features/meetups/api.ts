@@ -88,8 +88,12 @@ export async function fetchMeetupDetail(meetupId: string, myUserId: string): Pro
   return {
     ...(meetupRes.data as Meetup),
     creator: creatorRes.data.creator as MeetupDetail['creator'],
-    interested: (interestedRes.data ?? []).map((row) => row.profile) as MeetupDetail['interested'],
-    hereNow: (hereNowRes.data ?? []).map((row) => row.profile) as MeetupDetail['hereNow'],
+    interested: (interestedRes.data ?? [])
+      .map((row) => row.profile)
+      .filter(Boolean) as MeetupDetail['interested'],
+    hereNow: (hereNowRes.data ?? [])
+      .map((row) => row.profile)
+      .filter(Boolean) as MeetupDetail['hereNow'],
     isInterested: !!myInterestRes.data,
   };
 }
