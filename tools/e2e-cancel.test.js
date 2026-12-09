@@ -183,3 +183,32 @@ test('e2e keeps a running Supabase that serves the Edge Functions of this checko
   await runUntilMaestroThenCancel(dir);
   assert.doesNotMatch(fs.readFileSync(path.join(dir, 'calls'), 'utf8'), /supabase (stop|start)/);
 });
+
+test('e2e starts Metro again when it stops between flows', () => {
+  const dir = stack();
+  stub(dir, 'npx', [
+    'echo metro >>"$STACK/calls"',
+    'touch "$STACK/state/metro"',
+    `exec -a "$STACK/metro" sleep 600`,
+  ]);
+  stub(dir, 'maestro', ['echo "maestro ${*: -1}" >>"$STACK/calls"', 'rm -f "$STACK/state/metro"']);
+  const result = spawnSync(
+    'bash',
+    [path.join(dir, 'apps', 'mobile', 'scripts', 'e2e.sh'), 'one.yaml', 'two.yaml'],
+    {
+      env: {
+        ...process.env,
+        STACK: dir,
+        TMPDIR: dir,
+        ANDROID_AVD_HOME: path.join(dir, 'avd'),
+        PATH: `${dir}/bin:${process.env.PATH}`,
+      },
+      encoding: 'utf8',
+      timeout: 30000,
+    },
+  );
+  assert.strictEqual(result.status, 0, result.stdout + result.stderr);
+  const calls = fs.readFileSync(path.join(dir, 'calls'), 'utf8');
+  assert.match(calls, /metro\nmaestro one\.yaml\n(supabase status.*\n)?metro\nmaestro two\.yaml/);
+  assert.deepStrictEqual(left(dir), []);
+});

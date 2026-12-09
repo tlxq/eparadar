@@ -190,8 +190,7 @@ gps_pid=$!
 
 metro_running() { curl -fs "http://localhost:$METRO_PORT/status" 2>/dev/null | grep running >/dev/null; }
 
-step "Metro"
-if ! metro_running; then
+start_metro() {
   anon_key="$(supabase_key)"
   [ -n "$anon_key" ] || fail "No publishable key found in supabase status."
   (
@@ -199,7 +198,7 @@ if ! metro_running; then
     EXPO_PUBLIC_APP_ENV=local EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_ANON_KEY="$anon_key" \
       EXPO_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA \
       exec setsid npx expo start --dev-client --port "$METRO_PORT"
-  ) >"$LOG_DIR/metro.log" 2>&1 &
+  ) >>"$LOG_DIR/metro.log" 2>&1 &
   metro_pid=$!
   deadline=$((SECONDS + 120))
   until metro_running; do
@@ -207,6 +206,12 @@ if ! metro_running; then
     [ "$SECONDS" -lt "$deadline" ] || fail "Metro did not answer in 2 minutes. See $LOG_DIR/metro.log"
     sleep 1
   done
+}
+
+step "Metro"
+if ! metro_running; then
+  : >"$LOG_DIR/metro.log"
+  start_metro
   echo "Started Metro against local Supabase."
   if [ -n "${CI:-}" ]; then
     echo "Warming the bundle."
@@ -247,36 +252,38 @@ demo notifications -e visible false
 if [ "${#flows[@]}" -eq 0 ]; then
   flows=(.maestro)
 fi
-output=()
+if [ "${flows[*]}" = ".maestro" ]; then
+  flows=(.maestro/flows/*.yaml)
+fi
 if [ -n "$pictures" ]; then
   rm -rf "$pictures"
   mkdir -p "$pictures"
-  output=(--test-output-dir "$pictures")
 fi
-if [ -n "${CI:-}" ] && [ -z "$pictures" ]; then
-  if [ "${flows[*]}" = ".maestro" ]; then
-    flows=(.maestro/flows/*.yaml)
+attempts=1
+[ -z "${CI:-}" ] || [ -n "$pictures" ] || attempts=2
+restarted=0
+failed=0
+for flow in "${flows[@]}"; do
+  name="$(basename "$flow" .yaml)"
+  if ! metro_running; then
+    [ "$restarted" = 0 ] || fail "Metro stopped again before $name. See $LOG_DIR/metro.log"
+    [ -z "$metro_pid" ] || kill -- "-$metro_pid" 2>/dev/null || true
+    echo "Metro stopped before $name. Starting it again."
+    start_metro
+    restarted=1
   fi
-  failed=0
-  for flow in "${flows[@]}"; do
-    name="$(basename "$flow" .yaml)"
-    for attempt in 1 2; do
-      maestro --device "$serial" test --format junit --output "$LOG_DIR/report-$name.xml" --debug-output "$LOG_DIR/maestro-$name" "$flow" &
-      maestro_pid=$!
-      if wait "$maestro_pid"; then
-        echo "PASS $name (attempt $attempt)"
-        break
-      fi
-      echo "FAIL $name (attempt $attempt)"
-      if [ "$attempt" = 2 ]; then
-        failed=$((failed + 1))
-      fi
-    done
+  output=()
+  [ -z "$pictures" ] || output=(--test-output-dir "$pictures/$name")
+  for attempt in $(seq "$attempts"); do
+    maestro --device "$serial" test --format junit --output "$LOG_DIR/report-$name.xml" --debug-output "$LOG_DIR/maestro-$name" "${output[@]}" "$flow" &
+    maestro_pid=$!
+    if wait "$maestro_pid"; then
+      echo "PASS $name"
+      break
+    fi
+    echo "FAIL $name (attempt $attempt)"
+    [ "$attempt" != "$attempts" ] || failed=$((failed + 1))
   done
-  echo "$failed of ${#flows[@]} flows failed."
-  [ "$failed" = 0 ]
-else
-  maestro --device "$serial" test --format junit --output "$LOG_DIR/report.xml" --debug-output "$LOG_DIR/maestro" "${output[@]}" "${flows[@]}" &
-  maestro_pid=$!
-  wait "$maestro_pid"
-fi
+done
+echo "$failed of ${#flows[@]} flows failed."
+[ "$failed" = 0 ]
