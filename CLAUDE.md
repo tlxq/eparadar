@@ -7,6 +7,13 @@ Open work: `ROADMAP.md`.
 How-to rules per area (security, design, …): `.claude/rules/`. Why things are the way they are:
 `docs/decisions/`. The parts and how they talk: `docs/architecture.md`.
 
+## Reference apps
+
+- How the app works: Snapchat's Snap Map and Life360 (friends on a map, sharing on and off, ghost mode).
+- How the code is built: the Bluesky app (`bluesky-social/social-app`, open-source Expo and React Native).
+- Before a choice, say what these apps and a 2–5 person team do. A choice that goes against them gets a note in
+  `docs/decisions/`.
+
 ## Privacy and safety rules
 
 - Location sharing is opt-in, off by default, friends-only, never public.
