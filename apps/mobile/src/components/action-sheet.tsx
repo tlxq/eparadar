@@ -56,6 +56,7 @@ export function ActionSheet({
           <Pressable
             key={action.label}
             accessibilityRole="button"
+            accessibilityLabel={action.label}
             accessibilityState={{ disabled: action.disabled }}
             accessibilityHint={action.hint}
             disabled={action.disabled}

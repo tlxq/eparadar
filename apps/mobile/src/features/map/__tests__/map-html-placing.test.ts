@@ -15,13 +15,22 @@ function loadMapPage() {
   const document = window.document;
   const container = document.getElementById('map') as HTMLElement;
 
+  let center = { lng: 0, lat: 0 };
+  let zoom = 15;
+  const fire = (name: string) => (handlers[name] ?? []).forEach((fn) => fn({}));
   const map: Record<string, unknown> = {
     on: (name: string, fn: Handler) => {
       (handlers[name] ??= []).push(fn);
     },
+    getCenter: () => center,
+    easeTo: ({ center: [lng, lat] }: { center: [number, number] }) => {
+      center = { lng, lat };
+      fire('movestart');
+      fire('moveend');
+    },
     getContainer: () => container,
     unproject: ([x, y]: [number, number]) => ({ lng: x / 10, lat: y / 10 }),
-    getZoom: () => 15,
+    getZoom: () => zoom,
     getPadding: () => ({ top: 0, bottom: 0 }),
   };
   const mapProxy = new Proxy(map, {
@@ -72,7 +81,11 @@ function loadMapPage() {
 
   const post = (msg: object) =>
     window.dispatchEvent(new window.MessageEvent('message', { data: JSON.stringify(msg) }));
-  return { sent, post, container, window };
+  const zoomTo = (next: number) => {
+    zoom = next;
+    fire('zoom');
+  };
+  return { sent, post, zoomTo, container, window, document };
 }
 
 describe('placing a meetup on the map', () => {
@@ -108,18 +121,36 @@ describe('placing a meetup on the map', () => {
     expect(page.sent).toContainEqual({ type: 'MEETUP_TAP', id: 'm1' });
   });
 
-  it('puts the pin where a marker was tapped instead of opening it', () => {
+  it('moves the pin to a tapped marker instead of opening it', () => {
     page.post({ type: 'START_PLACING' });
     tapMeetup();
     expect(page.sent.map((m) => m.type)).not.toContain('MEETUP_TAP');
-    expect(page.sent).toContainEqual({ type: 'DRAFT_PIN_SET', lat: 4, lng: 3 });
+    expect(page.sent.at(-1)).toEqual({ type: 'PIN_AT', lat: 4, lng: 3 });
   });
 
-  it('keeps the first pin when another marker is tapped', () => {
+  it('sends where the pin is as soon as placing starts', () => {
     page.post({ type: 'START_PLACING' });
+    expect(page.sent).toContainEqual({ type: 'PIN_AT', lat: 0, lng: 0 });
+    expect(page.document.body.classList.contains('placing')).toBe(true);
+  });
+
+  it('keeps the pin when the map zooms to another level', () => {
+    page.post({ type: 'START_PLACING' });
+    page.zoomTo(5);
+    expect(page.document.body.classList.contains('placing')).toBe(true);
+    expect(page.document.body.classList.contains('z-region')).toBe(true);
+  });
+
+  it('starts at a given point', () => {
+    page.post({ type: 'START_PLACING', lat: 5, lng: 6 });
+    expect(page.sent).toContainEqual({ type: 'PIN_AT', lat: 5, lng: 6 });
+  });
+
+  it('opens the meetup again after placing is cancelled', () => {
+    page.post({ type: 'START_PLACING' });
+    page.post({ type: 'CANCEL_PLACING' });
     tapMeetup();
-    tapMeetup();
-    expect(page.sent.filter((m) => m.type === 'DRAFT_PIN_SET')).toHaveLength(1);
-    expect(page.sent.map((m) => m.type)).not.toContain('MEETUP_TAP');
+    expect(page.sent).toContainEqual({ type: 'MEETUP_TAP', id: 'm1' });
+    expect(page.document.body.classList.contains('placing')).toBe(false);
   });
 });
