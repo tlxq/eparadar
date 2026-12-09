@@ -1,6 +1,6 @@
 import { Children, Fragment, type ComponentProps, type ReactNode } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { Skeleton } from '@/components/skeleton';
 import { Switch } from '@/components/switch';
@@ -33,6 +33,7 @@ type SwitchRowProps = {
   value: boolean;
   onValueChange: (value: boolean) => void;
   loading?: boolean;
+  busyHint?: string;
   disabled?: boolean;
   dimmed?: boolean;
   testID?: string;
@@ -44,17 +45,29 @@ export function SwitchRow({
   value,
   onValueChange,
   loading,
+  busyHint,
   disabled,
   dimmed,
   testID,
 }: SwitchRowProps) {
+  const theme = useTheme();
+
   return (
     <View style={[styles.row, dimmed && !loading && styles.rowDisabled]}>
       <View style={styles.rowText}>
         <ThemedText type="headline">{title}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {hint}
-        </ThemedText>
+        {busyHint ? (
+          <View style={styles.busyHint}>
+            <ActivityIndicator size="small" color={theme.textSecondary} />
+            <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
+              {busyHint}
+            </ThemedText>
+          </View>
+        ) : (
+          <ThemedText type="small" themeColor="textSecondary">
+            {hint}
+          </ThemedText>
+        )}
       </View>
       {loading ? (
         <Skeleton width={52} height={32} radius={Radius.pill} />
@@ -62,6 +75,7 @@ export function SwitchRow({
         <Switch
           testID={testID}
           accessibilityLabel={title}
+          accessibilityState={busyHint ? { busy: true } : undefined}
           value={value}
           onValueChange={onValueChange}
           disabled={disabled}
@@ -139,6 +153,7 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
   },
   rowText: { flex: 1, gap: Spacing.half },
+  busyHint: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   rowDisabled: { opacity: 0.55 },
   linkRow: {
     flexDirection: 'row',

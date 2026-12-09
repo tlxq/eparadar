@@ -54,11 +54,13 @@ export function useSharingToggle() {
   const userId = useUserId();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<boolean | null>(null);
 
   async function setSharing(value: boolean): Promise<SharingOutcome> {
     if (!userId) return { failure: null, background: false };
     let background = false;
     setBusy(true);
+    setPending(value);
     try {
       if (value) {
         const result = await enableLocationSharing(userId);
@@ -86,6 +88,7 @@ export function useSharingToggle() {
       };
     } finally {
       setBusy(false);
+      setPending(null);
     }
   }
 
@@ -106,5 +109,5 @@ export function useSharingToggle() {
     }
   }
 
-  return { setSharing, enableBackground, busy };
+  return { setSharing, enableBackground, busy, pending };
 }
