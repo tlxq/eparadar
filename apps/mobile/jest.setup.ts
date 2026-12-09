@@ -5,6 +5,12 @@ process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ??= 'test-anon-key';
 
 jest.mock('@/lib/haptics');
 
+jest.mock('expo-network', () => ({
+  ...jest.requireActual<object>('expo-network'),
+  getNetworkStateAsync: async () => ({ isConnected: true, isInternetReachable: true }),
+  addNetworkStateListener: () => ({ remove: () => {} }),
+}));
+
 jest.mock('@react-native-async-storage/async-storage', () => {
   const store = new Map<string, string>();
   const storage = {
