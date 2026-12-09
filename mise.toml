@@ -88,7 +88,7 @@ description = "Deploy Edge Functions to the live project (all, or the names give
 run = "tools/live-guard supabase functions deploy"
 
 [tasks.pictures]
-description = "Maestro flows with pictures: on master they become the baseline, on a branch a before/after page"
+description = "Maestro flows with pictures in dark and light mode: on master they become the baseline, on a branch a before/after page"
 run = "tools/quiet pictures bash apps/mobile/scripts/pictures.sh"
 
 [tasks."pictures:web"]

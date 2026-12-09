@@ -23,12 +23,14 @@ A real phone is never touched. GitHub runs the same script in .github/workflows/
   --no-reset   keep the database as it is (otherwise: supabase db reset)
   --setup      create the emulator eparadar_play if it is missing
   --pictures D save the flows' pictures in the folder D
+  --theme T    run the emulator in dark (default) or light mode
 EOF
 }
 
 reset=1
 setup=0
 pictures=""
+theme=dark
 flows=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -36,6 +38,10 @@ while [ $# -gt 0 ]; do
     --setup) setup=1 ;;
     --pictures)
       pictures="$2"
+      shift
+      ;;
+    --theme)
+      theme="$2"
       shift
       ;;
     -h | --help)
@@ -46,6 +52,14 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+
+case "$theme" in
+  dark | light) ;;
+  *)
+    echo "--theme is dark or light, not $theme." >&2
+    exit 1
+    ;;
+esac
 
 step() { printf '\n▸ %s\n' "$1"; }
 fail() {
@@ -226,6 +240,11 @@ if [ -n "${CI:-}" ]; then
   for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
     device shell settings put global "$scale" 0
   done
+fi
+if [ "$theme" = dark ]; then
+  device shell cmd uimode night yes >/dev/null
+else
+  device shell cmd uimode night no >/dev/null
 fi
 device shell settings put global sysui_demo_allowed 1
 demo enter
