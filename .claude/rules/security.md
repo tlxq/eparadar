@@ -55,9 +55,9 @@ Supabase client code or the web API.
 ## Tests
 
 Each migration adds pgTAP cases in `supabase/tests/database` for four callers:
-logged out (`set local role anon`), a stranger, a friend and the owner
-(`set local role authenticated` plus `request.jwt.claim.sub`). The logged-out and
-stranger cases must return zero rows.
+logged out (`tests.login_anon()`), a stranger, a friend and the owner
+(`tests.login_as(id)`). The logged-out and stranger cases must return zero rows.
+The helpers are in `supabase/tests/README.md`.
 
 ## Edge functions
 

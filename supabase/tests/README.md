@@ -2,7 +2,15 @@
 
 pgTAP tests, one file per area in `database/`. Every migration comes with a test for four
 callers: logged out, a stranger, a friend and the owner. The logged-out and stranger cases see no
-rows. How to set each one up is in `.claude/rules/security.md`.
+rows.
+
+The helpers in `database/000_helpers.test.sql`:
+
+- `tests.create_user(id, username, display_name, age)`: a user with a profile. `age` is 25 when left
+  out; `null` means no age is stored.
+- `tests.login_as(id)`: that user, signed in. `tests.login_anon()`: logged out.
+- `tests.login_service()`: the service role, as an Edge Function calls. `tests.logout()`: back to
+  the test's own superuser, to set up rows the policies would refuse.
 
 `mise run check` runs them through `tools/db-test` (starts the local stack when it is down, applies
 new migrations, then runs the tests), and skips them when nothing under `supabase/` changed. GitHub
