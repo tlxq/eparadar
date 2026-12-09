@@ -6,6 +6,7 @@ import { ScreenBackground } from '@/components/screen-background';
 import { ScreenHeader } from '@/components/screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { t } from '@/i18n';
 
 function Block({ block }: { block: LegalBlock }) {
   if (typeof block === 'string') {
@@ -30,7 +31,7 @@ export function LegalDocumentView({ doc }: { doc: LegalDocument }) {
         <ScreenHeader title={doc.title} />
         <ScrollView contentContainerStyle={styles.content}>
           <ThemedText type="small" themeColor="textSecondary">
-            Senast uppdaterad: {doc.updated}
+            {t('legalDocument.updated', { date: doc.updated })}
           </ThemedText>
           {doc.intro.map((block, index) => (
             <Block key={`intro-${index}`} block={block} />

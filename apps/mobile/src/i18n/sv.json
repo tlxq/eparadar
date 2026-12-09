@@ -1,5 +1,6 @@
 {
   "common": {
+    "appName": "epaRadar",
     "back": "Tillbaka",
     "block": "Blockera",
     "cancel": "Avbryt",
@@ -905,7 +906,8 @@
     "sending": "Skickas…",
     "tapRetry": "Tryck för att testa igen",
     "hint": "Tryck för tiden, dubbeltryck för {{emoji}}, håll inne för fler val",
-    "failed": "Skickades inte · Tryck för att testa igen"
+    "failed": "Skickades inte · Tryck för att testa igen",
+    "seen": "Sedd {{time}}"
   },
   "reactors": {
     "title": "Reaktioner"
@@ -1156,5 +1158,8 @@
     "friendsWarning": "Bilden visar var dina kompisar är. Slå av Skicka med en bild om du inte vill skicka den.",
     "picture": "Bilden som skickas med",
     "included": "Med rapporten följer appversion, telefonmodell och vilken skärm du var på."
+  },
+  "legalDocument": {
+    "updated": "Senast uppdaterad: {{date}}"
   }
 }
