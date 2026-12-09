@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+
+import { t } from '@/i18n';
 import * as Location from 'expo-location';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -92,7 +94,7 @@ export function useCreateMeetup() {
     mutationFn: createMeetup,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.meetups() });
-      showToast({ tone: 'success', message: 'Träffen ligger på kartan!' });
+      showToast({ tone: 'success', message: t('meetupForm.created') });
     },
     onError: (error) => showToast({ tone: 'error', message: getErrorMessage(error) }),
   });

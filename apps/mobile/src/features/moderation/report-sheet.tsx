@@ -18,14 +18,14 @@ import { showToast } from '@/store/toast';
 const CLOSE_DELAY_MS = 400;
 
 const TITLES: Record<ReportTarget['type'], string> = {
-  post: 'Varför rapporterar du posten?',
-  message: 'Varför rapporterar du meddelandet?',
-  profile: 'Varför rapporterar du personen?',
-  spot: 'Varför rapporterar du spotten?',
-  spot_photo: 'Varför rapporterar du bilden?',
-  meetup: 'Varför rapporterar du träffen?',
-  status: 'Varför rapporterar du statusen?',
-  conversation: 'Varför rapporterar du gruppens namn eller bild?',
+  post: t('report.titles.post'),
+  message: t('report.titles.message'),
+  profile: t('report.titles.profile'),
+  spot: t('report.titles.spot'),
+  spot_photo: t('report.titles.spot_photo'),
+  meetup: t('report.titles.meetup'),
+  status: t('report.titles.status'),
+  conversation: t('report.titles.conversation'),
 };
 
 export function ReportSheetHost() {
@@ -41,8 +41,10 @@ export function ReportSheetHost() {
         userId,
         reported.name,
         reported.name
-          ? `Vill du också blockera ${reported.name}?`
-          : `Vill du också blockera den som ${reported.type === 'spot' ? 'placerade spotten' : 'la upp bilden'}?`,
+          ? t('report.alsoBlock', { name: reported.name })
+          : reported.type === 'spot'
+            ? t('report.alsoBlockSpot')
+            : t('report.alsoBlockPhoto'),
       );
     }, CLOSE_DELAY_MS);
   }
@@ -106,7 +108,7 @@ function ReportSheet({
       title={t('common.report')}
       onClose={onClose}
       gap="two"
-      action={{ label: 'Skicka', onPress: submit, loading: sending, disabled: !canSend }}
+      action={{ label: t('report.send'), onPress: submit, loading: sending, disabled: !canSend }}
     >
       <ThemedText type="headline">{TITLES[target.type]}</ThemedText>
       <View accessibilityRole="radiogroup" style={styles.reasons}>
@@ -142,7 +144,7 @@ function ReportSheet({
       </View>
       {reason ? (
         <TextField
-          label={needsText ? 'Vad är det som är fel?' : 'Vill du berätta mer? (valfritt)'}
+          label={needsText ? t('report.whatsWrong') : t('report.tellMore')}
           value={details}
           onChangeText={setDetails}
           multiline
@@ -151,9 +153,7 @@ function ReportSheet({
         />
       ) : null}
       <ThemedText type="caption" themeColor="textSecondary">
-        {target.name
-          ? `${target.name} får inte veta att du rapporterade.`
-          : 'Ingen får veta att du rapporterade.'}
+        {target.name ? t('report.anonymous', { name: target.name }) : t('report.anonymousUnnamed')}
       </ThemedText>
     </FormSheet>
   );

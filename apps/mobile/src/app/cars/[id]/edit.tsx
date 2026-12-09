@@ -8,7 +8,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { CarForm } from '@/features/profile/components/car-form';
 import { useCar } from '@/features/profile/hooks';
 import { useUserId } from '@/hooks/use-user-id';
-import { loadError } from '@/i18n';
+import { loadError, t } from '@/i18n';
 
 export default function EditCarScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -31,8 +31,8 @@ export default function EditCarScreen() {
     return (
       <EmptyState
         icon="car-sport-outline"
-        title="EPA:n finns inte"
-        message="Den kan ha tagits bort, eller så är den inte din."
+        title={t('car.missingTitle')}
+        message={t('car.missingMessage')}
       />
     );
   }

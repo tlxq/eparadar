@@ -5,6 +5,7 @@ import { StyleSheet } from 'react-native';
 import { FormSheet } from '@/components/form-sheet';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
+import { t } from '@/i18n';
 import { Radius } from '@/constants/theme';
 import { SettingsGroup, SwitchRow } from '@/features/profile/components/settings-rows';
 import { reportProblem } from '@/features/problem-report/api';
@@ -71,7 +72,7 @@ function ProblemReportSheet({
     }
     successHaptic();
     onClose();
-    showToast({ tone: 'success', message: 'Tack! Rapporten är skickad.' });
+    showToast({ tone: 'success', message: t('problemReport.sent') });
   }
 
   const pictureShown = withPicture && !!picture;
@@ -84,10 +85,10 @@ function ProblemReportSheet({
 
   return (
     <FormSheet
-      title="Rapportera ett problem"
+      title={t('settings.reportProblem')}
       onClose={onClose}
       action={{
-        label: sending ? 'Skickar…' : 'Skicka',
+        label: sending ? t('problemReport.sending') : t('report.send'),
         onPress: submit,
         loading: sending,
         disabled: !canSend,
@@ -95,7 +96,7 @@ function ProblemReportSheet({
     >
       <TextField
         testID="problem-message"
-        label="Vad hände?"
+        label={t('problemReport.what')}
         value={message}
         onChangeText={changeMessage}
         error={error}
@@ -105,18 +106,14 @@ function ProblemReportSheet({
       />
       {fromShake && !picture ? (
         <ThemedText type="caption" themeColor="textSecondary">
-          Kunde inte ta en bild av skärmen. Du kan skicka rapporten utan bild.
+          {t('problemReport.noScreenshot')}
         </ThemedText>
       ) : (
         <SettingsGroup>
           <SwitchRow
             testID="problem-picture"
-            title="Skicka med en bild"
-            hint={
-              fromShake
-                ? 'En bild av skärmen du skakade på. Du ser den innan du skickar.'
-                : 'Du väljer en bild från telefonen när du slår på.'
-            }
+            title={t('problemReport.withPicture')}
+            hint={fromShake ? t('problemReport.shakeHint') : t('problemReport.pickHint')}
             value={withPicture}
             onValueChange={togglePicture}
             disabled={sending}
@@ -125,19 +122,19 @@ function ProblemReportSheet({
       )}
       {warnFriends ? (
         <ThemedText type="caption" themeColor="textSecondary">
-          Bilden visar var dina kompisar är. Slå av Skicka med en bild om du inte vill skicka den.
+          {t('problemReport.friendsWarning')}
         </ThemedText>
       ) : null}
       {pictureShown ? (
         <Image
           source={{ uri: picture }}
           contentFit="contain"
-          accessibilityLabel="Bilden som skickas med"
+          accessibilityLabel={t('problemReport.picture')}
           style={[styles.picture, { backgroundColor: theme.backgroundElement }]}
         />
       ) : null}
       <ThemedText type="caption" themeColor="textSecondary">
-        Med rapporten följer appversion, telefonmodell och vilken skärm du var på.
+        {t('problemReport.included')}
       </ThemedText>
     </FormSheet>
   );

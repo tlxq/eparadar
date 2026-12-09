@@ -63,13 +63,14 @@ export default function CarScreen() {
 
   const name = car ? carName(car) : '';
   const ownerName = owner?.display_name ?? '';
-  const colorLabel = CAR_COLORS.find((color) => color.key === car?.color)?.label ?? 'Standard';
+  const colorLabel =
+    CAR_COLORS.find((color) => color.key === car?.color)?.label ?? t('car.standardColor');
 
   async function handleDelete() {
     if (!car) return;
     const ok = await confirmDestructive({
-      title: `Ta bort ${name}?`,
-      message: 'EPA:n och dess bild tas bort. Poster där den är taggad finns kvar, utan taggen.',
+      title: t('car.deleteTitle', { name }),
+      message: t('car.deleteMessage'),
       confirmLabel: t('common.remove'),
     });
     if (!ok) return;
@@ -78,7 +79,7 @@ export default function CarScreen() {
       queryClient.invalidateQueries({ queryKey: ['cars'] });
       queryClient.invalidateQueries({ queryKey: queryKeys.posts() });
       queryClient.invalidateQueries({ queryKey: queryKeys.friendLocations(userId) });
-      showToast({ message: 'EPA:n är borttagen.' });
+      showToast({ message: t('car.deleted') });
       router.back();
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });
@@ -90,12 +91,12 @@ export default function CarScreen() {
     : isOwner
       ? [
           {
-            label: 'Redigera EPA',
+            label: t('car.edit'),
             icon: 'create-outline',
             onPress: () => router.push({ pathname: '/cars/[id]/edit', params: { id: car.id } }),
           },
           {
-            label: 'Ta bort EPA',
+            label: t('car.delete'),
             icon: 'trash-outline',
             destructive: true,
             onPress: handleDelete,
@@ -117,7 +118,7 @@ export default function CarScreen() {
           titleVisible={reveal.revealed}
           actions={
             menu.length > 0 ? (
-              <DropdownButton items={menu} accessibilityLabel={`Fler val för ${name}`} />
+              <DropdownButton items={menu} accessibilityLabel={t('common.moreFor', { name })} />
             ) : null
           }
         />
@@ -132,8 +133,8 @@ export default function CarScreen() {
         ) : !car ? (
           <EmptyState
             icon="car-sport-outline"
-            title="EPA:n finns inte längre"
-            message="Den kan ha tagits bort av ägaren."
+            title={t('car.goneTitle')}
+            message={t('car.goneMessage')}
           />
         ) : (
           <ScrollView
@@ -158,7 +159,7 @@ export default function CarScreen() {
                   <Image
                     source={{ uri: photoUrl }}
                     style={StyleSheet.absoluteFill}
-                    accessibilityLabel={`Bild på ${name}`}
+                    accessibilityLabel={t('car.photoOf', { name })}
                   />
                 ) : (
                   <Ionicons name="car-sport-outline" size={72} color={theme.textSecondary} />
@@ -168,11 +169,11 @@ export default function CarScreen() {
                 <ThemedText type="title">{name}</ThemedText>
               </View>
               <View style={[styles.details, { backgroundColor: theme.backgroundElement }]}>
-                <Detail label="Märke" value={car.make} />
-                <Detail label="Modell" value={car.model} />
-                <Detail label="Årsmodell" value={car.year ? String(car.year) : '–'} />
+                <Detail label={t('car.make')} value={car.make} />
+                <Detail label={t('car.model')} value={car.model} />
+                <Detail label={t('car.year')} value={car.year ? String(car.year) : '–'} />
                 <Detail
-                  label="Färg på kartan"
+                  label={t('carColor.title')}
                   value={colorLabel}
                   dot={carColorHex(car.color)}
                   last
@@ -181,7 +182,7 @@ export default function CarScreen() {
               {!isOwner ? (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Visa ${ownerName}s profil`}
+                  accessibilityLabel={t('car.showOwner', { name: ownerName })}
                   disabled={!owner}
                   onPress={() => openProfile(car.owner_id)}
                   style={({ pressed }) => [
@@ -197,7 +198,7 @@ export default function CarScreen() {
                   )}
                   <View style={styles.flex}>
                     <ThemedText type="caption" themeColor="textSecondary">
-                      Ägare
+                      {t('car.owner')}
                     </ThemedText>
                     <ThemedText type="headline" numberOfLines={1}>
                       {ownerName}
@@ -207,7 +208,7 @@ export default function CarScreen() {
                 </Pressable>
               ) : null}
               <View style={styles.sectionHeader}>
-                <SectionLabel>Bygglogg</SectionLabel>
+                <SectionLabel>{t('car.buildLog')}</SectionLabel>
                 {isOwner ? (
                   <Button
                     label={t('words.publishPost')}
@@ -223,7 +224,7 @@ export default function CarScreen() {
             </View>
             {!canSeePosts ? (
               <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
-                {`Bli kompisar med ${ownerName || 'ägaren'} för att se poster om ${name}.`}
+                {t('car.befriendToSee', { owner: ownerName || t('car.theOwner'), name })}
               </ThemedText>
             ) : postsQuery.isLoading ? (
               <View style={styles.padded}>
@@ -234,9 +235,7 @@ export default function CarScreen() {
               <ErrorState message={loadError('posts')} onRetry={postsQuery.refetch} />
             ) : posts.length === 0 ? (
               <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
-                {isOwner
-                  ? `Inga poster om ${name} än. Tagga den när du postar så hamnar de här.`
-                  : `Inga poster om ${name} än.`}
+                {isOwner ? t('car.noPostsMine', { name }) : t('car.noPosts', { name })}
               </ThemedText>
             ) : (
               <>
@@ -246,7 +245,7 @@ export default function CarScreen() {
                 {postsQuery.hasNextPage ? (
                   <View style={styles.padded}>
                     <Button
-                      label="Visa fler"
+                      label={t('person.showMore')}
                       variant="secondary"
                       loading={postsQuery.isFetchingNextPage}
                       onPress={() => postsQuery.fetchNextPage()}

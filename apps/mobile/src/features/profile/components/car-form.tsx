@@ -25,9 +25,9 @@ import { showToast } from '@/store/toast';
 function checkYear(year: string): string | null {
   if (!year) return null;
   const maxYear = new Date().getFullYear() + 1;
-  if (!/^\d{4}$/.test(year)) return 'Skriv året med fyra siffror, t.ex. 1988.';
+  if (!/^\d{4}$/.test(year)) return t('carForm.yearDigits');
   const value = Number(year);
-  if (value < 1900 || value > maxYear) return `Året måste vara mellan 1900 och ${maxYear}.`;
+  if (value < 1900 || value > maxYear) return t('carForm.yearRange', { max: maxYear });
   return null;
 }
 
@@ -91,7 +91,7 @@ export function CarForm({ car }: { car?: Car }) {
       queryClient.invalidateQueries({ queryKey: queryKeys.friendLocations(userId) });
       showToast({
         tone: 'success',
-        message: car ? 'Kärran är uppdaterad!' : 'Kärran är tillagd!',
+        message: car ? t('carForm.updated') : t('carForm.added'),
       });
       router.back();
     },
@@ -99,8 +99,8 @@ export function CarForm({ car }: { car?: Car }) {
   });
 
   function handleSave() {
-    const nextMakeError = make.trim() ? null : 'Skriv vilket märke det är.';
-    const nextModelError = model.trim() ? null : 'Skriv vilken modell det är.';
+    const nextMakeError = make.trim() ? null : t('carForm.makeMissing');
+    const nextModelError = model.trim() ? null : t('carForm.modelMissing');
     const nextYearError = checkYear(year);
     setMakeError(nextMakeError);
     setModelError(nextModelError);
@@ -111,12 +111,14 @@ export function CarForm({ car }: { car?: Car }) {
 
   return (
     <FormScreen
-      title={car ? 'Redigera EPA' : t('words.addVehicle')}
+      title={car ? t('car.edit') : t('words.addVehicle')}
       footer={
         <>
           {error ? <ThemedText type="error">{error}</ThemedText> : null}
           <Button
-            label={car ? 'Spara ändringar' : `Spara ${t('words.vehicle')}`}
+            label={
+              car ? t('carForm.saveChanges') : t('carForm.save', { vehicle: t('words.vehicle') })
+            }
             onPress={handleSave}
             loading={mutation.isPending}
           />
@@ -125,7 +127,7 @@ export function CarForm({ car }: { car?: Car }) {
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={shownPhoto ? 'Byt bild' : 'Lägg till bild'}
+        accessibilityLabel={shownPhoto ? t('carForm.changePhoto') : t('carForm.addPhoto')}
         onPress={() => setPhotoSheet(true)}
         style={({ pressed }) => [
           styles.photo,
@@ -140,16 +142,16 @@ export function CarForm({ car }: { car?: Car }) {
             <View style={[styles.photoBadge, { backgroundColor: theme.scrimSurface }]}>
               <Ionicons name="camera" size={14} color={theme.onScrim} />
               <ThemedText type="caption" style={{ color: theme.onScrim }}>
-                Byt bild
+                {t('carForm.changePhoto')}
               </ThemedText>
             </View>
           </>
         ) : (
           <>
             <Ionicons name="camera-outline" size={32} color={theme.brandOnSurface} />
-            <ThemedText type="smallBold">Lägg till bild</ThemedText>
+            <ThemedText type="smallBold">{t('carForm.addPhoto')}</ThemedText>
             <ThemedText type="caption" themeColor="textSecondary">
-              Helst från sidan, i dagsljus
+              {t('carForm.photoHint')}
             </ThemedText>
           </>
         )}
@@ -157,7 +159,7 @@ export function CarForm({ car }: { car?: Car }) {
       <View style={styles.row}>
         <View style={styles.flex}>
           <TextField
-            label="Märke"
+            label={t('car.make')}
             nextField={modelRef}
             maxLength={40}
             value={make}
@@ -170,7 +172,7 @@ export function CarForm({ car }: { car?: Car }) {
         </View>
         <View style={styles.flex}>
           <TextField
-            label="Modell"
+            label={t('car.model')}
             ref={modelRef}
             nextField={yearRef}
             maxLength={40}
@@ -184,7 +186,7 @@ export function CarForm({ car }: { car?: Car }) {
         </View>
       </View>
       <TextField
-        label="Årsmodell"
+        label={t('car.year')}
         ref={yearRef}
         nextField={nicknameRef}
         value={year}
@@ -198,7 +200,7 @@ export function CarForm({ car }: { car?: Car }) {
         error={yearError}
       />
       <TextField
-        label="Smeknamn (valfritt)"
+        label={t('carForm.nickname')}
         ref={nicknameRef}
         value={nickname}
         onChangeText={setNickname}
@@ -207,7 +209,7 @@ export function CarForm({ car }: { car?: Car }) {
       <CarColorPicker value={color} onChange={setColor} />
       <PhotoSourceSheet
         visible={photoSheet}
-        title={`Bild på ${t('words.vehicle')}:n`}
+        title={t('carForm.photoTitle', { vehicle: t('words.vehicle') })}
         onClose={() => setPhotoSheet(false)}
         onPick={handlePickPhoto}
         onRemove={shownPhoto ? handleRemovePhoto : undefined}

@@ -122,7 +122,7 @@ function PersonProfile({ personId }: { personId: string }) {
           icon="person-outline"
           title={t('person.missingTitle')}
           message={t('person.missingMessage')}
-          action={{ label: 'Tillbaka', onPress: () => router.back() }}
+          action={{ label: t('common.back'), onPress: () => router.back() }}
         />
       </Shell>
     );
@@ -253,7 +253,10 @@ function PersonProfile({ personId }: { personId: string }) {
               </ScrollView>
             ) : cars ? (
               <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
-                {`${name || 'Hen'} har inga ${t('words.vehicles')} än.`}
+                {t('person.noCars', {
+                  name: name || t('person.they'),
+                  vehicles: t('words.vehicles'),
+                })}
               </ThemedText>
             ) : carsQuery.isError ? (
               <ErrorState message={loadError('vehicles')} onRetry={carsQuery.refetch} />

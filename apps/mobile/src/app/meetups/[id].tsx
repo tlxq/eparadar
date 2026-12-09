@@ -67,7 +67,7 @@ function PeopleSection({
               leading={
                 <Avatar name={person.display_name} avatarPath={person.avatar_url} size={40} />
               }
-              accessibilityLabel={`Visa ${person.display_name}`}
+              accessibilityLabel={t('detail.showPerson', { name: person.display_name })}
               onPress={() => openPerson(person.id)}
             />
           ))}
@@ -94,15 +94,14 @@ export default function MeetupDetailScreen() {
   async function handleDelete() {
     if (!id) return;
     const ok = await confirmDestructive({
-      title: 'Ta bort träffen?',
-      message:
-        'Träffen försvinner från kartan för alla, tillsammans med intresseanmälningar och incheckningar.',
+      title: t('meetup.deleteTitle'),
+      message: t('meetup.deleteMessage'),
       confirmLabel: t('common.remove'),
     });
     if (!ok) return;
     try {
       await deleteMeetup.mutateAsync(id);
-      showToast({ message: 'Träffen är borttagen.' });
+      showToast({ message: t('meetup.deleted') });
       if (router.canDismiss()) router.dismiss();
       else router.replace('/karta');
     } catch (error) {
@@ -116,10 +115,7 @@ export default function MeetupDetailScreen() {
         <SafeAreaView style={styles.safeArea}>
           <ModalHeader title="" leading="close" />
           <View style={styles.center}>
-            <ErrorState
-              message="Kunde inte ladda träffen. Den kan ha tagits bort, eller så strular nätet. Testa igen."
-              onRetry={refetch}
-            />
+            <ErrorState message={t('meetup.loadError')} onRetry={refetch} />
           </View>
         </SafeAreaView>
       </ScreenBackground>
@@ -150,18 +146,18 @@ export default function MeetupDetailScreen() {
   if (myPosition) {
     rows.push({
       icon: 'navigate-outline',
-      text: `${formatDistance(distanceMeters(meetup, myPosition))} från dig`,
+      text: t('meetup.fromYou', { distance: formatDistance(distanceMeters(meetup, myPosition)) }),
     });
   }
   const menuItems: MenuItem[] = isMine
     ? [
         {
-          label: 'Redigera',
+          label: t('meetup.edit'),
           icon: 'create-outline',
           onPress: () => router.push({ pathname: '/meetups/edit', params: { id: meetup.id } }),
         },
         {
-          label: 'Ta bort träffen',
+          label: t('meetup.delete'),
           icon: 'trash-outline',
           destructive: true,
           disabled: deleteMeetup.isPending,
@@ -173,10 +169,10 @@ export default function MeetupDetailScreen() {
           type: 'meetup',
           id: meetup.id,
           userId: meetup.creator_id,
-          name: meetup.creator?.display_name ?? 'skaparen',
+          name: meetup.creator?.display_name ?? t('meetup.creator'),
         },
-        reportLabel: 'Rapportera träffen',
-        blockLabel: `${t('common.block')} ${meetup.creator?.display_name ?? 'skaparen'}`,
+        reportLabel: t('meetup.report'),
+        blockLabel: `${t('common.block')} ${meetup.creator?.display_name ?? t('meetup.creator')}`,
         onBlocked: () => (router.canDismiss() ? router.dismiss() : router.replace('/karta')),
       });
 
@@ -187,7 +183,7 @@ export default function MeetupDetailScreen() {
           title={meetup.title}
           leading="close"
           titleVisible={reveal.revealed}
-          trailing={<DropdownButton items={menuItems} accessibilityLabel="Fler val för träffen" />}
+          trailing={<DropdownButton items={menuItems} accessibilityLabel={t('meetup.more')} />}
         />
 
         <ScrollView
@@ -199,7 +195,7 @@ export default function MeetupDetailScreen() {
             <View style={[styles.liveBanner, { backgroundColor: `${theme.success}24` }]}>
               <View style={[styles.liveDot, { backgroundColor: theme.success }]} />
               <ThemedText type="smallBold" themeColor="success">
-                {meetup.here_now_count} är här nu
+                {t('meetup.hereNowCount', { n: meetup.here_now_count })}
               </ThemedText>
             </View>
           )}
@@ -225,7 +221,9 @@ export default function MeetupDetailScreen() {
           <View style={styles.actions}>
             {!isMine ? (
               <Button
-                label={meetup.isInterested ? 'Du är intresserad' : 'Jag är intresserad'}
+                label={
+                  meetup.isInterested ? t('meetup.youAreInterested') : t('meetup.imInterested')
+                }
                 icon={meetup.isInterested ? 'checkmark-circle' : 'eye-outline'}
                 variant={meetup.isInterested ? 'secondary' : 'primary'}
                 onPress={() => toggleInterest.mutate(!meetup.isInterested)}
@@ -235,7 +233,7 @@ export default function MeetupDetailScreen() {
             <View style={styles.actionRow}>
               <View style={styles.action}>
                 <Button
-                  label="Visa på kartan"
+                  label={t('words.showOnMap')}
                   icon="map-outline"
                   variant="secondary"
                   size="sm"
@@ -246,7 +244,7 @@ export default function MeetupDetailScreen() {
               </View>
               <View style={styles.action}>
                 <Button
-                  label="Dela"
+                  label={t('meetup.share')}
                   icon="paper-plane-outline"
                   variant="secondary"
                   size="sm"
@@ -257,17 +255,17 @@ export default function MeetupDetailScreen() {
           </View>
 
           {meetup.hereNow.length > 0 ? (
-            <PeopleSection label="Här nu" people={meetup.hereNow} subtitle="GPS · automatiskt" />
+            <PeopleSection
+              label={t('meetup.hereNow')}
+              people={meetup.hereNow}
+              subtitle={t('meetup.gpsAuto')}
+            />
           ) : null}
 
           <PeopleSection
-            label={`Intresserade · ${meetup.interest_count}`}
+            label={t('meetup.interested', { n: meetup.interest_count })}
             people={meetup.interested}
-            emptyText={
-              isMine
-                ? 'Ingen har anmält sig ännu. Dela träffen så blir ni fler.'
-                : 'Ingen har anmält sig ännu. Bli först!'
-            }
+            emptyText={isMine ? t('meetup.noInterestMine') : t('meetup.noInterest')}
           />
 
           {iAmHereNow && (
@@ -279,10 +277,10 @@ export default function MeetupDetailScreen() {
             >
               <View style={[styles.liveDot, { backgroundColor: theme.success }]} />
               <ThemedText type="smallBold" themeColor="success">
-                Du är här nu
+                {t('meetup.youAreHere')}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary" style={styles.autoTag}>
-                GPS · automatiskt
+                {t('meetup.gpsAuto')}
               </ThemedText>
             </View>
           )}

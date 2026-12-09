@@ -19,10 +19,10 @@ import { getErrorMessage } from '@/lib/errors';
 import { successHaptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
-import { loadError } from '@/i18n';
+import { loadError, t } from '@/i18n';
 
 function meetupShareText(meetup: Pick<Meetup, 'title' | 'starts_at'>): string {
-  return `Häng med på ${meetup.title}! ${formatMeetupTime(meetup.starts_at)}.`;
+  return t('shareMeetup.text', { title: meetup.title, time: formatMeetupTime(meetup.starts_at) });
 }
 
 type ShareMeetupSheetProps = {
@@ -51,7 +51,7 @@ export function ShareMeetupSheet({ meetup, onClose }: ShareMeetupSheetProps) {
       queryClient.invalidateQueries({ queryKey: queryKeys.conversations(userId) });
       showToast({
         tone: 'success',
-        message: `Träffen är skickad till ${conversationTitle(conversation, userId)}!`,
+        message: t('shareMeetup.sent', { name: conversationTitle(conversation, userId) }),
       });
       onClose();
     } catch (error) {
@@ -62,9 +62,9 @@ export function ShareMeetupSheet({ meetup, onClose }: ShareMeetupSheetProps) {
   }
 
   return (
-    <FormSheet title="Dela till en chatt" onClose={onClose} gap="two">
+    <FormSheet title={t('shareMeetup.title')} onClose={onClose} gap="two">
       <ThemedText type="small" themeColor="textSecondary">
-        Bara kompisar till den som skapade träffen kan öppna den.
+        {t('shareMeetup.who')}
       </ThemedText>
       {isLoading ? (
         <SkeletonList rows={4} />
@@ -73,8 +73,8 @@ export function ShareMeetupSheet({ meetup, onClose }: ShareMeetupSheetProps) {
       ) : !conversations?.length || !userId ? (
         <EmptyState
           icon="chatbubbles-outline"
-          title="Inga chattar än"
-          message="Starta en chatt med en kompis först, sen kan du dela träffen."
+          title={t('shareMeetup.emptyTitle')}
+          message={t('shareMeetup.emptyMessage')}
         />
       ) : (
         <View style={styles.list}>
@@ -82,11 +82,13 @@ export function ShareMeetupSheet({ meetup, onClose }: ShareMeetupSheetProps) {
             <ListRow
               key={conversation.id}
               title={conversationTitle(conversation, userId)}
-              subtitle={sendingTo === conversation.id ? 'Skickar …' : null}
+              subtitle={sendingTo === conversation.id ? t('shareMeetup.sending') : null}
               leading={
                 <ConversationAvatar conversation={conversation} myUserId={userId} size={44} />
               }
-              accessibilityLabel={`Skicka träffen till ${conversationTitle(conversation, userId)}`}
+              accessibilityLabel={t('shareMeetup.sendTo', {
+                name: conversationTitle(conversation, userId),
+              })}
               onPress={() => share(conversation)}
             />
           ))}

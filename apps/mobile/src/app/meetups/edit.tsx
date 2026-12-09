@@ -66,7 +66,7 @@ export default function EditMeetupScreen() {
 
   return (
     <MeetupForm
-      heading="Redigera träff"
+      heading={t('meetupForm.editTitle')}
       submitLabel={t('common.save')}
       submitIcon="checkmark"
       pending={saving}
@@ -78,9 +78,9 @@ export default function EditMeetupScreen() {
       }}
       extra={
         <View style={styles.place}>
-          <ThemedText type="smallBold">Plats</ThemedText>
+          <ThemedText type="smallBold">{t('meetupForm.place')}</ThemedText>
           <Button
-            label="Flytta på kartan"
+            label={t('meetupForm.move')}
             icon="move-outline"
             variant="secondary"
             onPress={() => router.navigate({ pathname: '/karta', params: { move: id } })}
@@ -98,7 +98,7 @@ export default function EditMeetupScreen() {
           });
           queryClient.invalidateQueries({ queryKey: queryKeys.meetups() });
           queryClient.invalidateQueries({ queryKey: queryKeys.meetupDetail(id) });
-          showToast({ tone: 'success', message: 'Träffen är uppdaterad!' });
+          showToast({ tone: 'success', message: t('meetupForm.updated') });
           router.back();
         } catch (error) {
           showToast({ tone: 'error', message: getErrorMessage(error) });

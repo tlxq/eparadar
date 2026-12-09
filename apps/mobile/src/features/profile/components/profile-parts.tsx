@@ -37,7 +37,7 @@ export function CarCard({ car, onPress, onMore, width = CAR_CARD_WIDTH }: CarCar
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Visa ${name}`}
+      accessibilityLabel={t('detail.showPerson', { name })}
       onPress={onPress}
       style={({ pressed }) => [
         styles.carCard,
@@ -51,7 +51,7 @@ export function CarCard({ car, onPress, onMore, width = CAR_CARD_WIDTH }: CarCar
           <IconButton
             icon="ellipsis-horizontal"
             size={32}
-            accessibilityLabel={`Fler val för ${name}`}
+            accessibilityLabel={t('common.moreFor', { name })}
             onPress={onMore}
           />
         </View>
@@ -126,7 +126,7 @@ export function EditProfileSheet({ profile, visible, onClose }: EditProfileSheet
   async function handleSave() {
     if (!changed) return;
     if (!displayName.trim()) {
-      setError('Skriv ett visningsnamn.');
+      setError(t('editProfile.nameMissing'));
       return;
     }
     setSaving(true);
@@ -137,7 +137,7 @@ export function EditProfileSheet({ profile, visible, onClose }: EditProfileSheet
         bio: bio.trim() || null,
       });
       await queryClient.invalidateQueries({ queryKey: queryKeys.profile(profile.id) });
-      showToast({ tone: 'success', message: 'Profilen är sparad.' });
+      showToast({ tone: 'success', message: t('editProfile.saved') });
       onClose();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -148,27 +148,33 @@ export function EditProfileSheet({ profile, visible, onClose }: EditProfileSheet
 
   return (
     <FormSheet
-      title="Redigera profil"
+      title={t('profile.edit')}
       visible={visible}
       onClose={onClose}
       action={{ label: t('common.save'), onPress: handleSave, loading: saving, disabled: !changed }}
     >
       <TextField
-        label="Användarnamn"
+        label={t('signUp.username')}
         value={`@${profile.username}`}
         editable={false}
-        hint="Kan inte ändras"
+        hint={t('editProfile.cantChange')}
         style={{ color: theme.textSecondary }}
       />
       <TextField
-        label="Visningsnamn"
+        label={t('signUp.displayName')}
         value={displayName}
         onChangeText={setDisplayName}
         maxLength={40}
         error={error}
         autoFocus
       />
-      <TextField label="Bio" value={bio} onChangeText={setBio} multiline maxLength={160} />
+      <TextField
+        label={t('editProfile.bio')}
+        value={bio}
+        onChangeText={setBio}
+        multiline
+        maxLength={160}
+      />
       <ThemedText type="caption" themeColor="textSecondary" style={styles.counter}>
         {bio.length}/160
       </ThemedText>

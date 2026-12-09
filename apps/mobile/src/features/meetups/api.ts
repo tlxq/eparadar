@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import { PROFILE_CARD_NO_USERNAME, type Profile } from '@/features/profile/api';
 import type { DbTables } from '@/lib/db-types';
@@ -145,13 +146,13 @@ export async function updateMeetup(
     .eq('id', meetupId)
     .select('id');
   if (error) throw error;
-  if (!data?.length) throw new Error('Bara den som skapade träffen kan ändra den.');
+  if (!data?.length) throw new Error(t('meetupForm.onlyCreatorEdit'));
 }
 
 export async function deleteMeetup(meetupId: string): Promise<void> {
   const { data, error } = await supabase.from('meetups').delete().eq('id', meetupId).select('id');
   if (error) throw error;
-  if (!data?.length) throw new Error('Bara den som skapade träffen kan ta bort den.');
+  if (!data?.length) throw new Error(t('meetupForm.onlyCreatorDelete'));
 }
 
 export async function setInterested(

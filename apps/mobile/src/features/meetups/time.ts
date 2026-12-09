@@ -75,13 +75,13 @@ export function formatMeetupTime(startsAtIso: string, now = new Date()): string 
   const startsAt = new Date(startsAtIso);
   const time = clockText(startsAt);
   const phase = meetupPhase(startsAtIso, now);
-  if (phase === 'live') return `Pågår nu · ${time}`;
+  if (phase === 'live') return t('meetupTime.live', { time });
   if (phase === 'over') {
     const day =
       startsAt.toDateString() === now.toDateString()
         ? t('days.today')
         : dayLabel(startsAt, now).toLowerCase();
-    return `Slut · ${day} ${time}`;
+    return t('meetupTime.over', { day, time });
   }
   return `${dayLabel(startsAt, now)} · ${time}`;
 }

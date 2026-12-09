@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 import type { Ionicons } from '@expo/vector-icons';
 
+import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
 export type ReportTargetType =
@@ -14,14 +15,14 @@ export const REPORT_REASONS: {
   label: string;
   icon: ComponentProps<typeof Ionicons>['name'];
 }[] = [
-  { key: 'mobbning', label: 'Mobbning eller trakasserier', icon: 'sad-outline' },
-  { key: 'hat', label: 'Hat eller kränkningar', icon: 'megaphone-outline' },
-  { key: 'hot', label: 'Hot eller våld', icon: 'warning-outline' },
-  { key: 'sexuellt', label: 'Sexuellt innehåll', icon: 'eye-off-outline' },
-  { key: 'farligt', label: 'Farlig körning eller brott', icon: 'car-outline' },
-  { key: 'spam', label: 'Spam eller bedrägeri', icon: 'mail-unread-outline' },
-  { key: 'under15', label: 'Verkar vara under 15 år', icon: 'person-outline' },
-  { key: 'annat', label: 'Något annat', icon: 'ellipsis-horizontal-circle-outline' },
+  { key: 'mobbning', label: t('report.reasons.mobbning'), icon: 'sad-outline' },
+  { key: 'hat', label: t('report.reasons.hat'), icon: 'megaphone-outline' },
+  { key: 'hot', label: t('report.reasons.hot'), icon: 'warning-outline' },
+  { key: 'sexuellt', label: t('report.reasons.sexuellt'), icon: 'eye-off-outline' },
+  { key: 'farligt', label: t('report.reasons.farligt'), icon: 'car-outline' },
+  { key: 'spam', label: t('report.reasons.spam'), icon: 'mail-unread-outline' },
+  { key: 'under15', label: t('report.reasons.under15'), icon: 'person-outline' },
+  { key: 'annat', label: t('report.reasons.annat'), icon: 'ellipsis-horizontal-circle-outline' },
 ];
 
 export async function reportContent(input: {

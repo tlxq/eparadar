@@ -10,6 +10,7 @@ import { PostItem } from '@/features/feed/components/post-item';
 import { usePostActions } from '@/features/feed/components/post-actions-sheet';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
+import { t } from '@/i18n';
 import type { Post } from '@/features/feed/api';
 
 const COLUMNS = 3;
@@ -32,7 +33,9 @@ export function PostGrid({ posts }: { posts: Post[] }) {
           <Pressable
             key={post.id}
             accessibilityRole="button"
-            accessibilityLabel={post.body ? `Post: ${post.body}` : 'Post med bild'}
+            accessibilityLabel={
+              post.body ? t('postGrid.post', { body: post.body }) : t('postGrid.photoPost')
+            }
             onPress={() => setOpen(post)}
             style={({ pressed }) => [
               styles.tile,
@@ -79,7 +82,7 @@ function PostSheet({ post, onClose }: { post: Post | null; onClose: () => void }
       visible={!!post}
       onClose={onClose}
       header={post ? <PostItem post={post} /> : null}
-      title={post && post.author_id === userId ? 'Din post' : undefined}
+      title={post && post.author_id === userId ? t('postActions.mine') : undefined}
       actions={post ? actionsFor(post) : []}
     />
   );

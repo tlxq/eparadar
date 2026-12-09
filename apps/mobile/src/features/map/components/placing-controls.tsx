@@ -57,7 +57,7 @@ export function PlacingControls({
             style={[styles.button, styles.primary, { backgroundColor: theme.brand }]}
           >
             <ThemedText type="smallBold" style={{ color: theme.brandText }}>
-              {moving ? 'Flytta hit' : `${t('words.place')} här`}
+              {moving ? t('placing.moveHere') : t('placing.placeHere', { place: t('words.place') })}
             </ThemedText>
           </Pressable>
         )}

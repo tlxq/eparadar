@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type { DbRow } from '@/lib/db-types';
 import { deleteOwnRow } from '@/lib/delete-own';
 import { removeStoredFile } from '@/lib/storage';
@@ -66,7 +67,7 @@ export async function updateCar(
     .eq('id', carId)
     .select('id');
   if (error) throw error;
-  if (!data?.length) throw new Error('Det gick inte att spara. Är det din EPA?');
+  if (!data?.length) throw new Error(t('car.saveNotOwn'));
 }
 
 export async function removeCarPhoto(url: string | null): Promise<void> {

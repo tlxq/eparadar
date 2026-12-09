@@ -39,15 +39,15 @@ function ReportCard({ report }: { report: AdminReport }) {
 
   function handle() {
     markHandled.mutate(report.id, {
-      onSuccess: () => showToast({ message: 'Klart, rapporten är hanterad.' }),
+      onSuccess: () => showToast({ message: t('admin.handledToast') }),
       onError: (error) => showToast({ tone: 'error', message: getErrorMessage(error) }),
     });
   }
 
   async function removeContent() {
     const ok = await confirmDestructive({
-      title: 'Ta bort innehållet?',
-      message: 'Det försvinner för alla och går inte att ångra. Rapporten blir hanterad.',
+      title: t('admin.removeTitle'),
+      message: t('admin.removeMessage'),
       confirmLabel: t('common.remove'),
       icon: 'trash-outline',
     });
@@ -55,9 +55,7 @@ function ReportCard({ report }: { report: AdminReport }) {
     remove.mutate(report.id, {
       onSuccess: (removed) =>
         showToast({
-          message: removed
-            ? 'Borta! Innehållet är borttaget.'
-            : 'Det var redan borta, rapporten är hanterad.',
+          message: removed ? t('admin.removed') : t('admin.alreadyGone'),
         }),
       onError: (error) => showToast({ tone: 'error', message: getErrorMessage(error) }),
     });
@@ -88,15 +86,15 @@ function ReportCard({ report }: { report: AdminReport }) {
       ) : null}
       {report.details ? (
         <ThemedText type="small" themeColor="textSecondary">
-          Kommentar: {report.details}
+          {t('admin.comment', { details: report.details })}
         </ThemedText>
       ) : null}
       <ThemedText type="caption" themeColor="textSecondary" selectable>
-        Id: {report.target_id}
+        {t('admin.id', { id: report.target_id })}
       </ThemedText>
       <View style={styles.actions}>
         <Button
-          label="Hanterad"
+          label={t('admin.handled')}
           icon="checkmark"
           size="sm"
           variant="secondary"
@@ -107,7 +105,7 @@ function ReportCard({ report }: { report: AdminReport }) {
         />
         {canRemove(report.target_type) ? (
           <Button
-            label="Ta bort innehållet"
+            label={t('admin.remove')}
             icon="trash-outline"
             size="sm"
             variant="ghost"
@@ -125,12 +123,12 @@ function ReportCard({ report }: { report: AdminReport }) {
 export default function AdminScreen() {
   const { data, isPending, isError, refetch } = useOpenReports();
   const pull = usePullRefresh(refetch);
-  useQueryErrorToast(isError && !!data, 'Rapporterna gick inte att uppdatera.', refetch);
+  useQueryErrorToast(isError && !!data, t('admin.refreshError'), refetch);
 
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <ScreenHeader title="Admin" />
+        <ScreenHeader title={t('settings.admin')} />
         {isPending ? (
           <SkeletonList rows={4} style={styles.content} />
         ) : isError && !data ? (
@@ -145,14 +143,14 @@ export default function AdminScreen() {
             }
             ListHeaderComponent={
               <ThemedText type="small" themeColor="textSecondary" style={styles.intro}>
-                Öppna rapporter. Den rapporterade ser aldrig vem som rapporterade.
+                {t('admin.intro')}
               </ThemedText>
             }
             ListEmptyComponent={
               <EmptyState
                 icon="shield-checkmark-outline"
-                title="Inga öppna rapporter"
-                message="Allt är lugnt just nu!"
+                title={t('admin.emptyTitle')}
+                message={t('admin.emptyMessage')}
               />
             }
             renderItem={({ item }) => <ReportCard report={item} />}
