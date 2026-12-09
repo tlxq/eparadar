@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
+import { t } from '@/i18n';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -14,13 +15,13 @@ export function MailSentCard({ email, action }: { email: string; action: string 
       </View>
       <View style={styles.text}>
         <ThemedText type="small" themeColor="textSecondary">
-          Mejl skickat till
+          {t('auth.mailSentTo')}
         </ThemedText>
         <ThemedText type="headline" selectable>
           {email}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          {action} Hittar du inget? Kolla skräpposten.
+          {t('auth.checkSpam', { action })}
         </ThemedText>
       </View>
     </View>

@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 
+import { t } from '@/i18n';
 import { Button } from '@/components/button';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { ScreenBackground } from '@/components/screen-background';
@@ -20,13 +21,7 @@ import { getErrorMessage } from '@/lib/errors';
 import { stopLocationSharingQuietly } from '@/lib/location-task';
 import { showToast } from '@/store/toast';
 
-const WHAT_GOES = [
-  'Din profil, profilbild och dina EPA:or',
-  'Alla dina poster och bilder',
-  'Dina kompisar och din plats på kartan',
-  'Dina 1:1-chattar, och du lämnar alla gruppchattar',
-  'Träffar du har skapat',
-];
+const WHAT_GOES = t('deleteAccount.whatGoes', { returnObjects: true });
 
 export default function DeleteAccountScreen() {
   const theme = useTheme();
@@ -38,9 +33,9 @@ export default function DeleteAccountScreen() {
   async function handleDelete() {
     setError(null);
     const ok = await confirmDestructive({
-      title: 'Radera kontot för alltid?',
-      message: 'Det här går inte att ångra.',
-      confirmLabel: 'Radera',
+      title: t('deleteAccount.confirmTitle'),
+      message: t('deleteAccount.confirmMessage'),
+      confirmLabel: t('deleteAccount.confirmLabel'),
       icon: 'warning-outline',
     });
     if (!ok) return;
@@ -49,7 +44,7 @@ export default function DeleteAccountScreen() {
       await stopLocationSharingQuietly();
       await deleteAccount(password);
       queryClient.clear();
-      showToast({ message: 'Ditt konto är raderat.' });
+      showToast({ message: t('deleteAccount.deleted') });
     } catch (err) {
       setBusy(false);
       if (isCaptchaCancelled(err)) return;
@@ -60,15 +55,13 @@ export default function DeleteAccountScreen() {
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <ScreenHeader title="Radera konto" />
+        <ScreenHeader title={t('deleteAccount.title')} />
         <KeyboardAvoider style={styles.container}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             <View style={[styles.icon, { backgroundColor: `${theme.danger}1F` }]}>
               <Ionicons name="warning-outline" size={32} color={theme.danger} />
             </View>
-            <ThemedText themeColor="textSecondary">
-              Allt det här tas bort direkt och kan inte återställas:
-            </ThemedText>
+            <ThemedText themeColor="textSecondary">{t('deleteAccount.intro')}</ThemedText>
             <View style={[styles.list, { backgroundColor: theme.backgroundElement }]}>
               {WHAT_GOES.map((item) => (
                 <View key={item} style={styles.listRow}>
@@ -78,10 +71,10 @@ export default function DeleteAccountScreen() {
               ))}
             </View>
             <ThemedText type="small" themeColor="textSecondary">
-              Meddelanden du har skickat i gruppchattar försvinner också.
+              {t('deleteAccount.groupMessages')}
             </ThemedText>
             <TextField
-              label="Lösenord"
+              label={t('auth.password')}
               value={password}
               onChangeText={setPassword}
               secureTextEntry
@@ -91,7 +84,7 @@ export default function DeleteAccountScreen() {
               onSubmitEditing={() => password && handleDelete()}
             />
             <Button
-              label="Radera mitt konto"
+              label={t('deleteAccount.delete')}
               icon="trash-outline"
               tone="danger"
               loading={busy}
@@ -99,7 +92,7 @@ export default function DeleteAccountScreen() {
               onPress={handleDelete}
             />
             <Button
-              label="Behåll kontot"
+              label={t('deleteAccount.keep')}
               variant="secondary"
               disabled={busy}
               onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}

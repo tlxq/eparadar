@@ -33,29 +33,25 @@ const FRIEND_WAYS: {
 }[] = [
   {
     icon: 'qr-code-outline',
-    title: 'Visa min kod',
-    detail: 'Låt en kompis skanna, koden byts var 10:e minut',
+    title: t('onboarding.showCode'),
+    detail: t('onboarding.showCodeDetail'),
     href: '/friends/code',
   },
   {
     icon: 'scan-outline',
-    title: 'Skanna en kod',
-    detail: 'Stå bredvid varandra och skanna',
+    title: t('onboarding.scanCode'),
+    detail: t('onboarding.scanCodeDetail'),
     href: '/friends/scan',
   },
   {
     icon: 'radio-outline',
     title: t('words.radar'),
-    detail: 'Se vilka som har radarn öppen inom 100 m',
+    detail: t('onboarding.radarDetail'),
     href: '/friends/nearby',
   },
 ];
 
-const LOCATION_FACTS = [
-  'Bara dina kompisar ser dig, aldrig någon annan',
-  'Välj ungefärlig plats, ca 300 m, i stället för exakt',
-  'Spökläge och av-knapp finns alltid på kartan',
-];
+const LOCATION_FACTS = t('onboarding.locationFacts', { returnObjects: true });
 
 function ProgressDots({ step }: { step: Step }) {
   const theme = useTheme();
@@ -64,7 +60,7 @@ function ProgressDots({ step }: { step: Step }) {
     <View
       style={styles.dots}
       accessibilityRole="progressbar"
-      accessibilityLabel={`Steg ${current + 1} av ${PROGRESS_STEPS.length}`}
+      accessibilityLabel={t('common.stepOf', { step: current + 1, total: PROGRESS_STEPS.length })}
     >
       {PROGRESS_STEPS.map((key, index) => (
         <View
@@ -176,10 +172,10 @@ export default function OnboardingScreen() {
           message: sharingStartedMessage(result.background),
         });
       } else {
-        setLocationNote('Okej, kartan är av. Du kan slå på den i Inställningar senare.');
+        setLocationNote(t('onboarding.mapOff'));
       }
     } catch {
-      setLocationNote('Okej, kartan är av. Du kan slå på den i Inställningar senare.');
+      setLocationNote(t('onboarding.mapOff'));
     } finally {
       setLocationBusy(false);
       setStep('done');
@@ -199,7 +195,7 @@ export default function OnboardingScreen() {
               hitSlop={14}
             >
               <ThemedText type="smallBold" themeColor="brandOnSurface">
-                Hoppa över
+                {t('onboarding.skip')}
               </ThemedText>
             </Pressable>
           ) : null}
@@ -212,22 +208,20 @@ export default function OnboardingScreen() {
                 <Badge size={132} icon="radio-outline" color={theme.brand} />
               </View>
               <ThemedText type="title" accessibilityRole="header">
-                {firstName ? `Välkommen till epaRadar, ${firstName}!` : 'Välkommen till epaRadar!'}
+                {firstName
+                  ? t('onboarding.welcomeName', { name: firstName })
+                  : t('onboarding.welcome')}
               </ThemedText>
-              <ThemedText themeColor="textSecondary">
-                Två snabba grejer så hittar du dina kompisar och ser vilka som är ute och rullar.
-              </ThemedText>
+              <ThemedText themeColor="textSecondary">{t('onboarding.welcomeText')}</ThemedText>
             </>
           ) : null}
 
           {step === 'friends' ? (
             <>
               <ThemedText type="title" accessibilityRole="header">
-                Vem kör du med?
+                {t('onboarding.friendsTitle')}
               </ThemedText>
-              <ThemedText themeColor="textSecondary">
-                I epaRadar lägger du bara till folk du faktiskt träffar. Ingen kan söka upp dig.
-              </ThemedText>
+              <ThemedText themeColor="textSecondary">{t('onboarding.friendsText')}</ThemedText>
               <View style={styles.cards}>
                 {FRIEND_WAYS.map((way) => {
                   const done = addedVia.has(way.href);
@@ -261,7 +255,7 @@ export default function OnboardingScreen() {
                           name="checkmark-circle"
                           size={24}
                           color={theme.success}
-                          accessibilityLabel="Klart"
+                          accessibilityLabel={t('onboarding.added')}
                         />
                       ) : (
                         <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
@@ -276,14 +270,12 @@ export default function OnboardingScreen() {
           {step === 'location' ? (
             <>
               <View style={[styles.offPill, { backgroundColor: theme.backgroundElement }]}>
-                <SectionLabel>Av som standard</SectionLabel>
+                <SectionLabel>{t('onboarding.offByDefault')}</SectionLabel>
               </View>
               <ThemedText type="title" accessibilityRole="header">
-                Synas på kartan?
+                {t('onboarding.locationTitle')}
               </ThemedText>
-              <ThemedText themeColor="textSecondary">
-                Du väljer själv. Det går att ändra när som helst i Inställningar.
-              </ThemedText>
+              <ThemedText themeColor="textSecondary">{t('onboarding.locationText')}</ThemedText>
               <View style={styles.facts}>
                 {LOCATION_FACTS.map((fact) => (
                   <View key={fact} style={styles.fact}>
@@ -301,11 +293,9 @@ export default function OnboardingScreen() {
                 <Badge size={112} icon="checkmark" color={theme.success} />
               </View>
               <ThemedText type="title" accessibilityRole="header">
-                Klart, nu rullar vi!
+                {t('onboarding.doneTitle')}
               </ThemedText>
-              <ThemedText themeColor="textSecondary">
-                Visa upp traktorn och lägg till din EPA på profilen när du har en stund.
-              </ThemedText>
+              <ThemedText themeColor="textSecondary">{t('onboarding.doneText')}</ThemedText>
               {locationNote ? (
                 <View style={[styles.note, { backgroundColor: theme.backgroundElement }]}>
                   <Ionicons name="eye-off-outline" size={18} color={theme.textSecondary} />
@@ -320,11 +310,11 @@ export default function OnboardingScreen() {
 
         <View style={styles.actions}>
           {step === 'welcome' ? (
-            <Button label="Kör igång" onPress={() => setStep('friends')} />
+            <Button label={t('onboarding.go')} onPress={() => setStep('friends')} />
           ) : null}
           {step === 'friends' ? (
             <Button
-              label={addedSomeone ? 'Nästa' : 'Jag gör det sen'}
+              label={addedSomeone ? t('common.next') : t('onboarding.later')}
               variant={addedSomeone ? 'primary' : 'secondary'}
               onPress={() => setStep('location')}
             />
@@ -332,13 +322,13 @@ export default function OnboardingScreen() {
           {step === 'location' ? (
             <>
               <Button
-                label="Dela med kompisar"
+                label={t('onboarding.share')}
                 icon="location-outline"
                 loading={locationBusy}
                 onPress={shareLocation}
               />
               <Button
-                label="Inte nu"
+                label={t('common.notNow')}
                 variant="ghost"
                 disabled={locationBusy}
                 onPress={() => setStep('done')}
@@ -347,9 +337,9 @@ export default function OnboardingScreen() {
           ) : null}
           {step === 'done' ? (
             <>
-              <Button label="Till flödet" loading={finishing} onPress={() => finish()} />
+              <Button label={t('onboarding.toFeed')} loading={finishing} onPress={() => finish()} />
               <Button
-                label="Lägg till min EPA"
+                label={t('onboarding.addVehicle')}
                 variant="ghost"
                 disabled={finishing}
                 onPress={() => finish('/cars/new')}

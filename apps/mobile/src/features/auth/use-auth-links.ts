@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import * as Linking from 'expo-linking';
 
+import { t } from '@/i18n';
 import { authParams, handleAuthLink } from '@/features/auth/api';
 import { getErrorMessage } from '@/lib/errors';
 import { useAuthStore } from '@/store/auth';
@@ -22,7 +23,7 @@ async function onUrl(url: string | null) {
         message: getErrorMessage({ code: result.code ?? 'otp_expired', message: '' }),
       });
     } else if (result?.kind === 'session' && result.type === 'signup') {
-      showToast({ tone: 'success', message: 'E-posten är bekräftad. Välkommen!' });
+      showToast({ tone: 'success', message: t('auth.emailConfirmed') });
     }
   } finally {
     useAuthStore.getState().setLinkPending(false);

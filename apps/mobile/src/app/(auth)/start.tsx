@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t } from '@/i18n';
 import { Button } from '@/components/button';
 import { ScreenBackground } from '@/components/screen-background';
 import { ThemedText } from '@/components/themed-text';
@@ -23,13 +24,13 @@ export default function StartScreen() {
             epaRadar
           </ThemedText>
           <ThemedText themeColor="textSecondary" style={styles.center}>
-            Se var kompisarna kör, i realtid.
+            {t('start.tagline')}
           </ThemedText>
         </View>
         <View style={styles.footer}>
-          <Button label="Skapa konto" onPress={() => router.push('/(auth)/sign-up')} />
+          <Button label={t('auth.signUp')} onPress={() => router.push('/(auth)/sign-up')} />
           <Button
-            label="Logga in"
+            label={t('auth.logIn')}
             variant="secondary"
             onPress={() => router.push('/(auth)/login')}
           />

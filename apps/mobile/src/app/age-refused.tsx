@@ -1,6 +1,7 @@
 import { MINIMUM_AGE } from '@eparadar/legal';
 import { router } from 'expo-router';
 
+import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
 import { signOut } from '@/features/auth/api';
@@ -17,9 +18,9 @@ export default function AgeRefusedScreen() {
 
   return (
     <AuthShell
-      title={`epaRadar är för dig som är ${MINIMUM_AGE} år eller äldre`}
-      subtitle={`Därför kan du inte skapa ett konto just nu. Välkommen tillbaka när du har fyllt ${MINIMUM_AGE}!`}
-      footer={<Button label="Till start" onPress={toStart} />}
+      title={t('ageRefused.title', { age: MINIMUM_AGE })}
+      subtitle={t('ageRefused.subtitle', { age: MINIMUM_AGE })}
+      footer={<Button label={t('ageRefused.toStart')} onPress={toStart} />}
     >
       {null}
     </AuthShell>

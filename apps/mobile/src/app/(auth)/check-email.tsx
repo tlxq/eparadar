@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 
+import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
 import { TextField } from '@/components/text-field';
@@ -24,7 +25,7 @@ export default function CheckEmailScreen() {
   const { resend, sending, waiting, label } = useResend(
     () => resendConfirmation(email),
     fresh !== '0',
-    { idle: 'Skicka ny kod', sent: 'Ny kod på väg!' },
+    { idle: t('checkEmail.resend'), sent: t('checkEmail.resent') },
   );
 
   function toLogin() {
@@ -38,7 +39,7 @@ export default function CheckEmailScreen() {
 
   async function confirm() {
     if (!isWholeCode(code)) {
-      setError('Skriv hela koden från mejlet.');
+      setError(t('checkEmail.codeMissing'));
       return;
     }
     setChecking(true);
@@ -52,12 +53,17 @@ export default function CheckEmailScreen() {
 
   return (
     <AuthShell
-      title="Kolla din mejl!"
-      subtitle="Skriv koden från mejlet, eller tryck på Bekräfta i mejlet. Sen är kontot klart."
+      title={t('auth.checkMail')}
+      subtitle={t('checkEmail.subtitle')}
       top={<AuthTopBar onBack={toLogin} />}
       footer={
         <>
-          <Button label="Bekräfta" loading={checking} disabled={!email} onPress={confirm} />
+          <Button
+            label={t('checkEmail.confirm')}
+            loading={checking}
+            disabled={!email}
+            onPress={confirm}
+          />
           <ResendButton
             label={label}
             waiting={waiting}
@@ -68,9 +74,9 @@ export default function CheckEmailScreen() {
         </>
       }
     >
-      <MailSentCard email={email} action="Mejlet har en kod." />
+      <MailSentCard email={email} action={t('checkEmail.hasCode')} />
       <TextField
-        label="Kod"
+        label={t('checkEmail.code')}
         value={code}
         onChangeText={changeCode}
         error={error}

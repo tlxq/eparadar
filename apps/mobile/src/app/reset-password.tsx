@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 
+import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
 import { PasswordField } from '@/components/password-field';
@@ -26,7 +27,7 @@ export default function ResetPasswordScreen() {
     setSaving(true);
     try {
       await updatePassword(password);
-      showToast({ tone: 'success', message: 'Nytt lösenord sparat. Du är inloggad!' });
+      showToast({ tone: 'success', message: t('resetPassword.saved') });
       router.replace('/');
     } catch (err) {
       setError(getErrorMessage(err));
@@ -37,7 +38,11 @@ export default function ResetPasswordScreen() {
 
   if (linkPending) {
     return (
-      <AuthShell title="Öppnar länken…" subtitle="Kollar att den är giltig." footer={null}>
+      <AuthShell
+        title={t('resetPassword.opening')}
+        subtitle={t('resetPassword.checking')}
+        footer={null}
+      >
         <Skeleton height={48} radius={Radius.md} />
       </AuthShell>
     );
@@ -46,16 +51,16 @@ export default function ResetPasswordScreen() {
   if (!session) {
     return (
       <AuthShell
-        title="Länken funkar inte längre"
-        subtitle="Den kan ha gått ut eller redan använts. Be om en ny länk."
+        title={t('resetPassword.deadTitle')}
+        subtitle={t('resetPassword.deadSubtitle')}
         footer={
           <>
             <Button
-              label="Be om en ny länk"
+              label={t('resetPassword.askNew')}
               onPress={() => router.replace('/(auth)/forgot-password')}
             />
             <Button
-              label="Till inloggning"
+              label={t('auth.toLogin')}
               variant="ghost"
               onPress={() => router.replace('/(auth)/login')}
             />
@@ -69,13 +74,15 @@ export default function ResetPasswordScreen() {
 
   return (
     <AuthShell
-      title="Välj ett nytt lösenord"
-      subtitle={`Det gäller för ${session.user.email ?? 'ditt konto'}.`}
+      title={t('resetPassword.title')}
+      subtitle={t('resetPassword.forAccount', {
+        email: session.user.email ?? t('resetPassword.yourAccount'),
+      })}
       footer={
         <>
-          <Button label="Spara lösenord" onPress={handleSave} loading={saving} />
+          <Button label={t('resetPassword.save')} onPress={handleSave} loading={saving} />
           <Button
-            label="Logga ut i stället"
+            label={t('resetPassword.logOutInstead')}
             variant="ghost"
             disabled={saving}
             onPress={() =>
@@ -88,11 +95,11 @@ export default function ResetPasswordScreen() {
       }
     >
       <PasswordField
-        label="Nytt lösenord"
+        label={t('resetPassword.newPassword')}
         autoComplete="new-password"
         textContentType="newPassword"
         autoFocus
-        hint={`Minst ${MIN_PASSWORD_LENGTH} tecken.`}
+        hint={t('auth.passwordHint', { min: MIN_PASSWORD_LENGTH })}
         value={password}
         onChangeText={(value) => {
           setPassword(value);

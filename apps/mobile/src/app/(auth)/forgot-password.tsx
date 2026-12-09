@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 
+import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
 import { TextField } from '@/components/text-field';
@@ -17,17 +18,17 @@ function SentState({ email, onBack }: { email: string; onBack: () => void }) {
   const { resend, sending, waiting, label } = useResend(() => sendPasswordReset(email));
   return (
     <AuthShell
-      title="Kolla din mejl!"
-      subtitle="Finns det ett konto med den e-posten får du en länk för att välja ett nytt lösenord."
+      title={t('auth.checkMail')}
+      subtitle={t('forgotPassword.sentSubtitle')}
       top={<AuthTopBar onBack={onBack} />}
       footer={
         <>
-          <Button label="Till inloggning" onPress={onBack} />
+          <Button label={t('auth.toLogin')} onPress={onBack} />
           <ResendButton label={label} waiting={waiting} sending={sending} onPress={resend} />
         </>
       }
     >
-      <MailSentCard email={email} action="Öppna länken på den här mobilen." />
+      <MailSentCard email={email} action={t('forgotPassword.openHere')} />
     </AuthShell>
   );
 }
@@ -62,13 +63,13 @@ export default function ForgotPasswordScreen() {
 
   return (
     <AuthShell
-      title="Glömt lösenordet?"
-      subtitle="Lugnt, det händer. Skriv din e-post så får du en länk där du väljer ett nytt."
+      title={t('forgotPassword.title')}
+      subtitle={t('forgotPassword.subtitle')}
       top={<AuthTopBar onBack={toLogin} />}
-      footer={<Button label="Skicka länk" onPress={handleSend} loading={loading} />}
+      footer={<Button label={t('forgotPassword.send')} onPress={handleSend} loading={loading} />}
     >
       <TextField
-        label="E-post"
+        label={t('auth.email')}
         autoCapitalize="none"
         autoCorrect={false}
         autoComplete="email"
