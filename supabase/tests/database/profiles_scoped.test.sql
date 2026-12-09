@@ -2,18 +2,14 @@ begin;
 
 select plan(11);
 
-select tests.create_user('d1000001-0000-0000-0000-000000000001', 'test-ps-owner', 'PsOwner');
-select tests.create_user('d2000002-0000-0000-0000-000000000002', 'test-ps-peer', 'PsPeer');
-select tests.create_user('d3000003-0000-0000-0000-000000000003', 'test-ps-adult', 'PsAdult');
-select tests.create_user('d4000004-0000-0000-0000-000000000004', 'test-ps-oldfriend', 'PsOldFriend');
-select tests.create_user('d5000005-0000-0000-0000-000000000005', 'test-ps-chatmate', 'PsChatMate');
-select tests.create_user('d6000006-0000-0000-0000-000000000006', 'test-ps-blocker', 'PsBlocker');
-select tests.create_user('d7000007-0000-0000-0000-000000000007', 'test-ps-admin', 'PsAdmin');
+select tests.create_user('d1000001-0000-0000-0000-000000000001', 'test-ps-owner', 'PsOwner', 16);
+select tests.create_user('d2000002-0000-0000-0000-000000000002', 'test-ps-peer', 'PsPeer', 16);
+select tests.create_user('d3000003-0000-0000-0000-000000000003', 'test-ps-adult', 'PsAdult', 30);
+select tests.create_user('d4000004-0000-0000-0000-000000000004', 'test-ps-oldfriend', 'PsOldFriend', 30);
+select tests.create_user('d5000005-0000-0000-0000-000000000005', 'test-ps-chatmate', 'PsChatMate', 30);
+select tests.create_user('d6000006-0000-0000-0000-000000000006', 'test-ps-blocker', 'PsBlocker', 16);
+select tests.create_user('d7000007-0000-0000-0000-000000000007', 'test-ps-admin', 'PsAdmin', 30);
 
-update public.user_ages set birth_year = extract(year from current_date)::smallint - 16
-  where user_id in ('d1000001-0000-0000-0000-000000000001', 'd2000002-0000-0000-0000-000000000002', 'd6000006-0000-0000-0000-000000000006');
-update public.user_ages set birth_year = extract(year from current_date)::smallint - 30
-  where user_id in ('d3000003-0000-0000-0000-000000000003', 'd4000004-0000-0000-0000-000000000004', 'd5000005-0000-0000-0000-000000000005', 'd7000007-0000-0000-0000-000000000007');
 
 insert into public.admins (user_id) values ('d7000007-0000-0000-0000-000000000007');
 

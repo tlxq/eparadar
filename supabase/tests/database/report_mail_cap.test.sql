@@ -281,7 +281,7 @@ select is(
   'the mail is logged'
 );
 
-set local role service_role;
+select tests.login_service();
 select lives_ok(
   $$select public.release_report_mail(array(select id from public.reports where reporter_id = 'bbbbbbbb-0000-0000-0000-000000000002'))$$,
   'the function hands back a mail that could not be sent'

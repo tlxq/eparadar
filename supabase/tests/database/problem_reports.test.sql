@@ -164,7 +164,7 @@ select throws_ok(
 
 select tests.logout();
 
-set local role service_role;
+select tests.login_service();
 select public.release_problem_mail(
   (select id from public.problem_reports
    where reporter_id = 'a7000001-0000-0000-0000-000000000001' order by created_at limit 1)

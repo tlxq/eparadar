@@ -43,7 +43,7 @@ select throws_ok(
 );
 
 select tests.logout();
-set local role service_role;
+select tests.login_service();
 
 select is(public.join_waitlist('  Ny@Example.com ', '203.0.113.7'), 'ok', 'the server adds an address');
 select is(public.join_waitlist('ny@example.com', '203.0.113.7'), 'duplicate', 'the same address again is reported as a duplicate');
@@ -61,7 +61,7 @@ select is(
   0, 'the IP address is stored only as a hash'
 );
 
-set local role service_role;
+select tests.login_service();
 do $$ begin perform public.join_waitlist('a' || n || '@example.com', '203.0.113.7') from generate_series(1, 2) n; end $$;
 select is(
   public.join_waitlist('sjatte@example.com', '203.0.113.7'),

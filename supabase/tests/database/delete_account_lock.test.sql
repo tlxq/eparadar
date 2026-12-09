@@ -54,7 +54,7 @@ select throws_ok(
 );
 
 select tests.logout();
-set local role service_role;
+select tests.login_service();
 
 select is(
   (select bool_and(public.delete_account_attempt('aaaaaaaa-0000-0000-0000-00000000d001')) from generate_series(1, 5)),

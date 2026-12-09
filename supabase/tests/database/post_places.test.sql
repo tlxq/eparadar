@@ -41,7 +41,7 @@ insert into public.post_places (post_id, author_id, lat, lng)
 values ('68f100a3-0000-0000-0000-000000000001', '68f10001-0000-0000-0000-000000000001', 59.4, 18.2);
 update public.post_places set expires_at = now() - interval '1 minute'
 where post_id = '68f100a3-0000-0000-0000-000000000001';
-set local role authenticated;
+select tests.login_as('68f10001-0000-0000-0000-000000000001');
 
 select is(
   (select count(*)::int from public.post_places),

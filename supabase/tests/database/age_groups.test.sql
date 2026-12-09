@@ -2,28 +2,18 @@ begin;
 
 select plan(29);
 
-select tests.create_user('e1000001-0000-0000-0000-000000000001', 'test-grp-teen', 'GrpTeen');
-select tests.create_user('e2000002-0000-0000-0000-000000000002', 'test-grp-mate', 'GrpMate');
-select tests.create_user('e3000003-0000-0000-0000-000000000003', 'test-grp-adult', 'GrpAdult');
-select tests.create_user('e4000004-0000-0000-0000-000000000004', 'test-grp-noage', 'GrpNoAge');
-select tests.create_user('e5000005-0000-0000-0000-000000000005', 'test-grp-18', 'Grp18');
-select tests.create_user('e6000006-0000-0000-0000-000000000006', 'test-grp-19', 'Grp19');
-select tests.create_user('e8000008-0000-0000-0000-000000000008', 'test-grp-pal', 'GrpPal');
-select tests.create_user('e9000009-0000-0000-0000-000000000009', 'test-grp-teen2', 'GrpTeen2');
-select tests.create_user('ea00000a-0000-0000-0000-00000000000a', 'test-grp-adult2', 'GrpAdult2');
-select tests.create_user('eb00000b-0000-0000-0000-00000000000b', 'test-grp-teen3', 'GrpTeen3');
-select tests.create_user('e7000007-0000-0000-0000-000000000007', 'test-grp-oldfriend', 'GrpOldFriend');
+select tests.create_user('e1000001-0000-0000-0000-000000000001', 'test-grp-teen', 'GrpTeen', 16);
+select tests.create_user('e2000002-0000-0000-0000-000000000002', 'test-grp-mate', 'GrpMate', 17);
+select tests.create_user('e3000003-0000-0000-0000-000000000003', 'test-grp-adult', 'GrpAdult', 30);
+select tests.create_user('e4000004-0000-0000-0000-000000000004', 'test-grp-noage', 'GrpNoAge', null);
+select tests.create_user('e5000005-0000-0000-0000-000000000005', 'test-grp-18', 'Grp18', 18);
+select tests.create_user('e6000006-0000-0000-0000-000000000006', 'test-grp-19', 'Grp19', 19);
+select tests.create_user('e8000008-0000-0000-0000-000000000008', 'test-grp-pal', 'GrpPal', 15);
+select tests.create_user('e9000009-0000-0000-0000-000000000009', 'test-grp-teen2', 'GrpTeen2', 16);
+select tests.create_user('ea00000a-0000-0000-0000-00000000000a', 'test-grp-adult2', 'GrpAdult2', 35);
+select tests.create_user('eb00000b-0000-0000-0000-00000000000b', 'test-grp-teen3', 'GrpTeen3', 16);
+select tests.create_user('e7000007-0000-0000-0000-000000000007', 'test-grp-oldfriend', 'GrpOldFriend', 40);
 
-update public.user_ages set birth_year = extract(year from current_date)::smallint - 16 where user_id = 'e1000001-0000-0000-0000-000000000001';
-update public.user_ages set birth_year = extract(year from current_date)::smallint - 17 where user_id = 'e2000002-0000-0000-0000-000000000002';
-update public.user_ages set birth_year = extract(year from current_date)::smallint - 30 where user_id = 'e3000003-0000-0000-0000-000000000003';
-delete from public.user_ages where user_id = 'e4000004-0000-0000-0000-000000000004';
-update public.user_ages set birth_year = extract(year from current_date)::smallint - 18 where user_id = 'e5000005-0000-0000-0000-000000000005';
-update public.user_ages set birth_year = extract(year from current_date)::smallint - 19 where user_id = 'e6000006-0000-0000-0000-000000000006';
-update public.user_ages set birth_year = extract(year from current_date)::smallint - 15 where user_id = 'e8000008-0000-0000-0000-000000000008';
-update public.user_ages set birth_year = extract(year from current_date)::smallint - 16 where user_id in ('e9000009-0000-0000-0000-000000000009', 'eb00000b-0000-0000-0000-00000000000b');
-update public.user_ages set birth_year = extract(year from current_date)::smallint - 35 where user_id = 'ea00000a-0000-0000-0000-00000000000a';
-update public.user_ages set birth_year = extract(year from current_date)::smallint - 40 where user_id = 'e7000007-0000-0000-0000-000000000007';
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('e1000001-0000-0000-0000-000000000001', 'e7000007-0000-0000-0000-000000000007', 'accepted'),
