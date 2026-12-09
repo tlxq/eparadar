@@ -8,6 +8,7 @@ import { t } from '@/i18n';
 import { Colors } from '@/constants/theme';
 import { confirm } from '@/lib/confirm';
 import { supabase } from '@/lib/supabase';
+import type { NotificationKind } from '@/features/profile/api';
 
 const PROMPT_SHOWN_KEY = 'epaRadar/notificationPromptShown';
 
@@ -20,13 +21,43 @@ Notifications.setNotificationHandler({
   }),
 });
 
-if (Platform.OS === 'android') {
-  Notifications.setNotificationChannelAsync('default', {
-    name: 'Standard',
+export const PUSH_CHANNELS: {
+  id: NotificationKind;
+  name: string;
+  description: string;
+  importance: Notifications.AndroidImportance;
+}[] = [
+  {
+    id: 'messages',
+    name: t('notificationSettings.messages'),
+    description: t('notificationSettings.messagesHint'),
+    importance: Notifications.AndroidImportance.HIGH,
+  },
+  {
+    id: 'friend_requests',
+    name: t('notificationSettings.friendRequests'),
+    description: t('notificationSettings.friendRequestsHint'),
     importance: Notifications.AndroidImportance.DEFAULT,
-    lightColor: Colors.dark.brand,
-  });
+  },
+  {
+    id: 'meets',
+    name: t('notificationSettings.meets'),
+    description: t('notificationSettings.meetsHint'),
+    importance: Notifications.AndroidImportance.DEFAULT,
+  },
+];
+
+export async function setupPushChannels(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Promise.all(
+    PUSH_CHANNELS.map(({ id, ...channel }) =>
+      Notifications.setNotificationChannelAsync(id, { ...channel, lightColor: Colors.dark.brand }),
+    ),
+  );
+  await Notifications.deleteNotificationChannelAsync('default');
 }
+
+setupPushChannels().catch((err) => console.warn('setupPushChannels failed', err));
 
 function platformName(): 'ios' | 'android' | 'web' {
   if (Platform.OS === 'ios') return 'ios';

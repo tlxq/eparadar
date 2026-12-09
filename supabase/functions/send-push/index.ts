@@ -6,6 +6,7 @@ type PushMessage = {
   to: string;
   title: string;
   body: string;
+  channelId: PushKind;
   data?: Record<string, unknown>;
 };
 
@@ -193,6 +194,7 @@ export default {
       to: t.token,
       title,
       body,
+      channelId: kind,
       data,
     }));
 

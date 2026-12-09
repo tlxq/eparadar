@@ -29,7 +29,7 @@ The database decides who sees what. Every read goes through a policy that checks
 
 | Function            | What it does                                                                                             |
 | ------------------- | -------------------------------------------------------------------------------------------------------- |
-| `send-push`         | Push for new messages, friend requests and meetup interest                                               |
+| `send-push`         | Push for new messages, friend requests and meetup interest, each on its own Android channel              |
 | `notify-report`     | Emails a new report to the moderator                                                                     |
 | `delete-account`    | Deletes the caller's account and everything they own                                                     |
 | `check-sign-up-age` | Before sign-up: checks the full birth date before sign-up (reads and writes nothing about the e-mail)    |
