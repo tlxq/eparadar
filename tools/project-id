@@ -1,5 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-
-cd "$(git rev-parse --show-toplevel)"
-awk -F'"' '/^\[/ { exit } /^project_id = / { print $2; exit }' supabase/config.toml

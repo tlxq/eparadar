@@ -2,13 +2,14 @@
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
+# shellcheck source=/dev/null
+. tools/lib/stack.sh
 
 echo "Waiting for local Supabase..."
-tools/wait-supabase
-until [ "$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS http://127.0.0.1:54321/functions/v1/check-sign-up-age)" -lt 500 ]; do
+wait_supabase
+until functions_up; do
   sleep 2
 done
-project="$(tools/project-id)"
 echo "The Edge Functions run in local Supabase and reload when a file in supabase/functions changes."
 trap 'exit 0' INT TERM HUP
-docker logs -f --tail 0 "supabase_edge_runtime_$project" || true
+docker logs -f --tail 0 "supabase_edge_runtime_$(stack_project)" || true
