@@ -27,6 +27,46 @@ module.exports = [
     },
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['**/__tests__/**', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'Literal[value=/[Ff]örsök igen/], TemplateElement[value.raw=/[Ff]örsök igen/], JSXText[value=/[Ff]örsök igen/]',
+          message: 'Write "Testa igen" (docs/ux.md, errors).',
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.tsx'],
+    ignores: [
+      '**/__tests__/**',
+      'src/app/(tabs)/chat.tsx',
+      'src/app/chat/new.tsx',
+      'src/app/chat/[[]id].tsx',
+      'src/app/group/add-members.tsx',
+      'src/app/post/new.tsx',
+      'src/features/chat/components/image-preview.tsx',
+    ],
+    rules: {
+      'react/forbid-component-props': [
+        'error',
+        {
+          forbid: [
+            {
+              propName: 'placeholder',
+              message:
+                'A field shows its label, not an example (docs/ux.md, fields). Placeholders only in search boxes and the message box: add the file to this list in eslint.config.js.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['src/hooks/use-color-scheme.web.ts'],
     rules: {
       'react-hooks/set-state-in-effect': 'off',
