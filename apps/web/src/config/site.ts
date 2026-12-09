@@ -18,6 +18,7 @@ export const SITE = {
     safety: '/sakerhet',
     deleteAccount: '/radera-konto',
     confirmEmail: '/bekrafta',
+    friendCode: '/kompiskod',
   },
   api: {
     waitlist: `${SUPABASE_URL}/functions/v1/join-waitlist`,

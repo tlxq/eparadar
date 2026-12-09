@@ -2,6 +2,8 @@ import { fallbackError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 
 export const FRIEND_CODE_LENGTH = 6;
+export const FRIEND_LINK_HOST = 'www.eparadar.se';
+export const FRIEND_LINK_PATH = '/add/';
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 export type FriendCode = {
@@ -33,11 +35,15 @@ export function formatFriendCode(code: string): string {
 }
 
 export function friendCodeLink(code: string): string {
-  return `eparadar://add/${code}`;
+  return `https://${FRIEND_LINK_HOST}${FRIEND_LINK_PATH}${code}`;
 }
 
 export function parseScannedFriendCode(data: string): string | null {
-  const match = data.trim().match(/^(?:eparadar:\/\/add\/)?([A-Za-z0-9-]{6,7})$/);
+  const match = data
+    .trim()
+    .match(
+      /^(?:eparadar:\/\/add\/|https:\/\/(?:www\.)?eparadar\.se\/add\/)?([A-Za-z0-9-]{6,7})\/?$/,
+    );
   if (!match) return null;
   const code = normalizeFriendCode(match[1]);
   return code.length === FRIEND_CODE_LENGTH ? code : null;
