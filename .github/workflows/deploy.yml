@@ -20,12 +20,13 @@ jobs:
     outputs:
       migrations: ${{ steps.diff.outputs.migrations }}
       functions: ${{ steps.diff.outputs.functions }}
+      website: ${{ steps.diff.outputs.website }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: list the migrations and Edge Functions since the last deploy
+      - name: list the migrations, Edge Functions and website changes since the last deploy
         id: diff
         env:
           GH_TOKEN: ${{ github.token }}
@@ -37,14 +38,20 @@ jobs:
           base=$(sed -n 's/^base=//p' <<<"$changes")
           migrations=$(sed -n 's/^migrations=//p' <<<"$changes")
           functions=$(sed -n 's/^functions=//p' <<<"$changes")
+          website=$(sed -n 's/^website=//p' <<<"$changes")
           {
             echo "### Since $base"
             if [ -n "$migrations$functions" ]; then
               [ -z "$migrations" ] || { echo "Migrations:"; tr ' ' '\n' <<<"$migrations" | sed 's/^/- /'; echo; }
               [ -z "$functions" ] || { echo "Edge Functions:"; tr ' ' '\n' <<<"$functions" | sed 's/^/- /'; echo; }
-              echo "Approve to apply every migration the live project is missing (the next job prints \`db push --dry-run\` first), then deploy these Edge Functions. The website deploys after it."
+              echo "Approve to apply every migration the live project is missing (the next job prints \`db push --dry-run\` first), then deploy these Edge Functions."
             else
-              echo "No migrations or Edge Functions. The website deploys now."
+              echo "No migrations or Edge Functions."
+            fi
+            if [ -n "$website" ]; then
+              echo "The website changed and deploys after them."
+            else
+              echo "The website did not change, so Vercel does not deploy it."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -79,7 +86,7 @@ jobs:
 
   website:
     needs: [changes, apply]
-    if: always() && needs.changes.result == 'success' && (needs.apply.result == 'success' || needs.apply.result == 'skipped')
+    if: always() && needs.changes.result == 'success' && needs.changes.outputs.website != '' && (needs.apply.result == 'success' || needs.apply.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: website

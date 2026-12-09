@@ -288,9 +288,11 @@ timestamp order) and then `supabase functions deploy` for the changed functions.
 `SUPABASE_ACCESS_TOKEN` and the variable `SUPABASE_PROJECT_REF`, and only master may use it. No database
 password: the CLI logs in with a short-lived login role made from the access token, as on the desk. The last job starts the Vercel production deploy through the deploy hook in the
 secret `VERCEL_DEPLOY_HOOK` of the environment `website` (master only, no reviewer), and runs only
-when that job went through or had nothing to do. `apps/web/vercel.json` turns off Vercel's own
-deploy of master, so the website never runs ahead of the database; PR previews still deploy by
-themselves. The CLI version is the one in `mise.toml`, and `tools/pin-check` fails on a workflow
+when that job went through or had nothing to do, and only when Turborepo says `apps/web` or a package it uses changed since the last
+good deploy (`website=yes` from `tools/deploy-changes`). Vercel's free plan allows 100 deployments a day for the whole account, a
+skipped build in Vercel's own Ignored Build Step still counts, and a deploy for every app-only push ran into that limit. `apps/web/vercel.json` turns off Vercel's own
+deploy of master, so the website never runs ahead of the database; PR previews deploy by themselves
+only when the website or its packages changed (Vercel's Skip unaffected projects setting). The CLI version is the one in `mise.toml`, and `tools/pin-check` fails on a workflow
 action that is not pinned to a commit SHA. Why Approve: [decisions/migrations-by-approve.md](decisions/migrations-by-approve.md).
 
 The Approve can also come from the chat: `mise run db:approve` (`tools/db-approve`) finds the one

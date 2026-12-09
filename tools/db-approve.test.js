@@ -5,6 +5,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync, execFileSync } = require('node:child_process');
 
+const { workspace } = require('./test-workspace');
+
 const tool = path.join(__dirname, 'db-approve');
 
 const made = [];
@@ -25,6 +27,7 @@ const setup = (files, live, functions = []) => {
   git('config', 'user.email', 'test@example.com');
   git('config', 'user.name', 'Test');
   git('remote', 'add', 'origin', origin);
+  workspace(dir);
   fs.mkdirSync(path.join(dir, 'supabase/migrations'), { recursive: true });
   files.forEach((name) => {
     fs.writeFileSync(path.join(dir, 'supabase/migrations', name), 'select 1;');
