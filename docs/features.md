@@ -49,13 +49,13 @@ screen. Screens are under `apps/mobile/src/app/`. Limits and expiry times are en
 
 ### 4. Feed (Hem)
 
-| Feature       | What the user can do                                                                                   | Screen                              |
-| ------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------- |
-| Friends' feed | Read posts from yourself and your friends                                                              | `(tabs)/index.tsx`                  |
-| New post      | Text, a photo, a tagged car and an optional place on the map (24 h); asks before throwing away a draft | `post/new.tsx`                      |
-| Post page     | Open one post                                                                                          | `post/[id].tsx`                     |
-| Reactions     | One per person, 6 emojis: ❤️ 😂 😮 😢 🔥 👍                                                            | `(tabs)/index.tsx`, `post/[id].tsx` |
-| Share to chat | Send a post into a chat                                                                                | `(tabs)/index.tsx`, `post/[id].tsx` |
+| Feature       | What the user can do                                                                                   | Screen                             |
+| ------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| Friends' feed | Read posts from yourself and your friends                                                              | `(tabs)/feed.tsx`                  |
+| New post      | Text, a photo, a tagged car and an optional place on the map (24 h); asks before throwing away a draft | `post/new.tsx`                     |
+| Post page     | Open one post                                                                                          | `post/[id].tsx`                    |
+| Reactions     | One per person, 6 emojis: ❤️ 😂 😮 😢 🔥 👍                                                            | `(tabs)/feed.tsx`, `post/[id].tsx` |
+| Share to chat | Send a post into a chat                                                                                | `(tabs)/feed.tsx`, `post/[id].tsx` |
 
 ### 5. Chat
 

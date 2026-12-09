@@ -151,7 +151,7 @@ export default function OnboardingScreen() {
     try {
       await completeOnboarding(userId);
       await queryClient.invalidateQueries({ queryKey: queryKeys.profile(userId) });
-      router.replace('/');
+      router.replace('/feed');
       if (next) router.push(next);
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });

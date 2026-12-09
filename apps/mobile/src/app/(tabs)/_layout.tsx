@@ -102,8 +102,9 @@ export default function TabsLayout() {
 
   return (
     <Tabs tabBar={(props) => <FloatingTabBar {...props} />} screenOptions={{ headerShown: false }}>
+      <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen
-        name="index"
+        name="feed"
         options={{
           title: t('tabs.feed'),
           tabBarIcon: ({ focused, color, size }) => (
