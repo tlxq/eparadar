@@ -295,7 +295,10 @@ good deploy (`website=yes` from `tools/deploy-changes`). Vercel's free plan allo
 skipped build in Vercel's own Ignored Build Step still counts, and a deploy for every app-only push ran into that limit. `apps/web/vercel.json` turns off Vercel's own
 deploy of master, so the website never runs ahead of the database; PR previews deploy by themselves
 only when the website or its packages changed (Vercel's Skip unaffected projects setting). The CLI version is the one in `mise.toml`, and `tools/pin-check` fails on a workflow
-action that is not pinned to a commit SHA. Why Approve: [decisions/migrations-by-approve.md](decisions/migrations-by-approve.md).
+action that is not pinned to a commit SHA. Only the apply job and the website job queue (each its own
+concurrency group), not the whole run: a run waiting for the Approve holds only the apply slot, so a push
+without migrations or functions deploys the website at once. A newer run already holds everything since the
+last good deploy, so when one waits behind the Approve, GitHub drops the older queued one. Why Approve: [decisions/migrations-by-approve.md](decisions/migrations-by-approve.md).
 
 The Approve can also come from the chat: `mise run db:approve` (`tools/db-approve`) finds the one
 deploy run waiting on master, prints its commit, the migrations live lacks (from `supabase migration list --linked`) and the Edge Functions it deploys, and approves it
