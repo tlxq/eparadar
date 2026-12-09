@@ -9,23 +9,6 @@ const doc: LegalDocument = {
   intro: ['Du kan radera ditt epaRadar-konto och allt du har lagt upp när du vill.'],
   sections: [
     {
-      heading: 'I appen',
-      blocks: [
-        [
-          'Öppna epaRadar och gå till Profil.',
-          'Tryck på kugghjulet för Inställningar.',
-          'Välj Radera konto och skriv ditt lösenord.',
-        ],
-        'Kontot raderas direkt.',
-      ],
-    },
-    {
-      heading: 'Utan appen',
-      blocks: [
-        `Mejla ${CONTACT_EMAIL} från e-postadressen du loggar in med och skriv att du vill radera kontot. Vi raderar det inom 30 dagar och svarar när det är klart.`,
-      ],
-    },
-    {
       heading: 'Vad som raderas',
       blocks: [
         [
@@ -40,4 +23,21 @@ const doc: LegalDocument = {
 };
 ---
 
-<LegalPage doc={doc} description="Så raderar du ditt epaRadar-konto." path={SITE.routes.deleteAccount} />
+<LegalPage doc={doc} description="Så raderar du ditt epaRadar-konto." path={SITE.routes.deleteAccount}>
+  <section>
+    <h2>I appen</h2>
+    <ol>
+      <li>Öppna epaRadar och gå till Profil.</li>
+      <li>Tryck på kugghjulet för Inställningar.</li>
+      <li>Välj Radera konto och skriv ditt lösenord.</li>
+    </ol>
+    <p>Kontot raderas direkt.</p>
+  </section>
+  <section>
+    <h2>Utan appen</h2>
+    <p>
+      Mejla <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Radera mitt konto')}`}>{CONTACT_EMAIL}</a>
+      från e-postadressen du loggar in med. Vi raderar kontot inom 30 dagar och svarar när det är klart.
+    </p>
+  </section>
+</LegalPage>
