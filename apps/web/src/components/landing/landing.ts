@@ -15,6 +15,12 @@ type Turnstile = {
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const LAST = 6;
 
+function sectionBackgrounds(): Record<string, string> {
+  const style = getComputedStyle(document.body);
+  const read = (name: string) => style.getPropertyValue(name).trim();
+  return { base: read('--lp-bg'), s2: read('--lp-bg-s2'), s3: read('--lp-bg-s3') };
+}
+
 function watchSections() {
   const stage = byId('stage');
   const bar = byId('mbar');
@@ -58,6 +64,7 @@ function startMotion() {
   gsap.registerPlugin(ScrollTrigger);
   const root = document.documentElement;
   root.classList.add('motion');
+  const bg = sectionBackgrounds();
   const lenis = new Lenis({ duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4) });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
@@ -166,17 +173,17 @@ function startMotion() {
       .to(imF, { opacity: 1, duration: 0.2 }, 1.4)
       .to(imK, { opacity: 0, duration: 0.2 }, 1.4)
       .to('#phone .glare', { backgroundPosition: '75% 0', duration: 1 }, 1)
-      .to('body', { backgroundColor: '#121418', duration: 1 }, 1)
+      .to('body', { backgroundColor: bg.s2, duration: 1 }, 1)
       .to(phone, { rotationY: -10, rotationX: 3, duration: 1, ease: 'power1.inOut' }, 2)
       .to(imC, { opacity: 1, duration: 0.2 }, 2.4)
       .to(imF, { opacity: 0, duration: 0.2 }, 2.4)
       .to('#phone .glare', { backgroundPosition: '30% 0', duration: 1 }, 2)
-      .to('body', { backgroundColor: '#0a1020', duration: 1 }, 2)
+      .to('body', { backgroundColor: bg.s3, duration: 1 }, 2)
       .to(phone, { rotationY: 0, rotationX: 0, duration: 1, ease: 'power1.inOut' }, 3)
       .to(imP, { opacity: 1, duration: 0.2 }, 3.4)
       .to(imC, { opacity: 0, duration: 0.2 }, 3.4)
       .to('#phone .glare', { backgroundPosition: '55% 0', duration: 1 }, 3)
-      .to('body', { backgroundColor: '#000', duration: 1 }, 3)
+      .to('body', { backgroundColor: bg.base, duration: 1 }, 3)
       .to(
         phone,
         {
@@ -278,7 +285,6 @@ function startMotion() {
       ease: 'none',
       scrollTrigger: { trigger: '#s0', start: 'top top', end: 'bottom top', scrub: true },
     });
-    const colours: Record<string, string> = { s2: '#121418', s3: '#0a1020' };
     document.querySelectorAll<HTMLElement>('.sec').forEach((s) =>
       ScrollTrigger.create({
         trigger: s,
@@ -287,7 +293,7 @@ function startMotion() {
         onToggle: (st) => {
           if (st.isActive)
             gsap.to('body', {
-              backgroundColor: colours[s.id] ?? '#000',
+              backgroundColor: bg[s.id] ?? bg.base,
               duration: 0.6,
               ease: 'power1.inOut',
             });
