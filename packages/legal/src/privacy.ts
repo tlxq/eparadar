@@ -96,7 +96,7 @@ export const privacyPolicy: LegalDocument = {
           'Cloudflare Turnstile kontrollerar att det är en människa och inte ett program som skapar konton eller skriver upp sig på väntelistan. Kontrollen körs när du skapar konto, loggar in, byter lösenord, ber om ett nytt bekräftelsemejl, raderar kontot och när du skriver upp dig på väntelistan på webbplatsen. Cloudflare får då din IP-adress och uppgifter om din enhet och webbläsare eller app, och svarar ja eller nej. Vi sparar inget av det själva.',
           'Google Firebase Crashlytics tar emot en felrapport när appen kraschar: vad som gick fel i koden, telefonmodell, version av operativsystemet och appen, och ett slumpat id för installationen. Rapporten säger inte vem du är, och Google raderar den efter 90 dagar.',
           'Kartan använder MapLibre (laddas från unpkg) och kartbilder från OpenFreeMap. De ser din IP-adress men inte vem du är.',
-          'Webbplatsen laddar typsnittet Inter från Google Fonts och ligger hos Vercel.',
+          'Webbplatsen laddar typsnittet Inter från Google Fonts och ligger hos Vercel. När appen startar hämtar den en liten fil från webbplatsen som säger vilken version av appen som minst behövs. Vercel ser då din IP-adress men inte vem du är.',
         ],
         'Leverantörerna behandlar uppgifterna åt oss enligt sina villkor och personuppgiftsbiträdesavtal. När uppgifter hanteras utanför EU sker det med EU:s standardavtalsklausuler.',
       ],
