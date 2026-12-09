@@ -87,8 +87,8 @@ function ChatImage({
   return (
     <Pressable
       accessibilityRole="imagebutton"
-      accessibilityLabel="Bild, tryck för att visa stort"
-      accessibilityHint={`Dubbeltryck för ${QUICK_REACTION}, håll inne för fler val`}
+      accessibilityLabel={t('messageBubble.photo')}
+      accessibilityHint={t('messageBubble.photoHint', { emoji: QUICK_REACTION })}
       onPress={onDoubleTap ? handleTap : () => url && onOpen(url)}
       onLongPress={onLongPress}
       delayLongPress={300}
@@ -142,9 +142,7 @@ function ReactionChips({
           accessibilityLabel={`${group.emoji} ${group.count}`}
           accessibilityState={{ selected: group.mine }}
           accessibilityHint={
-            group.mine
-              ? 'Tryck för att ta bort din reaktion, håll inne för att se vem'
-              : 'Tryck för att reagera likadant, håll inne för att se vem'
+            group.mine ? t('messageBubble.removeReaction') : t('messageBubble.sameReaction')
           }
           disabled={!onToggle}
           onPress={() => onToggle?.(group.emoji)}
@@ -220,7 +218,7 @@ export function ReadReceipt({
   return (
     <View
       style={styles.readers}
-      accessibilityLabel={`Läst av ${readers.map(memberName).join(', ')}`}
+      accessibilityLabel={t('messageBubble.readBy', { names: readers.map(memberName).join(', ') })}
     >
       {readers.slice(0, MAX_READER_AVATARS).map((reader) => (
         <Avatar
@@ -325,11 +323,13 @@ export function MessageBubble({
               <Image
                 source={{ uri: message.localImageUri }}
                 style={[styles.image, corners]}
-                accessibilityLabel={message.failed ? 'Bild som inte skickades' : 'Bild som skickas'}
+                accessibilityLabel={
+                  message.failed ? t('messageBubble.photoFailed') : t('messageBubble.photoSending')
+                }
               />
               {message.pending ? (
                 <ThemedText type="caption" themeColor="textSecondary" style={styles.time}>
-                  Skickas…
+                  {t('messageBubble.sending')}
                 </ThemedText>
               ) : null}
             </View>
@@ -356,8 +356,8 @@ export function MessageBubble({
               delayLongPress={300}
               accessibilityHint={
                 message.failed
-                  ? 'Tryck för att testa igen'
-                  : `Tryck för tiden, dubbeltryck för ${QUICK_REACTION}, håll inne för fler val`
+                  ? t('messageBubble.tapRetry')
+                  : t('messageBubble.hint', { emoji: QUICK_REACTION })
               }
               style={({ pressed }) => [
                 styles.bubble,
@@ -382,7 +382,7 @@ export function MessageBubble({
           {message.failed ? (
             <Pressable accessibilityRole="button" onPress={() => onRetry(message)} hitSlop={16}>
               <ThemedText type="caption" style={{ color: theme.danger }}>
-                Skickades inte · Tryck för att testa igen
+                {t('messageBubble.failed')}
               </ThemedText>
             </Pressable>
           ) : showTime ? (

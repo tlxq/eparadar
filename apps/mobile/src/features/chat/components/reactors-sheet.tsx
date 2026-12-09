@@ -28,13 +28,13 @@ export function ReactorsSheet({ message, conversation, myUserId, onClose }: Reac
       header={
         <View style={styles.list}>
           <ThemedText type="caption" themeColor="textSecondary" style={styles.title}>
-            Reaktioner
+            {t('reactors.title')}
           </ThemedText>
           {reactions.map((reaction) => {
             const person = people.get(reaction.user_id);
             const name =
               reaction.user_id === myUserId
-                ? 'Du'
+                ? t('words.you')
                 : (person?.display_name ?? t('words.unknownUser'));
             return (
               <View

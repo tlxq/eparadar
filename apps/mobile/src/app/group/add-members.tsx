@@ -29,8 +29,11 @@ type FriendProfile = ReturnType<typeof friendProfile>;
 
 function addedToast(people: FriendProfile[]) {
   const names = people.map((person) => person.display_name.split(' ')[0]);
-  if (names.length === 1) return `${names[0]} är med i gruppen nu!`;
-  return `${names.slice(0, -1).join(', ')} och ${names[names.length - 1]} är med i gruppen nu!`;
+  if (names.length === 1) return t('addMembers.addedOne', { name: names[0] });
+  return t('addMembers.addedMany', {
+    names: names.slice(0, -1).join(', '),
+    last: names[names.length - 1],
+  });
 }
 
 export default function AddMembersScreen() {
@@ -92,16 +95,12 @@ export default function AddMembersScreen() {
 
   return (
     <FormScreen
-      title="Lägg till medlemmar"
+      title={t('words.addMembers')}
       footer={
         <>
           {error ? <ThemedText type="error">{error}</ThemedText> : null}
           <Button
-            label={
-              count === 0
-                ? 'Lägg till'
-                : `Lägg till ${count} ${count === 1 ? 'kompis' : t('words.friends').toLowerCase()}`
-            }
+            label={count === 0 ? t('words.add') : t('addMembers.addCount', { count })}
             onPress={() => mutation.mutate()}
             loading={mutation.isPending}
             disabled={count === 0 || !id}
@@ -110,12 +109,12 @@ export default function AddMembersScreen() {
       }
     >
       <ThemedText type="small" themeColor="textSecondary">
-        De nya ser meddelanden från och med nu, inte det ni skrev innan.
+        {t('addMembers.note')}
       </ThemedText>
       {candidates.length > 5 ? (
         <TextField
-          label="Sök"
-          placeholder="Sök bland dina kompisar"
+          label={t('addMembers.search')}
+          placeholder={t('words.searchFriends')}
           autoCapitalize="none"
           value={query}
           onChangeText={setQuery}
@@ -128,8 +127,8 @@ export default function AddMembersScreen() {
       ) : candidates.length === 0 ? (
         <EmptyState
           icon="people-outline"
-          title="Alla är redan med"
-          message="Alla dina kompisar är redan med i gruppen. Lägg till fler kompisar först."
+          title={t('addMembers.emptyTitle')}
+          message={t('addMembers.emptyMessage')}
           action={{
             label: t('words.addFriend'),
             icon: 'person-add-outline',
@@ -138,7 +137,7 @@ export default function AddMembersScreen() {
         />
       ) : results.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
-          Ingen hittades.
+          {t('words.noOneFound')}
         </ThemedText>
       ) : (
         <View style={styles.results}>
@@ -159,7 +158,11 @@ export default function AddMembersScreen() {
                     color={isSelected ? theme.brand : theme.border}
                   />
                 }
-                accessibilityLabel={`${isSelected ? 'Avmarkera' : 'Välj'} ${friend.display_name}`}
+                accessibilityLabel={
+                  isSelected
+                    ? t('words.deselectName', { name: friend.display_name })
+                    : t('words.selectName', { name: friend.display_name })
+                }
                 onPress={() => toggle(friend)}
               />
             );

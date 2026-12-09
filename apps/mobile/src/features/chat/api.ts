@@ -40,7 +40,7 @@ export function memberName(member: ConversationMember): string {
 
 export function conversationTitle(conversation: Conversation, myUserId: string): string {
   if (conversation.is_group) {
-    return conversation.name ?? 'Gruppchatt';
+    return conversation.name ?? t('chat.groupChat');
   }
   const other = conversation.conversation_members.find((member) => member.user_id !== myUserId);
   return other?.profiles?.display_name ?? t('words.unknownUser');
