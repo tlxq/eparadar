@@ -12,7 +12,7 @@ if [ -z "${1:-}" ] && grep -qE "$app" < <(git status --porcelain | cut -c4-); th
   exit 1
 fi
 
-green=$(gh run list --repo "$repo" --workflow e2e.yml --branch master --status success --limit 30 \
+green=$(gh run list --repo "$repo" --workflow e2e.yml --status success --limit 50 \
   --json headSha --jq '.[].headSha')
 
 while read -r sha; do
@@ -25,5 +25,5 @@ while read -r sha; do
   fi
 done <<<"$green"
 
-echo "e2e-green: no green e2e covers ${target:0:7}. Run it: gh workflow run e2e.yml --ref master" >&2
+echo "e2e-green: no green e2e covers ${target:0:7}. Run it: gh workflow run e2e.yml --ref $(git rev-parse --abbrev-ref HEAD)" >&2
 exit 1

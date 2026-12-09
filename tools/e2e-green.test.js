@@ -36,16 +36,18 @@ const run = (dir, green, args = []) => {
   const bin = temp('e2e-green-bin-');
   fs.writeFileSync(
     path.join(bin, 'gh'),
-    `#!/usr/bin/env bash\nprintf '%s\\n' ${green.join(' ')}\n`,
+    `#!/usr/bin/env bash\necho "$*" > ${bin}/args\nprintf '%s\\n' ${green.join(' ')}\n`,
     {
       mode: 0o755,
     },
   );
-  return spawnSync(tool, args, {
+  const result = spawnSync(tool, args, {
     cwd: dir,
     encoding: 'utf8',
     env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
   });
+  const argsFile = path.join(bin, 'args');
+  return { ...result, ghArgs: fs.existsSync(argsFile) ? fs.readFileSync(argsFile, 'utf8') : '' };
 };
 
 test('passes when the green e2e ran on this commit', () => {
@@ -100,4 +102,15 @@ test('checks a named commit and ignores the working tree', () => {
   const sha = commit('apps/mobile/a.ts');
   fs.appendFileSync(path.join(dir, 'apps/mobile/a.ts'), 'y\n');
   assert.strictEqual(run(dir, [sha], [sha]).status, 0);
+});
+
+test('takes a green e2e from a hotfix branch off a build commit', () => {
+  const { dir, git, commit } = repo();
+  commit('apps/mobile/a.ts');
+  git('switch', '-qc', 'release/alpha');
+  const fix = commit('apps/mobile/b.ts');
+  commit('tools/c');
+  const result = run(dir, [fix]);
+  assert.strictEqual(result.status, 0);
+  assert.doesNotMatch(result.ghArgs, /--branch/);
 });
