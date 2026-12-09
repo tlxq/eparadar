@@ -11,7 +11,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
-import { ActionSheet } from '@/components/action-sheet';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { IconButton } from '@/components/icon-button';
@@ -24,7 +23,6 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
-import { deleteCar, setCarColor, type Car } from '@/features/cars/api';
 import {
   removeAvatar,
   fetchProfile,
@@ -32,8 +30,6 @@ import {
   updateProfile,
 } from '@/features/profile/api';
 import { type Post } from '@/features/feed/api';
-import { CarColorPicker } from '@/features/map/car-color-picker';
-import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import { uploadAvatar } from '@/lib/image-upload';
 import { queryKeys } from '@/lib/query-keys';
@@ -63,7 +59,6 @@ export default function ProfileScreen() {
   const [editing, setEditing] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [avatarSheet, setAvatarSheet] = useState(false);
-  const [selectedCar, setSelectedCar] = useState<Car | null>(null);
   const scrollRef = useRef<ScrollView>(null);
   const offsets = useRef({ cars: 0, posts: 0 });
 
@@ -146,35 +141,6 @@ export default function ProfileScreen() {
         queryClient.invalidateQueries({ queryKey: key });
       },
     });
-  }
-
-  async function handleCarColor(car: Car, color: string) {
-    setSelectedCar({ ...car, color });
-    try {
-      await setCarColor(car.id, color);
-      queryClient.invalidateQueries({ queryKey: queryKeys.cars(userId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.friendLocations(userId) });
-    } catch (error) {
-      setSelectedCar(car);
-      showToast({ tone: 'error', message: getErrorMessage(error) });
-    }
-  }
-
-  async function handleDeleteCar(car: Car) {
-    const ok = await confirmDestructive({
-      title: t('car.deleteTitle', { name: car.nickname ?? `${car.make} ${car.model}` }),
-      message: t('car.deleteMessage'),
-      confirmLabel: t('common.remove'),
-    });
-    if (!ok) return;
-    try {
-      await deleteCar(car);
-      queryClient.invalidateQueries({ queryKey: queryKeys.cars(userId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.posts() });
-      showToast({ message: t('car.deleted') });
-    } catch (error) {
-      showToast({ tone: 'error', message: getErrorMessage(error) });
-    }
   }
 
   return (
@@ -277,8 +243,6 @@ export default function ProfileScreen() {
               <Stat
                 value={friends?.length}
                 label={(count: number) => t('counts.friends', { count })}
-                hint={t('profile.opensFriends')}
-                onPress={() => router.navigate('/friends')}
               />
               <Stat
                 value={postCount}
@@ -320,12 +284,7 @@ export default function ProfileScreen() {
               contentContainerStyle={styles.carRow}
             >
               {cars.map((car) => (
-                <CarCard
-                  key={car.id}
-                  car={car}
-                  onPress={() => openCar(car.id)}
-                  onMore={() => setSelectedCar(car)}
-                />
+                <CarCard key={car.id} car={car} onPress={() => openCar(car.id)} />
               ))}
             </ScrollView>
           ) : cars ? (
@@ -397,48 +356,6 @@ export default function ProfileScreen() {
         onPick={handlePickAvatar}
         onRemove={profile?.avatar_url ? handleRemoveAvatar : undefined}
       />
-      <ActionSheet
-        visible={!!selectedCar}
-        title={
-          selectedCar
-            ? (selectedCar.nickname ?? `${selectedCar.make} ${selectedCar.model}`)
-            : undefined
-        }
-        onClose={() => setSelectedCar(null)}
-        header={
-          selectedCar ? (
-            <View style={styles.carColorSheet}>
-              <CarColorPicker
-                value={selectedCar.color}
-                onChange={(color) => handleCarColor(selectedCar, color)}
-              />
-            </View>
-          ) : null
-        }
-        actions={
-          selectedCar
-            ? [
-                {
-                  label: t('profile.showCar'),
-                  icon: 'car-sport-outline',
-                  onPress: () => openCar(selectedCar.id),
-                },
-                {
-                  label: t('car.edit'),
-                  icon: 'create-outline',
-                  onPress: () =>
-                    router.push({ pathname: '/cars/[id]/edit', params: { id: selectedCar.id } }),
-                },
-                {
-                  label: t('car.delete'),
-                  icon: 'trash-outline',
-                  destructive: true,
-                  onPress: () => handleDeleteCar(selectedCar),
-                },
-              ]
-            : []
-        }
-      />
       <PostActionsSheet post={selectedPost} onClose={() => setSelectedPost(null)} />
       {profile ? (
         <EditProfileSheet
@@ -454,7 +371,6 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  carColorSheet: { paddingHorizontal: Spacing.three, paddingBottom: Spacing.three },
   padded: { paddingHorizontal: Spacing.three, gap: Spacing.three },
   hero: { alignItems: 'center', gap: Spacing.one },
   heroSkeleton: { alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.two },
