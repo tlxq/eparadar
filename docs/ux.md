@@ -29,6 +29,8 @@ screens.
 - Only for what can't be undone. The app's bottom sheet (`confirm`): a question as the title ("Radera posten?"),
   one line of what happens, "Avbryt" and the red verb. The red button is never the default.
 - Anything that can be undone just happens and offers "Ångra".
+- A choice before an action (how long to share) is a bottom sheet with the options and "Avbryt" (`choose`).
+  Avbryt changes nothing.
 
 ## Waiting
 
@@ -75,6 +77,7 @@ screens.
 
 - "nu", "3 min", "2 h", then "igår 14:20", then "mån 26 okt" (24-hour clock). The exact time on long press.
 - Where a friend is stays relative ("för 3 min sedan"), so you see how fresh it is.
+- A time something ends is a clock time ("Till 14:20", "Delar till 14:20"), never a countdown.
 
 ## Words
 

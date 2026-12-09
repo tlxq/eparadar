@@ -13,6 +13,7 @@ type MapActionBarProps = {
   bottom: number;
   ghost: boolean;
   ghostBusy: boolean;
+  sharingEndsAt: string | null;
   onToggleGhost: () => void;
   onAddRagga: () => void;
   onAddWarning: () => void;
@@ -77,6 +78,7 @@ export function MapActionBar({
   bottom,
   ghost,
   ghostBusy,
+  sharingEndsAt,
   onToggleGhost,
   onAddRagga,
   onAddWarning,
@@ -113,9 +115,21 @@ export function MapActionBar({
       <View style={[styles.column, { bottom }]} pointerEvents="box-none">
         <RoundButton
           icon={(color) => <GhostIcon size={22} color={color} on={ghost} />}
-          label={ghost ? t('mapActions.ghostOn') : t('mapActions.ghost')}
+          label={
+            ghost
+              ? t('mapActions.ghostOn')
+              : sharingEndsAt
+                ? t('mapActions.sharingUntil', { time: sharingEndsAt })
+                : t('mapActions.ghost')
+          }
           active={ghost}
-          accessibilityLabel={ghost ? t('mapActions.ghostOnLabel') : t('mapActions.ghostLabel')}
+          accessibilityLabel={
+            ghost
+              ? t('mapActions.ghostOnLabel')
+              : sharingEndsAt
+                ? t('mapActions.sharingUntilLabel', { time: sharingEndsAt })
+                : t('mapActions.ghostLabel')
+          }
           checked={ghost}
           disabled={ghostBusy}
           onPress={onToggleGhost}

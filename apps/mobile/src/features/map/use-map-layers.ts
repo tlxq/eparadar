@@ -13,6 +13,7 @@ import {
 import { fetchSpotPhotoCounts, fetchSpots } from '@/features/map/spots';
 import { fetchEveningHeat, type HeatCell } from '@/features/map/status';
 import { useForegroundLocationSync } from '@/features/map/use-foreground-location-sync';
+import { useSharingExpiry } from '@/features/map/use-sharing-expiry';
 import { useDevicePosition } from '@/features/map/use-device-position';
 import { useMeetups } from '@/features/meetups/hooks';
 import { useMyCars, useProfile } from '@/features/profile/hooks';
@@ -32,6 +33,7 @@ export function useMapLayers() {
   const { data: meetups } = useMeetups();
   const { data: myLocation } = useMyLocation();
   const { data: myProfile } = useProfile();
+  useSharingExpiry(myLocation?.sharing_enabled ? myLocation.sharing_until : null);
   useForegroundLocationSync({
     userId,
     enabled: !!myLocation?.sharing_enabled,

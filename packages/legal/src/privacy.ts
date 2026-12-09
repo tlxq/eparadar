@@ -53,7 +53,7 @@ export const privacyPolicy: LegalDocument = {
       heading: 'Din plats',
       blocks: [
         [
-          'Platsdelning är av från början och slås bara på om du själv väljer det.',
+          'Platsdelning är av från början och slås bara på om du själv väljer det. När du slår på den väljer du hur länge: 1 timme, 8 timmar eller tills du stänger av. När tiden är ute slutar dina kompisar se dig.',
           'När den är på ser bara dina kompisar var du är, med exakt position. Du kan välja ungefärlig position i Inställningar.',
           'Bakgrundsplats används bara om du har gett telefonen den behörigheten och har platsdelning på. Telefonen visar då en avisering.',
           'Spots och träffar du placerar på kartan syns bara för dina kompisar.',

@@ -28,6 +28,7 @@ import { MAP_HTML } from '@/features/map/map-html';
 import { SpotComposer } from '@/features/map/spot-composer';
 import { type SpotKind } from '@/features/map/spots';
 import { StatusSheet } from '@/features/map/status-sheet';
+import { sharingEndText } from '@/lib/sharing-duration';
 import { fixLocationAccess } from '@/features/map/use-device-position';
 import { useHeatHint } from '@/features/map/use-heat-hint';
 import { useMapLoadTimeout } from '@/features/map/use-map-load-timeout';
@@ -501,6 +502,7 @@ export default function MapScreen() {
             bottom={tabBarInset}
             ghost={ghost}
             ghostBusy={ghostBusy}
+            sharingEndsAt={ghost ? null : sharingEndText(myLocation?.sharing_until)}
             onToggleGhost={toggleGhost}
             onAddRagga={() => dropHere('ragg')}
             onAddWarning={() => dropHere('varning')}

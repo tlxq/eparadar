@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Linking } from 'react-native';
 
 import { useUserId } from '@/hooks/use-user-id';
-import { setLocationSharing } from '@/features/map/api';
+import { setLocationSharing, setSharingUntil } from '@/features/map/api';
 import { getErrorMessage } from '@/lib/errors';
 import { enableLocationSharing, sharingStartedMessage } from '@/lib/location-sharing';
 import {
@@ -12,6 +12,7 @@ import {
   stopLocationSharing,
 } from '@/lib/location-task';
 import { queryKeys } from '@/lib/query-keys';
+import { chooseSharingUntil, sharingEndText } from '@/lib/sharing-duration';
 import { showToast } from '@/store/toast';
 import { t } from '@/i18n';
 
@@ -93,6 +94,26 @@ export function useSharingToggle() {
     }
   }
 
+  async function extendSharing(): Promise<void> {
+    if (!userId) return;
+    const until = await chooseSharingUntil();
+    if (until === undefined) return;
+    setBusy(true);
+    try {
+      await setSharingUntil(userId, until);
+      await queryClient.invalidateQueries({ queryKey: queryKeys.myLocation(userId) });
+      const time = sharingEndText(until);
+      showToast({
+        tone: 'success',
+        message: time ? t('sharing.extended', { time }) : t('sharing.extendedUntilOff'),
+      });
+    } catch (error) {
+      showToast({ tone: 'error', message: getErrorMessage(error) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function enableBackground(): Promise<SharingFailure | null> {
     setBusy(true);
     try {
@@ -110,5 +131,5 @@ export function useSharingToggle() {
     }
   }
 
-  return { setSharing, enableBackground, busy, pending };
+  return { setSharing, extendSharing, enableBackground, busy, pending };
 }

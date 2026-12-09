@@ -24,12 +24,13 @@ TaskManager.defineTask(LOCATION_TASK_NAME, async ({ data, error }) => {
   if (!userId) return;
 
   try {
-    await upsertLocation({
+    const sharing = await upsertLocation({
       userId,
       lat: latest.coords.latitude,
       lng: latest.coords.longitude,
       ...motionFromCoords(latest.coords),
     });
+    if (!sharing) await stopLocationSharing();
   } catch (err) {
     console.error('[location-task] upsert failed', err);
   }

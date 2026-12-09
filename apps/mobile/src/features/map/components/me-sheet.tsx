@@ -9,6 +9,7 @@ import { Spacing } from '@/constants/theme';
 import type { Profile } from '@/features/profile/api';
 import type { DbRow } from '@/lib/db-types';
 import { showSharingOutcome, useSharingToggle } from '@/features/map/use-sharing-toggle';
+import { sharingEndText } from '@/lib/sharing-duration';
 import { t } from '@/i18n';
 
 type MeSheetProps = {
@@ -20,19 +21,33 @@ type MeSheetProps = {
 };
 
 export function MeSheet({ visible, profile, location, onClose, onStatus }: MeSheetProps) {
-  const { setSharing, busy } = useSharingToggle();
+  const { setSharing, extendSharing, busy } = useSharingToggle();
   const ghost = !location?.sharing_enabled;
+  const endsAt = ghost ? null : sharingEndText(location?.sharing_until);
 
   async function toggleGhost() {
     const outcome = await setSharing(ghost);
     showSharingOutcome(outcome, ghost, ghost ? t('map.ghostOff') : t('map.ghostOn'));
   }
 
-  const sharingText = !location?.sharing_enabled
+  const seenText = !location?.sharing_enabled
     ? t('meSheet.ghostOnText')
     : location.approximate_enabled
       ? t('meSheet.approximateText')
       : t('meSheet.exactText');
+  const sharingText = endsAt ? `${t('meSheet.untilText', { time: endsAt })} ${seenText}` : seenText;
+
+  const extendAction: SheetAction[] = endsAt
+    ? [
+        {
+          label: t('meSheet.extend'),
+          icon: 'time-outline',
+          hint: t('meSheet.extendHint'),
+          disabled: busy,
+          onPress: extendSharing,
+        },
+      ]
+    : [];
 
   const actions: SheetAction[] = [
     {
@@ -42,6 +57,7 @@ export function MeSheet({ visible, profile, location, onClose, onStatus }: MeShe
       disabled: busy,
       onPress: toggleGhost,
     },
+    ...extendAction,
     {
       label: location?.status_text ? t('meSheet.changeStatus') : t('meSheet.setStatus'),
       icon: 'chatbubble-ellipses-outline',

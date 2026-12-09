@@ -303,7 +303,16 @@
     "backgroundDenied": "Du syns bara när appen är öppen. Du kan ändra det i Inställningar.",
     "serviceTitle": "epaRadar delar din plats",
     "serviceBody": "Dina kompisar kan se var du är just nu. Stäng av i Inställningar när du vill.",
-    "backgroundOn": "Nu syns du även när appen är stängd."
+    "backgroundOn": "Nu syns du även när appen är stängd.",
+    "durationTitle": "Hur länge vill du dela?",
+    "oneHour": "1 timme",
+    "eightHours": "8 timmar",
+    "untilOff": "Tills jag stänger av",
+    "endsAt": "Till {{time}}",
+    "untilOffHint": "Du slår på spökläge själv",
+    "ended": "Tiden är ute. Spökläget är på igen.",
+    "extended": "Du delar till {{time}}.",
+    "extendedUntilOff": "Du delar tills du stänger av."
   },
   "auth": {
     "signUp": "Skapa konto",
@@ -475,7 +484,10 @@
     "statusHint": "Syns för kompisar i en timme",
     "changeSharing": "Ändra vad jag delar",
     "myProfile": "Min profil",
-    "howFriendsSeeYou": "Så ser kompisarna dig"
+    "howFriendsSeeYou": "Så ser kompisarna dig",
+    "untilText": "Delar till {{time}}.",
+    "extend": "Förläng",
+    "extendHint": "Välj en ny tid"
   },
   "mapActions": {
     "raggaHere": "{{what}} där jag är",
@@ -487,7 +499,9 @@
     "ghostOnLabel": "Spökläge är på. Kompisarna ser dig inte",
     "ghostLabel": "Spökläge, kompisarna slutar se dig",
     "following": "Följer dig",
-    "follow": "Följ mig på kartan"
+    "follow": "Följ mig på kartan",
+    "sharingUntil": "Till {{time}}",
+    "sharingUntilLabel": "Spökläge, du delar till {{time}}"
   },
   "mapFilters": {
     "meets": "Träffar",
@@ -1048,7 +1062,8 @@
     "shake": "Skaka för att rapportera",
     "shakeHint": "Skaka telefonen för att rapportera ett problem.",
     "version": "Version",
-    "account": "Konto"
+    "account": "Konto",
+    "shareUntilHint": "Delar till {{time}}. Av: spökläge, ingen ser dig."
   },
   "admin": {
     "handledToast": "Klart, rapporten är hanterad.",
