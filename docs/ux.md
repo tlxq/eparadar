@@ -10,7 +10,7 @@ screens.
 ## Fields
 
 - The label stays visible above the field. The field is empty until you type.
-- A placeholder only in search boxes ("Sök i chattar") and the message box ("Skriv ett meddelande…"). Never an
+- A placeholder only in search boxes ("Sök i chattar") and the message and post boxes ("Skriv ett meddelande…", "Vad händer med kärran?"), like Bluesky's composer. Never an
   example value (a name, a car, a year, an email). A hint goes below the field when one is needed. The lint
   stops a placeholder outside those files (`apps/mobile/eslint.config.js`).
 
@@ -39,7 +39,7 @@ screens.
 ## Errors
 
 - "Kunde inte <vad>. <varför, om det är känt>. Testa igen." Next to the problem, what you typed kept.
-- Never "Något gick fel", "hoppsan", "vi" or blame on the user. The lint stops "Försök igen".
+- Never "Något gick fel", "hoppsan", "vi" or blame on the user. The lint stops "Försök igen", "Något gick fel" and "hoppsan".
 
 ## Empty screens
 

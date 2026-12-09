@@ -100,7 +100,7 @@ export default function FeedScreen() {
             isLoading || friendsLoading ? (
               <FeedSkeleton />
             ) : isError ? (
-              <ErrorState message={loadError('Flödet')} onRetry={refetch} />
+              <ErrorState message={loadError('flödet')} onRetry={refetch} />
             ) : !hasFriends ? (
               <EmptyState
                 icon="people-outline"

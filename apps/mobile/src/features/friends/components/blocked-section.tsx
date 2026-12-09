@@ -23,7 +23,7 @@ export function BlockedSection() {
       return (
         <View style={styles.row}>
           <ThemedText type="small" themeColor="textSecondary" style={styles.text}>
-            Blockerade gick inte att ladda.
+            Kunde inte ladda blockerade.
           </ThemedText>
           <Button label={Common.retry} size="sm" variant="secondary" onPress={() => refetch()} />
         </View>

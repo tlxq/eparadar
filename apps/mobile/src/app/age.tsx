@@ -55,7 +55,7 @@ export default function AgeScreen() {
   return (
     <AuthShell
       title="Födelsedatum"
-      subtitle="Vi frågar för att hålla epaRadar tryggt. Vi sparar bara födelseåret, och bara du ser det. Går inte att ändra senare."
+      subtitle="Frågan håller epaRadar tryggt. Bara födelseåret sparas, och bara du ser det. Går inte att ändra senare."
       footer={
         <>
           <Button label="Fortsätt" onPress={handleSave} loading={saving} />

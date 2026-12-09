@@ -58,7 +58,7 @@ export function OnMapRow({ friends }: { friends: FriendLocation[] }) {
                     { backgroundColor: theme.backgroundElement, borderColor: theme.background },
                   ]}
                 >
-                  <ThemedText type="caption" numberOfLines={1}>
+                  <ThemedText type="caption" numberOfLines={2} style={styles.status}>
                     {status}
                   </ThemedText>
                 </View>
@@ -85,8 +85,9 @@ const styles = StyleSheet.create({
     maxWidth: ITEM_WIDTH,
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.half,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.md,
     borderWidth: 2,
   },
+  status: { textAlign: 'center' },
   name: { maxWidth: ITEM_WIDTH, marginTop: Spacing.one },
 });

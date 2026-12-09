@@ -117,7 +117,7 @@ export default function MeetupDetailScreen() {
           <ModalHeader title="" leading="close" />
           <View style={styles.center}>
             <ErrorState
-              message="Träffen gick inte att hämta. Den kan ha tagits bort, eller så strular nätet."
+              message="Kunde inte ladda träffen. Den kan ha tagits bort, eller så strular nätet. Testa igen."
               onRetry={refetch}
             />
           </View>

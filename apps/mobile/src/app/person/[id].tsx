@@ -110,7 +110,7 @@ function PersonProfile({ personId }: { personId: string }) {
   if (profileQuery.isError && !profile) {
     return (
       <Shell title="" menu={[]}>
-        <ErrorState message={loadError('Profilen')} onRetry={profileQuery.refetch} />
+        <ErrorState message={loadError('profilen')} onRetry={profileQuery.refetch} />
       </Shell>
     );
   }
@@ -319,7 +319,7 @@ function PersonProfile({ personId }: { personId: string }) {
                 {postsQuery.isLoading ? (
                   <PostGridSkeleton />
                 ) : postsQuery.isError && posts.length === 0 ? (
-                  <ErrorState message={loadError('Posterna')} onRetry={postsQuery.refetch} />
+                  <ErrorState message={loadError('posterna')} onRetry={postsQuery.refetch} />
                 ) : (
                   <PostGrid posts={posts} />
                 )}

@@ -12,6 +12,7 @@ import {
 } from '@/features/auth/api';
 import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
 import { MailSentCard } from '@/features/auth/components/mail-sent-card';
+import { ResendButton } from '@/features/auth/components/resend-button';
 import { useResend } from '@/features/auth/use-resend';
 import { getErrorMessage } from '@/lib/errors';
 
@@ -57,11 +58,11 @@ export default function CheckEmailScreen() {
       footer={
         <>
           <Button label="Bekräfta" loading={checking} disabled={!email} onPress={confirm} />
-          <Button
+          <ResendButton
             label={label}
-            variant="ghost"
-            loading={sending}
-            disabled={waiting || !email}
+            waiting={waiting}
+            sending={sending}
+            disabled={!email}
             onPress={resend}
           />
         </>

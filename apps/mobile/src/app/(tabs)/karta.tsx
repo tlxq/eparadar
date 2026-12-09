@@ -14,7 +14,7 @@ import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { ScreenBackground } from '@/components/screen-background';
 import { ThemedText } from '@/components/themed-text';
-import { Words } from '@/constants/strings';
+import { loadError, Words } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { MapActionBar } from '@/features/map/components/map-action-bar';
@@ -438,11 +438,7 @@ export default function MapScreen() {
             style={[styles.mapLoading, { backgroundColor: theme.background }]}
           >
             {mapTimedOut ? (
-              <ErrorState
-                title={Words.mapFailed}
-                message={Words.mapFailedHint}
-                onRetry={reloadMap}
-              />
+              <ErrorState message={loadError('kartan')} onRetry={reloadMap} />
             ) : (
               <ThemedText type="small" themeColor="textSecondary">
                 {Words.mapLoading}

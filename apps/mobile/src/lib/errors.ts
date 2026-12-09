@@ -1,6 +1,6 @@
 import { Captcha } from '@/constants/strings';
 
-export const fallbackError = 'Något gick fel. Testa igen.';
+export const fallbackError = 'Kunde inte göra det just nu. Testa igen.';
 export const networkError = 'Kunde inte nå servern. Kolla nätet. Testa igen.';
 
 const authCodes: Record<string, string> = {

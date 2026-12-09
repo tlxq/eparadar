@@ -230,7 +230,7 @@ export default function CarScreen() {
                 <Skeleton width="100%" height={96} radius={Radius.lg} />
               </View>
             ) : postsQuery.isError && posts.length === 0 ? (
-              <ErrorState message={loadError('Posterna')} onRetry={postsQuery.refetch} />
+              <ErrorState message={loadError('posterna')} onRetry={postsQuery.refetch} />
             ) : posts.length === 0 ? (
               <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
                 {isOwner

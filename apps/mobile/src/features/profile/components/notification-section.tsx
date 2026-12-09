@@ -30,7 +30,7 @@ export function NotificationSection() {
       <SettingsGroup>
         <View style={styles.row}>
           <ThemedText type="small" themeColor="textSecondary" style={styles.text}>
-            Aviseringarna gick inte att ladda.
+            Kunde inte ladda aviseringarna.
           </ThemedText>
           <Button label={Common.retry} size="sm" variant="secondary" onPress={() => refetch()} />
         </View>

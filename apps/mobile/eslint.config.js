@@ -37,6 +37,11 @@ module.exports = [
             'Literal[value=/[Ff]örsök igen/], TemplateElement[value.raw=/[Ff]örsök igen/], JSXText[value=/[Ff]örsök igen/]',
           message: 'Write "Testa igen" (docs/ux.md, errors).',
         },
+        {
+          selector:
+            'Literal[value=/[Hh]oppsan|[Nn]ågot gick fel/], TemplateElement[value.raw=/[Hh]oppsan|[Nn]ågot gick fel/], JSXText[value=/[Hh]oppsan|[Nn]ågot gick fel/]',
+          message: 'Say what failed: "Kunde inte <vad>. Testa igen." (docs/ux.md, errors).',
+        },
       ],
     },
   },

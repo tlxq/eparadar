@@ -35,7 +35,7 @@ export default function AddFriendScreen() {
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-        <ModalHeader title={Words.addFriend} />
+        <ModalHeader title={Words.addFriend} leading="close" />
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.intro}>
             <AddTiles />

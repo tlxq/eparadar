@@ -239,7 +239,7 @@ export default function ProfileScreen() {
               </Pressable>
               {profileError && !profile ? (
                 <View style={styles.heroError}>
-                  <ThemedText style={styles.center}>{loadError('Profilen')}</ThemedText>
+                  <ThemedText style={styles.center}>{loadError('profilen')}</ThemedText>
                   <Button
                     label={Common.retry}
                     icon="refresh"

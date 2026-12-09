@@ -41,7 +41,7 @@ Icons are Ionicons.
 - Tabs: Flöde · Chatt · Karta · Kompisar · Profil. Karta stays in the middle.
 - Loading: placeholder bars are `Skeleton` and `SkeletonList`.
 - Load errors: when a query fails and there is nothing to show, render
-  `<ErrorState message="… gick inte att ladda. Kolla nätet och testa igen." onRetry={refetch} />`
+  `<ErrorState message={loadError("flödet")} onRetry={refetch} />` ("Kunde inte ladda flödet. Kolla nätet och testa igen.")
   in place of the content. `useQueryErrorToast` is only for failed refetches when data is
   already on screen (`isError && !!data`).
 - Confirm: `await confirm({ title, message, confirmLabel, cancelLabel?, destructive?, icon? })`

@@ -42,7 +42,7 @@ export default function EditMeetupScreen() {
         <SafeAreaView style={styles.container}>
           <ModalHeader title="" leading="close" />
           <View style={styles.center}>
-            <ErrorState message={loadError('Träffen')} onRetry={refetch} />
+            <ErrorState message={loadError('träffen')} onRetry={refetch} />
           </View>
         </SafeAreaView>
       </ScreenBackground>
