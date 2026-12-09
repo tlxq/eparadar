@@ -38,7 +38,7 @@ export default function ResetPasswordScreen() {
 
   if (linkPending) {
     return (
-      <AuthShell title="Öppnar länken…" subtitle="Vi kollar att den är giltig." footer={null}>
+      <AuthShell title="Öppnar länken…" subtitle="Kollar att den är giltig." footer={null}>
         <Skeleton height={48} radius={Radius.md} />
       </AuthShell>
     );
@@ -48,7 +48,7 @@ export default function ResetPasswordScreen() {
     return (
       <AuthShell
         title="Länken funkar inte längre"
-        subtitle="Den kan ha gått ut eller redan använts. Be om en ny så fixar vi det."
+        subtitle="Den kan ha gått ut eller redan använts. Be om en ny länk."
         footer={
           <>
             <Button

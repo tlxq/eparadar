@@ -90,7 +90,7 @@ export default function FriendsScreen() {
             friendsLoading ? (
               <FriendsSkeleton />
             ) : isError ? (
-              <ErrorState message={loadError('Kompisarna')} onRetry={refetch} />
+              <ErrorState message={loadError('kompisarna')} onRetry={refetch} />
             ) : (
               <EmptyState
                 icon="people-outline"

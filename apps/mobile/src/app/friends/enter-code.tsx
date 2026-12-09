@@ -28,8 +28,8 @@ export default function EnterFriendCodeScreen() {
       title="Skriv kod"
       footer={<Button label="Lägg till" disabled={!complete} onPress={submit} />}
     >
-      <ThemedText themeColor="textSecondary" style={styles.center}>
-        Koden står under kompisens QR, till exempel K7P-2QX.
+      <ThemedText type="smallBold" style={styles.center}>
+        Kompiskod
       </ThemedText>
       <Pressable
         accessibilityRole="none"
@@ -61,6 +61,9 @@ export default function EnterFriendCodeScreen() {
           );
         })}
       </Pressable>
+      <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+        Står under kompisens QR.
+      </ThemedText>
       <TextInput
         ref={inputRef}
         value={code}

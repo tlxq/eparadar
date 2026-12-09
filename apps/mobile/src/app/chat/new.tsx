@@ -136,7 +136,7 @@ export default function NewChatScreen() {
       {isLoading ? (
         <SkeletonList style={styles.skeleton} />
       ) : isError ? (
-        <ErrorState message={loadError('Kompisarna')} onRetry={refetch} />
+        <ErrorState message={loadError('kompisarna')} onRetry={refetch} />
       ) : friends.length === 0 ? (
         <EmptyState
           icon="people-outline"

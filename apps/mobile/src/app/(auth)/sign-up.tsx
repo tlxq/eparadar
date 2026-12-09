@@ -49,11 +49,11 @@ const COPY: Record<Step, { title: string; subtitle: string }> = {
   birthDate: {
     title: 'Födelsedatum',
     subtitle:
-      'Vi frågar för att hålla epaRadar tryggt. Vi sparar bara födelseåret, och bara du ser det. Går inte att ändra senare.',
+      'Frågan håller epaRadar tryggt. Bara födelseåret sparas, och bara du ser det. Går inte att ändra senare.',
   },
   email: {
     title: 'Din e-post',
-    subtitle: 'Vi mejlar en kod så att du kan bekräfta att det är du.',
+    subtitle: 'Du får en kod på mejlen så att du kan bekräfta att det är du.',
   },
   password: {
     title: 'Välj ett lösenord',
@@ -194,7 +194,7 @@ export default function SignUpScreen() {
               <Link href="/community" style={{ color: theme.brandOnSurface }}>
                 communityreglerna
               </Link>
-              . Så hanterar vi dina uppgifter:{' '}
+              . Så hanteras dina uppgifter:{' '}
               <Link href="/privacy" style={{ color: theme.brandOnSurface }}>
                 integritetspolicyn
               </Link>

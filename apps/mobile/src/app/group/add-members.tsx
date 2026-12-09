@@ -123,7 +123,7 @@ export default function AddMembersScreen() {
       {isLoading || !conversation ? (
         <SkeletonList style={styles.skeleton} />
       ) : isError ? (
-        <ErrorState message={loadError('Kompisarna')} onRetry={refetch} />
+        <ErrorState message={loadError('kompisarna')} onRetry={refetch} />
       ) : candidates.length === 0 ? (
         <EmptyState
           icon="people-outline"

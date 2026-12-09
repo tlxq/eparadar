@@ -69,7 +69,7 @@ export function ShareMeetupSheet({ meetup, onClose }: ShareMeetupSheetProps) {
       {isLoading ? (
         <SkeletonList rows={4} />
       ) : isError ? (
-        <ErrorState message={loadError('Chattarna')} onRetry={refetch} />
+        <ErrorState message={loadError('chattarna')} onRetry={refetch} />
       ) : !conversations?.length || !userId ? (
         <EmptyState
           icon="chatbubbles-outline"

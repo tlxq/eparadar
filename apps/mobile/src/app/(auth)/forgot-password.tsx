@@ -7,6 +7,7 @@ import { TextField } from '@/components/text-field';
 import { sendPasswordReset } from '@/features/auth/api';
 import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
 import { MailSentCard } from '@/features/auth/components/mail-sent-card';
+import { ResendButton } from '@/features/auth/components/resend-button';
 import { useResend } from '@/features/auth/use-resend';
 import { emailError } from '@/features/auth/validation';
 import { isCaptchaCancelled } from '@/lib/captcha';
@@ -22,13 +23,7 @@ function SentState({ email, onBack }: { email: string; onBack: () => void }) {
       footer={
         <>
           <Button label="Till inloggning" onPress={onBack} />
-          <Button
-            label={label}
-            variant="ghost"
-            loading={sending}
-            disabled={waiting}
-            onPress={resend}
-          />
+          <ResendButton label={label} waiting={waiting} sending={sending} onPress={resend} />
         </>
       }
     >
@@ -68,7 +63,7 @@ export default function ForgotPasswordScreen() {
   return (
     <AuthShell
       title="Glömt lösenordet?"
-      subtitle="Lugnt, det händer. Skriv din e-post så mejlar vi en länk där du väljer ett nytt."
+      subtitle="Lugnt, det händer. Skriv din e-post så får du en länk där du väljer ett nytt."
       top={<AuthTopBar onBack={toLogin} />}
       footer={<Button label="Skicka länk" onPress={handleSend} loading={loading} />}
     >

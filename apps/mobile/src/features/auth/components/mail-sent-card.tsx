@@ -14,7 +14,7 @@ export function MailSentCard({ email, action }: { email: string; action: string 
       </View>
       <View style={styles.text}>
         <ThemedText type="small" themeColor="textSecondary">
-          Vi skickade ett mejl till
+          Mejl skickat till
         </ThemedText>
         <ThemedText type="headline" selectable>
           {email}

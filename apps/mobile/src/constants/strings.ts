@@ -22,8 +22,6 @@ export const Words = {
   placedOnMap: 'Placerad på kartan',
   placePostOnMap: 'Placera posten på kartan',
   mapLoading: 'Kartan laddar…',
-  mapFailed: 'Kartan laddar inte.',
-  mapFailedHint: 'Kolla nätet och testa igen.',
   ragga: 'Häng',
   meet: 'Träff',
   talk: 'Snack',
@@ -77,10 +75,10 @@ export function blockedText(name: string | null) {
 
 export function reportThanks(name?: string | null) {
   return name
-    ? `Tack, vi kollar på det. ${name} får inte veta att du rapporterade.`
-    : 'Tack, vi kollar på det. Ingen får veta att du rapporterade.';
+    ? `Tack, rapporten är skickad. ${name} får inte veta att du rapporterade.`
+    : 'Tack, rapporten är skickad. Ingen får veta att du rapporterade.';
 }
 
 export function loadError(thing: string) {
-  return `${thing} gick inte att ladda. Kolla nätet och testa igen.`;
+  return `Kunde inte ladda ${thing}. Kolla nätet och testa igen.`;
 }

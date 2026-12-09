@@ -10,11 +10,10 @@ import { useTheme } from '@/hooks/use-theme';
 
 type ErrorStateProps = {
   message: string;
-  title?: string;
   onRetry: () => unknown;
 };
 
-export function ErrorState({ message, title = 'Hoppsan, det strular.', onRetry }: ErrorStateProps) {
+export function ErrorState({ message, onRetry }: ErrorStateProps) {
   const theme = useTheme();
   const [retrying, setRetrying] = useState(false);
 
@@ -32,12 +31,7 @@ export function ErrorState({ message, title = 'Hoppsan, det strular.', onRetry }
       <View style={[styles.iconTile, { backgroundColor: `${theme.danger}24` }]}>
         <Ionicons name="cloud-offline-outline" size={30} color={theme.danger} />
       </View>
-      <ThemedText type="headline" style={styles.center}>
-        {title}
-      </ThemedText>
-      <ThemedText type="small" themeColor="textSecondary" style={[styles.center, styles.message]}>
-        {message}
-      </ThemedText>
+      <ThemedText style={[styles.center, styles.message]}>{message}</ThemedText>
       <View style={styles.action}>
         <Button
           label={Common.retry}

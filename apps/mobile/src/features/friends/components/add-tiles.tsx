@@ -26,7 +26,7 @@ const TILES: Tile[] = [
   { label: 'Min kod', hint: 'Låt kompisen skanna', icon: 'qr-code-outline', href: '/friends/code' },
   {
     label: 'Skriv kod',
-    hint: 'Sex tecken, typ K7P-2QX',
+    hint: 'Skriv kompisens kod',
     icon: 'keypad-outline',
     href: '/friends/enter-code',
   },

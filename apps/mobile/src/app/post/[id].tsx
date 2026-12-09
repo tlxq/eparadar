@@ -32,7 +32,7 @@ export default function PostScreen() {
             <Skeleton width="80%" />
           </View>
         ) : isError && !post ? (
-          <ErrorState message={loadError('Posten')} onRetry={refetch} />
+          <ErrorState message={loadError('posten')} onRetry={refetch} />
         ) : !post ? (
           <EmptyState
             icon="eye-off-outline"

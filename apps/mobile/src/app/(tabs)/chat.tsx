@@ -275,7 +275,7 @@ export default function ChatListScreen() {
             isLoading ? (
               <ChatListSkeleton />
             ) : isError ? (
-              <ErrorState message={loadError('Chattarna')} onRetry={refetch} />
+              <ErrorState message={loadError('chattarna')} onRetry={refetch} />
             ) : hasAny ? (
               <EmptyState
                 icon="search-outline"

@@ -134,7 +134,7 @@ export default function AdminScreen() {
         {isPending ? (
           <SkeletonList rows={4} style={styles.content} />
         ) : isError && !data ? (
-          <ErrorState message={loadError('Rapporterna')} onRetry={refetch} />
+          <ErrorState message={loadError('rapporterna')} onRetry={refetch} />
         ) : (
           <FlatList
             data={data}

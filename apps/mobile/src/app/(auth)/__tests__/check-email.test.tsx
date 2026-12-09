@@ -61,5 +61,6 @@ describe('check-email', () => {
   it('offers a new code after the wait', async () => {
     const screen = await render(<CheckEmailScreen />);
     expect(screen.getByText(/Skicka igen om 60 s/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Skicka igen om/ })).toBeNull();
   });
 });

@@ -476,7 +476,7 @@ export default function ConversationScreen() {
             onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
             ListEmptyComponent={
               messagesError && !messages ? (
-                <ErrorState message={loadError('Meddelandena')} onRetry={refetchMessages} />
+                <ErrorState message={loadError('meddelandena')} onRetry={refetchMessages} />
               ) : !messages ? (
                 <View
                   style={styles.loadingThread}
