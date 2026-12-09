@@ -40,15 +40,15 @@ export default function AddFriendScreen() {
           <View style={styles.intro}>
             <AddTiles />
             <ThemedText type="small" themeColor="textSecondary" style={styles.introCopy}>
-              Lägg bara till folk du faktiskt träffat.
+              {t('addFriends.onlyMet')}
             </ThemedText>
           </View>
 
           <SuggestionSection
-            title="Möttes på en träff"
+            title={t('addFriends.metAtMeetup')}
             isLoading={meetupSuggestions.isLoading}
             isEmpty={!meetupSuggestions.data?.length}
-            emptyText="Inga träffar än. Gå på en träff eller skanna någons kod för att lägga till dem."
+            emptyText={t('addFriends.noMeetups')}
           >
             {meetupSuggestions.data?.map((candidate) => (
               <CandidateRow
@@ -56,7 +56,7 @@ export default function AddFriendScreen() {
                 displayName={candidate.display_name}
                 avatarPath={candidate.avatar_url}
                 buttonVariant="primary"
-                topLine={`Ni sågs på ${candidate.last_meetup_title}`}
+                topLine={t('addFriends.metAt', { title: candidate.last_meetup_title })}
                 subLine={timeAgoSince(candidate.last_checked_in_at)}
                 onAdd={() => add(candidate)}
                 sending={sendingId === candidate.user_id}
@@ -66,17 +66,17 @@ export default function AddFriendScreen() {
           </SuggestionSection>
 
           <SuggestionSection
-            title="Gemensamma kompisar"
+            title={t('words.mutualFriends')}
             isLoading={mutualSuggestions.isLoading}
             isEmpty={!mutualSuggestions.data?.length}
-            emptyText="Inga gemensamma kompisar att visa än."
+            emptyText={t('addFriends.noMutual')}
           >
             {mutualSuggestions.data?.map((candidate) => (
               <CandidateRow
                 key={candidate.user_id}
                 displayName={candidate.display_name}
                 avatarPath={candidate.avatar_url}
-                subLine={`${candidate.mutual_friend_count} ${candidate.mutual_friend_count === 1 ? 'gemensam kompis' : 'gemensamma kompisar'}`}
+                subLine={`${candidate.mutual_friend_count} ${t('counts.mutualFriends', { count: candidate.mutual_friend_count })}`}
                 onAdd={() => add(candidate)}
                 sending={sendingId === candidate.user_id}
                 sent={sentIds.has(candidate.user_id)}

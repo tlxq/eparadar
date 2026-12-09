@@ -46,7 +46,7 @@ export function showSharingFailure(failure: SharingFailure) {
     tone: failure.cancelled ? 'info' : 'error',
     message: failure.message,
     action: failure.blocked
-      ? { label: t('map.openSettings'), onPress: () => Linking.openSettings() }
+      ? { label: t('common.openSettings'), onPress: () => Linking.openSettings() }
       : undefined,
   });
 }

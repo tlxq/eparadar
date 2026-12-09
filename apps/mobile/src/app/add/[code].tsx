@@ -38,43 +38,43 @@ function copyFor(outcome: RedeemOutcome, name: string): Copy {
   switch (outcome) {
     case 'sent':
       return {
-        title: `Förfrågan skickad till ${name}`,
-        message: `Ni blir kompisar när ${name} accepterar.`,
+        title: t('redeem.sentTitle', { name }),
+        message: t('redeem.whenAccepts', { name }),
         icon: 'checkmark',
         tone: 'success',
       };
     case 'accepted':
       return {
-        title: `Du och ${name} är kompisar nu`,
-        message: `${name} hade redan skickat en förfrågan till dig.`,
+        title: t('redeem.acceptedTitle', { name }),
+        message: t('redeem.acceptedMessage', { name }),
         icon: 'people',
         tone: 'success',
       };
     case 'already_sent':
       return {
-        title: 'Förfrågan är redan skickad',
-        message: `Ni blir kompisar när ${name} accepterar.`,
+        title: t('redeem.alreadySentTitle'),
+        message: t('redeem.whenAccepts', { name }),
         icon: 'time-outline',
         tone: 'info',
       };
     case 'already_friends':
       return {
-        title: `Du och ${name} är redan kompisar`,
-        message: 'Ni hittar varandra under Kompisar.',
+        title: t('redeem.alreadyFriendsTitle', { name }),
+        message: t('redeem.alreadyFriendsMessage'),
         icon: 'people',
         tone: 'info',
       };
     case 'own_code':
       return {
-        title: 'Det där är din egen kod',
-        message: 'Låt kompisen skanna den i stället.',
+        title: t('redeem.ownTitle'),
+        message: t('redeem.ownMessage'),
         icon: 'person-circle-outline',
         tone: 'info',
       };
     case 'invalid':
       return {
-        title: 'Koden har gått ut eller finns inte',
-        message: 'Be kompisen visa en ny kod och testa igen.',
+        title: t('redeem.invalidTitle'),
+        message: t('redeem.invalidMessage'),
         icon: 'alert-circle-outline',
         tone: 'error',
       };
@@ -117,10 +117,10 @@ export default function RedeemFriendCodeScreen() {
 
   const result = redeem.data;
   const copy: Copy | null = result
-    ? copyFor(result.outcome, result.display_name ?? 'kompisen')
+    ? copyFor(result.outcome, result.display_name ?? t('redeem.theFriend'))
     : redeem.isError
       ? {
-          title: 'Det gick inte att lägga till',
+          title: t('redeem.failed'),
           message: getErrorMessage(redeem.error),
           icon: 'alert-circle-outline',
           tone: 'error',
@@ -143,7 +143,7 @@ export default function RedeemFriendCodeScreen() {
           {!copy ? (
             <>
               <ActivityIndicator color={theme.brandOnSurface} size="large" />
-              <ThemedText themeColor="textSecondary">Lägger till…</ThemedText>
+              <ThemedText themeColor="textSecondary">{t('redeem.adding')}</ThemedText>
             </>
           ) : (
             <>
@@ -182,7 +182,7 @@ export default function RedeemFriendCodeScreen() {
         <View style={styles.footer}>
           {failed ? (
             <Button
-              label={typed ? 'Skriv in igen' : 'Skanna igen'}
+              label={typed ? t('redeem.typeAgain') : t('redeem.scanAgain')}
               icon={typed ? 'keypad-outline' : 'scan-outline'}
               onPress={() =>
                 router.replace(
@@ -199,7 +199,7 @@ export default function RedeemFriendCodeScreen() {
           {canChat ? (
             <>
               <Button
-                label="Skicka meddelande"
+                label={t('redeem.sendMessage')}
                 icon="chatbubble-outline"
                 loading={busy}
                 onPress={() => result?.user_id && startChat(result.user_id, { replace: true })}

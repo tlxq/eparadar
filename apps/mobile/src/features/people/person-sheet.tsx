@@ -72,7 +72,7 @@ function PersonSheet({
     ...(status && personId !== myUserId
       ? [
           {
-            label: 'Rapportera statusen',
+            label: t('personSheet.reportStatus'),
             icon: 'chatbox-ellipses-outline' as const,
             hint: `”${status}”`,
             onPress: () => openReport({ type: 'status', id: personId, userId: personId, name }),
@@ -93,7 +93,7 @@ function PersonSheet({
   const primary: SheetAction[] = isFriend
     ? [
         {
-          label: 'Chatta',
+          label: t('words.chat'),
           icon: 'chatbubble-outline',
           disabled: busy,
           onPress: () => openChat(personId),
@@ -102,10 +102,10 @@ function PersonSheet({
           ? []
           : [
               {
-                label: 'Visa på kartan',
+                label: t('words.showOnMap'),
                 icon: 'map-outline' as const,
                 disabled: !location,
-                hint: location ? undefined : 'Delar inte sin plats just nu',
+                hint: location ? undefined : t('personSheet.notSharing'),
                 onPress: () => router.navigate({ pathname: '/karta', params: { focus: personId } }),
               },
             ]),
@@ -113,13 +113,13 @@ function PersonSheet({
     : incomingRequest
       ? [
           {
-            label: 'Acceptera',
+            label: t('words.accept'),
             icon: 'checkmark-outline' as const,
             disabled: !profile || accept.isPending,
             onPress: () => respond((input) => accept.mutate(input)),
           },
           {
-            label: 'Neka',
+            label: t('words.decline'),
             icon: 'close-outline' as const,
             disabled: !profile,
             onPress: () => respond(decline),
@@ -127,7 +127,7 @@ function PersonSheet({
         ]
       : [
           {
-            label: requested ? 'Förfrågan skickad' : t('words.addFriend'),
+            label: requested ? t('words.requestSent') : t('words.addFriend'),
             icon: 'person-add-outline',
             disabled: requested || !profile,
             onPress: requestFriend,
@@ -135,7 +135,7 @@ function PersonSheet({
         ];
   const actions: SheetAction[] = [
     {
-      label: 'Visa profil',
+      label: t('personSheet.showProfile'),
       icon: 'person-circle-outline',
       disabled: !profile,
       onPress: () => openProfile(personId),
@@ -207,7 +207,9 @@ function CarTag({ car, onPress, onClose }: { car: Car; onPress: () => void; onCl
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Visa ${car.nickname ?? `${car.make} ${car.model}`}`}
+      accessibilityLabel={t('detail.showPerson', {
+        name: car.nickname ?? `${car.make} ${car.model}`,
+      })}
       onPress={() => {
         onClose();
         onPress();
@@ -235,7 +237,7 @@ function activeStatus(location: FriendLocation) {
 
 function mapLine(location: FriendLocation) {
   const status = activeStatus(location);
-  const base = location.moving ? 'Kör just nu' : 'På kartan';
+  const base = location.moving ? t('personSheet.driving') : t('personSheet.onMap');
   return status ? `${base} · ${status}` : base;
 }
 

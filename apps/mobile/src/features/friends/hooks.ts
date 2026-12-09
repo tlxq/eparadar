@@ -23,6 +23,7 @@ import { successHaptic } from '@/lib/haptics';
 import { maybeRequestNotificationPermission } from '@/lib/push-notifications';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
+import { t } from '@/i18n';
 
 export function useFriends() {
   const userId = useUserId();
@@ -141,11 +142,10 @@ export function useAcceptFriendRequest() {
       queryClient.invalidateQueries({ queryKey: queryKeys.friends(userId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.friendRequests(userId) });
       successHaptic();
-      showToast({ tone: 'success', message: `Du och ${name} är kompisar nu!` });
+      showToast({ tone: 'success', message: t('friends.nowFriends', { name }) });
       if (userId) maybeRequestNotificationPermission(userId, 'friend_accepted');
     },
-    onError: () =>
-      showToast({ tone: 'error', message: 'Det gick inte att svara på förfrågan. Testa igen!' }),
+    onError: () => showToast({ tone: 'error', message: t('friends.respondFailed') }),
   });
 }
 
@@ -156,9 +156,9 @@ export function useDeclineFriendRequest() {
   return function declineRequest({ requestId, name }: { requestId: string; name: string }) {
     removeWithUndo({
       id: requestId,
-      message: `Du nekade ${name}.`,
+      message: t('friends.declined', { name }),
       commit: () => respondToFriendRequest(requestId, false),
-      errorMessage: 'Det gick inte att neka förfrågan. Testa igen!',
+      errorMessage: t('friends.declineFailed'),
     });
   };
 }

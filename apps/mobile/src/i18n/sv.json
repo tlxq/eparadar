@@ -15,7 +15,9 @@
     "notNow": "Inte nu",
     "turnOn": "Slå på",
     "next": "Nästa",
-    "stepOf": "Steg {{step}} av {{total}}"
+    "stepOf": "Steg {{step}} av {{total}}",
+    "openSettings": "Öppna inställningar",
+    "moreFor": "Fler val för {{name}}"
   },
   "words": {
     "friends": "Kompisar",
@@ -42,7 +44,18 @@
     "myPosts": "Dina poster",
     "photo": "📷 Bild",
     "sharedPost": "🔗 Post",
-    "unknownUser": "Okänd användare"
+    "unknownUser": "Okänd användare",
+    "chat": "Chatta",
+    "showOnMap": "Visa på kartan",
+    "accept": "Acceptera",
+    "decline": "Neka",
+    "add": "Lägg till",
+    "sent": "Skickad",
+    "requestSent": "Förfrågan skickad",
+    "scanCode": "Skanna kod",
+    "enterCode": "Skriv kod",
+    "myCode": "Min kod",
+    "mutualFriends": "Gemensamma kompisar"
   },
   "captcha": {
     "heading": "Bekräfta att du är en människa",
@@ -98,7 +111,6 @@
     "locationDeniedTitle": "Appen får inte se din plats",
     "locationMessage": "Slå på den så hittar kartan dig. Kompisar ser dig bara om du delar din plats, och du kan stänga av när du vill.",
     "turnOnLocation": "Slå på plats",
-    "openSettings": "Öppna inställningar",
     "heatTitle": "Här brukar folk vara på kvällen",
     "heatMessage": "Det orangea skenet visar var minst två kompisar har varit de senaste timmarna. Det visar aldrig vem.",
     "gotIt": "Fattar!",
@@ -632,5 +644,129 @@
     "title": "Skicka i chatt",
     "noChats": "Du har inga chattar än. Starta en från Chatt-fliken.",
     "sendTo": "Skicka till {{title}}"
+  },
+  "friends": {
+    "loadFailed": "Kunde inte ladda dina kompisar.",
+    "requests": "Förfrågningar · {{n}}",
+    "outgoing": "Skickade",
+    "yours": "Dina kompisar · {{n}}",
+    "emptyTitle": "Inga kompisar än",
+    "emptyMessage": "Lägg till folk du mött på en träff eller som dina kompisar redan känner.",
+    "declineName": "Neka {{name}}",
+    "requestRemoved": "Förfrågan till {{name}} är borttagen.",
+    "cancelFailed": "Det gick inte att avbryta förfrågan. Testa igen!",
+    "waiting": "@{{username}} · väntar på svar",
+    "cancelRequestTo": "Avbryt förfrågan till {{name}}",
+    "removed": "{{name}} är inte längre din kompis.",
+    "removeFailed": "Det gick inte att ta bort kompisen. Testa igen!",
+    "chatWith": "Chatta med {{name}}",
+    "remove": "Ta bort kompis",
+    "nowFriends": "Du och {{name}} är kompisar nu!",
+    "requestSentTo": "Förfrågan skickad till {{name}}!",
+    "respondFailed": "Det gick inte att svara på förfrågan. Testa igen!",
+    "declined": "Du nekade {{name}}.",
+    "declineFailed": "Det gick inte att neka förfrågan. Testa igen!"
+  },
+  "addFriends": {
+    "radarHint": "Hitta folk inom 100 m",
+    "scan": "Skanna",
+    "scanHint": "Läs kompisens QR",
+    "myCodeHint": "Låt kompisen skanna",
+    "enterCodeHint": "Skriv kompisens kod",
+    "onlyMet": "Lägg bara till folk du faktiskt träffat.",
+    "metAtMeetup": "Möttes på en träff",
+    "noMeetups": "Inga träffar än. Gå på en träff eller skanna någons kod för att lägga till dem.",
+    "metAt": "Ni sågs på {{title}}",
+    "noMutual": "Inga gemensamma kompisar att visa än.",
+    "searching": "Söker…"
+  },
+  "blocked": {
+    "loadFailed": "Kunde inte ladda blockerade.",
+    "none": "Du har inte blockerat någon.",
+    "unblock": "Avblockera",
+    "unblocked": "{{name}} är inte längre blockerad.",
+    "title": "Blockerade",
+    "what": "De kan inte se dig eller skriva till dig.",
+    "note": "Avblockerar du någon blir ni inte kompisar igen av sig själv."
+  },
+  "friendCode": {
+    "qrLabel": "QR-kod för {{name}}",
+    "codeLabel": "Kod {{digits}}",
+    "validFor": "Giltig i {{time}}",
+    "loadFailed": "Koden kunde inte hämtas. Kontrollera din anslutning.",
+    "note": "Visa bara koden för folk du träffar på riktigt. Den byts ut efter 10 minuter, så en skärmdump slutar fungera.",
+    "newCode": "Ny kod"
+  },
+  "enterCode": {
+    "label": "Kompiskod",
+    "hint": "Står under kompisens QR.",
+    "inputLabel": "Kompiskod, sex tecken"
+  },
+  "scan": {
+    "hint": "Rikta kameran mot kompisens kod",
+    "notOurs": "Det där är inte en epaRadar-kod",
+    "cameraTitle": "Kameran behövs för att skanna",
+    "cameraMessage": "epaRadar använder bara kameran här, för att läsa kompisens kod. Inga bilder sparas.",
+    "allowCamera": "Tillåt kameran",
+    "typeInstead": "Skriv kod i stället",
+    "torchOff": "Stäng av lampan",
+    "torchOn": "Tänd lampan"
+  },
+  "nearby": {
+    "ignored": "{{name}} syns inte på din radar längre.",
+    "wantsToBeFriends": "Vill bli din kompis",
+    "ignore": "Ignorera",
+    "ignoreHint": "Döljs bara på din radar",
+    "locationTitle": "Platsen behövs för radarn",
+    "locationMessage": "Din plats används bara medan den här skärmen är öppen, för att hitta folk inom 100 meter. Ingen ser var du är.",
+    "allowLocation": "Tillåt plats",
+    "noneTitle": "Ingen hittad",
+    "noneMessage": "Skanna koden i stället. Radarn är avstängd nu, så ingen ser dig på den.",
+    "searchAgain": "Sök igen",
+    "visibleWhileOpen": "Du syns bara medan skärmen är öppen",
+    "count": "{{n}} i närheten",
+    "locating": "Hittar din position…",
+    "searching": "Söker efter folk i närheten…",
+    "searchingHint": "Be kompisen starta radarn samtidigt. Ni behöver vara inom ungefär 100 meter.",
+    "lostContact": "Radarn tappade kontakten. Den försöker igen automatiskt.",
+    "showCodeInstead": "Visa min kod i stället"
+  },
+  "redeem": {
+    "sentTitle": "Förfrågan skickad till {{name}}",
+    "whenAccepts": "Ni blir kompisar när {{name}} accepterar.",
+    "acceptedTitle": "Du och {{name}} är kompisar nu",
+    "acceptedMessage": "{{name}} hade redan skickat en förfrågan till dig.",
+    "alreadySentTitle": "Förfrågan är redan skickad",
+    "alreadyFriendsTitle": "Du och {{name}} är redan kompisar",
+    "alreadyFriendsMessage": "Ni hittar varandra under Kompisar.",
+    "ownTitle": "Det där är din egen kod",
+    "ownMessage": "Låt kompisen skanna den i stället.",
+    "invalidTitle": "Koden har gått ut eller finns inte",
+    "invalidMessage": "Be kompisen visa en ny kod och testa igen.",
+    "theFriend": "kompisen",
+    "failed": "Det gick inte att lägga till",
+    "adding": "Lägger till…",
+    "typeAgain": "Skriv in igen",
+    "scanAgain": "Skanna igen",
+    "sendMessage": "Skicka meddelande"
+  },
+  "person": {
+    "missingTitle": "Profilen finns inte",
+    "missingMessage": "Kontot kan ha tagits bort.",
+    "showingVehicles": "Visar {{vehicles}}",
+    "showingMutual": "Visar gemensamma kompisar",
+    "showingPosts": "Visar posterna",
+    "noMutual": "Inga gemensamma kompisar än.",
+    "posts": "Poster",
+    "showMore": "Visa fler",
+    "notFriendsTitle": "Ni är inte kompisar än",
+    "notFriendsMessage": "EPA:or, poster, bio och kompisar syns när du och {{name}} är kompisar."
+  },
+  "personSheet": {
+    "reportStatus": "Rapportera statusen",
+    "notSharing": "Delar inte sin plats just nu",
+    "showProfile": "Visa profil",
+    "driving": "Kör just nu",
+    "onMap": "På kartan"
   }
 }

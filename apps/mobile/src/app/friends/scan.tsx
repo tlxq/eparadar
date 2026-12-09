@@ -13,10 +13,11 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { parseScannedFriendCode } from '@/features/friends/friend-code';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 
 const FRAME_SIZE = 240;
 const CORNER = 44;
-const DEFAULT_HINT = 'Rikta kameran mot kompisens kod';
+const DEFAULT_HINT = t('scan.hint');
 const HINT_RESET_MS = 3000;
 
 function Viewfinder() {
@@ -49,7 +50,7 @@ export default function ScanFriendCodeScreen() {
     if (handled.current) return;
     const code = parseScannedFriendCode(data);
     if (!code) {
-      setHint('Det där är inte en epaRadar-kod');
+      setHint(t('scan.notOurs'));
       return;
     }
     handled.current = true;
@@ -64,17 +65,17 @@ export default function ScanFriendCodeScreen() {
     return (
       <ScreenBackground style={styles.container}>
         <SafeAreaView style={styles.container}>
-          <ModalHeader title="Skanna kod" leading="close" />
+          <ModalHeader title={t('words.scanCode')} leading="close" />
           <View style={styles.permissionBody}>
             <EmptyState
               icon="camera-outline"
-              title="Kameran behövs för att skanna"
-              message="epaRadar använder bara kameran här, för att läsa kompisens kod. Inga bilder sparas."
+              title={t('scan.cameraTitle')}
+              message={t('scan.cameraMessage')}
               action={
                 permission.canAskAgain
-                  ? { label: 'Tillåt kameran', icon: 'camera', onPress: requestPermission }
+                  ? { label: t('scan.allowCamera'), icon: 'camera', onPress: requestPermission }
                   : {
-                      label: 'Öppna inställningar',
+                      label: t('common.openSettings'),
                       icon: 'settings-outline',
                       onPress: () => Linking.openSettings(),
                     }
@@ -83,7 +84,7 @@ export default function ScanFriendCodeScreen() {
           </View>
           <View style={styles.permissionFooter}>
             <Button
-              label="Skriv kod i stället"
+              label={t('scan.typeInstead')}
               icon="keypad-outline"
               variant="secondary"
               onPress={() => router.replace('/friends/enter-code')}
@@ -98,12 +99,12 @@ export default function ScanFriendCodeScreen() {
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top']}>
         <ModalHeader
-          title="Skanna kod"
+          title={t('words.scanCode')}
           leading="close"
           trailing={
             <IconButton
               icon={torch ? 'flash' : 'flash-outline'}
-              accessibilityLabel={torch ? 'Stäng av lampan' : 'Tänd lampan'}
+              accessibilityLabel={torch ? t('scan.torchOff') : t('scan.torchOn')}
               onPress={() => setTorch((on) => !on)}
             />
           }
@@ -130,7 +131,7 @@ export default function ScanFriendCodeScreen() {
             </View>
             <View style={styles.cameraFooter}>
               <Button
-                label="Skriv kod i stället"
+                label={t('scan.typeInstead')}
                 icon="keypad-outline"
                 variant="secondary"
                 onPress={() => router.replace('/friends/enter-code')}

@@ -5,6 +5,7 @@ import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Radius, Spacing } from '@/constants/theme';
+import { t } from '@/i18n';
 
 type CandidateRowProps = {
   displayName: string;
@@ -45,11 +46,11 @@ export function CandidateRow({
       </View>
       {sent ? (
         <ThemedText type="smallBold" themeColor="success">
-          Skickad
+          {t('words.sent')}
         </ThemedText>
       ) : (
         <Button
-          label="Lägg till"
+          label={t('words.add')}
           size="sm"
           variant={buttonVariant}
           loading={sending}

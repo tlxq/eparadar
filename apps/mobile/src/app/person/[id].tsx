@@ -120,8 +120,8 @@ function PersonProfile({ personId }: { personId: string }) {
       <Shell title="" menu={[]}>
         <EmptyState
           icon="person-outline"
-          title="Profilen finns inte"
-          message="Kontot kan ha tagits bort."
+          title={t('person.missingTitle')}
+          message={t('person.missingMessage')}
           action={{ label: 'Tillbaka', onPress: () => router.back() }}
         />
       </Shell>
@@ -177,7 +177,7 @@ function PersonProfile({ personId }: { personId: string }) {
             <View style={styles.actions}>
               <View style={styles.flex}>
                 <Button
-                  label="Chatta"
+                  label={t('words.chat')}
                   icon="chatbubble-outline"
                   loading={busy}
                   onPress={() => startChat(personId)}
@@ -185,7 +185,7 @@ function PersonProfile({ personId }: { personId: string }) {
               </View>
               <View style={styles.flex}>
                 <Button
-                  label="Visa på kartan"
+                  label={t('words.showOnMap')}
                   icon="map-outline"
                   variant="secondary"
                   disabled={!location}
@@ -197,7 +197,7 @@ function PersonProfile({ personId }: { personId: string }) {
             </View>
           ) : (
             <Button
-              label={requested ? 'Förfrågan skickad' : t('words.addFriend')}
+              label={requested ? t('words.requestSent') : t('words.addFriend')}
               icon="person-add-outline"
               disabled={requested || !profile}
               onPress={requestFriend}
@@ -209,19 +209,19 @@ function PersonProfile({ personId }: { personId: string }) {
               <Stat
                 value={cars?.length}
                 label={(count: number) => t('counts.vehicles', { count })}
-                hint={`Visar ${t('words.vehicles')}`}
+                hint={t('person.showingVehicles', { vehicles: t('words.vehicles') })}
                 onPress={() => scrollTo('cars')}
               />
               <Stat
                 value={mutualQuery.data?.length}
                 label={(count: number) => t('counts.mutualFriends', { count })}
-                hint="Visar gemensamma kompisar"
+                hint={t('person.showingMutual')}
                 onPress={() => scrollTo('mutual')}
               />
               <Stat
                 value={postCountQuery.data}
                 label={(count: number) => t('counts.posts', { count })}
-                hint="Visar posterna"
+                hint={t('person.showingPosts')}
                 onPress={hasPostsSection ? () => scrollTo('posts') : undefined}
               />
             </View>
@@ -273,7 +273,7 @@ function PersonProfile({ personId }: { personId: string }) {
               }}
               style={styles.section}
             >
-              <SectionLabel style={styles.label}>Gemensamma kompisar</SectionLabel>
+              <SectionLabel style={styles.label}>{t('words.mutualFriends')}</SectionLabel>
               {mutualQuery.data && mutualQuery.data.length > 0 ? (
                 <ScrollView
                   horizontal
@@ -284,7 +284,7 @@ function PersonProfile({ personId }: { personId: string }) {
                     <Pressable
                       key={friend.id}
                       accessibilityRole="button"
-                      accessibilityLabel={`Visa ${friend.display_name}`}
+                      accessibilityLabel={t('detail.showPerson', { name: friend.display_name })}
                       onPress={() => openProfile(friend.id)}
                       style={({ pressed }) => [styles.mutual, pressed && styles.pressed]}
                     >
@@ -297,7 +297,7 @@ function PersonProfile({ personId }: { personId: string }) {
                 </ScrollView>
               ) : mutualQuery.data ? (
                 <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
-                  Inga gemensamma kompisar än.
+                  {t('person.noMutual')}
                 </ThemedText>
               ) : (
                 <View style={styles.mutualRow}>
@@ -315,7 +315,7 @@ function PersonProfile({ personId }: { personId: string }) {
                 }}
                 style={styles.section}
               >
-                <SectionLabel style={styles.label}>Poster</SectionLabel>
+                <SectionLabel style={styles.label}>{t('person.posts')}</SectionLabel>
                 {postsQuery.isLoading ? (
                   <PostGridSkeleton />
                 ) : postsQuery.isError && posts.length === 0 ? (
@@ -326,7 +326,7 @@ function PersonProfile({ personId }: { personId: string }) {
                 {postsQuery.hasNextPage ? (
                   <View style={styles.padded}>
                     <Button
-                      label="Visa fler"
+                      label={t('person.showMore')}
                       variant="secondary"
                       loading={postsQuery.isFetchingNextPage}
                       onPress={() => postsQuery.fetchNextPage()}
@@ -343,9 +343,9 @@ function PersonProfile({ personId }: { personId: string }) {
           >
             <Ionicons name="lock-closed-outline" size={22} color={theme.textSecondary} />
             <View style={styles.flex}>
-              <ThemedText type="smallBold">Ni är inte kompisar än</ThemedText>
+              <ThemedText type="smallBold">{t('person.notFriendsTitle')}</ThemedText>
               <ThemedText type="caption" themeColor="textSecondary">
-                {`EPA:or, poster, bio och kompisar syns när du och ${name} är kompisar.`}
+                {t('person.notFriendsMessage', { name })}
               </ThemedText>
             </View>
           </View>
@@ -379,7 +379,10 @@ function Shell({ title, menu, glow, titleVisible, children }: ShellProps) {
           titleVisible={titleVisible}
           actions={
             menu.length > 0 ? (
-              <DropdownButton items={menu} accessibilityLabel={`Fler val för ${title}`} />
+              <DropdownButton
+                items={menu}
+                accessibilityLabel={t('common.moreFor', { name: title })}
+              />
             ) : null
           }
         />

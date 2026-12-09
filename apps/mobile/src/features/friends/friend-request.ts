@@ -1,7 +1,9 @@
+import { t } from '@/i18n';
+
 export function friendRequestToast(status: string, name: string) {
   return status === 'accepted'
-    ? `Du och ${name} är kompisar nu!`
-    : `Förfrågan skickad till ${name}!`;
+    ? t('friends.nowFriends', { name })
+    : t('friends.requestSentTo', { name });
 }
 
 export function friendRequestPermissionReason(status: string) {

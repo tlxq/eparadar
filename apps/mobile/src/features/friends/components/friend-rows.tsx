@@ -34,23 +34,23 @@ export function RequestRow({ request, myUserId }: { request: Friendship; myUserI
       trailing={
         <View style={styles.actions}>
           <Button
-            label="Acceptera"
+            label={t('words.accept')}
             size="sm"
             loading={accept.isPending}
             onPress={() => accept.mutate({ requestId: request.id, name: requester.display_name })}
           />
           <Button
-            label="Neka"
+            label={t('words.decline')}
             size="sm"
             variant="secondary"
             disabled={accept.isPending}
-            accessibilityLabel={`Neka ${requester.display_name}`}
+            accessibilityLabel={t('friends.declineName', { name: requester.display_name })}
             onPress={decline}
           />
           <DropdownButton
             variant="plain"
             size={36}
-            accessibilityLabel={`Fler val för ${requester.display_name}`}
+            accessibilityLabel={t('common.moreFor', { name: requester.display_name })}
             disabled={accept.isPending}
             items={[
               ...moderationItems({
@@ -82,23 +82,23 @@ export function OutgoingRequestRow({
   function cancel() {
     removeWithUndo({
       id: request.id,
-      message: `Förfrågan till ${addressee.display_name} är borttagen.`,
+      message: t('friends.requestRemoved', { name: addressee.display_name }),
       commit: () => removeFriend(request.id),
-      errorMessage: 'Det gick inte att avbryta förfrågan. Testa igen!',
+      errorMessage: t('friends.cancelFailed'),
     });
   }
 
   return (
     <ListRow
       title={addressee.display_name}
-      subtitle={`@${addressee.username} · väntar på svar`}
+      subtitle={t('friends.waiting', { username: addressee.username })}
       leading={<Avatar name={addressee.display_name} avatarPath={addressee.avatar_url} size={52} />}
       trailing={
         <Button
           label={t('common.cancel')}
           size="sm"
           variant="secondary"
-          accessibilityLabel={`Avbryt förfrågan till ${addressee.display_name}`}
+          accessibilityLabel={t('friends.cancelRequestTo', { name: addressee.display_name })}
           onPress={cancel}
         />
       }
@@ -115,9 +115,9 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
   function remove() {
     removeWithUndo({
       id: friendship.id,
-      message: `${friend.display_name} är inte längre din kompis.`,
+      message: t('friends.removed', { name: friend.display_name }),
       commit: () => removeFriend(friendship.id),
-      errorMessage: 'Det gick inte att ta bort kompisen. Testa igen!',
+      errorMessage: t('friends.removeFailed'),
     });
   }
 
@@ -131,16 +131,16 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
         <View style={styles.actions}>
           <IconButton
             icon="chatbubble-outline"
-            accessibilityLabel={`Chatta med ${friend.display_name}`}
+            accessibilityLabel={t('friends.chatWith', { name: friend.display_name })}
             disabled={busy}
             onPress={() => startChat(friend.id)}
           />
           <DropdownButton
             variant="plain"
-            accessibilityLabel={`Fler val för ${friend.display_name}`}
+            accessibilityLabel={t('common.moreFor', { name: friend.display_name })}
             items={[
               {
-                label: 'Ta bort kompis',
+                label: t('friends.remove'),
                 icon: 'person-remove-outline',
                 destructive: true,
                 onPress: remove,

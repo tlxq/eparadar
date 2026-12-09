@@ -35,7 +35,7 @@ export default function FriendsScreen() {
 
   const pull = usePullRefresh(refetch);
 
-  useQueryErrorToast(isError && !!friends, 'Kunde inte ladda dina kompisar.', refetch);
+  useQueryErrorToast(isError && !!friends, t('friends.loadFailed'), refetch);
 
   const friendCount = friends?.length ?? 0;
 
@@ -65,9 +65,9 @@ export default function FriendsScreen() {
               />
               {requests && requests.length > 0 ? (
                 <View style={styles.section}>
-                  <SectionLabel
-                    style={styles.label}
-                  >{`Förfrågningar · ${requests.length}`}</SectionLabel>
+                  <SectionLabel style={styles.label}>
+                    {t('friends.requests', { n: requests.length })}
+                  </SectionLabel>
                   {requests.map((request) => (
                     <RequestRow key={request.id} request={request} myUserId={userId!} />
                   ))}
@@ -75,14 +75,16 @@ export default function FriendsScreen() {
               ) : null}
               {outgoingRequests && outgoingRequests.length > 0 ? (
                 <View style={styles.section}>
-                  <SectionLabel style={styles.label}>Skickade</SectionLabel>
+                  <SectionLabel style={styles.label}>{t('friends.outgoing')}</SectionLabel>
                   {outgoingRequests.map((request) => (
                     <OutgoingRequestRow key={request.id} request={request} myUserId={userId!} />
                   ))}
                 </View>
               ) : null}
               {friendCount > 0 ? (
-                <SectionLabel style={styles.label}>{`Dina kompisar · ${friendCount}`}</SectionLabel>
+                <SectionLabel style={styles.label}>
+                  {t('friends.yours', { n: friendCount })}
+                </SectionLabel>
               ) : null}
             </>
           }
@@ -94,8 +96,8 @@ export default function FriendsScreen() {
             ) : (
               <EmptyState
                 icon="people-outline"
-                title="Inga kompisar än"
-                message="Lägg till folk du mött på en träff eller som dina kompisar redan känner."
+                title={t('friends.emptyTitle')}
+                message={t('friends.emptyMessage')}
                 action={{
                   label: t('words.addFriend'),
                   icon: 'person-add-outline',
