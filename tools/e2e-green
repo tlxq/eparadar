@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+repo=${E2E_REPO:-tlxq/eparadar}
+target=$(git rev-parse "${1:-HEAD}")
+app='^(apps/mobile/|packages/|\.maestro/|supabase/|package\.json$|package-lock\.json$|\.github/workflows/e2e\.yml$)'
+
+if [ -z "${1:-}" ] && grep -qE "$app" < <(git status --porcelain | cut -c4-); then
+  echo "e2e-green: the app has changes that are not committed, so no e2e covers them." >&2
+  exit 1
+fi
+
+green=$(gh run list --repo "$repo" --workflow e2e.yml --branch master --status success --limit 30 \
+  --json headSha --jq '.[].headSha')
+
+while read -r sha; do
+  [ -n "$sha" ] || continue
+  git cat-file -e "$sha^{commit}" 2>/dev/null || continue
+  git merge-base --is-ancestor "$sha" "$target" || continue
+  if ! grep -qE "$app" < <(git diff --name-only "$sha" "$target"); then
+    echo "e2e-green: ${target:0:7} is covered by the green e2e on ${sha:0:7}."
+    exit 0
+  fi
+done <<<"$green"
+
+echo "e2e-green: no green e2e covers ${target:0:7}. Run it: gh workflow run e2e.yml --ref master" >&2
+exit 1
