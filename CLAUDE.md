@@ -4,7 +4,7 @@ Social map app for EPA-traktor drivers. Most users are minors (15+), so the priv
 rules below are hard requirements, not preferences. Setup and commands: `README.md`.
 Builds, phone and gotchas: `docs/development.md`. Writing database tests: `supabase/tests/README.md`.
 Open work: `ROADMAP.md`.
-How-to rules per area (security, design, …): `.claude/rules/`. Why things are the way they are:
+How screens behave and read: `docs/ux.md`. How-to rules per area (security, design, …): `.claude/rules/`. Why things are the way they are:
 `docs/decisions/`. The parts and how they talk: `docs/architecture.md`.
 
 ## Reference apps

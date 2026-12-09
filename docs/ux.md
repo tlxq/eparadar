@@ -1,0 +1,79 @@
+# UX rules
+
+How every screen in the app behaves and reads. The UX reviewer holds each new or changed screen to this page.
+Built on Material 3, WCAG 2.2 AA and the reference apps in `CLAUDE.md` (Snapchat, Life360, Bluesky). How the
+code does it (tokens, components, file places): `.claude/rules/design.md`.
+
+A common pattern that meets WCAG better than ours replaces ours: this page changes first, in its own PR, then the
+screens.
+
+## Fields
+
+- The label stays visible above the field. The field is empty until you type.
+- A placeholder only in search boxes ("Sök i chattar") and the message box ("Skriv ett meddelande…"). Never an
+  example value (a name, a car, a year, an email). A hint goes below the field when one is needed.
+
+## Tap size
+
+- Everything you can tap is at least 48 × 48 dp. A small icon keeps its look; its tap area grows (`hitSlop`).
+
+## Showing that something worked
+
+- Show it where it changed: the switch moves, the row says "Sparad".
+- A toast only when the thing leaves the screen or happens somewhere else (sent, posted, removed), with "Ångra"
+  when it can be undone. Toasts are playful and end with "." or "!".
+
+## Asking first
+
+- Only for what can't be undone. The app's bottom sheet (`confirm`): a question as the title ("Radera posten?"),
+  one line of what happens, "Avbryt" and the red verb. The red button is never the default.
+- Anything that can be undone just happens and offers "Ångra".
+
+## Waiting
+
+- Under 1 s: nothing. 1 to 3 s: the busy button names its work ("Sparar…") or a spinner says what loads.
+  Over 3 s: say which step it is on, with Avbryt where stopping is safe.
+- Screens that load data show placeholder bars, never a blank screen or a lone spinner.
+
+## Errors
+
+- "Kunde inte <vad>. <varför, om det är känt>. Testa igen." Next to the problem, what you typed kept.
+- Never "Något gick fel", "hoppsan", "vi" or blame on the user.
+
+## Empty screens
+
+- Say why it's empty and give one action: "Inga kompisar än" + "Lägg till kompis".
+- Your own things that failed to load say they couldn't load, never that they are empty. A missing number is
+  hidden, never 0 or "?".
+- Every screen works for someone brand new: no friends, no posts, no EPA.
+
+## Text size and screen reader
+
+- Works at the phone's largest font: text wraps, rows grow, buttons stay on one line, no fixed heights around
+  text. No cap on font scaling.
+- Every control and picture has a Swedish label that says what it does; decorative pictures are hidden from
+  TalkBack and VoiceOver. The reading order follows the screen. Each new screen gets a TalkBack pass.
+
+## Colour and contrast
+
+- Text 4.5:1, controls and icons 3:1, in light and dark (the colour test in `check` measures every pair).
+- Colour is never the only sign: always with a word or an icon ("Delar inte" with its icon, not a red dot).
+
+## Motion
+
+- 100 ms for a press, 200 ms for a toggle, 300 ms for a panel; one easing; only fade and move.
+- The radar pulse may loop. With reduced motion, nothing moves.
+
+## Times
+
+- "nu", "3 min", "2 h", then "igår 14:20", then "mån 26 okt" (24-hour clock). The exact time on long press.
+- Where a friend is stays relative ("för 3 min sedan"), so you see how fresh it is.
+
+## Words
+
+- Buttons and labels start with the verb, sentence case, no full stop: "Lägg till kompis".
+- One meaning per verb: "Radera" is gone for good, "Ta bort" takes it off a list (the thing stays), "Avbryt"
+  leaves without doing anything, "Stäng" leaves a view, "Ångra" undoes the last action, "Testa igen" after an
+  error, "Slå på" / "Slå av" for switches. Never "OK", "Ja" or "Nej" for an action.
+- A label says what it does: "Dela min position med kompisar", not "Platsläge".
+- Text about location says who can see the position and how to turn it off.

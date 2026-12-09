@@ -7,7 +7,9 @@ paths:
 
 # Design rules
 
-The app and the website share one look, defined in `packages/theme`.
+The app and the website share one look, defined in `packages/theme`. How screens behave and read
+(fields, tap size, feedback, waiting, errors, motion, times, words): `docs/ux.md`. This file says how
+the code does it.
 
 ## Tokens
 
@@ -37,8 +39,7 @@ Icons are Ionicons.
 ## App-wide patterns
 
 - Tabs: Flöde · Chatt · Karta · Kompisar · Profil. Karta stays in the middle.
-- Loading: every screen that loads data shows placeholder bars (`Skeleton`, `SkeletonList`),
-  never a blank screen or a lone spinner.
+- Loading: placeholder bars are `Skeleton` and `SkeletonList`.
 - Load errors: when a query fails and there is nothing to show, render
   `<ErrorState message="… gick inte att ladda. Kolla nätet och testa igen." onRetry={refetch} />`
   in place of the content. `useQueryErrorToast` is only for failed refetches when data is
@@ -60,8 +61,6 @@ Icons are Ionicons.
 - Word list: friends are "kompisar", posts are "poster" ("Posta"), the nearby feature is
   "Radarn", anything on the map is a "spot" (kinds "Häng", "Träff", "Varning"), putting it there
   is "Placera", the vehicle is "EPA" in labels and "kärra"/"traktor" in playful copy.
-- Toasts are playful and always end with "." or "!".
-- Text about location says who can see the position and how to turn it off.
 
 ## Accessibility and motion
 
