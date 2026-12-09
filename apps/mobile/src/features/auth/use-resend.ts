@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { t } from '@/i18n';
 import { RESEND_COOLDOWN_S } from '@/features/auth/api';
 import { isCaptchaCancelled } from '@/lib/captcha';
 import { getErrorMessage } from '@/lib/errors';
@@ -8,7 +9,7 @@ import { showToast } from '@/store/toast';
 export function useResend(
   send: () => Promise<void>,
   startCoolingDown = true,
-  words = { idle: 'Skicka mejlet igen', sent: 'Nytt mejl på väg!' },
+  words = { idle: t('auth.resend'), sent: t('auth.resent') },
 ) {
   const [secondsLeft, setSecondsLeft] = useState(startCoolingDown ? RESEND_COOLDOWN_S : 0);
   const [sending, setSending] = useState(false);
@@ -33,7 +34,7 @@ export function useResend(
     }
   }
 
-  const label = secondsLeft > 0 ? `Skicka igen om ${secondsLeft} s` : words.idle;
+  const label = secondsLeft > 0 ? t('auth.resendIn', { seconds: secondsLeft }) : words.idle;
 
   return { resend, sending, waiting: secondsLeft > 0, label };
 }

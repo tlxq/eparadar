@@ -3,6 +3,7 @@ import { MINIMUM_AGE } from '@eparadar/legal';
 import { Link, router, useFocusEffect } from 'expo-router';
 import { BackHandler, Platform, StyleSheet } from 'react-native';
 
+import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
 import { BirthDatePicker, PickedAge, minimumAgeParts } from '@/components/birth-date-picker';
 import { Button } from '@/components/button';
@@ -32,33 +33,17 @@ type Values = Record<Step, string>;
 const VALIDATORS: Record<Step, (value: string) => string | null> = {
   name: displayNameError,
   username: usernameError,
-  birthDate: (value) => (value ? birthDateError(value) : 'Välj ditt födelsedatum.'),
+  birthDate: (value) => (value ? birthDateError(value) : t('birthDate.missing')),
   email: emailError,
   password: passwordError,
 };
 
 const COPY: Record<Step, { title: string; subtitle: string }> = {
-  name: {
-    title: 'Vad heter du?',
-    subtitle: 'Det här ser dina kompisar. Förnamn räcker gott.',
-  },
-  username: {
-    title: 'Välj ett användarnamn',
-    subtitle: 'Det syns som @namn på din profil.',
-  },
-  birthDate: {
-    title: 'Födelsedatum',
-    subtitle:
-      'Frågan håller epaRadar tryggt. Bara födelseåret sparas, och bara du ser det. Går inte att ändra senare.',
-  },
-  email: {
-    title: 'Din e-post',
-    subtitle: 'Du får en kod på mejlen så att du kan bekräfta att det är du.',
-  },
-  password: {
-    title: 'Välj ett lösenord',
-    subtitle: 'Sista steget, sen är du inne!',
-  },
+  name: { title: t('signUp.nameTitle'), subtitle: t('signUp.nameSubtitle') },
+  username: { title: t('signUp.usernameTitle'), subtitle: t('signUp.usernameSubtitle') },
+  birthDate: { title: t('birthDate.title'), subtitle: t('birthDate.why') },
+  email: { title: t('signUp.emailTitle'), subtitle: t('signUp.emailSubtitle') },
+  password: { title: t('signUp.passwordTitle'), subtitle: t('signUp.passwordSubtitle') },
 };
 
 export default function SignUpScreen() {
@@ -154,7 +139,7 @@ export default function SignUpScreen() {
       if (isCaptchaCancelled(err)) return;
       const code = (err as { code?: unknown } | null)?.code;
       if (isSignUpDatabaseError(err)) {
-        showError('username', 'Användarnamnet kan vara upptaget eller felaktigt. Testa ett annat.');
+        showError('username', t('signUp.usernameTaken'));
       } else if (code === 'user_already_exists' || code === 'email_exists') {
         showError('email', getErrorMessage(err));
       } else if (code === 'email_address_invalid') {
@@ -186,29 +171,33 @@ export default function SignUpScreen() {
         <>
           {isLast ? (
             <ThemedText type="caption" themeColor="textSecondary" style={styles.consent}>
-              Genom att skapa ett konto godkänner du{' '}
+              {t('signUp.consentStart')}{' '}
               <Link href="/terms" style={{ color: theme.brandOnSurface }}>
-                användarvillkoren
+                {t('signUp.terms')}
               </Link>{' '}
-              och{' '}
+              {t('signUp.and')}{' '}
               <Link href="/community" style={{ color: theme.brandOnSurface }}>
-                communityreglerna
+                {t('signUp.community')}
               </Link>
-              . Så hanteras dina uppgifter:{' '}
+              {t('signUp.privacyIntro')}{' '}
               <Link href="/privacy" style={{ color: theme.brandOnSurface }}>
-                integritetspolicyn
+                {t('signUp.privacy')}
               </Link>
               .
             </ThemedText>
           ) : null}
-          <Button label={isLast ? 'Skapa konto' : 'Nästa'} onPress={next} loading={loading} />
+          <Button
+            label={isLast ? t('auth.signUp') : t('common.next')}
+            onPress={next}
+            loading={loading}
+          />
         </>
       }
     >
       {step === 'name' ? (
         <TextField
           key={step}
-          label="Visningsnamn"
+          label={t('signUp.displayName')}
           autoComplete="name"
           textContentType="name"
           autoCapitalize="words"
@@ -219,13 +208,13 @@ export default function SignUpScreen() {
       {step === 'username' ? (
         <TextField
           key={step}
-          label="Användarnamn"
+          label={t('signUp.username')}
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="username-new"
           textContentType="username"
           maxLength={21}
-          hint="3–20 tecken: a–z, siffror, punkt och understreck. Går inte att ändra senare."
+          hint={t('signUp.usernameHint')}
           {...fieldProps}
         />
       ) : null}
@@ -243,7 +232,7 @@ export default function SignUpScreen() {
       {step === 'email' ? (
         <TextField
           key={step}
-          label="E-post"
+          label={t('auth.email')}
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="email"
@@ -255,10 +244,10 @@ export default function SignUpScreen() {
       {step === 'password' ? (
         <PasswordField
           key={step}
-          label="Lösenord"
+          label={t('auth.password')}
           autoComplete="new-password"
           textContentType="newPassword"
-          hint={`Minst ${MIN_PASSWORD_LENGTH} tecken.`}
+          hint={t('auth.passwordHint', { min: MIN_PASSWORD_LENGTH })}
           {...fieldProps}
         />
       ) : null}

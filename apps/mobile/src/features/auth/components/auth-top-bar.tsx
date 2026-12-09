@@ -30,7 +30,7 @@ export function AuthTopBar({ onBack, step, total }: AuthTopBarProps) {
         <View
           style={styles.bar}
           accessibilityRole="progressbar"
-          accessibilityLabel={`Steg ${step} av ${total}`}
+          accessibilityLabel={t('common.stepOf', { step, total })}
           accessibilityValue={{ min: 1, max: total, now: step }}
         >
           {Array.from({ length: total }, (_, index) => (

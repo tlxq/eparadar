@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, type TextInput } from 'react-native';
 
+import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
 import { ListRow } from '@/components/list-row';
@@ -48,7 +49,7 @@ export default function LoginScreen() {
   async function handleSubmit() {
     const emailIssue = emailError(email);
     setEmailProblem(emailIssue);
-    setError(!password ? 'Skriv ditt lösenord.' : null);
+    setError(!password ? t('login.passwordMissing') : null);
     setUnconfirmed(false);
     if (emailIssue || !password) return;
     await runSignIn(email.trim(), password, (err) => {
@@ -85,17 +86,17 @@ export default function LoginScreen() {
 
   return (
     <AuthShell
-      title="Välkommen tillbaka"
-      subtitle="Logga in och kolla vad kompisarna hittar på."
+      title={t('login.title')}
+      subtitle={t('login.subtitle')}
       top={<AuthTopBar onBack={toStart} />}
       footer={
         <>
-          <Button label="Logga in" onPress={handleSubmit} loading={loading} />
+          <Button label={t('auth.logIn')} onPress={handleSubmit} loading={loading} />
           <Link href="/(auth)/sign-up" replace style={styles.link}>
             <ThemedText type="small" themeColor="textSecondary">
-              Ny här?{' '}
+              {t('login.newHere')}{' '}
               <ThemedText type="smallBold" themeColor="brandOnSurface">
-                Skapa konto
+                {t('auth.signUp')}
               </ThemedText>
             </ThemedText>
           </Link>
@@ -103,7 +104,7 @@ export default function LoginScreen() {
       }
     >
       <TextField
-        label="E-post"
+        label={t('auth.email')}
         autoCapitalize="none"
         autoCorrect={false}
         autoComplete="email"
@@ -119,7 +120,7 @@ export default function LoginScreen() {
       />
       <PasswordField
         ref={passwordRef}
-        label="Lösenord"
+        label={t('auth.password')}
         autoComplete="password"
         textContentType="password"
         value={password}
@@ -132,7 +133,7 @@ export default function LoginScreen() {
       />
       {unconfirmed ? (
         <Button
-          label="Skicka nytt bekräftelsemejl"
+          label={t('login.resendConfirmation')}
           variant="secondary"
           icon="mail-outline"
           loading={resending}
@@ -144,12 +145,12 @@ export default function LoginScreen() {
         style={styles.forgot}
       >
         <ThemedText type="smallBold" themeColor="brandOnSurface">
-          Glömt lösenordet?
+          {t('login.forgot')}
         </ThemedText>
       </Link>
       {canSwitchTestUser(APP_ENV, __DEV__) ? (
         <>
-          <SectionLabel style={styles.testLabel}>Logga in som testanvändare</SectionLabel>
+          <SectionLabel style={styles.testLabel}>{t('login.testUsers')}</SectionLabel>
           {TEST_USERS.map((user) => (
             <ListRow
               key={user.email}

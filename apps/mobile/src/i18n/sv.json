@@ -13,7 +13,9 @@
     "undo": "Ångra",
     "continue": "Fortsätt",
     "notNow": "Inte nu",
-    "turnOn": "Slå på"
+    "turnOn": "Slå på",
+    "next": "Nästa",
+    "stepOf": "Steg {{step}} av {{total}}"
   },
   "words": {
     "friends": "Kompisar",
@@ -197,7 +199,10 @@
     "pick": "Välj ditt födelsedatum",
     "age": "{{age}} år",
     "incomplete": "Välj hela datumet: dag, månad och år.",
-    "invalid": "Det datumet ser inte rätt ut."
+    "invalid": "Det datumet ser inte rätt ut.",
+    "missing": "Välj ditt födelsedatum.",
+    "title": "Födelsedatum",
+    "why": "Frågan håller epaRadar tryggt. Bara födelseåret sparas, och bara du ser det. Går inte att ändra senare."
   },
   "detail": {
     "showProfile": "Visa din profil",
@@ -246,5 +251,150 @@
     "backgroundDenied": "Du syns bara när appen är öppen. Du kan ändra det i Inställningar.",
     "serviceTitle": "epaRadar delar din plats",
     "serviceBody": "Dina kompisar kan se var du är just nu. Stäng av i Inställningar när du vill."
+  },
+  "auth": {
+    "signUp": "Skapa konto",
+    "logIn": "Logga in",
+    "logOut": "Logga ut",
+    "email": "E-post",
+    "password": "Lösenord",
+    "toLogin": "Till inloggning",
+    "checkMail": "Kolla din mejl!",
+    "mailSentTo": "Mejl skickat till",
+    "checkSpam": "{{action}} Hittar du inget? Kolla skräpposten.",
+    "resend": "Skicka mejlet igen",
+    "resent": "Nytt mejl på väg!",
+    "resendIn": "Skicka igen om {{seconds}} s",
+    "emailConfirmed": "E-posten är bekräftad. Välkommen!",
+    "wrongCode": "Koden stämmer inte eller har gått ut. Be om en ny kod.",
+    "passwordHint": "Minst {{min}} tecken."
+  },
+  "validation": {
+    "nameMissing": "Skriv vad dina kompisar ska se, t.ex. ditt förnamn.",
+    "tooLong": "Max {{max}} tecken.",
+    "tooShort": "Minst {{min}} tecken.",
+    "usernameMissing": "Välj ett användarnamn.",
+    "usernameChars": "Bara a–z, siffror, punkt och understreck. Inga mellanslag eller å, ä, ö.",
+    "emailMissing": "Skriv din e-post.",
+    "emailInvalid": "Den e-postadressen ser inte rätt ut. Kolla stavningen.",
+    "passwordMissing": "Välj ett lösenord.",
+    "passwordShort": "Minst {{min}} tecken. Du har {{length}}.",
+    "passwordSpaces": "Lösenordet kan inte börja eller sluta med mellanslag."
+  },
+  "start": {
+    "tagline": "Se var kompisarna kör, i realtid."
+  },
+  "login": {
+    "title": "Välkommen tillbaka",
+    "subtitle": "Logga in och kolla vad kompisarna hittar på.",
+    "passwordMissing": "Skriv ditt lösenord.",
+    "newHere": "Ny här?",
+    "resendConfirmation": "Skicka nytt bekräftelsemejl",
+    "forgot": "Glömt lösenordet?",
+    "testUsers": "Logga in som testanvändare"
+  },
+  "signUp": {
+    "nameTitle": "Vad heter du?",
+    "nameSubtitle": "Det här ser dina kompisar. Förnamn räcker gott.",
+    "usernameTitle": "Välj ett användarnamn",
+    "usernameSubtitle": "Det syns som @namn på din profil.",
+    "emailTitle": "Din e-post",
+    "emailSubtitle": "Du får en kod på mejlen så att du kan bekräfta att det är du.",
+    "passwordTitle": "Välj ett lösenord",
+    "passwordSubtitle": "Sista steget, sen är du inne!",
+    "usernameTaken": "Användarnamnet kan vara upptaget eller felaktigt. Testa ett annat.",
+    "displayName": "Visningsnamn",
+    "username": "Användarnamn",
+    "usernameHint": "3–20 tecken: a–z, siffror, punkt och understreck. Går inte att ändra senare.",
+    "consentStart": "Genom att skapa ett konto godkänner du",
+    "terms": "användarvillkoren",
+    "and": "och",
+    "community": "communityreglerna",
+    "privacyIntro": ". Så hanteras dina uppgifter:",
+    "privacy": "integritetspolicyn"
+  },
+  "checkEmail": {
+    "subtitle": "Skriv koden från mejlet, eller tryck på Bekräfta i mejlet. Sen är kontot klart.",
+    "resend": "Skicka ny kod",
+    "resent": "Ny kod på väg!",
+    "codeMissing": "Skriv hela koden från mejlet.",
+    "confirm": "Bekräfta",
+    "hasCode": "Mejlet har en kod.",
+    "code": "Kod"
+  },
+  "forgotPassword": {
+    "title": "Glömt lösenordet?",
+    "subtitle": "Lugnt, det händer. Skriv din e-post så får du en länk där du väljer ett nytt.",
+    "send": "Skicka länk",
+    "sentSubtitle": "Finns det ett konto med den e-posten får du en länk för att välja ett nytt lösenord.",
+    "openHere": "Öppna länken på den här mobilen."
+  },
+  "resetPassword": {
+    "saved": "Nytt lösenord sparat. Du är inloggad!",
+    "opening": "Öppnar länken…",
+    "checking": "Kollar att den är giltig.",
+    "deadTitle": "Länken funkar inte längre",
+    "deadSubtitle": "Den kan ha gått ut eller redan använts. Be om en ny länk.",
+    "askNew": "Be om en ny länk",
+    "title": "Välj ett nytt lösenord",
+    "forAccount": "Det gäller för {{email}}.",
+    "yourAccount": "ditt konto",
+    "save": "Spara lösenord",
+    "logOutInstead": "Logga ut i stället",
+    "newPassword": "Nytt lösenord"
+  },
+  "ageRefused": {
+    "title": "epaRadar är för dig som är {{age}} år eller äldre",
+    "subtitle": "Därför kan du inte skapa ett konto just nu. Välkommen tillbaka när du har fyllt {{age}}!",
+    "toStart": "Till start"
+  },
+  "deleteAccount": {
+    "title": "Radera konto",
+    "whatGoes": [
+      "Din profil, profilbild och dina EPA:or",
+      "Alla dina poster och bilder",
+      "Dina kompisar och din plats på kartan",
+      "Dina 1:1-chattar, och du lämnar alla gruppchattar",
+      "Träffar du har skapat"
+    ],
+    "confirmTitle": "Radera kontot för alltid?",
+    "confirmMessage": "Det här går inte att ångra.",
+    "confirmLabel": "Radera",
+    "deleted": "Ditt konto är raderat.",
+    "intro": "Allt det här tas bort direkt och kan inte återställas:",
+    "groupMessages": "Meddelanden du har skickat i gruppchattar försvinner också.",
+    "delete": "Radera mitt konto",
+    "keep": "Behåll kontot",
+    "failed": "Kunde inte radera kontot. Testa igen."
+  },
+  "onboarding": {
+    "showCode": "Visa min kod",
+    "showCodeDetail": "Låt en kompis skanna, koden byts var 10:e minut",
+    "scanCode": "Skanna en kod",
+    "scanCodeDetail": "Stå bredvid varandra och skanna",
+    "radarDetail": "Se vilka som har radarn öppen inom 100 m",
+    "locationFacts": [
+      "Bara dina kompisar ser dig, aldrig någon annan",
+      "Välj ungefärlig plats, ca 300 m, i stället för exakt",
+      "Spökläge och av-knapp finns alltid på kartan"
+    ],
+    "mapOff": "Okej, kartan är av. Du kan slå på den i Inställningar senare.",
+    "skip": "Hoppa över",
+    "welcomeName": "Välkommen till epaRadar, {{name}}!",
+    "welcome": "Välkommen till epaRadar!",
+    "welcomeText": "Två snabba grejer så hittar du dina kompisar och ser vilka som är ute och rullar.",
+    "friendsTitle": "Vem kör du med?",
+    "friendsText": "I epaRadar lägger du bara till folk du faktiskt träffar. Ingen kan söka upp dig.",
+    "added": "Klart",
+    "offByDefault": "Av som standard",
+    "locationTitle": "Synas på kartan?",
+    "locationText": "Du väljer själv. Det går att ändra när som helst i Inställningar.",
+    "doneTitle": "Klart, nu rullar vi!",
+    "doneText": "Visa upp traktorn och lägg till din EPA på profilen när du har en stund.",
+    "go": "Kör igång",
+    "later": "Jag gör det sen",
+    "share": "Dela med kompisar",
+    "toFeed": "Till flödet",
+    "addVehicle": "Lägg till min EPA"
   }
 }

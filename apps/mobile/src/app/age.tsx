@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 
+import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
 import { BirthDatePicker, PickedAge, minimumAgeParts } from '@/components/birth-date-picker';
 import { Button } from '@/components/button';
@@ -30,7 +31,7 @@ export default function AgeScreen() {
 
   async function handleSave() {
     const birthDate = toBirthDate(parts);
-    const problem = picked ? birthDateError(birthDate) : 'Välj ditt födelsedatum.';
+    const problem = picked ? birthDateError(birthDate) : t('birthDate.missing');
     if (problem) {
       setError(problem);
       return;
@@ -54,12 +55,12 @@ export default function AgeScreen() {
 
   return (
     <AuthShell
-      title="Födelsedatum"
-      subtitle="Frågan håller epaRadar tryggt. Bara födelseåret sparas, och bara du ser det. Går inte att ändra senare."
+      title={t('birthDate.title')}
+      subtitle={t('birthDate.why')}
       footer={
         <>
-          <Button label="Fortsätt" onPress={handleSave} loading={saving} />
-          <Button label="Logga ut" variant="ghost" onPress={() => signOut()} />
+          <Button label={t('common.continue')} onPress={handleSave} loading={saving} />
+          <Button label={t('auth.logOut')} variant="ghost" onPress={() => signOut()} />
         </>
       }
     >
