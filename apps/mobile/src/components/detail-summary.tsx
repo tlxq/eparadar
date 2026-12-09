@@ -56,14 +56,16 @@ export function DetailSummary({
       {creator ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Visa ${isMine ? 'din profil' : creator.name}`}
+          accessibilityLabel={
+            isMine ? t('detail.showProfile') : t('detail.showPerson', { name: creator.name })
+          }
           onPress={() => openPerson(creator.id)}
           style={styles.creator}
         >
           <Avatar name={creator.name} avatarPath={creator.avatarPath} size={28} />
           <ThemedText type="smallBold">{isMine ? t('words.you') : creator.name}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            skapade den här
+            {t('detail.createdThis')}
           </ThemedText>
         </Pressable>
       ) : null}

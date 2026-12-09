@@ -1,5 +1,6 @@
 import { useState, type ComponentProps } from 'react';
 
+import { t } from '@/i18n';
 import { IconButton } from '@/components/icon-button';
 import { TextField } from '@/components/text-field';
 
@@ -17,7 +18,7 @@ export function PasswordField(props: PasswordFieldProps) {
         <IconButton
           icon={visible ? 'eye-off-outline' : 'eye-outline'}
           variant="plain"
-          accessibilityLabel={visible ? 'Dölj lösenordet' : 'Visa lösenordet'}
+          accessibilityLabel={t(visible ? 'password.hide' : 'password.show')}
           onPress={() => setVisible((value) => !value)}
         />
       }

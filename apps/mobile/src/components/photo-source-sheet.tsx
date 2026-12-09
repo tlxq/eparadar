@@ -1,9 +1,10 @@
+import { t } from '@/i18n';
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import type { ImageSource } from '@/lib/pick-image';
 
 export const PhotoSource = {
-  camera: { label: 'Ta bild', icon: 'camera-outline' },
-  library: { label: 'Välj från bilder', icon: 'image-outline' },
+  camera: { label: t('photo.camera'), icon: 'camera-outline' },
+  library: { label: t('photo.library'), icon: 'image-outline' },
 } as const;
 
 export function photoSourceActions(
@@ -36,7 +37,7 @@ export function PhotoSourceSheet({
   const actions = photoSourceActions(onPick);
   if (onRemove) {
     actions.push({
-      label: 'Ta bort bild',
+      label: t('photo.remove'),
       icon: 'trash-outline',
       destructive: true,
       onPress: onRemove,

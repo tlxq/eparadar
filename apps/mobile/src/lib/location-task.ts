@@ -40,20 +40,18 @@ type LocationPermission =
   | { granted: false; reason: string; blocked: boolean; cancelled: boolean };
 
 const EXPLAINER = {
-  title: 'Dela din plats?',
-  message:
-    'Dina kompisar ser var du är på kartan medan du kör. Ingen annan ser dig. Spökläge stänger av det.',
-  confirmLabel: 'Fortsätt',
+  title: t('sharing.explainerTitle'),
+  message: t('sharing.explainer'),
+  confirmLabel: t('common.continue'),
   cancelLabel: t('common.cancel'),
   icon: 'location-outline',
 } as const;
 
 const BACKGROUND_EXPLAINER = {
-  title: 'Dela även när appen är stängd?',
-  message:
-    'Då ser dina kompisar var du är även när epaRadar ligger i bakgrunden, så att kartan stämmer när du kör. Välj "Tillåt alltid" på nästa skärm. Spökläge stänger av det.',
-  confirmLabel: 'Fortsätt',
-  cancelLabel: 'Inte nu',
+  title: t('sharing.backgroundTitle'),
+  message: t('sharing.background'),
+  confirmLabel: t('common.continue'),
+  cancelLabel: t('common.notNow'),
   icon: 'navigate-outline',
 } as const;
 
@@ -62,9 +60,7 @@ function denied(blocked: boolean): LocationPermission {
     granted: false,
     blocked,
     cancelled: false,
-    reason: blocked
-      ? 'Platsen är blockerad för epaRadar. Tillåt den i telefonens inställningar så kan du synas. Spökläget är kvar på.'
-      : 'Du behöver tillåta plats för att synas. Spökläget är kvar på.',
+    reason: blocked ? t('sharing.blocked') : t('sharing.denied'),
   };
 }
 
@@ -79,7 +75,7 @@ export async function requestLocationPermissions(): Promise<LocationPermission> 
         granted: false,
         blocked: false,
         cancelled: true,
-        reason: 'Okej, spökläget är kvar på.',
+        reason: t('sharing.cancelled'),
       };
     }
     foreground = await Location.requestForegroundPermissionsAsync();
@@ -106,8 +102,7 @@ export async function requestBackgroundLocation(): Promise<BackgroundResult> {
       granted: false,
       blocked: true,
       cancelled: false,
-      reason:
-        'Välj "Tillåt alltid" för plats i telefonens inställningar så syns du även när appen är stängd.',
+      reason: t('sharing.backgroundBlocked'),
     };
   }
   if (!(await confirm(BACKGROUND_EXPLAINER))) {
@@ -115,7 +110,7 @@ export async function requestBackgroundLocation(): Promise<BackgroundResult> {
       granted: false,
       blocked: false,
       cancelled: true,
-      reason: 'Okej, du syns bara när appen är öppen.',
+      reason: t('sharing.backgroundCancelled'),
     };
   }
   const result = await Location.requestBackgroundPermissionsAsync();
@@ -124,7 +119,7 @@ export async function requestBackgroundLocation(): Promise<BackgroundResult> {
     granted: false,
     blocked: !result.canAskAgain,
     cancelled: false,
-    reason: 'Du syns bara när appen är öppen. Du kan ändra det i Inställningar.',
+    reason: t('sharing.backgroundDenied'),
   };
 }
 
@@ -140,9 +135,8 @@ export async function startLocationSharing(): Promise<void> {
     pausesUpdatesAutomatically: false,
     showsBackgroundLocationIndicator: true,
     foregroundService: {
-      notificationTitle: 'epaRadar delar din plats',
-      notificationBody:
-        'Dina kompisar kan se var du är just nu. Stäng av i Inställningar när du vill.',
+      notificationTitle: t('sharing.serviceTitle'),
+      notificationBody: t('sharing.serviceBody'),
       notificationColor: Colors.dark.brand,
     },
   });

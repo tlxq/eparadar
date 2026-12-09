@@ -1,6 +1,7 @@
 import { MINIMUM_AGE } from '@eparadar/legal';
 import { StyleSheet, View } from 'react-native';
 
+import { t } from '@/i18n';
 import { WheelPicker } from '@/components/wheel-picker';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -30,14 +31,14 @@ export function BirthDatePicker({ value, onChange, now = new Date() }: BirthDate
   return (
     <View style={styles.row}>
       <WheelPicker
-        label="Dag"
+        label={t('birthDate.day')}
         testID="birth-day"
         items={days}
         index={value.day - 1}
         onChange={(index) => change({ day: index + 1 })}
       />
       <WheelPicker
-        label="Månad"
+        label={t('birthDate.month')}
         testID="birth-month"
         flex={2}
         items={MONTH_NAMES}
@@ -45,7 +46,7 @@ export function BirthDatePicker({ value, onChange, now = new Date() }: BirthDate
         onChange={(index) => change({ month: index + 1 })}
       />
       <WheelPicker
-        label="År"
+        label={t('birthDate.year')}
         testID="birth-year"
         flex={1.4}
         items={years}
@@ -75,14 +76,14 @@ export function PickedAge({
   if (!picked) {
     return (
       <ThemedText type="smallBold" themeColor="textSecondary" style={styles.age}>
-        Välj ditt födelsedatum
+        {t('birthDate.pick')}
       </ThemedText>
     );
   }
   if (age < 0) return null;
   return (
     <ThemedText type="smallBold" themeColor="textSecondary" style={styles.age}>
-      {age} år
+      {t('birthDate.age', { age })}
     </ThemedText>
   );
 }

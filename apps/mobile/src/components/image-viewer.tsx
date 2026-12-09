@@ -9,6 +9,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t } from '@/i18n';
 import { IconButton } from '@/components/icon-button';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -99,7 +100,7 @@ function ZoomableImage({
         source={{ uri }}
         resizeMode="contain"
         accessibilityLabel={label}
-        accessibilityHint="Nyp för att zooma. Dra nedåt för att stänga."
+        accessibilityHint={t('imageViewer.hint')}
         style={[styles.image, style]}
       />
     </GestureDetector>
@@ -122,7 +123,7 @@ export function ImageViewer({
       <GestureHandlerRootView style={[styles.root, { backgroundColor: theme.scrim }]}>
         {uri ? <ZoomableImage uri={uri} label={label} onClose={onClose} /> : null}
         <SafeAreaView style={styles.close} edges={['top']} pointerEvents="box-none">
-          <IconButton icon="close" accessibilityLabel="Stäng bilden" onPress={onClose} />
+          <IconButton icon="close" accessibilityLabel={t('imageViewer.close')} onPress={onClose} />
         </SafeAreaView>
       </GestureHandlerRootView>
     </Modal>
