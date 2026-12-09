@@ -12,16 +12,16 @@ export type SpotKind = 'ragg' | 'varning';
 export type WarningType = 'vagarbete' | 'halka' | 'grop' | 'avstangt';
 
 export const WARNING_TYPES: { key: WarningType; label: string }[] = [
-  { key: 'vagarbete', label: 'Vägarbete' },
-  { key: 'halka', label: 'Halka' },
-  { key: 'grop', label: 'Dålig väg' },
-  { key: 'avstangt', label: 'Avstängt' },
+  { key: 'vagarbete', label: t('warningTypes.vagarbete') },
+  { key: 'halka', label: t('warningTypes.halka') },
+  { key: 'grop', label: t('warningTypes.grop') },
+  { key: 'avstangt', label: t('warningTypes.avstangt') },
 ];
 
 const HERE_NOW_RADIUS_M = 100;
 
 function warningLabel(type: string | null): string {
-  return WARNING_TYPES.find((warning) => warning.key === type)?.label ?? 'Varning';
+  return WARNING_TYPES.find((warning) => warning.key === type)?.label ?? t('words.warning');
 }
 
 export function spotTitle(spot: Pick<Spot, 'kind' | 'name' | 'warning_type'>): string {

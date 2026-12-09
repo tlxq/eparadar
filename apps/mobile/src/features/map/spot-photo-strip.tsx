@@ -47,7 +47,7 @@ export function SpotPhotoStrip({ spotId, userId, spotCreatorId, onReport }: Spot
       current?.filter((item) => item.id !== photo.id),
     );
     showUndoToast({
-      message: 'Bilden är borttagen.',
+      message: t('spotPhotos.removed'),
       onUndo: refresh,
       onCommit: async () => {
         try {
@@ -72,7 +72,7 @@ export function SpotPhotoStrip({ spotId, userId, spotCreatorId, onReport }: Spot
   if (!photos?.length) {
     return (
       <ThemedText type="caption" themeColor="textSecondary">
-        Inga bilder ännu. Lägg upp en på kärran här, den syns i 24 timmar.
+        {t('spotPhotos.empty')}
       </ThemedText>
     );
   }
@@ -88,7 +88,7 @@ export function SpotPhotoStrip({ spotId, userId, spotCreatorId, onReport }: Spot
           <Pressable
             key={photo.id}
             accessibilityRole="imagebutton"
-            accessibilityLabel="Bild från spotten, tryck för att visa stort"
+            accessibilityLabel={t('spotPhotos.openLabel')}
             onPress={() => setViewerIndex(index)}
             style={[styles.thumb, { backgroundColor: theme.backgroundElement }]}
           >
@@ -103,7 +103,7 @@ export function SpotPhotoStrip({ spotId, userId, spotCreatorId, onReport }: Spot
               <View style={styles.more}>
                 <DropdownButton
                   size={28}
-                  accessibilityLabel="Fler val för bilden"
+                  accessibilityLabel={t('spotPhotos.more')}
                   items={[
                     {
                       label: t('common.report'),

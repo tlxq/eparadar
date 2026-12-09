@@ -61,7 +61,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
       await addSpotPhoto(spotId, userId, uri);
       queryClient.invalidateQueries({ queryKey: queryKeys.spotPhotos(spotId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.spotPhotoCounts() });
-      showToast({ tone: 'success', message: 'Bilden ligger på spotten i 24 timmar!' });
+      showToast({ tone: 'success', message: t('spotSheet.photoAdded') });
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });
     } finally {
@@ -71,15 +71,15 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
 
   async function handleDelete(spotId: string) {
     const ok = await confirmDestructive({
-      title: 'Ta bort spotten?',
-      message: 'Den försvinner från kartan för alla.',
+      title: t('spotSheet.removeTitle'),
+      message: t('spotSheet.removeMessage'),
       confirmLabel: t('common.remove'),
     });
     if (!ok) return;
     try {
       await deleteSpot(spotId);
       queryClient.invalidateQueries({ queryKey: queryKeys.spots() });
-      showToast({ message: 'Spotten är borttagen.' });
+      showToast({ message: t('spotSheet.removed') });
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });
     }
@@ -90,13 +90,13 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
     actions.push(
       ...photoSourceActions(
         (source) => handleAddPhoto(spot.id, source),
-        uploading ? 'Laddar upp bild …' : undefined,
+        uploading ? t('spotSheet.uploading') : undefined,
       ),
     );
   }
   if (spot && spot.creator_id === userId) {
     actions.push({
-      label: 'Ta bort spot',
+      label: t('spotSheet.remove'),
       icon: 'trash-outline',
       destructive: true,
       onPress: () => handleDelete(spot.id),
@@ -122,17 +122,19 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
     if (spot.kind === 'ragg') {
       rows.push({
         icon: 'people-outline',
-        text: hereNow > 0 ? `${hereNow} här nu` : 'Ingen här just nu',
+        text: hereNow > 0 ? t('spotSheet.hereNow', { count: hereNow }) : t('spotSheet.nobodyHere'),
         tone: hereNow > 0 ? 'success' : 'default',
       });
     }
     if (myPosition) {
       rows.push({
         icon: 'navigate-outline',
-        text: `${formatDistance(distanceMeters(spot, myPosition))} från dig`,
+        text: t('spotSheet.distance', {
+          distance: formatDistance(distanceMeters(spot, myPosition)),
+        }),
       });
     }
-    rows.push({ icon: 'eye-outline', text: 'Syns bara för kompisar' });
+    rows.push({ icon: 'eye-outline', text: t('spotSheet.friendsOnly') });
   }
 
   return (

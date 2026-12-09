@@ -34,10 +34,10 @@ export function PlacingControls({
       >
         <ThemedText type="smallBold">
           {step === 'placing'
-            ? 'Tryck där träffen ska vara'
+            ? t('placing.tapMeet')
             : moving
-              ? 'Dra pinnen dit träffen ska flytta'
-              : 'Dra pinnen för att justera'}
+              ? t('placing.dragMeet')
+              : t('placing.drag')}
         </ThemedText>
       </View>
       <View style={[styles.bar, { bottom }]}>

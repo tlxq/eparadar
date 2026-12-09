@@ -8,6 +8,7 @@ import type { Car } from '@/features/cars/api';
 import type { FriendLocation } from '@/features/map/api';
 import type { Profile } from '@/features/profile/api';
 import type { DbRow } from '@/lib/db-types';
+import { t } from '@/i18n';
 
 type LatLng = { lat: number; lng: number };
 type AvatarUrls = Map<string, string>;
@@ -139,7 +140,7 @@ export function postMarkers(posts: MapPost[] | undefined, avatarUrls: AvatarUrls
     id: post.post_id,
     lat: post.lat,
     lng: post.lng,
-    label: post.author?.display_name ?? 'Post',
+    label: post.author?.display_name ?? t('mapLabels.post'),
     imageUrl: post.image_signed_url ?? avatarUrl(avatarUrls, post.author?.avatar_url),
     expiresAt: new Date(post.expires_at).getTime(),
   }));

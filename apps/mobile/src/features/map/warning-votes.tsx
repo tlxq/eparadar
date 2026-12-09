@@ -14,6 +14,7 @@ import { getErrorMessage } from '@/lib/errors';
 import { successHaptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
+import { t } from '@/i18n';
 
 export function useWarningVote(spotId: string, onDone?: () => void) {
   const queryClient = useQueryClient();
@@ -35,10 +36,10 @@ export function useWarningVote(spotId: string, onDone?: () => void) {
       showToast({
         tone: 'success',
         message: result.cleared
-          ? 'Varningen är borta från kartan. Tack för hjälpen!'
+          ? t('warningVotes.cleared')
           : gone
-            ? `Tack! ${result.gone} av ${WARNING_CLEAR_VOTES} säger att den är borta.`
-            : 'Tack! Varningen ligger kvar.',
+            ? t('warningVotes.counted', { gone: result.gone, needed: WARNING_CLEAR_VOTES })
+            : t('warningVotes.kept'),
       });
       onDone?.();
     },
@@ -53,11 +54,12 @@ export function useWarningVote(spotId: string, onDone?: () => void) {
 
 function votesText(votes: WarningVotes | undefined): string {
   if (!votes || (votes.stillThere === 0 && votes.gone === 0)) {
-    return `Ingen har svarat än. ${WARNING_CLEAR_VOTES} "borta" tar bort den.`;
+    return t('warningVotes.none', { needed: WARNING_CLEAR_VOTES });
   }
   const parts = [];
-  if (votes.stillThere > 0) parts.push(`${votes.stillThere} säger finns kvar`);
-  if (votes.gone > 0) parts.push(`${votes.gone} av ${WARNING_CLEAR_VOTES} säger borta`);
+  if (votes.stillThere > 0) parts.push(t('warningVotes.stillThere', { count: votes.stillThere }));
+  if (votes.gone > 0)
+    parts.push(t('warningVotes.gone', { count: votes.gone, needed: WARNING_CLEAR_VOTES }));
   return parts.join(' · ');
 }
 
@@ -72,7 +74,7 @@ export function WarningVoteButtons({ myVote, busy, onVote }: WarningVoteButtonsP
     <View style={styles.row}>
       <View style={styles.cell}>
         <Button
-          label="Finns kvar"
+          label={t('warningVotes.stillThereButton')}
           icon={myVote === false ? 'checkmark-circle' : 'checkmark-circle-outline'}
           size="sm"
           variant={myVote === false ? 'primary' : 'secondary'}
@@ -82,7 +84,7 @@ export function WarningVoteButtons({ myVote, busy, onVote }: WarningVoteButtonsP
       </View>
       <View style={styles.cell}>
         <Button
-          label="Borta nu"
+          label={t('warningVotes.goneButton')}
           icon={myVote === true ? 'close-circle' : 'close-circle-outline'}
           size="sm"
           variant={myVote === true ? 'primary' : 'secondary'}
@@ -98,7 +100,7 @@ export function WarningVoteSection({ spotId }: { spotId: string }) {
   const { votes, vote } = useWarningVote(spotId);
   return (
     <View style={styles.section}>
-      <ThemedText type="smallBold">Är den kvar?</ThemedText>
+      <ThemedText type="smallBold">{t('warningVotes.question')}</ThemedText>
       <WarningVoteButtons
         myVote={votes?.myVote}
         busy={vote.isPending}

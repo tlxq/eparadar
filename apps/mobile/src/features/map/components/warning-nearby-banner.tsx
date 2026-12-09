@@ -29,7 +29,9 @@ export function WarningNearbyBanner({ warning, top, onClose }: WarningNearbyBann
     return () => clearTimeout(timer);
   }, [warning.id, onClose]);
 
-  const where = `${roundedDistance(warning.meters)} m ${warning.ahead ? 'fram' : 'bort'}`;
+  const where = t(warning.ahead ? 'nearbyWarning.ahead' : 'nearbyWarning.away', {
+    meters: roundedDistance(warning.meters),
+  });
 
   return (
     <View
@@ -47,7 +49,7 @@ export function WarningNearbyBanner({ warning, top, onClose }: WarningNearbyBann
       <View style={styles.head}>
         <Ionicons name="warning" size={20} color={theme.warning} />
         <ThemedText type="smallBold" style={styles.title} numberOfLines={1}>
-          {`Varning: ${warning.title} ${where}`}
+          {t('nearbyWarning.title', { title: warning.title, where })}
         </ThemedText>
         <IconButton
           icon="close"

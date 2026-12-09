@@ -90,16 +90,20 @@ export function MapActionBar({
 
   const addItems: MenuItem[] = [
     {
-      label: `${t('words.ragga')} där jag är`,
+      label: t('mapActions.raggaHere', { what: t('words.ragga') }),
       icon: 'sparkles-outline',
-      hint: 'Eller håll in på kartan där den ska ligga.',
+      hint: t('mapActions.raggaHint'),
       onPress: onAddRagga,
     },
-    { label: `${t('words.warning')} där jag är`, icon: 'warning-outline', onPress: onAddWarning },
     {
-      label: `${t('words.meet')} på kartan`,
+      label: t('mapActions.raggaHere', { what: t('words.warning') }),
+      icon: 'warning-outline',
+      onPress: onAddWarning,
+    },
+    {
+      label: t('mapActions.meetOnMap', { what: t('words.meet') }),
       icon: 'calendar-outline',
-      hint: 'Du väljer platsen själv',
+      hint: t('mapActions.meetHint'),
       onPress: onAddMeet,
     },
   ];
@@ -109,11 +113,9 @@ export function MapActionBar({
       <View style={[styles.column, { bottom }]} pointerEvents="box-none">
         <RoundButton
           icon={(color) => <GhostIcon size={22} color={color} on={ghost} />}
-          label={ghost ? 'Spökläge på' : 'Spökläge'}
+          label={ghost ? t('mapActions.ghostOn') : t('mapActions.ghost')}
           active={ghost}
-          accessibilityLabel={
-            ghost ? 'Spökläge är på. Kompisarna ser dig inte' : 'Spökläge, kompisarna slutar se dig'
-          }
+          accessibilityLabel={ghost ? t('mapActions.ghostOnLabel') : t('mapActions.ghostLabel')}
           checked={ghost}
           disabled={ghostBusy}
           onPress={onToggleGhost}
@@ -127,7 +129,7 @@ export function MapActionBar({
                 : 'locate-outline'
           }
           active={following}
-          accessibilityLabel={following ? 'Följer dig' : 'Följ mig på kartan'}
+          accessibilityLabel={following ? t('mapActions.following') : t('mapActions.follow')}
           selected={following}
           onPress={onLocate}
         />

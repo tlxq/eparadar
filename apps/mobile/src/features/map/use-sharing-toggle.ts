@@ -13,6 +13,7 @@ import {
 } from '@/lib/location-task';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
+import { t } from '@/i18n';
 
 type SharingFailure = { message: string; blocked: boolean; cancelled: boolean };
 
@@ -45,7 +46,7 @@ export function showSharingFailure(failure: SharingFailure) {
     tone: failure.cancelled ? 'info' : 'error',
     message: failure.message,
     action: failure.blocked
-      ? { label: 'Öppna inställningar', onPress: () => Linking.openSettings() }
+      ? { label: t('map.openSettings'), onPress: () => Linking.openSettings() }
       : undefined,
   });
 }
@@ -100,7 +101,7 @@ export function useSharingToggle() {
         return { message: result.reason, blocked: result.blocked, cancelled: result.cancelled };
       }
       await startLocationSharing();
-      showToast({ tone: 'success', message: 'Nu syns du även när appen är stängd.' });
+      showToast({ tone: 'success', message: t('sharing.backgroundOn') });
       return null;
     } catch (error) {
       return { message: getErrorMessage(error), blocked: false, cancelled: false };

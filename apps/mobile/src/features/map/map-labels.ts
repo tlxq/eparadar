@@ -1,4 +1,5 @@
 import { AGO_JUST_NOW, AGO_STEPS, MINUTE_MS } from '@/lib/time';
+import { t } from '@/i18n';
 
 export const MAP_LABEL_SCRIPT = `
 var AGO_STEPS = ${JSON.stringify(AGO_STEPS)};
@@ -6,7 +7,7 @@ function agoText(ms) {
   if (ms < ${MINUTE_MS}) return ${JSON.stringify(AGO_JUST_NOW)};
   var step = AGO_STEPS.filter(function (s) { return s.below === null || ms < s.below; })[0];
   var count = Math.floor(ms / step.unit);
-  return count + ' ' + (count === 1 ? step.one : step.many) + ' sedan';
+  return ${JSON.stringify(t('time.ago'))}.replace('{{count}}', count).replace('{{unit}}', count === 1 ? step.one : step.many);
 }
 function shortStatus(text, max) {
   var t = String(text == null ? '' : text).replace(/\\s+/g, ' ').trim();
@@ -17,7 +18,7 @@ function shortStatus(text, max) {
   return cut.replace(/[\\s,.;:-]+$/, '') + '…';
 }
 function labelParts(name, ageMs, stale, driving) {
-  var extra = stale ? agoText(ageMs) : driving ? 'kör' : '';
+  var extra = stale ? agoText(ageMs) : driving ? ${JSON.stringify(t('mapLabels.driving'))} : '';
   return { name: String(name == null ? '' : name), extra: extra };
 }
 var PRIORITY = { me: 7, person: 6, spot: 5, meet: 4, drop: 3 };
