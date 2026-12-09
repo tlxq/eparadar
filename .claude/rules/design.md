@@ -33,6 +33,8 @@ the code does it.
 Use what exists in `apps/mobile/src/components` before building something new: `Button`,
 `ListRow`, `ActionSheet`, `DropdownButton` (instead of a row of several buttons), `TextField`,
 `Skeleton`/`EmptyState`/`ErrorState`, `showToast` and the rest of that folder.
+A new bottom sheet is built on `Sheet` (dim background, handle, safe-area padding); a list of
+choices is an `ActionSheet`.
 
 Icons are Ionicons.
 
