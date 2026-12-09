@@ -1,0 +1,95 @@
+{
+  "common": {
+    "back": "Tillbaka",
+    "block": "Blockera",
+    "cancel": "Avbryt",
+    "close": "Stäng",
+    "done": "Klar",
+    "more": "Fler val",
+    "remove": "Ta bort",
+    "report": "Rapportera",
+    "retry": "Testa igen",
+    "save": "Spara",
+    "undo": "Ångra"
+  },
+  "words": {
+    "friends": "Kompisar",
+    "addFriend": "Lägg till kompis",
+    "radar": "Radarn",
+    "startRadar": "Starta radarn",
+    "place": "Placera",
+    "placeOnMap": "Placera på kartan",
+    "placedOnMap": "Placerad på kartan",
+    "placePostOnMap": "Placera posten på kartan",
+    "mapLoading": "Kartan laddar…",
+    "ragga": "Häng",
+    "meet": "Träff",
+    "talk": "Snack",
+    "warning": "Varning",
+    "vehicle": "EPA",
+    "vehicles": "EPA:or",
+    "addVehicle": "Lägg till EPA",
+    "newPost": "Ny post",
+    "postSomething": "Posta något",
+    "creatorOfThis": "Du skapade den här",
+    "you": "Du",
+    "publishPost": "Posta",
+    "myPosts": "Dina poster",
+    "photo": "📷 Bild",
+    "sharedPost": "🔗 Post",
+    "unknownUser": "Okänd användare"
+  },
+  "captcha": {
+    "heading": "Bekräfta att du är en människa",
+    "failed": "Kunde inte bekräfta att du är en människa. Testa igen."
+  },
+  "days": {
+    "today": "i dag",
+    "tonight": "i kväll",
+    "tomorrow": "i morgon",
+    "yesterday": "i går"
+  },
+  "counts": {
+    "vehicles_one": "EPA",
+    "vehicles_other": "EPA:or",
+    "friends_one": "kompis",
+    "friends_other": "kompisar",
+    "posts_one": "post",
+    "posts_other": "poster",
+    "mutualFriends_one": "gemensam kompis",
+    "mutualFriends_other": "gemensamma kompisar"
+  },
+  "loadError": "Kunde inte ladda {{thing}}. Kolla nätet och testa igen.",
+  "loadThings": {
+    "reports": "rapporterna",
+    "friends": "kompisarna",
+    "map": "kartan",
+    "feed": "flödet",
+    "profile": "profilen",
+    "chats": "chattarna",
+    "vehicle": "EPA:n",
+    "vehicles": "EPA:orna",
+    "posts": "posterna",
+    "messages": "meddelandena",
+    "post": "posten",
+    "meetup": "träffen"
+  },
+  "moderation": {
+    "blocked": "{{name}} kan inte längre se dig eller skriva till dig.",
+    "blockedUnnamed": "Hen kan inte längre se dig eller skriva till dig.",
+    "reportThanks": "Tack, rapporten är skickad. {{name}} får inte veta att du rapporterade.",
+    "reportThanksUnnamed": "Tack, rapporten är skickad. Ingen får veta att du rapporterade."
+  },
+  "map": {
+    "hiddenFriends_one": "{{count}} kompis delar sin plats men syns inte. Du har stängt av Kompisar uppe på kartan.",
+    "hiddenFriends_other": "{{count}} kompisar delar sin plats men syns inte. Du har stängt av Kompisar uppe på kartan."
+  },
+  "evening": {
+    "friendsOut_one": "{{count}} kompis ute",
+    "friendsOut_other": "{{count}} kompisar ute",
+    "spots_one": "{{count}} spot",
+    "spots_other": "{{count}} spots",
+    "meetups_one": "{{count}} träff",
+    "meetups_other": "{{count}} träffar"
+  }
+}

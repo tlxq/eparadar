@@ -13,7 +13,7 @@ import { ListRow } from '@/components/list-row';
 import { ScreenBackground } from '@/components/screen-background';
 import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { RadarHero } from '@/features/friends/components/radar-hero';
 import type { NearbyPerson } from '@/features/friends/nearby';
@@ -97,7 +97,7 @@ function PersonRow({ person, myUserId }: { person: NearbyPerson; myUserId: strin
             <View style={styles.sent}>
               <Ionicons name="checkmark" size={16} color={theme.success} />
               <ThemedText type="smallBold" themeColor="success">
-                {Words.friends}
+                {t('words.friends')}
               </ThemedText>
             </View>
           ) : sent ? (
@@ -191,7 +191,7 @@ export default function NearbyRadarScreen() {
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <ModalHeader title={Words.radar} leading="close" />
+        <ModalHeader title={t('words.radar')} leading="close" />
 
         {needsPermission ? (
           <PermissionPrompt blocked={permission === 'blocked'} onAllow={requestPermission} />

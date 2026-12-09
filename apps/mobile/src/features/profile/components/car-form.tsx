@@ -9,7 +9,7 @@ import { FormScreen } from '@/components/form-screen';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { CarColorPicker } from '@/features/map/car-color-picker';
 import { PhotoSourceSheet } from '@/components/photo-source-sheet';
 import { useCarPhotoUrl } from '@/hooks/use-car-photo-url';
@@ -111,12 +111,12 @@ export function CarForm({ car }: { car?: Car }) {
 
   return (
     <FormScreen
-      title={car ? 'Redigera EPA' : Words.addVehicle}
+      title={car ? 'Redigera EPA' : t('words.addVehicle')}
       footer={
         <>
           {error ? <ThemedText type="error">{error}</ThemedText> : null}
           <Button
-            label={car ? 'Spara ändringar' : `Spara ${Words.vehicle}`}
+            label={car ? 'Spara ändringar' : `Spara ${t('words.vehicle')}`}
             onPress={handleSave}
             loading={mutation.isPending}
           />
@@ -207,7 +207,7 @@ export function CarForm({ car }: { car?: Car }) {
       <CarColorPicker value={color} onChange={setColor} />
       <PhotoSourceSheet
         visible={photoSheet}
-        title={`Bild på ${Words.vehicle}:n`}
+        title={`Bild på ${t('words.vehicle')}:n`}
         onClose={() => setPhotoSheet(false)}
         onPick={handlePickPhoto}
         onRemove={shownPhoto ? handleRemovePhoto : undefined}

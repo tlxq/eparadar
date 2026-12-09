@@ -24,7 +24,7 @@ import { type FriendLocation } from '@/features/map/api';
 import { openCar, openProfile, usePersonSheetStore } from '@/store/person-sheet';
 import { openReport } from '@/store/report-sheet';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 
 export function PersonSheetHost() {
   const userId = usePersonSheetStore((state) => state.userId);
@@ -127,7 +127,7 @@ function PersonSheet({
         ]
       : [
           {
-            label: requested ? 'Förfrågan skickad' : Words.addFriend,
+            label: requested ? 'Förfrågan skickad' : t('words.addFriend'),
             icon: 'person-add-outline',
             disabled: requested || !profile,
             onPress: requestFriend,

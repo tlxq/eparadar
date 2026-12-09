@@ -8,7 +8,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { CarForm } from '@/features/profile/components/car-form';
 import { useCar } from '@/features/profile/hooks';
 import { useUserId } from '@/hooks/use-user-id';
-import { loadError } from '@/constants/strings';
+import { loadError } from '@/i18n';
 
 export default function EditCarScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -25,7 +25,7 @@ export default function EditCarScreen() {
     );
   }
   if (isError) {
-    return <ErrorState message={loadError('EPA:n')} onRetry={refetch} />;
+    return <ErrorState message={loadError('vehicle')} onRetry={refetch} />;
   }
   if (!car || car.owner_id !== userId) {
     return (

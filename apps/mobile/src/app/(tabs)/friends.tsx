@@ -6,7 +6,7 @@ import { IconButton } from '@/components/icon-button';
 import { ScreenBackground } from '@/components/screen-background';
 import { ScreenHeader } from '@/components/screen-header';
 import { SectionLabel } from '@/components/section-label';
-import { Words, loadError } from '@/constants/strings';
+import { loadError, t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 import { useFriendRequests, useFriends, useOutgoingRequests } from '@/features/friends/hooks';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
@@ -54,11 +54,11 @@ export default function FriendsScreen() {
             <>
               <ScreenHeader
                 root
-                title={Words.friends}
+                title={t('words.friends')}
                 actions={
                   <IconButton
                     icon="person-add-outline"
-                    accessibilityLabel={Words.addFriend}
+                    accessibilityLabel={t('words.addFriend')}
                     onPress={() => router.push('/friends/add')}
                   />
                 }
@@ -90,14 +90,14 @@ export default function FriendsScreen() {
             friendsLoading ? (
               <FriendsSkeleton />
             ) : isError ? (
-              <ErrorState message={loadError('kompisarna')} onRetry={refetch} />
+              <ErrorState message={loadError('friends')} onRetry={refetch} />
             ) : (
               <EmptyState
                 icon="people-outline"
                 title="Inga kompisar än"
                 message="Lägg till folk du mött på en träff eller som dina kompisar redan känner."
                 action={{
-                  label: Words.addFriend,
+                  label: t('words.addFriend'),
                   icon: 'person-add-outline',
                   onPress: () => router.push('/friends/add'),
                 }}

@@ -13,7 +13,7 @@ import { ListRow } from '@/components/list-row';
 import { SkeletonList } from '@/components/skeleton';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { Words, loadError } from '@/constants/strings';
+import { loadError, t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { createConversation } from '@/features/chat/api';
@@ -115,7 +115,7 @@ export default function NewChatScreen() {
           <Button
             label={
               selected.length > 1
-                ? `Starta grupp med ${selected.length} ${Words.friends.toLowerCase()}`
+                ? `Starta grupp med ${selected.length} ${t('words.friends').toLowerCase()}`
                 : 'Starta chatt'
             }
             onPress={() => mutation.mutate()}
@@ -137,14 +137,14 @@ export default function NewChatScreen() {
       {isLoading ? (
         <SkeletonList style={styles.skeleton} />
       ) : isError ? (
-        <ErrorState message={loadError('kompisarna')} onRetry={refetch} />
+        <ErrorState message={loadError('friends')} onRetry={refetch} />
       ) : friends.length === 0 ? (
         <EmptyState
           icon="people-outline"
           title="Inga kompisar än"
           message="Du kan chatta med dina kompisar. Lägg till någon du har träffat först."
           action={{
-            label: Words.addFriend,
+            label: t('words.addFriend'),
             icon: 'person-add-outline',
             onPress: () => router.replace('/friends/add'),
           }}

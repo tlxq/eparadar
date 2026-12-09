@@ -11,7 +11,7 @@ import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { ScreenBackground } from '@/components/screen-background';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { Days, sentenceStart } from '@/constants/strings';
+import { sentenceStart, t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { MEETUP_VIBES, type MeetupVibe } from '@/features/map/map-icons';
 import { TimePickerSheet } from '@/features/meetups/time-picker-sheet';
@@ -25,8 +25,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { HOUR_MS } from '@/lib/time';
 
 const TIME_OPTIONS: { value: QuickTimeOption; label: string }[] = [
-  { value: 'tonight', label: sentenceStart(Days.tonight) },
-  { value: 'tomorrow', label: sentenceStart(Days.tomorrow) },
+  { value: 'tonight', label: sentenceStart(t('days.tonight')) },
+  { value: 'tomorrow', label: sentenceStart(t('days.tomorrow')) },
   { value: 'weekend', label: 'Helgen' },
 ];
 

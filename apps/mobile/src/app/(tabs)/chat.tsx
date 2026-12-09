@@ -16,7 +16,7 @@ import { ScreenBackground } from '@/components/screen-background';
 import { ScreenHeader } from '@/components/screen-header';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Words, loadError } from '@/constants/strings';
+import { loadError, t } from '@/i18n';
 import { Fonts, Radius, Spacing, Typography } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
@@ -43,7 +43,8 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 function previewText(conversation: Conversation, myUserId: string) {
   const lastMessage = conversation.messages?.[0];
   if (!lastMessage) return conversation.is_group ? 'Gruppen är skapad' : 'Säg hej!';
-  const text = lastMessage.body.trim() || (lastMessage.post_id ? Words.sharedPost : Words.photo);
+  const text =
+    lastMessage.body.trim() || (lastMessage.post_id ? t('words.sharedPost') : t('words.photo'));
   if (lastMessage.sender_id === myUserId) return `Du: ${text}`;
   if (!conversation.is_group) return text;
   const sender = conversation.conversation_members.find(
@@ -280,7 +281,7 @@ export default function ChatListScreen() {
             isLoading ? (
               <ChatListSkeleton />
             ) : isError ? (
-              <ErrorState message={loadError('chattarna')} onRetry={refetch} />
+              <ErrorState message={loadError('chats')} onRetry={refetch} />
             ) : hasAny ? (
               <EmptyState
                 icon="search-outline"

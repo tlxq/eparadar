@@ -52,7 +52,7 @@ import {
   EditProfileSheet,
   Stat,
 } from '@/features/profile/components/profile-parts';
-import { Common, Counts, loadError, Words } from '@/constants/strings';
+import { loadError, t } from '@/i18n';
 const AVATAR_SIZE = 96;
 
 export default function ProfileScreen() {
@@ -164,7 +164,7 @@ export default function ProfileScreen() {
     const ok = await confirmDestructive({
       title: `Ta bort ${car.nickname ?? `${car.make} ${car.model}`}?`,
       message: 'EPA:n och dess bild tas bort. Poster där den är taggad finns kvar, utan taggen.',
-      confirmLabel: Common.remove,
+      confirmLabel: t('common.remove'),
     });
     if (!ok) return;
     try {
@@ -237,9 +237,9 @@ export default function ProfileScreen() {
               </Pressable>
               {profileError && !profile ? (
                 <View style={styles.heroError}>
-                  <ThemedText style={styles.center}>{loadError('profilen')}</ThemedText>
+                  <ThemedText style={styles.center}>{loadError('profile')}</ThemedText>
                   <Button
-                    label={Common.retry}
+                    label={t('common.retry')}
                     icon="refresh"
                     variant="secondary"
                     size="sm"
@@ -270,19 +270,19 @@ export default function ProfileScreen() {
             <View style={styles.stats}>
               <Stat
                 value={cars?.length}
-                label={Counts.vehicles}
+                label={(count: number) => t('counts.vehicles', { count })}
                 hint="Visar dina EPA:or"
                 onPress={() => scrollTo('cars')}
               />
               <Stat
                 value={friends?.length}
-                label={Counts.friends}
+                label={(count: number) => t('counts.friends', { count })}
                 hint="Öppnar Kompisar"
                 onPress={() => router.navigate('/friends')}
               />
               <Stat
                 value={postCount}
-                label={Counts.posts}
+                label={(count: number) => t('counts.posts', { count })}
                 hint="Visar dina poster"
                 onPress={() => scrollTo('posts')}
               />
@@ -302,7 +302,7 @@ export default function ProfileScreen() {
                 offsets.current.cars = event.nativeEvent.layout.y;
               }}
             >
-              <SectionLabel>{Words.vehicles}</SectionLabel>
+              <SectionLabel>{t('words.vehicles')}</SectionLabel>
               <Button
                 label="Lägg till"
                 icon="add"
@@ -357,9 +357,9 @@ export default function ProfileScreen() {
               offsets.current.posts = event.nativeEvent.layout.y;
             }}
           >
-            <SectionLabel>{Words.myPosts}</SectionLabel>
+            <SectionLabel>{t('words.myPosts')}</SectionLabel>
             <Button
-              label={Words.publishPost}
+              label={t('words.publishPost')}
               icon="create-outline"
               size="sm"
               variant="ghost"

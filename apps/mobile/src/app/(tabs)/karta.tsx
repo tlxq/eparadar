@@ -14,7 +14,7 @@ import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { ScreenBackground } from '@/components/screen-background';
 import { ThemedText } from '@/components/themed-text';
-import { countText, loadError, Words } from '@/constants/strings';
+import { loadError, t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { MapActionBar } from '@/features/map/components/map-action-bar';
@@ -440,10 +440,10 @@ export default function MapScreen() {
             style={[styles.mapLoading, { backgroundColor: theme.background }]}
           >
             {mapTimedOut ? (
-              <ErrorState message={loadError('kartan')} onRetry={reloadMap} />
+              <ErrorState message={loadError('map')} onRetry={reloadMap} />
             ) : (
               <ThemedText type="small" themeColor="textSecondary">
-                {Words.mapLoading}
+                {t('words.mapLoading')}
               </ThemedText>
             )}
           </View>
@@ -489,7 +489,7 @@ export default function MapScreen() {
             icon="eye-off-outline"
             iconColor={theme.textSecondary}
             title="Kompisar är dolda"
-            message={`${countText(hiddenFriends, 'kompis', 'kompisar')} delar sin plats men syns inte. Du har stängt av Kompisar uppe på kartan.`}
+            message={t('map.hiddenFriends', { count: hiddenFriends })}
             actionLabel="Visa kompisar"
             onAction={() => toggleLayer('friends')}
             onClose={() => setFriendsHintClosed(true)}
@@ -524,19 +524,19 @@ export default function MapScreen() {
           onClose={closeHoldSheet}
           actions={[
             {
-              label: Words.ragga,
+              label: t('words.ragga'),
               icon: 'sparkles-outline',
               hint: 'Ett ställe där folk brukar hänga',
               onPress: () => addAtHoldPoint('ragg'),
             },
             {
-              label: Words.warning,
+              label: t('words.warning'),
               icon: 'warning-outline',
               hint: 'Vägarbete, halka, gropar',
               onPress: () => addAtHoldPoint('varning'),
             },
             {
-              label: Words.meet,
+              label: t('words.meet'),
               icon: 'calendar-outline',
               hint: 'Bjud in kompisarna hit',
               onPress: () => addAtHoldPoint('meet'),

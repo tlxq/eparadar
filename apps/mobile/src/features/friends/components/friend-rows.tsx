@@ -13,7 +13,7 @@ import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { friendProfile, removeFriend, type Friendship } from '@/features/friends/api';
 import { queryKeys } from '@/lib/query-keys';
 import { openPerson } from '@/store/person-sheet';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 
 export function RequestRow({ request, myUserId }: { request: Friendship; myUserId: string }) {
   const requester = request.requester;
@@ -95,7 +95,7 @@ export function OutgoingRequestRow({
       leading={<Avatar name={addressee.display_name} avatarPath={addressee.avatar_url} size={52} />}
       trailing={
         <Button
-          label={Common.cancel}
+          label={t('common.cancel')}
           size="sm"
           variant="secondary"
           accessibilityLabel={`Avbryt förfrågan till ${addressee.display_name}`}

@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Sheet } from '@/components/sheet';
 import { ThemedText } from '@/components/themed-text';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useConfirmStore } from '@/store/confirm';
@@ -21,7 +21,7 @@ export function ConfirmSheetHost() {
     <Sheet
       visible={!!request}
       onClose={() => answer(false)}
-      closeLabel={request?.cancelLabel ?? Common.cancel}
+      closeLabel={request?.cancelLabel ?? t('common.cancel')}
       style={styles.sheet}
     >
       {request ? (
@@ -42,7 +42,7 @@ export function ConfirmSheetHost() {
               onPress={() => answer(true)}
             />
             <Button
-              label={request.cancelLabel ?? Common.cancel}
+              label={request.cancelLabel ?? t('common.cancel')}
               variant="ghost"
               onPress={() => answer(false)}
             />

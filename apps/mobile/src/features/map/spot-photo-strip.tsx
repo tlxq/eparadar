@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DropdownButton } from '@/components/dropdown-menu';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { deleteSpotPhoto, fetchSpotPhotos, type SpotPhoto } from '@/features/map/spots';
 import { SpotPhotoViewer } from '@/features/map/spot-photo-viewer';
@@ -106,7 +106,7 @@ export function SpotPhotoStrip({ spotId, userId, spotCreatorId, onReport }: Spot
                   accessibilityLabel="Fler val för bilden"
                   items={[
                     {
-                      label: Common.report,
+                      label: t('common.report'),
                       icon: 'flag-outline',
                       onPress: () => onReport(photo),
                     },

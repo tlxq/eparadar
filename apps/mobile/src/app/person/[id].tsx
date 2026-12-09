@@ -15,7 +15,7 @@ import { ScreenBackground } from '@/components/screen-background';
 import { SectionLabel } from '@/components/section-label';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Counts, loadError, plural, Words } from '@/constants/strings';
+import { loadError, t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { useOutgoingRequests, useSendFriendRequest } from '@/features/friends/hooks';
 import { carColorHex } from '@/features/map/car-colors';
@@ -110,7 +110,7 @@ function PersonProfile({ personId }: { personId: string }) {
   if (profileQuery.isError && !profile) {
     return (
       <Shell title="" menu={[]}>
-        <ErrorState message={loadError('profilen')} onRetry={profileQuery.refetch} />
+        <ErrorState message={loadError('profile')} onRetry={profileQuery.refetch} />
       </Shell>
     );
   }
@@ -197,7 +197,7 @@ function PersonProfile({ personId }: { personId: string }) {
             </View>
           ) : (
             <Button
-              label={requested ? 'Förfrågan skickad' : Words.addFriend}
+              label={requested ? 'Förfrågan skickad' : t('words.addFriend')}
               icon="person-add-outline"
               disabled={requested || !profile}
               onPress={requestFriend}
@@ -208,19 +208,19 @@ function PersonProfile({ personId }: { personId: string }) {
             <View style={styles.stats}>
               <Stat
                 value={cars?.length}
-                label={Counts.vehicles}
-                hint={`Visar ${Words.vehicles}`}
+                label={(count: number) => t('counts.vehicles', { count })}
+                hint={`Visar ${t('words.vehicles')}`}
                 onPress={() => scrollTo('cars')}
               />
               <Stat
                 value={mutualQuery.data?.length}
-                label={(count) => plural(count, 'gemensam kompis', 'gemensamma kompisar')}
+                label={(count: number) => t('counts.mutualFriends', { count })}
                 hint="Visar gemensamma kompisar"
                 onPress={() => scrollTo('mutual')}
               />
               <Stat
                 value={postCountQuery.data}
-                label={Counts.posts}
+                label={(count: number) => t('counts.posts', { count })}
                 hint="Visar posterna"
                 onPress={hasPostsSection ? () => scrollTo('posts') : undefined}
               />
@@ -235,7 +235,7 @@ function PersonProfile({ personId }: { personId: string }) {
             }}
             style={styles.section}
           >
-            <SectionLabel style={styles.label}>{Words.vehicles}</SectionLabel>
+            <SectionLabel style={styles.label}>{t('words.vehicles')}</SectionLabel>
             {cars && cars.length > 0 ? (
               <ScrollView
                 horizontal
@@ -253,10 +253,10 @@ function PersonProfile({ personId }: { personId: string }) {
               </ScrollView>
             ) : cars ? (
               <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
-                {`${name || 'Hen'} har inga ${Words.vehicles} än.`}
+                {`${name || 'Hen'} har inga ${t('words.vehicles')} än.`}
               </ThemedText>
             ) : carsQuery.isError ? (
-              <ErrorState message={loadError('EPA:orna')} onRetry={carsQuery.refetch} />
+              <ErrorState message={loadError('vehicles')} onRetry={carsQuery.refetch} />
             ) : (
               <View style={styles.carRow}>
                 <Skeleton width={BIG_CAR_WIDTH} height={BIG_CAR_WIDTH + 52} radius={Radius.lg} />
@@ -319,7 +319,7 @@ function PersonProfile({ personId }: { personId: string }) {
                 {postsQuery.isLoading ? (
                   <PostGridSkeleton />
                 ) : postsQuery.isError && posts.length === 0 ? (
-                  <ErrorState message={loadError('posterna')} onRetry={postsQuery.refetch} />
+                  <ErrorState message={loadError('posts')} onRetry={postsQuery.refetch} />
                 ) : (
                   <PostGrid posts={posts} />
                 )}

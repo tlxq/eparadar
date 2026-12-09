@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import { create } from 'zustand';
 
-import { Captcha } from '@/constants/strings';
+import { t } from '@/i18n';
 
 export const CAPTCHA_SITE_KEY = process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY ?? '';
 const CAPTCHA_TIMEOUT_MS = 60_000;
@@ -61,7 +61,7 @@ export function solveCaptcha(id: number, token: string) {
 }
 
 export function failCaptcha(id: number) {
-  close(id)?.reject(new Error(Captcha.failed));
+  close(id)?.reject(new Error(t('captcha.failed')));
 }
 
 export function cancelCaptcha(id: number) {

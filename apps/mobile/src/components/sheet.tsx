@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Overlay, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -11,7 +11,7 @@ type SheetBackdropProps = {
   closeLabel?: string;
 };
 
-export function SheetBackdrop({ onClose, closeLabel = Common.close }: SheetBackdropProps) {
+export function SheetBackdrop({ onClose, closeLabel = t('common.close') }: SheetBackdropProps) {
   return (
     <Pressable
       accessibilityRole="button"

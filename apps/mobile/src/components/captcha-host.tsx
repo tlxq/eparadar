@@ -5,7 +5,7 @@ import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { Button } from '@/components/button';
 import { SheetBackdrop, SheetPanel } from '@/components/sheet';
 import { ThemedText } from '@/components/themed-text';
-import { Captcha, Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import {
@@ -69,10 +69,10 @@ export function CaptchaHost() {
       pointerEvents={interactive ? 'auto' : 'none'}
       style={interactive ? styles.layer : styles.hidden}
     >
-      <SheetBackdrop closeLabel={Common.cancel} onClose={() => cancelCaptcha(requestId)} />
+      <SheetBackdrop closeLabel={t('common.cancel')} onClose={() => cancelCaptcha(requestId)} />
       <SheetPanel modal={interactive} style={styles.card}>
         <ThemedText type="subtitle" accessibilityRole="header" style={styles.center}>
-          {Captcha.heading}
+          {t('captcha.heading')}
         </ThemedText>
         <View style={styles.widget}>
           <WebView
@@ -85,7 +85,11 @@ export function CaptchaHost() {
             style={styles.webview}
           />
         </View>
-        <Button label={Common.cancel} variant="ghost" onPress={() => cancelCaptcha(requestId)} />
+        <Button
+          label={t('common.cancel')}
+          variant="ghost"
+          onPress={() => cancelCaptcha(requestId)}
+        />
       </SheetPanel>
     </View>
   );

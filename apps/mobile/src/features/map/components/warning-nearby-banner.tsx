@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { IconButton } from '@/components/icon-button';
 import { ThemedText } from '@/components/themed-text';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Shadow, Spacing } from '@/constants/theme';
 import { roundedDistance, type NearbyWarning } from '@/features/map/use-nearby-warning';
 import { useWarningVote, WarningVoteButtons } from '@/features/map/warning-votes';
@@ -53,7 +53,7 @@ export function WarningNearbyBanner({ warning, top, onClose }: WarningNearbyBann
           icon="close"
           variant="plain"
           size={18}
-          accessibilityLabel={Common.close}
+          accessibilityLabel={t('common.close')}
           onPress={onClose}
         />
       </View>

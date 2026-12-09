@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Colors } from '@/constants/theme';
 import { motionFromCoords } from '@/features/map/motion';
 import { upsertLocation } from '@/features/map/api';
@@ -44,7 +44,7 @@ const EXPLAINER = {
   message:
     'Dina kompisar ser var du är på kartan medan du kör. Ingen annan ser dig. Spökläge stänger av det.',
   confirmLabel: 'Fortsätt',
-  cancelLabel: Common.cancel,
+  cancelLabel: t('common.cancel'),
   icon: 'location-outline',
 } as const;
 

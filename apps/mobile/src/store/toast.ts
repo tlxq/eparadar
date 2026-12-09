@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 
 type ToastTone = 'info' | 'success' | 'error';
 
@@ -60,7 +60,7 @@ type UndoOptions = {
 export function showUndoToast({ message, onUndo, onCommit }: UndoOptions) {
   showToast({
     message,
-    action: { label: Common.undo, onPress: onUndo },
+    action: { label: t('common.undo'), onPress: onUndo },
     onClose: onCommit
       ? () => {
           void onCommit();

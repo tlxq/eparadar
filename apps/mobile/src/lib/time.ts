@@ -1,4 +1,4 @@
-import { Days, sentenceStart } from '@/constants/strings';
+import { sentenceStart, t } from '@/i18n';
 
 export const MINUTE_MS = 60 * 1000;
 export const HOUR_MS = 60 * MINUTE_MS;
@@ -78,7 +78,7 @@ export function formatPostAge(iso: string, now = new Date()): string {
   if (minutes < 60) return `${minutes} min`;
   const days = daysBetween(date, now);
   if (days === 0) return `${Math.floor(minutes / 60)} tim`;
-  if (days === 1) return Days.yesterday;
+  if (days === 1) return t('days.yesterday');
   if (days < 7) return weekdayText(date);
   return shortDate(date, now);
 }
@@ -87,7 +87,7 @@ export function formatChatTimestamp(iso: string, now = new Date()): string {
   const date = new Date(iso);
   const days = daysBetween(date, now);
   if (days === 0) return clockText(date);
-  if (days === 1) return Days.yesterday;
+  if (days === 1) return t('days.yesterday');
   if (days < 7) return weekdayText(date);
   return shortDate(date, now);
 }
@@ -96,8 +96,8 @@ export function formatDayDivider(iso: string, now = new Date()): string {
   const date = new Date(iso);
   const days = daysBetween(date, now);
   const time = clockText(date);
-  if (days === 0) return `${sentenceStart(Days.today)} ${time}`;
-  if (days === 1) return `${sentenceStart(Days.yesterday)} ${time}`;
+  if (days === 0) return `${sentenceStart(t('days.today'))} ${time}`;
+  if (days === 1) return `${sentenceStart(t('days.yesterday'))} ${time}`;
   if (days < 7) return `${weekdayText(date)} ${time}`;
   return `${shortDate(date, now)} ${time}`;
 }
@@ -107,6 +107,6 @@ export function formatDisappearsAt(iso: string, now = new Date()): string {
   const time = clockText(date);
   const days = daysBetween(now, date);
   if (days <= 0) return `Försvinner kl. ${time}`;
-  if (days === 1) return `Försvinner ${Days.tomorrow} ${time}`;
+  if (days === 1) return `Försvinner ${t('days.tomorrow')} ${time}`;
   return `Försvinner ${weekdayText(date)} ${time}`;
 }

@@ -12,7 +12,7 @@ import { FormScreen } from '@/components/form-screen';
 import { IconButton } from '@/components/icon-button';
 import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { createPost, dropPostOnMap } from '@/features/feed/api';
@@ -131,7 +131,7 @@ export default function NewPostScreen() {
 
   return (
     <FormScreen
-      title={Words.newPost}
+      title={t('words.newPost')}
       footer={
         <>
           {error ? <ThemedText type="error">{error}</ThemedText> : null}
@@ -150,7 +150,7 @@ export default function NewPostScreen() {
               {body.length}/{MAX_LENGTH}
             </ThemedText>
             <Button
-              label={Words.publishPost}
+              label={t('words.publishPost')}
               size="sm"
               onPress={() => mutation.mutate()}
               loading={mutation.isPending}
@@ -203,7 +203,7 @@ export default function NewPostScreen() {
           color={place ? theme.accent : theme.textSecondary}
         />
         <View style={styles.dropText}>
-          <ThemedText type="headline">{Words.placeOnMap}</ThemedText>
+          <ThemedText type="headline">{t('words.placeOnMap')}</ThemedText>
           <ThemedText type="caption" themeColor="textSecondary">
             {place
               ? 'Kompisar ser posten där du är nu, i 24 timmar. Stäng av här om du ångrar dig.'
@@ -214,7 +214,7 @@ export default function NewPostScreen() {
           value={!!place}
           onValueChange={togglePlace}
           disabled={locating}
-          accessibilityLabel={Words.placePostOnMap}
+          accessibilityLabel={t('words.placePostOnMap')}
         />
       </View>
 

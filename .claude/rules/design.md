@@ -58,8 +58,9 @@ Icons are Ionicons.
 ## Text
 
 - All app text is Swedish, informal and short. Address the user as "du".
-- Shared words (`Avbryt`, `Spara`, `Ta bort`) come from `Common` in
-  `apps/mobile/src/constants/strings.ts`, app words from `Words` in the same file.
+- App text lives in `apps/mobile/src/i18n/sv.json`, one key per text, read with `t('…')` from
+  `@/i18n` (plurals as `_one`/`_other` keys with `count`). Shared words (`Avbryt`, `Spara`,
+  `Ta bort`) are under `common`, app words under `words`. Why: `docs/decisions/i18n.md`.
 - Word list: friends are "kompisar", posts are "poster" ("Posta"), the nearby feature is
   "Radarn", anything on the map is a "spot" (kinds "Häng", "Träff", "Varning"), putting it there
   is "Placera", the vehicle is "EPA" in labels and "kärra"/"traktor" in playful copy.

@@ -4,7 +4,7 @@ import { Avatar } from '@/components/avatar';
 import { Skeleton } from '@/components/skeleton';
 import { MeetupCard } from '@/features/chat/components/meetup-card';
 import { ThemedText } from '@/components/themed-text';
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { QUICK_REACTION } from '@/constants/reactions';
 import { Radius, Spacing } from '@/constants/theme';
 import { useSignedUrl } from '@/hooks/use-signed-url';
@@ -278,7 +278,7 @@ export function MessageBubble({
   const showDivider = !previous || gapMs(previous, message) >= DIVIDER_GAP_MS;
   const joinsPrevious = !showDivider && continues(previous, message);
   const joinsNext = continues(message, next) && gapMs(message, next!) < DIVIDER_GAP_MS;
-  const senderName = message.sender?.display_name ?? Words.unknownUser;
+  const senderName = message.sender?.display_name ?? t('words.unknownUser');
 
   const corners = isMine
     ? {

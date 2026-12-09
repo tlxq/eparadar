@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { GhostIcon } from '@/components/ghost-icon';
 import { DropdownMenu, useDropdown, type MenuItem } from '@/components/dropdown-menu';
 import { ThemedText } from '@/components/themed-text';
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Shadow, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -90,14 +90,14 @@ export function MapActionBar({
 
   const addItems: MenuItem[] = [
     {
-      label: `${Words.ragga} där jag är`,
+      label: `${t('words.ragga')} där jag är`,
       icon: 'sparkles-outline',
       hint: 'Eller håll in på kartan där den ska ligga.',
       onPress: onAddRagga,
     },
-    { label: `${Words.warning} där jag är`, icon: 'warning-outline', onPress: onAddWarning },
+    { label: `${t('words.warning')} där jag är`, icon: 'warning-outline', onPress: onAddWarning },
     {
-      label: `${Words.meet} på kartan`,
+      label: `${t('words.meet')} på kartan`,
       icon: 'calendar-outline',
       hint: 'Du väljer platsen själv',
       onPress: onAddMeet,
@@ -134,7 +134,7 @@ export function MapActionBar({
         <View ref={addRef} collapsable={false}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={Words.placeOnMap}
+            accessibilityLabel={t('words.placeOnMap')}
             accessibilityState={{ expanded: !!addAnchor }}
             onPress={openAdd}
             style={({ pressed }) => [
@@ -145,7 +145,7 @@ export function MapActionBar({
           >
             <Ionicons name="add" size={26} color={theme.brandText} />
             <ThemedText type="smallBold" style={{ color: theme.brandText }}>
-              {Words.place}
+              {t('words.place')}
             </ThemedText>
           </Pressable>
         </View>
@@ -156,7 +156,7 @@ export function MapActionBar({
         onClose={closeAdd}
         align="end"
         placement="auto"
-        title={Words.placeOnMap}
+        title={t('words.placeOnMap')}
       />
     </>
   );

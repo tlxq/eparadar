@@ -1,4 +1,4 @@
-import { blockedText, Common } from '@/constants/strings';
+import { t } from '@/i18n';
 import { useBlockUser } from '@/features/friends/hooks';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
@@ -10,8 +10,8 @@ export function useBlockPerson() {
   return async function blockPerson(userId: string, name: string | null, title?: string) {
     const ok = await confirmDestructive({
       title: title ?? (name ? `Blockera ${name}?` : 'Blockera personen?'),
-      message: blockedText(name),
-      confirmLabel: Common.block,
+      message: name ? t('moderation.blocked', { name }) : t('moderation.blockedUnnamed'),
+      confirmLabel: t('common.block'),
       icon: 'ban-outline',
     });
     if (!ok) return false;

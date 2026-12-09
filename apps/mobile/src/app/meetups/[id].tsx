@@ -35,7 +35,7 @@ import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
 import { useUserId } from '@/hooks/use-user-id';
-import { Common } from '@/constants/strings';
+import { t } from '@/i18n';
 
 const TITLE_REVEAL_Y = 80;
 
@@ -97,7 +97,7 @@ export default function MeetupDetailScreen() {
       title: 'Ta bort träffen?',
       message:
         'Träffen försvinner från kartan för alla, tillsammans med intresseanmälningar och incheckningar.',
-      confirmLabel: Common.remove,
+      confirmLabel: t('common.remove'),
     });
     if (!ok) return;
     try {
@@ -176,7 +176,7 @@ export default function MeetupDetailScreen() {
           name: meetup.creator?.display_name ?? 'skaparen',
         },
         reportLabel: 'Rapportera träffen',
-        blockLabel: `${Common.block} ${meetup.creator?.display_name ?? 'skaparen'}`,
+        blockLabel: `${t('common.block')} ${meetup.creator?.display_name ?? 'skaparen'}`,
         onBlocked: () => (router.canDismiss() ? router.dismiss() : router.replace('/karta')),
       });
 

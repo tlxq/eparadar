@@ -4,7 +4,7 @@ import { SvgXml } from 'react-native-svg';
 
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { SPOT_ICONS } from '@/features/map/map-icons';
 import { createSpot, WARNING_TYPES, type SpotKind, type WarningType } from '@/features/map/spots';
@@ -74,7 +74,7 @@ export function SpotComposer({
       title="Placera spot"
       onClose={onClose}
       gap="four"
-      action={{ label: Words.place, onPress: handleSubmit, loading: saving }}
+      action={{ label: t('words.place'), onPress: handleSubmit, loading: saving }}
     >
       <View style={styles.kinds}>
         <Pressable
@@ -85,7 +85,7 @@ export function SpotComposer({
         >
           <SvgXml xml={SPOT_ICONS.ragg} width={32} height={32} />
           <View style={styles.optionText}>
-            <ThemedText type="smallBold">{Words.ragga}</ThemedText>
+            <ThemedText type="smallBold">{t('words.ragga')}</ThemedText>
             <ThemedText type="caption" themeColor="textSecondary">
               Ligger kvar i 24 timmar
             </ThemedText>
@@ -99,7 +99,7 @@ export function SpotComposer({
         >
           <SvgXml xml={SPOT_ICONS.vagarbete} width={32} height={32} />
           <View style={styles.optionText}>
-            <ThemedText type="smallBold">{Words.warning}</ThemedText>
+            <ThemedText type="smallBold">{t('words.warning')}</ThemedText>
             <ThemedText type="caption" themeColor="textSecondary">
               Försvinner efter 2 timmar
             </ThemedText>

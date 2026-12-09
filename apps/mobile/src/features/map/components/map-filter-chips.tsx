@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { ThemedText } from '@/components/themed-text';
-import { Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { Radius, Shadow, Spacing } from '@/constants/theme';
 import { useMapFilters, type MapLayer } from '@/features/map/use-map-filters';
 import { useTheme } from '@/hooks/use-theme';
@@ -19,8 +19,8 @@ const CHIPS: {
   icon: ComponentProps<typeof Ionicons>['name'];
   color: ThemeColor;
 }[] = [
-  { layer: 'friends', label: Words.friends, icon: 'people', color: 'text' },
-  { layer: 'ragg', label: Words.ragga, icon: 'sparkles', color: 'accent' },
+  { layer: 'friends', label: t('words.friends'), icon: 'people', color: 'text' },
+  { layer: 'ragg', label: t('words.ragga'), icon: 'sparkles', color: 'accent' },
   { layer: 'meets', label: 'Träffar', icon: 'calendar', color: 'brandOnSurface' },
   { layer: 'warnings', label: 'Varningar', icon: 'warning', color: 'warning' },
 ];

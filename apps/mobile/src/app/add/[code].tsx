@@ -1,4 +1,4 @@
-import { Common, Words } from '@/constants/strings';
+import { t } from '@/i18n';
 import { useEffect, useRef } from 'react';
 import type { ComponentProps } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -138,7 +138,7 @@ export default function RedeemFriendCodeScreen() {
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <ModalHeader title={Words.addFriend} leading="close" />
+        <ModalHeader title={t('words.addFriend')} leading="close" />
         <View style={styles.body} accessibilityLiveRegion="polite">
           {!copy ? (
             <>
@@ -204,11 +204,11 @@ export default function RedeemFriendCodeScreen() {
                 loading={busy}
                 onPress={() => result?.user_id && startChat(result.user_id, { replace: true })}
               />
-              <Button label={Common.done} variant="secondary" onPress={done} />
+              <Button label={t('common.done')} variant="secondary" onPress={done} />
             </>
           ) : (
             <Button
-              label={failed ? Common.back : Common.done}
+              label={failed ? t('common.back') : t('common.done')}
               variant={failed ? 'secondary' : 'primary'}
               disabled={!copy}
               onPress={done}

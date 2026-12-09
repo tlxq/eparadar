@@ -14,7 +14,7 @@ import { PostReactors } from '@/features/feed/components/post-reactors';
 import { PostItem } from '@/features/feed/components/post-item';
 import { usePost } from '@/features/feed/hooks';
 import { type Post } from '@/features/feed/api';
-import { loadError } from '@/constants/strings';
+import { loadError } from '@/i18n';
 
 export default function PostScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -32,7 +32,7 @@ export default function PostScreen() {
             <Skeleton width="80%" />
           </View>
         ) : isError && !post ? (
-          <ErrorState message={loadError('posten')} onRetry={refetch} />
+          <ErrorState message={loadError('post')} onRetry={refetch} />
         ) : !post ? (
           <EmptyState
             icon="eye-off-outline"

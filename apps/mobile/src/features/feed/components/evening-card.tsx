@@ -5,9 +5,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 import { useQuery } from '@tanstack/react-query';
 
-import { countText } from '@/constants/strings';
 import { ThemedText } from '@/components/themed-text';
 import { Colors, Radius, Spacing } from '@/constants/theme';
+import { t } from '@/i18n';
 import {
   isEvening,
   isLive,
@@ -63,9 +63,9 @@ export function EveningCard({ friendsOut }: { friendsOut: FriendLocation[] }) {
 
   const spotCount = live.filter((s) => s.kind !== 'varning').length;
   const parts = [
-    countText(friendsOut.length, 'kompis ute', 'kompisar ute'),
-    spotCount > 0 ? countText(spotCount, 'spot', 'spots') : null,
-    tonight.length > 0 ? countText(tonight.length, 'träff', 'träffar') : null,
+    t('evening.friendsOut', { count: friendsOut.length }),
+    spotCount > 0 ? t('evening.spots', { count: spotCount }) : null,
+    tonight.length > 0 ? t('evening.meetups', { count: tonight.length }) : null,
   ].filter(Boolean);
   const calm = friendsOut.length === 0 && points.length === 0;
 

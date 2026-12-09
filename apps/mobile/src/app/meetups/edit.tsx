@@ -10,7 +10,7 @@ import { ModalHeader } from '@/components/modal-header';
 import { ScreenBackground } from '@/components/screen-background';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Common, loadError } from '@/constants/strings';
+import { loadError, t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { meetupVibe } from '@/features/map/map-icons';
 import { fetchMeetupDetail, updateMeetup } from '@/features/meetups/api';
@@ -42,7 +42,7 @@ export default function EditMeetupScreen() {
         <SafeAreaView style={styles.container}>
           <ModalHeader title="" leading="close" />
           <View style={styles.center}>
-            <ErrorState message={loadError('träffen')} onRetry={refetch} />
+            <ErrorState message={loadError('meetup')} onRetry={refetch} />
           </View>
         </SafeAreaView>
       </ScreenBackground>
@@ -67,7 +67,7 @@ export default function EditMeetupScreen() {
   return (
     <MeetupForm
       heading="Redigera träff"
-      submitLabel={Common.save}
+      submitLabel={t('common.save')}
       submitIcon="checkmark"
       pending={saving}
       initial={{
