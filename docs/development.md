@@ -157,7 +157,8 @@ manually** with `http://<vpn address>:8081`.
   and makes the inlined map file. Never link `node_modules` from another checkout.
 - `google-services.json` holds one Firebase Android app per package (`com.tlxq.eparadar` and
   `com.tlxq.eparadar.dev`). `app.config.ts` leaves the file out of a build whose package it lacks, and
-  that build has no push. After a change in Firebase, put the new file in `apps/mobile/` and in the
+  that build has no push and no Crashlytics (its plugins need the file). iOS gets Crashlytics with the
+  Apple step: a Firebase iOS app, its `GoogleService-Info.plist` and `useFrameworks: 'static'`. After a change in Firebase, put the new file in `apps/mobile/` and in the
   EAS file variable `GOOGLE_SERVICES_JSON` of all three environments.
 - A build that looks stuck: piping `expo run:android` through `tail` shows nothing until the end.
   Look at the time on `android/app/build/outputs/apk/debug/app-debug.apk`,

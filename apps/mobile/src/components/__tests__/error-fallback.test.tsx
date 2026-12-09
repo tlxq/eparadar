@@ -9,6 +9,11 @@ jest.mock('expo-splash-screen', () => ({
   hideAsync: () => Promise.resolve(),
 }));
 
+const mockReportError = jest.fn();
+jest.mock('@/lib/crash-reports', () => ({
+  reportError: (error: Error) => mockReportError(error),
+}));
+
 import { ErrorFallback } from '@/components/error-fallback';
 
 describe('ErrorFallback', () => {
@@ -22,5 +27,13 @@ describe('ErrorFallback', () => {
 
     await fireEvent.press(screen.getByText('Testa igen'));
     expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends the error to the crash reports', async () => {
+    const error = new Error('boom');
+
+    await render(<ErrorFallback error={error} retry={() => Promise.resolve()} />);
+
+    expect(mockReportError).toHaveBeenCalledWith(error);
   });
 });

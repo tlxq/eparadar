@@ -9,3 +9,4 @@ why, and what would change it.
 - [The avatars bucket is private](private-avatars.md)
 - [No staging database](no-staging.md)
 - [Migrations reach the live project by GitHub Approve](migrations-by-approve.md)
+- [Crash reports go to Crashlytics, not Sentry](crashlytics.md)

@@ -8,18 +8,23 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { Common } from '@/constants/strings';
+import { reportError } from '@/lib/crash-reports';
 
 type ErrorFallbackProps = {
   error: Error;
   retry: () => Promise<void>;
 };
 
-export function ErrorFallback({ retry }: ErrorFallbackProps) {
+export function ErrorFallback({ error, retry }: ErrorFallbackProps) {
   const theme = useTheme();
 
   useEffect(() => {
     SplashScreen.hideAsync().catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    reportError(error);
+  }, [error]);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
