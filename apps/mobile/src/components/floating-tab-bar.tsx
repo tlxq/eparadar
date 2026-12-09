@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { Radius, Shadow, Spacing, Typography } from '@/constants/theme';
 import { TAB_BAR_HEIGHT, useTabBarOffset } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: Spacing.two,
-    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.35)',
+    boxShadow: Shadow.md,
   },
   item: {
     flex: 1,

@@ -56,6 +56,8 @@ export const MapColors = {
   headlight: '#FFF6D6',
   scrimTop: 'rgba(14, 19, 32, 0.88)',
   scrimClear: 'rgba(14, 19, 32, 0)',
+  radarSweepFrom: 'rgba(47, 111, 237, 0)',
+  radarSweepTo: 'rgba(47, 111, 237, 0.5)',
 } as const;
 
 export const CarPaint = {

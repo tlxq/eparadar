@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { Common } from '@/constants/strings';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { Overlay, Radius, Shadow, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -242,14 +242,14 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.25)',
+    backgroundColor: Overlay.scrimLight,
   },
   menu: {
     position: 'absolute',
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
     paddingVertical: Spacing.two,
-    boxShadow: '0 12px 32px rgba(0, 0, 0, 0.4)',
+    boxShadow: Shadow.lg,
   },
   title: { paddingHorizontal: Spacing.three, paddingBottom: Spacing.one },
   item: {

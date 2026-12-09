@@ -6,7 +6,7 @@ import { GhostIcon } from '@/components/ghost-icon';
 import { DropdownMenu, useDropdown, type MenuItem } from '@/components/dropdown-menu';
 import { ThemedText } from '@/components/themed-text';
 import { Words } from '@/constants/strings';
-import { Radius, Spacing } from '@/constants/theme';
+import { Radius, Shadow, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type MapActionBarProps = {
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.one,
-    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
+    boxShadow: Shadow.sm,
   },
   withLabel: { paddingHorizontal: Spacing.three },
   place: {

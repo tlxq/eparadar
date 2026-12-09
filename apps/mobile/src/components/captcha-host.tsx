@@ -5,7 +5,7 @@ import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { Captcha, Common } from '@/constants/strings';
-import { Radius, Spacing } from '@/constants/theme';
+import { Overlay, Radius, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import {
@@ -103,7 +103,7 @@ export function CaptchaHost() {
 const styles = StyleSheet.create({
   layer: { ...StyleSheet.absoluteFill, zIndex: 1100, justifyContent: 'flex-end' },
   hidden: { position: 'absolute', width: 1, height: 1, opacity: 0, overflow: 'hidden', bottom: 0 },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.55)' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: Overlay.scrim },
   card: {
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
