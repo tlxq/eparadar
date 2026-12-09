@@ -3,6 +3,7 @@ import { withSupabase } from '@supabase/server';
 
 import { CONTACT_EMAIL } from '../../../packages/legal/src/types.ts';
 import { Colors } from '../../../packages/theme/src/colors.ts';
+import { sendMail } from '../_shared/resend.ts';
 
 const FAIL = 'Något gick fel. Testa igen om en stund.';
 
@@ -28,13 +29,6 @@ Vi hör av oss hit så fort epaRadar går live på iOS och Android. Inget mer ä
 Vill du inte längre stå med på listan? Svara på det här mejlet så tar vi bort din adress.
 
 epaRadar · eparadar.se`;
-
-function json(status: number, body: Record<string, unknown>): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
 
 function clientIp(req: Request): string | null {
   const cloudflare = req.headers.get('cf-connecting-ip')?.trim();
@@ -67,27 +61,18 @@ async function humanVerified(token: string, ip: string): Promise<boolean> {
 async function sendConfirmation(email: string): Promise<void> {
   const resendKey = Deno.env.get('RESEND_API_KEY');
   if (!resendKey) return;
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${resendKey}` },
-      body: JSON.stringify({
-        from: `epaRadar <${CONTACT_EMAIL}>`,
-        to: email.trim().toLowerCase(),
-        subject: 'Du är med på listan',
-        html: CONFIRMATION_HTML,
-        text: CONFIRMATION_TEXT,
-      }),
-    });
-    if (!response.ok) console.error('resend send failed', response.status, await response.text());
-  } catch (err) {
-    console.error('resend send failed', err);
-  }
+  await sendMail(resendKey, {
+    from: `epaRadar <${CONTACT_EMAIL}>`,
+    to: email.trim().toLowerCase(),
+    subject: 'Du är med på listan',
+    html: CONFIRMATION_HTML,
+    text: CONFIRMATION_TEXT,
+  });
 }
 
 export default {
   fetch: withSupabase({ auth: 'none' }, async (req, ctx) => {
-    if (req.method !== 'POST') return json(405, { error: 'Method not allowed' });
+    if (req.method !== 'POST') return Response.json({ error: 'Method not allowed' }, { status: 405 });
     const { email, token } = (await req.json().catch(() => ({}))) as {
       email?: unknown;
       token?: unknown;
@@ -97,11 +82,11 @@ export default {
     const ip = clientIp(req);
     if (!ip) {
       console.error('waitlist join without a client address');
-      return json(502, { error: FAIL });
+      return Response.json({ error: FAIL }, { status: 502 });
     }
 
     if (!(await humanVerified(typeof token === 'string' ? token : '', ip))) {
-      return json(403, { error: 'Kunde inte bekräfta att du är en människa. Testa igen.' });
+      return Response.json({ error: 'Kunde inte bekräfta att du är en människa. Testa igen.' }, { status: 403 });
     }
 
     const { data, error } = await ctx.supabaseAdmin.rpc('join_waitlist', {
@@ -110,12 +95,12 @@ export default {
     });
     if (error) {
       console.error('waitlist join failed', error.message);
-      return json(502, { error: FAIL });
+      return Response.json({ error: FAIL }, { status: 502 });
     }
     if (data === 'limited')
-      return json(429, { error: 'För många försök. Vänta en stund och testa igen.' });
+      return Response.json({ error: 'För många försök. Vänta en stund och testa igen.' }, { status: 429 });
     if (data === 'ok') await sendConfirmation(value);
-    else if (data !== 'duplicate') return json(400, { error: 'Ogiltig e-postadress.' });
-    return json(200, { ok: true });
+    else if (data !== 'duplicate') return Response.json({ error: 'Ogiltig e-postadress.' }, { status: 400 });
+    return Response.json({ ok: true });
   }),
 };

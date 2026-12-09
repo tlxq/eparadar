@@ -279,7 +279,9 @@ A shareable test APK: `cd apps/mobile && mise exec -- eas build --profile previe
 
 Migrations, Edge Functions and the website reach production through GitHub. Every push to master starts the
 `deploy` workflow (`.github/workflows/deploy.yml`). Its first job (`tools/deploy-changes`) lists the migration files and the
-Edge Functions (folders in `supabase/functions`) changed since the last successful deploy run. When
+Edge Functions changed since the last successful deploy run. A function counts as changed when a file in its
+folder or a file it imports (`supabase/functions/_shared`, `packages/legal`, `packages/theme`) changed; folders
+starting with `_` are shared code, not functions. When
 there are any, the second job uses the GitHub environment
 `production`, where Tom is the required reviewer, so it waits for his Approve (run page, Review
 deployments). After the Approve it links the project, prints `supabase db push --dry-run` (the exact

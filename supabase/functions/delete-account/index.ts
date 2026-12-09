@@ -4,13 +4,6 @@ import { createClient } from '@supabase/supabase-js';
 
 const REMOVE_BATCH = 500;
 
-function json(status: number, body: Record<string, unknown>): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
-
 type PasswordCheck = 'ok' | 'wrong' | 'captcha';
 
 async function checkPassword(
@@ -37,22 +30,22 @@ export default {
       password?: string;
       captchaToken?: string;
     };
-    if (!password) return json(400, { error: 'Skriv ditt lösenord.' });
+    if (!password) return Response.json({ error: 'Skriv ditt lösenord.' }, { status: 400 });
 
     const admin = ctx.supabaseAdmin;
     const { data: userData, error: userError } = await admin.auth.admin.getUserById(userId);
     const email = userData?.user?.email;
-    if (userError || !email) return json(400, { error: 'Kontot hittades inte.' });
+    if (userError || !email) return Response.json({ error: 'Kontot hittades inte.' }, { status: 400 });
 
     const { data: allowed, error: gateError } = await admin.rpc('delete_account_attempt', {
       p_user_id: userId,
     });
-    if (gateError) return json(500, { error: 'Kunde inte radera kontot. Testa igen.' });
+    if (gateError) return Response.json({ error: 'Kunde inte radera kontot. Testa igen.' }, { status: 500 });
     if (!allowed) {
-      return json(429, {
+      return Response.json({
         error: 'För många försök. Vänta en stund och testa igen.',
         code: 'too_many_attempts',
-      });
+      }, { status: 429 });
     }
 
     const check = await checkPassword(
@@ -61,19 +54,19 @@ export default {
       typeof captchaToken === 'string' && captchaToken ? captchaToken : undefined,
     );
     if (check === 'captcha') {
-      return json(403, {
+      return Response.json({
         error: 'Kunde inte bekräfta att du är en människa. Testa igen.',
         code: 'captcha_failed',
-      });
+      }, { status: 403 });
     }
-    if (check === 'wrong') return json(403, { error: 'Fel lösenord.' });
+    if (check === 'wrong') return Response.json({ error: 'Fel lösenord.' }, { status: 403 });
 
     await admin.rpc('clear_delete_account_attempts', { p_user_id: userId });
 
     const { data: files, error: prepareError } = await admin.rpc('prepare_account_deletion', {
       p_user_id: userId,
     });
-    if (prepareError) return json(500, { error: 'Kunde inte radera kontot. Testa igen.' });
+    if (prepareError) return Response.json({ error: 'Kunde inte radera kontot. Testa igen.' }, { status: 500 });
 
     const byBucket = new Map<string, string[]>();
     for (const file of (files ?? []) as { bucket: string; path: string }[]) {
@@ -86,8 +79,8 @@ export default {
     }
 
     const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
-    if (deleteError) return json(500, { error: 'Kunde inte radera kontot. Testa igen.' });
+    if (deleteError) return Response.json({ error: 'Kunde inte radera kontot. Testa igen.' }, { status: 500 });
 
-    return json(200, { deleted: true });
+    return Response.json({ deleted: true });
   }),
 };
