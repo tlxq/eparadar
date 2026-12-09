@@ -21,7 +21,7 @@ export function PostReactors({ post }: { post: Post }) {
         Reaktioner
       </ThemedText>
       {groups.length === 0 ? (
-        <ThemedText themeColor="textSecondary">Ingen har reagerat ännu.</ThemedText>
+        <ThemedText themeColor="textSecondary">{t('reactions.none')}</ThemedText>
       ) : (
         groups.map((group) => (
           <View key={group.emoji} style={styles.group}>
@@ -31,7 +31,7 @@ export function PostReactors({ post }: { post: Post }) {
             {group.people.map((reaction) => {
               const name =
                 reaction.user_id === userId
-                  ? 'Du'
+                  ? t('words.you')
                   : (reaction.profile?.display_name ?? t('words.unknownUser'));
               return (
                 <View

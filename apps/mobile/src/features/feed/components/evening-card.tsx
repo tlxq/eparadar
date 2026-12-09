@@ -72,7 +72,7 @@ export function EveningCard({ friendsOut }: { friendsOut: FriendLocation[] }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Kvällen: ${parts.join(', ')}. Öppna kartan.`}
+      accessibilityLabel={t('evening.label', { parts: parts.join(', ') })}
       onPress={() => router.navigate('/karta')}
       style={({ pressed }) => [
         styles.card,
@@ -132,7 +132,7 @@ export function EveningCard({ friendsOut }: { friendsOut: FriendLocation[] }) {
         {calm ? (
           <View style={styles.calm}>
             <ThemedText type="caption" style={{ color: NIGHT.textSecondary }}>
-              Lugnt än så länge. Bli först ut!
+              {t('evening.calm')}
             </ThemedText>
           </View>
         ) : null}
@@ -141,7 +141,7 @@ export function EveningCard({ friendsOut }: { friendsOut: FriendLocation[] }) {
         <Ionicons name="moon" size={16} color={NIGHT.brandOnSurface} />
         <View style={styles.footerText}>
           <ThemedText type="headline" style={{ color: NIGHT.text }}>
-            Kvällen
+            {t('evening.title')}
           </ThemedText>
           <ThemedText type="caption" style={{ color: NIGHT.textSecondary }} numberOfLines={1}>
             {parts.join(' · ')}

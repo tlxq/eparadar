@@ -44,7 +44,7 @@ export function PostItem({
   return (
     <Pressable
       accessibilityRole={openable ? 'button' : undefined}
-      accessibilityLabel={openable ? `Öppna posten från ${authorName}` : undefined}
+      accessibilityLabel={openable ? t('postItem.open', { name: authorName }) : undefined}
       disabled={!openable}
       onPress={() => router.push(`/post/${post.id}`)}
       style={[styles.post, { borderBottomColor: theme.separator }]}
@@ -52,7 +52,7 @@ export function PostItem({
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Visa ${authorName}`}
+          accessibilityLabel={t('postItem.showPerson', { name: authorName })}
           disabled={!post.author}
           onPress={() => post.author && openPerson(post.author.id)}
           style={({ pressed }) => pressed && styles.pressed}
@@ -62,7 +62,7 @@ export function PostItem({
         <View style={styles.headerText}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Visa ${authorName}`}
+            accessibilityLabel={t('postItem.showPerson', { name: authorName })}
             disabled={!post.author}
             onPress={() => post.author && openPerson(post.author.id)}
             style={({ pressed }) => pressed && styles.pressed}
@@ -76,7 +76,7 @@ export function PostItem({
               <>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Visa EPA ${car}`}
+                  accessibilityLabel={t('postItem.showVehicle', { car })}
                   onPress={() => post.car && openCar(post.car.id)}
                   hitSlop={{ top: 16, bottom: 16, left: 8, right: 8 }}
                   style={({ pressed }) => [styles.car, pressed && styles.pressed]}
@@ -105,7 +105,7 @@ export function PostItem({
             icon="ellipsis-horizontal"
             variant="plain"
             size={32}
-            accessibilityLabel="Fler val för posten"
+            accessibilityLabel={t('postItem.more')}
             onPress={onMore}
           />
         ) : null}
@@ -113,7 +113,7 @@ export function PostItem({
       {post.image_signed_url ? (
         <Pressable
           accessibilityRole="imagebutton"
-          accessibilityLabel={`Bild från ${authorName}, tryck för att visa stort`}
+          accessibilityLabel={t('postItem.photoLabel', { name: authorName })}
           onPress={() => setViewerOpen(true)}
         >
           <Image
@@ -128,7 +128,7 @@ export function PostItem({
       {post.place ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Visa platsen på kartan"
+          accessibilityLabel={t('postItem.showPlace')}
           onPress={() => showOnMap(post.place!)}
           style={({ pressed }) => [
             styles.place,
@@ -137,13 +137,13 @@ export function PostItem({
           ]}
         >
           <Ionicons name="location" size={14} color={theme.accent} />
-          <ThemedText type="caption">{`${t('words.placedOnMap')} · visa`}</ThemedText>
+          <ThemedText type="caption">{`${t('words.placedOnMap')} · ${t('postItem.show')}`}</ThemedText>
         </Pressable>
       ) : null}
       <ReactionBar post={post} />
       <ImageViewer
         uri={viewerOpen ? (post.image_signed_url ?? null) : null}
-        label={`Bild från ${authorName}`}
+        label={t('postItem.photo', { name: authorName })}
         onClose={() => setViewerOpen(false)}
       />
     </Pressable>

@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'reac
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 
+import { t } from '@/i18n';
 import { ActionSheet } from '@/components/action-sheet';
 import { ConversationAvatar } from '@/components/conversation-avatar';
 import { Skeleton } from '@/components/skeleton';
@@ -39,8 +40,11 @@ export function ShareSheetHost() {
       onClose();
       showToast({
         tone: 'success',
-        message: `Skickad till ${title}!`,
-        action: { label: 'Öppna', onPress: () => router.push(`/chat/${conversationId}`) },
+        message: t('shareSheet.sent', { title }),
+        action: {
+          label: t('shareSheet.open'),
+          onPress: () => router.push(`/chat/${conversationId}`),
+        },
       });
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });
@@ -52,7 +56,7 @@ export function ShareSheetHost() {
   return (
     <ActionSheet
       visible={!!postId}
-      title="Skicka i chatt"
+      title={t('shareSheet.title')}
       onClose={onClose}
       actions={[]}
       header={
@@ -66,7 +70,7 @@ export function ShareSheetHost() {
             ))
           ) : (conversations ?? []).length === 0 ? (
             <ThemedText type="small" themeColor="textSecondary" style={styles.empty}>
-              Du har inga chattar än. Starta en från Chatt-fliken.
+              {t('shareSheet.noChats')}
             </ThemedText>
           ) : (
             (conversations ?? []).map((conversation) => {
@@ -75,7 +79,7 @@ export function ShareSheetHost() {
                 <Pressable
                   key={conversation.id}
                   accessibilityRole="button"
-                  accessibilityLabel={`Skicka till ${title}`}
+                  accessibilityLabel={t('shareSheet.sendTo', { title })}
                   disabled={!!sendingTo}
                   onPress={() => send(conversation.id, title)}
                   style={({ pressed }) => [

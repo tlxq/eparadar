@@ -18,15 +18,15 @@ export function usePostActions() {
 
   async function handleDelete(target: Post) {
     const ok = await confirmDestructive({
-      title: 'Ta bort posten?',
-      message: 'Posten och dess bild tas bort för alla. Det går inte att ångra.',
+      title: t('postActions.removeTitle'),
+      message: t('postActions.removeMessage'),
       confirmLabel: t('common.remove'),
     });
     if (!ok) return;
     try {
       await deletePost(target);
       queryClient.invalidateQueries({ queryKey: queryKeys.posts() });
-      showToast({ message: 'Posten är borttagen.' });
+      showToast({ message: t('postActions.removed') });
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });
     }
@@ -34,7 +34,7 @@ export function usePostActions() {
 
   function actionsFor(target: Post): SheetAction[] {
     const share: SheetAction = {
-      label: 'Skicka i chatt',
+      label: t('postActions.sendInChat'),
       icon: 'paper-plane-outline',
       onPress: () => openSharePost(target.id),
     };
@@ -42,19 +42,19 @@ export function usePostActions() {
       return [
         share,
         {
-          label: 'Ta bort post',
+          label: t('postActions.remove'),
           icon: 'trash-outline',
           destructive: true,
           onPress: () => handleDelete(target),
         },
       ];
     }
-    const name = target.author?.display_name ?? 'personen';
+    const name = target.author?.display_name ?? t('postActions.thePerson');
     return [
       share,
       ...moderationItems({
         report: { type: 'post', id: target.id, userId: target.author_id, name },
-        reportLabel: 'Rapportera post',
+        reportLabel: t('postActions.report'),
         blockLabel: `${t('common.block')} ${name}`,
       }),
     ];
@@ -69,7 +69,7 @@ export function PostActionsSheet({ post, onClose }: { post: Post | null; onClose
   return (
     <ActionSheet
       visible={!!post}
-      title={post && post.author_id === userId ? 'Din post' : 'Post'}
+      title={post && post.author_id === userId ? t('postActions.mine') : t('postActions.title')}
       onClose={onClose}
       actions={post ? actionsFor(post) : []}
     />

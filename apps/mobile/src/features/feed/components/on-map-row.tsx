@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { t } from '@/i18n';
 import { Avatar } from '@/components/avatar';
 import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
@@ -26,7 +27,7 @@ export function OnMapRow({ friends }: { friends: FriendLocation[] }) {
 
   return (
     <View style={styles.container}>
-      <SectionLabel>På kartan nu</SectionLabel>
+      <SectionLabel>{t('feed.onMapNow')}</SectionLabel>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -41,7 +42,7 @@ export function OnMapRow({ friends }: { friends: FriendLocation[] }) {
               key={friend.user_id}
               accessibilityRole="button"
               accessibilityLabel={
-                status ? `${name} är på kartan: ${status}` : `${name} är på kartan`
+                status ? t('feed.onMapWithStatus', { name, status }) : t('feed.onMap', { name })
               }
               onPress={() =>
                 router.navigate({ pathname: '/karta', params: { focus: friend.user_id } })

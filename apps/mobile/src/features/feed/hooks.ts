@@ -6,6 +6,7 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 
+import { t } from '@/i18n';
 import { addPostReaction, fetchMapPosts, removePostReaction } from '@/features/feed/api';
 import { useProfile } from '@/features/profile/hooks';
 import { useUserId } from '@/hooks/use-user-id';
@@ -60,7 +61,7 @@ export function usePostReaction() {
           reactions: p.reactions.filter((r) => !(r.user_id === userId && r.emoji === emoji)),
         }));
         showUndoToast({
-          message: `Din ${emoji} är borttagen.`,
+          message: t('reactions.removed', { emoji }),
           onUndo: refresh,
           onCommit: async () => {
             try {
