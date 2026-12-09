@@ -37,7 +37,7 @@ export function PostItem({
 }) {
   const theme = useTheme();
   const [viewerOpen, setViewerOpen] = useState(false);
-  const authorName = post.author?.display_name ?? 'Okänd användare';
+  const authorName = post.author?.display_name ?? Words.unknownUser;
   const car = carLabel(post.car);
   const age = formatPostAge(post.created_at);
 

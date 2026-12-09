@@ -1,3 +1,4 @@
+import { Words } from '@/constants/strings';
 import { requestCaptchaToken } from '@/lib/captcha';
 import { supabase } from '@/lib/supabase';
 import { signedUrls, storagePathFromPublicUrl } from '@/lib/storage';
@@ -286,7 +287,7 @@ export type ConversationMember = {
   role: 'admin' | 'member';
   joined_at?: string;
   added_at?: string | null;
-  profiles: ProfileSummary;
+  profiles: ProfileSummary | null;
 };
 
 export type Conversation = DbRow<'conversations'> & {
@@ -309,12 +310,16 @@ export type Message = DbRow<'messages'> & {
   localImageUri?: string;
 };
 
+export function memberName(member: ConversationMember): string {
+  return member.profiles?.display_name ?? Words.unknownUser;
+}
+
 export function conversationTitle(conversation: Conversation, myUserId: string): string {
   if (conversation.is_group) {
     return conversation.name ?? 'Gruppchatt';
   }
   const other = conversation.conversation_members.find((member) => member.user_id !== myUserId);
-  return other?.profiles.display_name ?? 'Okänd användare';
+  return other?.profiles?.display_name ?? Words.unknownUser;
 }
 
 export function conversationAvatarPath(
@@ -323,7 +328,7 @@ export function conversationAvatarPath(
 ): string | null {
   if (conversation.is_group) return null;
   const other = conversation.conversation_members.find((member) => member.user_id !== myUserId);
-  return other?.profiles.avatar_url ?? null;
+  return other?.profiles?.avatar_url ?? null;
 }
 
 export async function renameConversation(conversationId: string, name: string): Promise<void> {

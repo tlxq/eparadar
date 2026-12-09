@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { ActionSheet } from '@/components/action-sheet';
 import { Avatar } from '@/components/avatar';
 import { ThemedText } from '@/components/themed-text';
+import { Words } from '@/constants/strings';
 import { Spacing, Typography } from '@/constants/theme';
 import type { Conversation, Message } from '@/lib/api';
 
@@ -32,7 +33,7 @@ export function ReactorsSheet({ message, conversation, myUserId, onClose }: Reac
           {reactions.map((reaction) => {
             const person = people.get(reaction.user_id);
             const name =
-              reaction.user_id === myUserId ? 'Du' : (person?.display_name ?? 'Okänd användare');
+              reaction.user_id === myUserId ? 'Du' : (person?.display_name ?? Words.unknownUser);
             return (
               <View
                 key={reaction.user_id}

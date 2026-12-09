@@ -39,6 +39,7 @@ export const Words = {
   myPosts: 'Dina poster',
   photo: '📷 Bild',
   sharedPost: '🔗 Post',
+  unknownUser: 'Okänd användare',
 } as const;
 
 export const Captcha = {

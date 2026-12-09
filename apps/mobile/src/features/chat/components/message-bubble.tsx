@@ -4,11 +4,12 @@ import { Avatar } from '@/components/avatar';
 import { Skeleton } from '@/components/skeleton';
 import { MeetupCard } from '@/features/chat/components/meetup-card';
 import { ThemedText } from '@/components/themed-text';
+import { Words } from '@/constants/strings';
 import { QUICK_REACTION } from '@/constants/reactions';
 import { Radius, Spacing } from '@/constants/theme';
 import { useSignedUrl } from '@/hooks/use-signed-url';
 import { useTheme } from '@/hooks/use-theme';
-import { type Conversation, type Message } from '@/lib/api';
+import { type Conversation, type Message, memberName } from '@/lib/api';
 import { readersOf } from '@/lib/chat-state';
 import { clockText, formatDayDivider, MINUTE_MS } from '@/lib/time';
 import { SharedPostCard } from '@/features/feed/components/shared-post-card';
@@ -219,13 +220,13 @@ export function ReadReceipt({
   return (
     <View
       style={styles.readers}
-      accessibilityLabel={`Läst av ${readers.map((reader) => reader.profiles.display_name).join(', ')}`}
+      accessibilityLabel={`Läst av ${readers.map(memberName).join(', ')}`}
     >
       {readers.slice(0, MAX_READER_AVATARS).map((reader) => (
         <Avatar
           key={reader.user_id}
-          name={reader.profiles.display_name}
-          avatarPath={reader.profiles.avatar_url}
+          name={memberName(reader)}
+          avatarPath={reader.profiles?.avatar_url ?? null}
           size={16}
         />
       ))}
@@ -277,7 +278,7 @@ export function MessageBubble({
   const showDivider = !previous || gapMs(previous, message) >= DIVIDER_GAP_MS;
   const joinsPrevious = !showDivider && continues(previous, message);
   const joinsNext = continues(message, next) && gapMs(message, next!) < DIVIDER_GAP_MS;
-  const senderName = message.sender?.display_name ?? 'Okänd användare';
+  const senderName = message.sender?.display_name ?? Words.unknownUser;
 
   const corners = isMine
     ? {
