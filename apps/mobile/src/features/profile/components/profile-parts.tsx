@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { CarPhoto } from '@/components/car-photo';
-import { IconButton } from '@/components/icon-button';
 import { Skeleton } from '@/components/skeleton';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
@@ -27,11 +26,10 @@ export function carName(car: Pick<Car, 'nickname' | 'make' | 'model'>) {
 type CarCardProps = {
   car: Car;
   onPress: () => void;
-  onMore?: () => void;
   width?: number;
 };
 
-export function CarCard({ car, onPress, onMore, width = CAR_CARD_WIDTH }: CarCardProps) {
+export function CarCard({ car, onPress, width = CAR_CARD_WIDTH }: CarCardProps) {
   const theme = useTheme();
   const name = carName(car);
   return (
@@ -46,16 +44,6 @@ export function CarCard({ car, onPress, onMore, width = CAR_CARD_WIDTH }: CarCar
       ]}
     >
       <CarPhoto imageUrl={car.photo_url} size={width} radius={0} />
-      {onMore ? (
-        <View style={styles.carMore}>
-          <IconButton
-            icon="ellipsis-horizontal"
-            size={32}
-            accessibilityLabel={t('common.moreFor', { name })}
-            onPress={onMore}
-          />
-        </View>
-      ) : null}
       <View style={styles.carText}>
         <View style={styles.carTitle}>
           <View style={[styles.carDot, { backgroundColor: carColorHex(car.color) }]} />
@@ -197,6 +185,5 @@ const styles = StyleSheet.create({
   flex: { flexShrink: 1 },
   pressed: { opacity: 0.8 },
   carText: { padding: Spacing.two + Spacing.half, gap: Spacing.half },
-  carMore: { position: 'absolute', top: Spacing.one, right: Spacing.one },
   counter: { alignSelf: 'flex-end', marginTop: -Spacing.two },
 });
