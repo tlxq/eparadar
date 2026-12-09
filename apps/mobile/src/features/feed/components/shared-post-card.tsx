@@ -5,6 +5,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/avatar';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
+import { Words } from '@/constants/strings';
 import { Radius, Spacing } from '@/constants/theme';
 import { carLabel } from '@/features/feed/components/post-item';
 import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
@@ -42,7 +43,7 @@ export function SharedPostCard({
     );
   }
 
-  const name = post.author?.display_name ?? 'Okänd användare';
+  const name = post.author?.display_name ?? Words.unknownUser;
   const car = carLabel(post.car);
 
   return (

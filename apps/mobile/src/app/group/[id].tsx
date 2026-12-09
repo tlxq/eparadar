@@ -21,6 +21,7 @@ import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useTheme } from '@/hooks/use-theme';
 import {
   conversationTitle,
+  memberName,
   removeMember,
   renameConversation,
   setGroupAvatar,
@@ -44,7 +45,7 @@ const TITLE_REVEAL_Y = 120;
 
 function byRoleThenName(a: ConversationMember, b: ConversationMember) {
   if (a.role !== b.role) return a.role === 'admin' ? -1 : 1;
-  return a.profiles.display_name.localeCompare(b.profiles.display_name, 'sv-SE');
+  return memberName(a).localeCompare(memberName(b), 'sv-SE');
 }
 
 export default function GroupInfoScreen() {
@@ -128,8 +129,8 @@ export default function GroupInfoScreen() {
   async function handleRemove(member: ConversationMember) {
     if (!id) return;
     const ok = await confirmDestructive({
-      title: `Ta bort ${member.profiles.display_name}?`,
-      message: `${member.profiles.display_name} kan inte längre läsa eller skriva i gruppen.`,
+      title: `Ta bort ${memberName(member)}?`,
+      message: `${memberName(member)} kan inte längre läsa eller skriva i gruppen.`,
       confirmLabel: Common.remove,
       icon: 'person-remove-outline',
     });
@@ -268,17 +269,13 @@ export default function GroupInfoScreen() {
                     return (
                       <ListRow
                         key={member.user_id}
-                        title={
-                          isMe
-                            ? `${member.profiles.display_name} (du)`
-                            : member.profiles.display_name
-                        }
-                        subtitle={`@${member.profiles.username}`}
+                        title={isMe ? `${memberName(member)} (du)` : memberName(member)}
+                        subtitle={member.profiles ? `@${member.profiles.username}` : undefined}
                         onPress={isMe ? undefined : () => openPerson(member.user_id)}
                         leading={
                           <Avatar
-                            name={member.profiles.display_name}
-                            avatarPath={member.profiles.avatar_url}
+                            name={memberName(member)}
+                            avatarPath={member.profiles?.avatar_url ?? null}
                             size={44}
                           />
                         }

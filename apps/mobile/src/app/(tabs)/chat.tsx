@@ -20,7 +20,7 @@ import { Words, loadError } from '@/constants/strings';
 import { Fonts, Radius, Spacing, Typography } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
-import { conversationTitle, markConversationRead, type Conversation } from '@/lib/api';
+import { conversationTitle, markConversationRead, memberName, type Conversation } from '@/lib/api';
 import { isMuted, isUnread, readersOf } from '@/lib/chat-state';
 import { getErrorMessage } from '@/lib/errors';
 import { pressHaptic } from '@/lib/haptics';
@@ -44,7 +44,7 @@ function previewText(conversation: Conversation, myUserId: string) {
   const sender = conversation.conversation_members.find(
     (member) => member.user_id === lastMessage.sender_id,
   );
-  const firstName = sender?.profiles.display_name.split(' ')[0];
+  const firstName = sender?.profiles?.display_name.split(' ')[0];
   return firstName ? `${firstName}: ${text}` : text;
 }
 
@@ -84,10 +84,10 @@ function RowMeta({ conversation, myUserId }: { conversation: Conversation; myUse
           style={[styles.unreadDot, { backgroundColor: muted ? theme.textSecondary : theme.brand }]}
         />
       ) : seenBy ? (
-        <View accessibilityLabel={`Sedd av ${seenBy.profiles.display_name}`}>
+        <View accessibilityLabel={`Sedd av ${memberName(seenBy)}`}>
           <Avatar
-            name={seenBy.profiles.display_name}
-            avatarPath={seenBy.profiles.avatar_url}
+            name={memberName(seenBy)}
+            avatarPath={seenBy.profiles?.avatar_url ?? null}
             size={16}
           />
         </View>
