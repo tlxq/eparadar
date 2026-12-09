@@ -53,10 +53,10 @@ export default function NewPostScreen() {
       return;
     }
     confirmDestructive({
-      title: 'Släng utkastet?',
-      message: 'Texten och bilden försvinner.',
-      confirmLabel: 'Släng',
-      cancelLabel: 'Fortsätt skriva',
+      title: t('composer.discardTitle'),
+      message: t('composer.discardMessage'),
+      confirmLabel: t('composer.discard'),
+      cancelLabel: t('composer.keepWriting'),
     }).then((ok) => {
       if (ok) navigation.dispatch(data.action);
     });
@@ -73,7 +73,7 @@ export default function NewPostScreen() {
       if (permission.status !== 'granted') {
         showToast({
           tone: 'error',
-          message: 'Appen får inte se din plats. Slå på det i inställningarna.',
+          message: t('composer.locationDenied'),
         });
         return;
       }
@@ -82,7 +82,7 @@ export default function NewPostScreen() {
       });
       setPlace({ lat: position.coords.latitude, lng: position.coords.longitude });
     } catch {
-      showToast({ tone: 'error', message: 'Hittar inte din position. Testa igen om en stund.' });
+      showToast({ tone: 'error', message: t('composer.noPosition') });
     } finally {
       setLocating(false);
     }
@@ -115,11 +115,11 @@ export default function NewPostScreen() {
       published.current = true;
       queryClient.invalidateQueries({ queryKey: queryKeys.posts() });
       if (dropped === null) {
-        showToast({ tone: 'error', message: 'Posten är ute, men platsen kom inte med.' });
+        showToast({ tone: 'error', message: t('composer.placeFailed') });
       } else {
         showToast({
           tone: 'success',
-          message: dropped ? 'Posten är ute och syns på kartan i 24 timmar!' : 'Posten är ute!',
+          message: dropped ? t('composer.postedOnMap') : t('composer.posted'),
         });
       }
       router.back();
@@ -143,7 +143,7 @@ export default function NewPostScreen() {
             />
             <IconButton
               icon={PhotoSource.library.icon}
-              accessibilityLabel="Lägg till bild"
+              accessibilityLabel={t('composer.addPhoto')}
               onPress={() => handlePickImage('library')}
             />
             <ThemedText type="caption" themeColor="textSecondary" style={styles.counter}>
@@ -167,9 +167,11 @@ export default function NewPostScreen() {
           <TextInput
             value={body}
             onChangeText={setBody}
-            placeholder={imageUri ? 'Skriv en bildtext om du vill' : 'Vad händer med kärran?'}
+            placeholder={
+              imageUri ? t('composer.captionPlaceholder') : t('composer.textPlaceholder')
+            }
             placeholderTextColor={theme.textSecondary}
-            accessibilityLabel="Post"
+            accessibilityLabel={t('composer.textLabel')}
             multiline
             autoFocus
             maxLength={MAX_LENGTH}
@@ -183,13 +185,13 @@ export default function NewPostScreen() {
           <Image
             source={{ uri: imageUri }}
             style={styles.imagePreview}
-            accessibilityLabel="Vald bild"
+            accessibilityLabel={t('composer.chosenPhoto')}
           />
           <View style={styles.removeImage}>
             <IconButton
               icon="close"
               size={32}
-              accessibilityLabel="Ta bort bild"
+              accessibilityLabel={t('composer.removePhoto')}
               onPress={() => setImageUri(null)}
             />
           </View>
@@ -205,9 +207,7 @@ export default function NewPostScreen() {
         <View style={styles.dropText}>
           <ThemedText type="headline">{t('words.placeOnMap')}</ThemedText>
           <ThemedText type="caption" themeColor="textSecondary">
-            {place
-              ? 'Kompisar ser posten där du är nu, i 24 timmar. Stäng av här om du ångrar dig.'
-              : 'Bara kompisar ser den, och den försvinner från kartan efter 24 timmar.'}
+            {place ? t('composer.placeOnHint') : t('composer.placeOffHint')}
           </ThemedText>
         </View>
         <Switch
@@ -220,7 +220,7 @@ export default function NewPostScreen() {
 
       {cars && cars.length > 0 ? (
         <View style={styles.carSection}>
-          <SectionLabel>Tagga EPA</SectionLabel>
+          <SectionLabel>{t('composer.tagVehicle')}</SectionLabel>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}

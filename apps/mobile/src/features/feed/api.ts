@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type { Car } from '@/features/cars/api';
 import {
   type ProfileSummary,
@@ -166,7 +167,7 @@ export async function createPost(input: {
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError) throw userError;
   const authorId = userData.user?.id;
-  if (!authorId) throw new Error('Du måste vara inloggad.');
+  if (!authorId) throw new Error(t('postActions.notLoggedIn'));
 
   const { data, error } = await supabase
     .from('posts')

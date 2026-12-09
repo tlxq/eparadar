@@ -119,7 +119,10 @@
     "spots_one": "{{count}} spot",
     "spots_other": "{{count}} spots",
     "meetups_one": "{{count}} träff",
-    "meetups_other": "{{count}} träffar"
+    "meetups_other": "{{count}} träffar",
+    "title": "Kvällen",
+    "calm": "Lugnt än så länge. Bli först ut!",
+    "label": "Kvällen: {{parts}}. Öppna kartan."
   },
   "time": {
     "weekdays": ["sön", "mån", "tis", "ons", "tors", "fre", "lör"],
@@ -547,5 +550,87 @@
     "friendsHere": "{{count}} kompisar här",
     "warning": "Varning: {{title}}",
     "ragga": "Häng: {{title}}"
+  },
+  "feed": {
+    "loadFailed": "Kunde inte ladda flödet.",
+    "loadingMore": "Laddar fler poster",
+    "title": "Flöde",
+    "noFriendsTitle": "Flödet är tomt utan kompisar",
+    "noFriendsMessage": "Här ser du poster från dina kompisar. Lägg till några så fylls det på!",
+    "emptyTitle": "Inga poster än",
+    "emptyMessage": "Dina kompisar har inte postat något än. Visa upp kärran eller dela en bild från helgens tur!",
+    "onMapNow": "På kartan nu",
+    "onMapWithStatus": "{{name}} är på kartan: {{status}}",
+    "onMap": "{{name}} är på kartan"
+  },
+  "postDetail": {
+    "title": "Post",
+    "missingTitle": "Posten finns inte",
+    "missingMessage": "Den kan ha tagits bort, eller så syns den bara för personens kompisar.",
+    "toFeed": "Till flödet"
+  },
+  "composer": {
+    "discardTitle": "Släng utkastet?",
+    "discardMessage": "Texten och bilden försvinner.",
+    "discard": "Släng",
+    "keepWriting": "Fortsätt skriva",
+    "locationDenied": "Appen får inte se din plats. Slå på det i inställningarna.",
+    "noPosition": "Hittar inte din position. Testa igen om en stund.",
+    "placeFailed": "Posten är ute, men platsen kom inte med.",
+    "postedOnMap": "Posten är ute och syns på kartan i 24 timmar!",
+    "posted": "Posten är ute!",
+    "addPhoto": "Lägg till bild",
+    "captionPlaceholder": "Skriv en bildtext om du vill",
+    "textPlaceholder": "Vad händer med kärran?",
+    "textLabel": "Post",
+    "chosenPhoto": "Vald bild",
+    "removePhoto": "Ta bort bild",
+    "placeOnHint": "Kompisar ser posten där du är nu, i 24 timmar. Stäng av här om du ångrar dig.",
+    "placeOffHint": "Bara kompisar ser den, och den försvinner från kartan efter 24 timmar.",
+    "tagVehicle": "Tagga EPA"
+  },
+  "postItem": {
+    "open": "Öppna posten från {{name}}",
+    "showPerson": "Visa {{name}}",
+    "showVehicle": "Visa EPA {{car}}",
+    "more": "Fler val för posten",
+    "photoLabel": "Bild från {{name}}, tryck för att visa stort",
+    "photo": "Bild från {{name}}",
+    "showPlace": "Visa platsen på kartan",
+    "show": "visa"
+  },
+  "postActions": {
+    "removeTitle": "Ta bort posten?",
+    "removeMessage": "Posten och dess bild tas bort för alla. Det går inte att ångra.",
+    "removed": "Posten är borttagen.",
+    "sendInChat": "Skicka i chatt",
+    "remove": "Ta bort post",
+    "report": "Rapportera post",
+    "thePerson": "personen",
+    "mine": "Din post",
+    "title": "Post",
+    "notLoggedIn": "Du måste vara inloggad."
+  },
+  "reactions": {
+    "none": "Ingen har reagerat ännu.",
+    "removed": "Din {{emoji}} är borttagen.",
+    "unknown": "Okänd",
+    "removeMine": "Ta bort din {{emoji}}",
+    "reactWith": "Reagera med {{emoji}}",
+    "react": "Reagera",
+    "showWho": "Visa vem som reagerade",
+    "people": "{{count}} st",
+    "title": "Reaktioner"
+  },
+  "sharedPost": {
+    "gone": "Posten är borta eller syns bara för personens kompisar.",
+    "label": "Post från {{name}}. Tryck för att öppna."
+  },
+  "shareSheet": {
+    "sent": "Skickad till {{title}}!",
+    "open": "Öppna",
+    "title": "Skicka i chatt",
+    "noChats": "Du har inga chattar än. Starta en från Chatt-fliken.",
+    "sendTo": "Skicka till {{title}}"
   }
 }

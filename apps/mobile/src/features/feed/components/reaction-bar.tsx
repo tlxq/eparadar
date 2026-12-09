@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { t } from '@/i18n';
 import { ActionSheet } from '@/components/action-sheet';
 import { Avatar } from '@/components/avatar';
 import { ThemedText } from '@/components/themed-text';
@@ -16,7 +17,7 @@ function whoReacted(post: Post) {
   const byPerson = new Map<string, { name: string; avatarPath: string | null; emojis: string[] }>();
   post.reactions.forEach((reaction) => {
     const entry = byPerson.get(reaction.user_id) ?? {
-      name: reaction.profile?.display_name ?? 'Okänd',
+      name: reaction.profile?.display_name ?? t('reactions.unknown'),
       avatarPath: reaction.profile?.avatar_url ?? null,
       emojis: [],
     };
@@ -46,7 +47,9 @@ export function ReactionBar({ post }: { post: Post }) {
             key={emoji}
             accessibilityRole="button"
             accessibilityState={{ selected: mine }}
-            accessibilityLabel={mine ? `Ta bort din ${emoji}` : `Reagera med ${emoji}`}
+            accessibilityLabel={
+              mine ? t('reactions.removeMine', { emoji }) : t('reactions.reactWith', { emoji })
+            }
             onPress={() => react(post, emoji)}
             hitSlop={8}
             style={({ pressed }) => [
@@ -67,7 +70,7 @@ export function ReactionBar({ post }: { post: Post }) {
       })}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Reagera"
+        accessibilityLabel={t('reactions.react')}
         onPress={() => setPickerOpen(true)}
         hitSlop={8}
         style={({ pressed }) => [
@@ -81,7 +84,7 @@ export function ReactionBar({ post }: { post: Post }) {
       {people.length > 0 ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Visa vem som reagerade"
+          accessibilityLabel={t('reactions.showWho')}
           onPress={() => setListOpen(true)}
           hitSlop={14}
           style={({ pressed }) => [styles.who, pressed && styles.pressed]}
@@ -94,7 +97,9 @@ export function ReactionBar({ post }: { post: Post }) {
             ))}
           </View>
           <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1}>
-            {people.length === 1 ? people[0][1].name.split(' ')[0] : `${people.length} st`}
+            {people.length === 1
+              ? people[0][1].name.split(' ')[0]
+              : t('reactions.people', { count: people.length })}
           </ThemedText>
         </Pressable>
       ) : null}
@@ -108,7 +113,7 @@ export function ReactionBar({ post }: { post: Post }) {
               <Pressable
                 key={emoji}
                 accessibilityRole="button"
-                accessibilityLabel={`Reagera med ${emoji}`}
+                accessibilityLabel={t('reactions.reactWith', { emoji })}
                 accessibilityState={{ selected: myEmojis.includes(emoji) }}
                 onPress={() => {
                   setPickerOpen(false);
@@ -128,7 +133,7 @@ export function ReactionBar({ post }: { post: Post }) {
       />
       <ActionSheet
         visible={listOpen}
-        title="Reaktioner"
+        title={t('reactions.title')}
         onClose={() => setListOpen(false)}
         actions={[]}
         header={

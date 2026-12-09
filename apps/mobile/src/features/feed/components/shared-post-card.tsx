@@ -37,7 +37,7 @@ export function SharedPostCard({
       >
         <Ionicons name="eye-off-outline" size={18} color={theme.textSecondary} />
         <ThemedText type="caption" themeColor="textSecondary" style={styles.goneText}>
-          Posten är borta eller syns bara för personens kompisar.
+          {t('sharedPost.gone')}
         </ThemedText>
       </Pressable>
     );
@@ -49,7 +49,7 @@ export function SharedPostCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Post från ${name}. Tryck för att öppna.`}
+      accessibilityLabel={t('sharedPost.label', { name })}
       onPress={() => router.push(`/post/${post.id}`)}
       onLongPress={onLongPress}
       delayLongPress={300}

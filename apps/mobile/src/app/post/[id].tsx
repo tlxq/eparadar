@@ -14,7 +14,7 @@ import { PostReactors } from '@/features/feed/components/post-reactors';
 import { PostItem } from '@/features/feed/components/post-item';
 import { usePost } from '@/features/feed/hooks';
 import { type Post } from '@/features/feed/api';
-import { loadError } from '@/i18n';
+import { loadError, t } from '@/i18n';
 
 export default function PostScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -24,7 +24,7 @@ export default function PostScreen() {
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <ScreenHeader title="Post" />
+        <ScreenHeader title={t('postDetail.title')} />
         {isLoading ? (
           <View style={styles.skeleton}>
             <Skeleton width="50%" />
@@ -36,9 +36,9 @@ export default function PostScreen() {
         ) : !post ? (
           <EmptyState
             icon="eye-off-outline"
-            title="Posten finns inte"
-            message="Den kan ha tagits bort, eller så syns den bara för personens kompisar."
-            action={{ label: 'Till flödet', onPress: () => router.navigate('/') }}
+            title={t('postDetail.missingTitle')}
+            message={t('postDetail.missingMessage')}
+            action={{ label: t('postDetail.toFeed'), onPress: () => router.navigate('/') }}
           />
         ) : (
           <ScrollView>

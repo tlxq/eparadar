@@ -57,7 +57,7 @@ export default function FeedScreen() {
 
   const pull = usePullRefresh(refetch);
 
-  useQueryErrorToast(isError && posts.length > 0, 'Kunde inte ladda flödet.', refetch);
+  useQueryErrorToast(isError && posts.length > 0, t('feed.loadFailed'), refetch);
 
   const onMap = friendLocations ?? [];
 
@@ -72,7 +72,7 @@ export default function FeedScreen() {
           ListFooterComponent={
             isFetchingNextPage ? (
               <ActivityIndicator
-                accessibilityLabel="Laddar fler poster"
+                accessibilityLabel={t('feed.loadingMore')}
                 color={theme.textSecondary}
                 style={styles.footerSpinner}
               />
@@ -89,7 +89,7 @@ export default function FeedScreen() {
           }
           ListHeaderComponent={
             <>
-              <ScreenHeader root title="Flöde" />
+              <ScreenHeader root title={t('feed.title')} />
               <View style={styles.headerBlock}>
                 {onMap.length > 0 ? <OnMapRow friends={onMap} /> : null}
                 {hasFriends ? <EveningCard friendsOut={onMap} /> : null}
@@ -104,8 +104,8 @@ export default function FeedScreen() {
             ) : !hasFriends ? (
               <EmptyState
                 icon="people-outline"
-                title="Flödet är tomt utan kompisar"
-                message="Här ser du poster från dina kompisar. Lägg till några så fylls det på!"
+                title={t('feed.noFriendsTitle')}
+                message={t('feed.noFriendsMessage')}
                 action={{
                   label: t('words.addFriend'),
                   icon: 'person-add-outline',
@@ -115,8 +115,8 @@ export default function FeedScreen() {
             ) : (
               <EmptyState
                 icon="newspaper-outline"
-                title="Inga poster än"
-                message="Dina kompisar har inte postat något än. Visa upp kärran eller dela en bild från helgens tur!"
+                title={t('feed.emptyTitle')}
+                message={t('feed.emptyMessage')}
                 action={{
                   label: t('words.postSomething'),
                   icon: 'create-outline',
