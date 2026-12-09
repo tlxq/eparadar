@@ -93,9 +93,9 @@ select lives_ok(
 select tests.logout();
 
 select ok(
-  (select snapshot like '%px friend bio%' from public.reports
+  (select snapshot not like '%px friend bio%' from public.reports
    where target_id = 'c2000002-0000-0000-0000-000000000001' and target_type = 'profile'),
-  'the report snapshot has the bio'
+  'a stranger''s report snapshot leaves out the bio they cannot read'
 );
 
 select tests.login_as('c2000001-0000-0000-0000-000000000001');
