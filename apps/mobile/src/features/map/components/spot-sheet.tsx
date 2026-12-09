@@ -9,7 +9,7 @@ import { DetailSummary, type DetailRow } from '@/components/detail-summary';
 import { Common, Words } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { SpotPhotoStrip } from '@/features/map/spot-photo-strip';
-import { fetchProfile } from '@/lib/api';
+import { fetchProfile } from '@/features/profile/api';
 import { useTheme } from '@/hooks/use-theme';
 import {
   addSpotPhoto,

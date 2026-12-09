@@ -3,15 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useFriends } from '@/features/friends/hooks';
 import { usePostPages } from '@/hooks/use-post-pages';
 import { useUserId } from '@/hooks/use-user-id';
-import {
-  countMyPosts,
-  fetchCar,
-  fetchMutualFriends,
-  fetchMyCars,
-  fetchPosts,
-  fetchProfile,
-  friendProfile,
-} from '@/lib/api';
+import { countMyPosts, fetchPosts } from '@/features/feed/api';
+import { fetchCar, fetchMyCars } from '@/features/cars/api';
+import { fetchMutualFriends, friendProfile } from '@/features/friends/api';
+import { fetchProfile } from '@/features/profile/api';
 import { queryKeys } from '@/lib/query-keys';
 
 export function useProfile() {

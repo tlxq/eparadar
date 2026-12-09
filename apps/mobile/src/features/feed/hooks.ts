@@ -9,7 +9,7 @@ import {
 import { addPostReaction, fetchMapPosts, removePostReaction } from '@/features/feed/api';
 import { useProfile } from '@/features/profile/hooks';
 import { useUserId } from '@/hooks/use-user-id';
-import { fetchPost, type Post, type PostReaction } from '@/lib/api';
+import { fetchPost, type Post, type PostReaction } from '@/features/feed/api';
 import { getErrorMessage } from '@/lib/errors';
 import { pressHaptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';

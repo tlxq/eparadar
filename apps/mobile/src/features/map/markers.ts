@@ -4,7 +4,9 @@ import { meetupVibe, SPOT_ICONS, spotIconKey } from '@/features/map/map-icons';
 import { countHereNow, spotTitle, type Spot } from '@/features/map/spots';
 import type { MapPost } from '@/features/feed/api';
 import type { Meetup } from '@/features/meetups/api';
-import type { Car, FriendLocation, Profile } from '@/lib/api';
+import type { Car } from '@/features/cars/api';
+import type { FriendLocation } from '@/features/map/api';
+import type { Profile } from '@/features/profile/api';
 import type { DbRow } from '@/lib/db-types';
 
 type LatLng = { lat: number; lng: number };

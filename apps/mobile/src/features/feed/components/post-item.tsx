@@ -11,7 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { ReactionBar } from '@/features/feed/components/reaction-bar';
 import { useTheme } from '@/hooks/use-theme';
-import { type Post } from '@/lib/api';
+import { type Post } from '@/features/feed/api';
 import { formatPostAge } from '@/lib/time';
 import { openCar, openPerson } from '@/store/person-sheet';
 

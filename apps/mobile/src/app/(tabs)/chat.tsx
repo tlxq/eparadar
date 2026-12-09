@@ -20,7 +20,12 @@ import { Words, loadError } from '@/constants/strings';
 import { Fonts, Radius, Spacing, Typography } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
-import { conversationTitle, markConversationRead, memberName, type Conversation } from '@/lib/api';
+import {
+  conversationTitle,
+  markConversationRead,
+  memberName,
+  type Conversation,
+} from '@/features/chat/api';
 import { isMuted, isUnread, readersOf } from '@/lib/chat-state';
 import { getErrorMessage } from '@/lib/errors';
 import { pressHaptic } from '@/lib/haptics';

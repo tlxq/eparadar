@@ -1,4 +1,4 @@
-import type { Conversation, ConversationMember } from '@/lib/api';
+import type { Conversation, ConversationMember } from '@/features/chat/api';
 
 function time(iso: string): number {
   return new Date(iso).getTime();

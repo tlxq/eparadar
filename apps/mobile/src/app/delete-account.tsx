@@ -13,7 +13,7 @@ import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { deleteAccount } from '@/lib/api';
+import { deleteAccount } from '@/features/auth/api';
 import { confirmDestructive } from '@/lib/confirm';
 import { isCaptchaCancelled } from '@/lib/captcha';
 import { getErrorMessage } from '@/lib/errors';

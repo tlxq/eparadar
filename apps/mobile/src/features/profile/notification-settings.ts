@@ -6,7 +6,7 @@ import {
   setNotificationSetting,
   type NotificationKind,
   type NotificationSettings,
-} from '@/lib/api';
+} from '@/features/profile/api';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';

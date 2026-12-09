@@ -10,7 +10,7 @@ import { useStartChat } from '@/features/chat/use-start-chat';
 import { useUndoableRemoval } from '@/features/friends/use-undoable-removal';
 import { useAcceptFriendRequest, useDeclineFriendRequest } from '@/features/friends/hooks';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
-import { friendProfile, removeFriend, type Friendship } from '@/lib/api';
+import { friendProfile, removeFriend, type Friendship } from '@/features/friends/api';
 import { queryKeys } from '@/lib/query-keys';
 import { openPerson } from '@/store/person-sheet';
 import { Common } from '@/constants/strings';

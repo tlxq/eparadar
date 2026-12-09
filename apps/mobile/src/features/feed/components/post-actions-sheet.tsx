@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { Common } from '@/constants/strings';
-import { deletePost, type Post } from '@/lib/api';
+import { deletePost, type Post } from '@/features/feed/api';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';

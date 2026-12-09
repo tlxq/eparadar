@@ -8,7 +8,7 @@ import { QueryWrapper } from '@/test-utils/query-client';
 
 const mockSend = jest.fn<(id: string) => Promise<{ status: string }>>();
 
-jest.mock('@/lib/api', () => ({
+jest.mock('@/features/friends/api', () => ({
   fetchBlocked: jest.fn(),
   fetchFriends: jest.fn(),
   fetchOutgoingRequests: jest.fn(),

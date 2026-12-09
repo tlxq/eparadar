@@ -1,4 +1,4 @@
-import type { Message } from '@/lib/api';
+import type { Message } from '@/features/chat/api';
 
 type DraftInput = {
   id: string;

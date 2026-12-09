@@ -6,7 +6,7 @@ import { Words } from '@/constants/strings';
 import { REACTIONS } from '@/constants/reactions';
 import { Spacing, Typography } from '@/constants/theme';
 import { useUserId } from '@/hooks/use-user-id';
-import { type Post } from '@/lib/api';
+import { type Post } from '@/features/feed/api';
 
 export function PostReactors({ post }: { post: Post }) {
   const userId = useUserId();

@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Linking } from 'react-native';
 
 import { useUserId } from '@/hooks/use-user-id';
-import { setLocationSharing } from '@/lib/api';
+import { setLocationSharing } from '@/features/map/api';
 import { getErrorMessage } from '@/lib/errors';
 import { enableLocationSharing, sharingStartedMessage } from '@/lib/location-sharing';
 import {

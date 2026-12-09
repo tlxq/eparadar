@@ -24,16 +24,14 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
+import { deleteCar, setCarColor, type Car } from '@/features/cars/api';
 import {
-  deleteCar,
   removeAvatar,
   fetchProfile,
   removeAvatarFile,
-  setCarColor,
   updateProfile,
-  type Car,
-  type Post,
-} from '@/lib/api';
+} from '@/features/profile/api';
+import { type Post } from '@/features/feed/api';
 import { CarColorPicker } from '@/features/map/car-color-picker';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';

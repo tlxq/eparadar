@@ -12,7 +12,7 @@ import { SectionLabel } from '@/components/section-label';
 import { Words } from '@/constants/strings';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { completeOnboarding } from '@/lib/api';
+import { completeOnboarding } from '@/features/profile/api';
 import { getErrorMessage } from '@/lib/errors';
 import { enableLocationSharing, sharingStartedMessage } from '@/lib/location-sharing';
 import { queryKeys } from '@/lib/query-keys';

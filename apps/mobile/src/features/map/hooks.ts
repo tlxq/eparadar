@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useUserId } from '@/hooks/use-user-id';
-import { fetchFriendLocations, fetchMyLocation } from '@/lib/api';
+import { fetchFriendLocations, fetchMyLocation } from '@/features/map/api';
 import { queryKeys } from '@/lib/query-keys';
 
 export function useFriendLocations() {

@@ -4,7 +4,7 @@ import * as TaskManager from 'expo-task-manager';
 import { Common } from '@/constants/strings';
 import { Colors } from '@/constants/theme';
 import { motionFromCoords } from '@/features/map/motion';
-import { upsertLocation } from '@/lib/api';
+import { upsertLocation } from '@/features/map/api';
 import { confirm } from '@/lib/confirm';
 import { supabase } from '@/lib/supabase';
 

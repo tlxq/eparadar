@@ -1,6 +1,6 @@
 import { useInfiniteQuery, type QueryKey } from '@tanstack/react-query';
 
-import { POSTS_PAGE_SIZE, type Post } from '@/lib/api';
+import { POSTS_PAGE_SIZE, type Post } from '@/features/feed/api';
 import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
 
 export function usePostPages(

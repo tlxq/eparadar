@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { useUserId } from '@/hooks/use-user-id';
-import { createConversation } from '@/lib/api';
+import { createConversation } from '@/features/chat/api';
 import { getErrorMessage } from '@/lib/errors';
 import { maybeRequestNotificationPermission } from '@/lib/push-notifications';
 import { queryKeys } from '@/lib/query-keys';

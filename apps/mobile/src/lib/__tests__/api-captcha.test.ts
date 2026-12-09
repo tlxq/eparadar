@@ -24,7 +24,7 @@ jest.mock('@/lib/supabase', () => ({
 }));
 jest.mock('@/lib/captcha', () => ({ requestCaptchaToken: async () => 'tok-2' }));
 
-import { deleteAccount, signIn } from '@/lib/api';
+import { deleteAccount, signIn } from '@/features/auth/api';
 import { getErrorMessage } from '@/lib/errors';
 import { Captcha } from '@/constants/strings';
 

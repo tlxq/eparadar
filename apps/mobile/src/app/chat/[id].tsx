@@ -26,7 +26,7 @@ import {
   toggleReaction,
   unsendMessage,
   type Message,
-} from '@/lib/api';
+} from '@/features/chat/api';
 import { getErrorMessage } from '@/lib/errors';
 import { uploadChatImage } from '@/lib/image-upload';
 import { readersOf } from '@/lib/chat-state';

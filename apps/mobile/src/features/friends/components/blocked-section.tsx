@@ -9,7 +9,7 @@ import { Spacing } from '@/constants/theme';
 import { useBlockedUsers, useUnblockUser } from '@/features/friends/hooks';
 import { SettingsGroup } from '@/features/profile/components/settings-rows';
 import { useUserId } from '@/hooks/use-user-id';
-import { friendProfile } from '@/lib/api';
+import { friendProfile } from '@/features/friends/api';
 import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
 

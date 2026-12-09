@@ -6,7 +6,7 @@ import { Avatar } from '@/components/avatar';
 import { GhostIcon } from '@/components/ghost-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import type { Profile } from '@/lib/api';
+import type { Profile } from '@/features/profile/api';
 import type { DbRow } from '@/lib/db-types';
 import { showSharingOutcome, useSharingToggle } from '@/features/map/use-sharing-toggle';
 

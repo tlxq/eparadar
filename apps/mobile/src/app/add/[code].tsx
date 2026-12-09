@@ -1,4 +1,4 @@
-import { Common } from '@/constants/strings';
+import { Common, Words } from '@/constants/strings';
 import { useEffect, useRef } from 'react';
 import type { ComponentProps } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,7 +12,6 @@ import { Button } from '@/components/button';
 import { ModalHeader } from '@/components/modal-header';
 import { ScreenBackground } from '@/components/screen-background';
 import { ThemedText } from '@/components/themed-text';
-import { Words } from '@/constants/strings';
 import { Radius, Spacing } from '@/constants/theme';
 import {
   normalizeFriendCode,

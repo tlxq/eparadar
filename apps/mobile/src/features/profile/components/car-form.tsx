@@ -15,7 +15,7 @@ import { PhotoSourceSheet } from '@/components/photo-source-sheet';
 import { useCarPhotoUrl } from '@/hooks/use-car-photo-url';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
-import { createCar, removeCarPhoto, updateCar, type Car } from '@/lib/api';
+import { createCar, removeCarPhoto, updateCar, type Car } from '@/features/cars/api';
 import { getErrorMessage } from '@/lib/errors';
 import { uploadCarPhoto } from '@/lib/image-upload';
 import { pickImage, type ImageSource } from '@/lib/pick-image';

@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
-import { signOut } from '@/lib/api';
+import { signOut } from '@/features/auth/api';
 import { useAuthStore } from '@/store/auth';
 
 export default function AgeRefusedScreen() {

@@ -5,6 +5,12 @@ import {
   fetchMeetupSuggestions,
   fetchMutualSuggestions,
   unblockUser,
+  fetchBlocked,
+  fetchFriends,
+  fetchOutgoingRequests,
+  fetchPendingRequests,
+  respondToFriendRequest,
+  sendFriendRequest,
 } from '@/features/friends/api';
 import {
   friendRequestPermissionReason,
@@ -12,14 +18,6 @@ import {
 } from '@/features/friends/friend-request';
 import { useUndoableRemoval } from '@/features/friends/use-undoable-removal';
 import { useUserId } from '@/hooks/use-user-id';
-import {
-  fetchBlocked,
-  fetchFriends,
-  fetchOutgoingRequests,
-  fetchPendingRequests,
-  respondToFriendRequest,
-  sendFriendRequest,
-} from '@/lib/api';
 import { getErrorMessage } from '@/lib/errors';
 import { successHaptic } from '@/lib/haptics';
 import { maybeRequestNotificationPermission } from '@/lib/push-notifications';

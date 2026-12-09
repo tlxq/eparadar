@@ -11,7 +11,7 @@ import { Words, loadError } from '@/constants/strings';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
-import { fetchPosts, type Post } from '@/lib/api';
+import { fetchPosts, type Post } from '@/features/feed/api';
 import { queryKeys } from '@/lib/query-keys';
 import { useFriendLocations } from '@/features/map/hooks';
 import { ErrorState } from '@/components/error-state';

@@ -1,6 +1,6 @@
 import * as Location from 'expo-location';
 
-import { upsertLocation } from '@/lib/api';
+import { upsertLocation } from '@/features/map/api';
 import { requestLocationPermissions, startLocationSharing } from '@/lib/location-task';
 
 type EnableResult =
