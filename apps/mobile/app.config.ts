@@ -22,6 +22,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const isStore = process.env.APP_VARIANT === 'store';
   const packageName = isStore ? STORE_PACKAGE : DEV_PACKAGE;
   const googleServicesFile = process.env.GOOGLE_SERVICES_JSON ?? config.android?.googleServicesFile;
+  const hasFirebase = hasAndroidClient(googleServicesFile, packageName);
 
   return {
     ...config,
@@ -42,9 +43,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             backgroundColor: '#0B2A14',
             backgroundImage: './assets/images/dev/android-icon-background.png',
           },
-      googleServicesFile: hasAndroidClient(googleServicesFile, packageName)
-        ? googleServicesFile
-        : undefined,
+      googleServicesFile: hasFirebase ? googleServicesFile : undefined,
     },
+    plugins: hasFirebase
+      ? [
+          ...(config.plugins ?? []),
+          '@react-native-firebase/app',
+          '@react-native-firebase/crashlytics',
+        ]
+      : config.plugins,
   } as ExpoConfig;
 };

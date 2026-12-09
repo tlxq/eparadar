@@ -56,7 +56,7 @@ General answers:
 - All data encrypted in transit: **yes** (HTTPS to Supabase, Expo and Resend).
 - Users can request that data is deleted: **yes**, in the app (Inställningar → Radera konto) and at
   `https://www.eparadar.se/radera-konto`.
-- Data shared with third parties: **no**. Supabase, Expo, Google/Apple push and Resend act as
+- Data shared with third parties: **no**. Supabase, Expo, Google/Apple push, Firebase Crashlytics and Resend act as
   processors for us, which Play does not count as sharing.
 
 Collected data types (all "collected", none "shared"; none processed ephemerally unless noted):
@@ -73,10 +73,12 @@ Collected data types (all "collected", none "shared"; none processed ephemerally
 | Photos and videos: photos                  | Profile picture, EPA pictures, post, chat and spot pictures                                                           | Optional             | App functionality                                            |
 | App activity: app interactions             | When the app is opened (`analytics_events`)                                                                           | Required             | Analytics                                                    |
 | App activity: other user-generated content | Posts, profile text, statuses, reports                                                                                | Optional             | App functionality, security and compliance                   |
-| Device or other IDs                        | Push token                                                                                                            | Optional             | App functionality                                            |
+| App info and performance: crash logs       | Crashlytics crash reports (stack trace)                                                                               | Required             | Analytics                                                    |
+| App info and performance: diagnostics      | Device model, OS and app version in a crash report                                                                    | Required             | Analytics                                                    |
+| Device or other IDs                        | Push token; Crashlytics' random installation id                                                                       | Required             | App functionality, analytics                                 |
 
 Not collected: financial info, health and fitness, contacts, calendar, audio, files and docs, web
-browsing, crash logs and diagnostics, phone number, address, race, religion, political or sexual
+browsing, phone number, address, race, religion, political or sexual
 data.
 
 ## Store settings
