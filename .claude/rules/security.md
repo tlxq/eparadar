@@ -29,8 +29,7 @@ Supabase client code or the web API.
 
 - `security definer` functions set `search_path = public`, read the caller from
   `auth.uid()` and raise when it is null. Never take the acting user id as a parameter.
-- New functions in `public` are no longer executable by `anon` by default
-  (`20261110120000_baseline.sql`), but still state the grants explicitly:
+- State the grants explicitly:
 
   ```sql
   revoke execute on function public.my_fn(uuid) from public, anon;
@@ -44,14 +43,14 @@ Supabase client code or the web API.
 
 ## Storage
 
-- New buckets are private, with `file_size_limit` and `allowed_mime_types` set.
 - The first folder in the object path is the id the policy checks (user id,
   conversation id or spot id).
 - Every bucket, `avatars` included, is private and read through signed URLs
   (`hooks/use-signed-url.ts`). Logged-in users read only the avatar a profile currently
   shows; car photos are readable by the owner and kompisar only. A new column that points at a
   file holds its storage path, never a URL.
-- Every bucket is limited to 10 MB and `image/jpeg`, `image/png`, `image/webp`.
+- Every bucket sets `file_size_limit` (10 MB) and `allowed_mime_types` (`image/jpeg`,
+  `image/png`, `image/webp`).
 
 ## Tests
 
@@ -80,9 +79,8 @@ advisors and fix new warnings before moving on.
 
 Expected advisor results, not new warnings:
 
-- RLS enabled, no policy (`admins`, `age_refusals`, `friend_code_attempts`, `heat_points`,
-  `nearby_presence`, `report_mails`, `storage_cleanup`, `waitlist`, `waitlist_attempts`): server-only
-  tables, reached only through `security definer` functions or the service role.
+- RLS enabled, no policy: expected on server-only tables, reached only through `security definer`
+  functions or the service role. A table the app reads directly always has a policy.
 - Signed-in users can execute `security definer` functions: these are the app's RPCs. Each one checks
   `auth.uid()`, and `function_access.test.sql` proves a stranger learns nothing from the helpers.
 - Leaked password protection off: Pro plan only; the project is on the free plan.

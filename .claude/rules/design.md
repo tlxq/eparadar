@@ -15,11 +15,8 @@ The app and the website share one look, defined in `packages/theme`.
   `apps/web/src/layouts/BaseLayout.astro` on the web. No hex values in screens or
   components. A new color is added to `packages/theme/src/colors.ts` for both
   `light` and `dark`.
-- Spacing uses `Spacing` (`half` 2, `one` 4, `two` 8, `three` 16, `four` 24,
-  `five` 32, `six` 64). Corners use `Radius` (`sm`, `md`, `lg`, `xl`, `pill`).
-- Text goes through `ThemedText` with a `type` (`title`, `subtitle`, `headline`,
-  `default`, `small`, `smallBold`, `caption`, `error`, `link`, `linkPrimary`, `code`,
-  `codeDigit`). Do not set font sizes by hand.
+- Spacing uses `Spacing` and corners use `Radius` from `packages/theme`.
+- Text goes through `ThemedText` with a `type`. Do not set font sizes by hand.
 - `Typography` from `packages/theme/src/typography.ts` is used directly only for the sizes
   `ThemedText` has no type for: text inputs (`input`), buttons (`button`, `buttonSmall`), the tab
   bar (`tabLabel`), badges, emoji, `display` and `lead`. A new size is added there, never in a
@@ -31,21 +28,9 @@ The app and the website share one look, defined in `packages/theme`.
 
 ## Components
 
-Use what exists in `apps/mobile/src/components` before building something new:
-
-- Actions: `Button` (`variant` primary, secondary, ghost; `tone` brand, success,
-  danger), `IconButton`, `Fab`, `Chip`, `Switch`
-- Forms: `TextField` (`trailing` slot for an icon button), `PasswordField` (eye button to show
-  the password), `FormScreen`, `FormSheet`, `KeyboardAvoider`
-- Layout: `ScreenBackground`, `ScreenHeader`, `ModalHeader`, `ListRow`, `ActionSheet`,
-  `SectionLabel` for the small-caps headings above a group
-- People: `Avatar`, `ConversationAvatar`
-- Menus: `DropdownButton` (one button that opens a small anchored menu of `MenuItem`s; icon-only
-  `⋯` by default, or `label` for a pill with a chevron, or `children` for a custom trigger). For
-  a custom trigger use `useDropdown()` + `DropdownMenu` (`align` start/end, `placement`
-  auto/above/below). Use it instead of a row of several buttons.
-- States: `Skeleton`/`SkeletonList` while loading, `EmptyState` when there is nothing to show,
-  `ErrorState` when a load fails, `showToast` for results
+Use what exists in `apps/mobile/src/components` before building something new: `Button`,
+`ListRow`, `ActionSheet`, `DropdownButton` (instead of a row of several buttons), `TextField`,
+`Skeleton`/`EmptyState`/`ErrorState`, `showToast` and the rest of that folder.
 
 Icons are Ionicons.
 
@@ -63,15 +48,9 @@ Icons are Ionicons.
   `confirmDestructive(...)` is the same with `destructive: true`. Never use `Alert.alert`.
   Open it after a sheet or menu has closed (`ActionSheet` and `DropdownMenu` already delay
   `onPress` for that).
-- Deleting:
-  - Small stuff (status, photo, reaction): remove at once, no question, and call
-    `showUndoToast({ message, onUndo, onCommit? })` from `store/toast`. With `onCommit`, hide
-    the thing in the query cache first and do the real delete in `onCommit` (it runs when the
-    toast closes, is replaced or the app goes to the background); `onUndo` just refetches.
-    Without `onCommit`, delete right away and make `onUndo` put it back.
-  - Your content (post, spot, meet, EPA): a `⋯` menu (`DropdownButton` or `ActionSheet`) with
-    the delete item, then `confirmDestructive`. No big red delete buttons on screens.
-  - Account: only on its own screen (`/delete-account`).
+- Deleting: small stuff (status, photo, reaction) goes at once with `showUndoToast` from
+  `store/toast`; your own content (post, spot, meet, EPA) through a `⋯` menu, then
+  `confirmDestructive`, no big red buttons; an account only on `/delete-account`.
 
 ## Text
 
