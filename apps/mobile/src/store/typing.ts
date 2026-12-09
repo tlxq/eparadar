@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+import { t } from '@/i18n';
+
 export const TYPING_TTL_MS = 4000;
 
 type Typist = { name: string; at: number };
@@ -42,7 +44,7 @@ export function activeTypists(
 
 export function typingLabel(typists: Typist[], isGroup: boolean): string | null {
   if (typists.length === 0) return null;
-  if (!isGroup) return 'skriver…';
-  if (typists.length === 1) return `${typists[0].name.split(' ')[0]} skriver…`;
-  return `${typists.length} skriver…`;
+  if (!isGroup) return t('typing.typing');
+  if (typists.length === 1) return t('typing.nameTyping', { name: typists[0].name.split(' ')[0] });
+  return t('typing.countTyping', { n: typists.length });
 }

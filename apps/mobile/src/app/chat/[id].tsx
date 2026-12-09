@@ -165,14 +165,14 @@ export default function ConversationScreen() {
 
   async function handleCopy(message: Message) {
     await Clipboard.setStringAsync(message.body);
-    showToast({ tone: 'success', message: 'Kopierat!' });
+    showToast({ tone: 'success', message: t('chat.copied') });
   }
 
   async function handleUnsend(message: Message) {
     const ok = await confirmDestructive({
-      title: 'Ångra skickat?',
-      message: 'Meddelandet tas bort för alla i chatten.',
-      confirmLabel: 'Ångra skickat',
+      title: t('chat.unsendTitle'),
+      message: t('chat.unsendMessage'),
+      confirmLabel: t('chat.unsend'),
       icon: 'arrow-undo-outline',
     });
     if (!ok) return;
@@ -357,7 +357,7 @@ export default function ConversationScreen() {
           onPress: () => handleRetry(selected),
         },
         {
-          label: 'Släng',
+          label: t('chat.discard'),
           icon: 'trash-outline',
           destructive: true,
           onPress: () => handleDiscard(selected),
@@ -368,7 +368,7 @@ export default function ConversationScreen() {
           ...(selected.body.trim()
             ? [
                 {
-                  label: 'Kopiera',
+                  label: t('chat.copy'),
                   icon: 'copy-outline' as const,
                   onPress: () => handleCopy(selected),
                 },
@@ -377,22 +377,23 @@ export default function ConversationScreen() {
           ...(selectedIsMine
             ? [
                 {
-                  label: 'Ångra skickat',
+                  label: t('chat.unsend'),
                   icon: 'arrow-undo-outline' as const,
                   destructive: true,
                   disabled: selectedIsRead,
-                  hint: selectedIsRead ? 'Redan läst, kan inte ångras' : 'Tas bort för alla',
+                  hint: selectedIsRead ? t('chat.alreadyRead') : t('chat.removedForAll'),
                   onPress: () => handleUnsend(selected),
                 },
               ]
             : moderationItems({
                 report: messageReportTarget(selected),
-                blockLabel: `${t('common.block')} ${selected.sender?.display_name ?? 'personen'}`,
+                blockLabel: `${t('common.block')} ${selected.sender?.display_name ?? t('chat.thePerson')}`,
               })),
         ]
       : [];
 
-  const title = conversation && userId ? conversationTitle(conversation, userId) : 'Chatt';
+  const title =
+    conversation && userId ? conversationTitle(conversation, userId) : t('chatList.title');
   const isGroup = !!conversation?.is_group;
   const memberCount = conversation?.conversation_members.length ?? 0;
   const otherMemberId = conversation?.conversation_members.find(
@@ -411,8 +412,8 @@ export default function ConversationScreen() {
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <ScreenHeader
           title={title}
-          subtitle={isGroup ? `${memberCount} medlemmar` : undefined}
-          titleHint={isGroup ? 'Öppnar gruppinfo' : 'Visar profilen'}
+          subtitle={isGroup ? t('words.members', { n: memberCount }) : undefined}
+          titleHint={isGroup ? t('chat.opensGroupInfo') : t('chat.showsProfile')}
           onTitlePress={
             isGroup || otherMemberId
               ? () =>
@@ -429,7 +430,7 @@ export default function ConversationScreen() {
         />
         {conversationError ? (
           <ThemedText themeColor="textSecondary" style={styles.goneNotice}>
-            Du är inte längre med i den här chatten.
+            {t('chat.notMember')}
           </ThemedText>
         ) : null}
         <KeyboardAvoider style={styles.container}>
@@ -480,7 +481,7 @@ export default function ConversationScreen() {
               ) : !messages ? (
                 <View
                   style={styles.loadingThread}
-                  accessibilityLabel="Laddar meddelanden"
+                  accessibilityLabel={t('chat.loadingMessages')}
                   accessibilityRole="progressbar"
                 >
                   {LOADING_BUBBLES.map((bubble, index) => (
@@ -500,7 +501,7 @@ export default function ConversationScreen() {
                   ) : null}
                   <ThemedText type="headline">{title}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
-                    Inga meddelanden än. Säg hej!
+                    {t('chat.noMessages')}
                   </ThemedText>
                 </View>
               ) : null
@@ -516,15 +517,15 @@ export default function ConversationScreen() {
             <IconButton
               icon={PhotoSource.library.icon}
               size={44}
-              accessibilityLabel="Skicka en bild"
+              accessibilityLabel={t('chat.sendPhoto')}
               onPress={() => handlePickImage('library')}
             />
             <TextInput
               value={body}
               onChangeText={handleChangeText}
-              placeholder="Skriv ett meddelande…"
+              placeholder={t('chat.placeholder')}
               placeholderTextColor={theme.textSecondary}
-              accessibilityLabel="Meddelande"
+              accessibilityLabel={t('chat.message')}
               maxLength={2000}
               multiline
               style={[
@@ -536,7 +537,7 @@ export default function ConversationScreen() {
               icon="arrow-up"
               variant="brand"
               size={44}
-              accessibilityLabel="Skicka"
+              accessibilityLabel={t('words.send')}
               onPress={handleSend}
               disabled={!canSend}
             />
@@ -544,7 +545,7 @@ export default function ConversationScreen() {
         </KeyboardAvoider>
         <ActionSheet
           visible={!!selected}
-          title={selected ? selected.body.slice(0, 80) || 'Bild' : undefined}
+          title={selected ? selected.body.slice(0, 80) || t('chat.photo') : undefined}
           onClose={() => setSelected(null)}
           actions={selectedActions}
           header={
@@ -554,7 +555,7 @@ export default function ConversationScreen() {
                   <Pressable
                     key={emoji}
                     accessibilityRole="button"
-                    accessibilityLabel={`Reagera med ${emoji}`}
+                    accessibilityLabel={t('chat.reactWith', { emoji })}
                     accessibilityState={{ selected: myReaction === emoji }}
                     onPress={() => handleReact(selected, emoji)}
                     style={({ pressed }) => [
@@ -594,16 +595,16 @@ export default function ConversationScreen() {
                 source={{ uri: viewer.url }}
                 style={styles.viewerImage}
                 resizeMode="contain"
-                accessibilityLabel="Bild i chatten"
+                accessibilityLabel={t('chat.photoInChat')}
               />
             ) : null}
             <SafeAreaView style={styles.viewerClose} edges={['top']}>
               {viewer && viewer.message.sender_id !== userId ? (
                 <DropdownButton
-                  accessibilityLabel="Fler val för bilden"
+                  accessibilityLabel={t('chat.photoMore')}
                   items={moderationItems({
                     report: messageReportTarget(viewer.message),
-                    blockLabel: `${t('common.block')} ${viewer.message.sender?.display_name ?? 'personen'}`,
+                    blockLabel: `${t('common.block')} ${viewer.message.sender?.display_name ?? t('chat.thePerson')}`,
                     onBlocked: () => setViewer(null),
                   }).map((item) =>
                     item.icon === 'flag-outline'
@@ -614,7 +615,7 @@ export default function ConversationScreen() {
               ) : null}
               <IconButton
                 icon="close"
-                accessibilityLabel="Stäng bilden"
+                accessibilityLabel={t('chat.closePhoto')}
                 onPress={() => setViewer(null)}
               />
             </SafeAreaView>

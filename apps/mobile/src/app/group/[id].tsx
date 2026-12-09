@@ -120,7 +120,7 @@ export default function GroupInfoScreen() {
       current ? { ...current, avatar_path: null } : current,
     );
     showUndoToast({
-      message: 'Gruppbilden är borttagen.',
+      message: t('group.photoRemoved'),
       onUndo: refresh,
       onCommit: () => changePhoto(null),
     });
@@ -129,8 +129,8 @@ export default function GroupInfoScreen() {
   async function handleRemove(member: ConversationMember) {
     if (!id) return;
     const ok = await confirmDestructive({
-      title: `Ta bort ${memberName(member)}?`,
-      message: `${memberName(member)} kan inte längre läsa eller skriva i gruppen.`,
+      title: t('group.removeTitle', { name: memberName(member) }),
+      message: t('group.removeMessage', { name: memberName(member) }),
       confirmLabel: t('common.remove'),
       icon: 'person-remove-outline',
     });
@@ -154,7 +154,7 @@ export default function GroupInfoScreen() {
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <ScreenHeader title={title || 'Gruppinfo'} titleVisible={reveal.revealed} />
+        <ScreenHeader title={title || t('group.info')} titleVisible={reveal.revealed} />
 
         <KeyboardAvoider style={styles.container}>
           <ScrollView
@@ -165,7 +165,7 @@ export default function GroupInfoScreen() {
           >
             {isError ? (
               <ThemedText themeColor="textSecondary" style={styles.center}>
-                Du är inte längre med i den här gruppen.
+                {t('group.notMember')}
               </ThemedText>
             ) : !conversation ? (
               <View style={styles.hero}>
@@ -177,7 +177,7 @@ export default function GroupInfoScreen() {
                 <View style={styles.hero}>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="Byt gruppbild"
+                    accessibilityLabel={t('group.changePhoto')}
                     onPress={() => setPhotoSheet(true)}
                     disabled={busy === 'photo'}
                     style={({ pressed }) => [pressed && styles.pressed]}
@@ -200,14 +200,14 @@ export default function GroupInfoScreen() {
                     {title}
                   </ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
-                    {members.length} medlemmar
+                    {t('words.members', { n: members.length })}
                   </ThemedText>
                 </View>
 
                 {editing ? (
                   <View style={styles.editRow}>
                     <TextField
-                      label="Gruppnamn"
+                      label={t('group.name')}
                       value={name}
                       onChangeText={setName}
                       maxLength={40}
@@ -238,10 +238,10 @@ export default function GroupInfoScreen() {
                 ) : (
                   <View style={[styles.field, { backgroundColor: theme.backgroundElement }]}>
                     <View style={styles.flex}>
-                      <ThemedText type="headline">Gruppnamn</ThemedText>
+                      <ThemedText type="headline">{t('group.name')}</ThemedText>
                     </View>
                     <Button
-                      label="Ändra"
+                      label={t('group.edit')}
                       size="sm"
                       variant="ghost"
                       onPress={() => {
@@ -253,10 +253,10 @@ export default function GroupInfoScreen() {
                 )}
 
                 <View style={styles.members}>
-                  <SectionLabel style={styles.sectionLabel}>Medlemmar</SectionLabel>
+                  <SectionLabel style={styles.sectionLabel}>{t('group.members')}</SectionLabel>
                   <ListRow
-                    title="Lägg till medlemmar"
-                    subtitle="Bara dina kompisar"
+                    title={t('words.addMembers')}
+                    subtitle={t('group.friendsOnly')}
                     leading={
                       <View style={[styles.addIcon, { backgroundColor: theme.backgroundElement }]}>
                         <Ionicons name="person-add-outline" size={20} color={theme.text} />
@@ -269,7 +269,11 @@ export default function GroupInfoScreen() {
                     return (
                       <ListRow
                         key={member.user_id}
-                        title={isMe ? `${memberName(member)} (du)` : memberName(member)}
+                        title={
+                          isMe
+                            ? t('group.meName', { name: memberName(member) })
+                            : memberName(member)
+                        }
                         subtitle={member.profiles ? `@${member.profiles.username}` : undefined}
                         onPress={isMe ? undefined : () => openPerson(member.user_id)}
                         leading={
@@ -283,7 +287,7 @@ export default function GroupInfoScreen() {
                           member.role === 'admin' ? (
                             <View style={[styles.badge, { backgroundColor: `${theme.brand}2E` }]}>
                               <ThemedText type="caption" themeColor="brandOnSurface">
-                                Admin
+                                {t('group.admin')}
                               </ThemedText>
                             </View>
                           ) : amAdmin && !isMe ? (
@@ -309,7 +313,7 @@ export default function GroupInfoScreen() {
         {conversation ? (
           <View style={styles.footer}>
             <Button
-              label="Rapportera gruppen"
+              label={t('group.report')}
               icon="flag-outline"
               variant="ghost"
               onPress={() =>
@@ -317,7 +321,7 @@ export default function GroupInfoScreen() {
               }
             />
             <Button
-              label="Lämna gruppen"
+              label={t('words.leaveGroup')}
               icon="exit-outline"
               variant="secondary"
               tone="danger"
@@ -327,7 +331,7 @@ export default function GroupInfoScreen() {
         ) : null}
         <PhotoSourceSheet
           visible={photoSheet}
-          title="Gruppbild"
+          title={t('group.photo')}
           onClose={() => setPhotoSheet(false)}
           onPick={pickPhoto}
           onRemove={conversation?.avatar_path ? removePhoto : undefined}

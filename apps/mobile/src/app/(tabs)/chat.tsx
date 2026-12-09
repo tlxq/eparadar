@@ -31,7 +31,7 @@ import { getErrorMessage } from '@/lib/errors';
 import { pressHaptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
-import { confirmLeaveGroup, MUTE_CHOICES, muteConversation } from '@/features/chat/actions';
+import { confirmLeaveGroup, muteChoices, muteConversation } from '@/features/chat/actions';
 import { formatChatTimestamp } from '@/lib/time';
 import { activeTypists, typingLabel, useTypingStore } from '@/store/typing';
 import { useConversations } from '@/features/chat/hooks';
@@ -42,16 +42,16 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 
 function previewText(conversation: Conversation, myUserId: string) {
   const lastMessage = conversation.messages?.[0];
-  if (!lastMessage) return conversation.is_group ? 'Gruppen är skapad' : 'Säg hej!';
+  if (!lastMessage) return conversation.is_group ? t('chatList.groupCreated') : t('chatList.sayHi');
   const text =
     lastMessage.body.trim() || (lastMessage.post_id ? t('words.sharedPost') : t('words.photo'));
-  if (lastMessage.sender_id === myUserId) return `Du: ${text}`;
+  if (lastMessage.sender_id === myUserId) return t('chatList.fromYou', { text });
   if (!conversation.is_group) return text;
   const sender = conversation.conversation_members.find(
     (member) => member.user_id === lastMessage.sender_id,
   );
   const firstName = sender?.profiles?.display_name.split(' ')[0];
-  return firstName ? `${firstName}: ${text}` : text;
+  return firstName ? t('chatList.fromName', { name: firstName, text }) : text;
 }
 
 function RowMeta({ conversation, myUserId }: { conversation: Conversation; myUserId: string }) {
@@ -73,7 +73,7 @@ function RowMeta({ conversation, myUserId }: { conversation: Conversation; myUse
             name="notifications-off"
             size={14}
             color={theme.textSecondary}
-            accessibilityLabel="Tystad"
+            accessibilityLabel={t('words.muted')}
           />
         ) : null}
         <ThemedText
@@ -86,11 +86,11 @@ function RowMeta({ conversation, myUserId }: { conversation: Conversation; myUse
       </View>
       {unread ? (
         <View
-          accessibilityLabel="Oläst"
+          accessibilityLabel={t('chatList.unread')}
           style={[styles.unreadDot, { backgroundColor: muted ? theme.textSecondary : theme.brand }]}
         />
       ) : seenBy ? (
-        <View accessibilityLabel={`Sedd av ${memberName(seenBy)}`}>
+        <View accessibilityLabel={t('chatList.seenBy', { name: memberName(seenBy) })}>
           <Avatar
             name={memberName(seenBy)}
             avatarPath={seenBy.profiles?.avatar_url ?? null}
@@ -148,7 +148,7 @@ export default function ChatListScreen() {
 
   const pull = usePullRefresh(refetch);
 
-  useQueryErrorToast(isError && !!data, 'Kunde inte ladda chattarna.', refetch);
+  useQueryErrorToast(isError && !!data, t('chatList.loadFailed'), refetch);
 
   const conversations = useMemo(() => {
     const all = data ?? [];
@@ -175,19 +175,19 @@ export default function ChatListScreen() {
     ? [
         isMuted(menuFor)
           ? {
-              label: 'Slå på ljudet',
+              label: t('chatList.unmute'),
               icon: 'notifications-outline',
               onPress: () => muteConversation(queryClient, userId, menuFor.id, null),
             }
           : {
-              label: 'Tysta',
+              label: t('chatList.mute'),
               icon: 'notifications-off-outline',
               onPress: () => setMuteFor(menuFor),
             },
         ...(userId && isUnread(menuFor, userId)
           ? [
               {
-                label: 'Markera som läst',
+                label: t('chatList.markRead'),
                 icon: 'checkmark-done-outline' as const,
                 onPress: () => markRead(menuFor),
               },
@@ -196,7 +196,7 @@ export default function ChatListScreen() {
         ...(menuFor.is_group
           ? [
               {
-                label: 'Lämna gruppen',
+                label: t('words.leaveGroup'),
                 icon: 'exit-outline' as const,
                 destructive: true,
                 onPress: () =>
@@ -213,7 +213,7 @@ export default function ChatListScreen() {
     : [];
 
   const muteActions: SheetAction[] = muteFor
-    ? MUTE_CHOICES.map((choice) => ({
+    ? muteChoices().map((choice) => ({
         label: choice.label,
         icon: choice.key === 'forever' ? 'notifications-off-outline' : 'time-outline',
         onPress: () => muteConversation(queryClient, userId, muteFor.id, choice.key),
@@ -240,8 +240,8 @@ export default function ChatListScreen() {
                 subtitle={typing ?? previewText(item, userId!)}
                 subtitleColor={typing ? 'brandOnSurface' : undefined}
                 emphasized={unread}
-                accessibilityLabel={unread ? `${title}, oläst` : title}
-                accessibilityHint="Håll inne för fler val"
+                accessibilityLabel={unread ? t('chatList.rowUnread', { title }) : title}
+                accessibilityHint={t('chatList.rowHint')}
                 leading={<ConversationAvatar conversation={item} myUserId={userId!} size={52} />}
                 trailing={<RowMeta conversation={item} myUserId={userId!} />}
                 onPress={() => router.push(`/chat/${item.id}`)}
@@ -258,7 +258,7 @@ export default function ChatListScreen() {
           }
           ListHeaderComponent={
             <>
-              <ScreenHeader root title="Chatt" />
+              <ScreenHeader root title={t('chatList.title')} />
               <View style={styles.headerBlock}>
                 {hasAny ? (
                   <View style={[styles.search, { backgroundColor: theme.backgroundElement }]}>
@@ -266,9 +266,9 @@ export default function ChatListScreen() {
                     <TextInput
                       value={query}
                       onChangeText={setQuery}
-                      placeholder="Sök i chattar"
+                      placeholder={t('chatList.search')}
                       placeholderTextColor={theme.textSecondary}
-                      accessibilityLabel="Sök i chattar"
+                      accessibilityLabel={t('chatList.search')}
                       returnKeyType="search"
                       style={[styles.searchInput, { color: theme.text }]}
                     />
@@ -285,22 +285,30 @@ export default function ChatListScreen() {
             ) : hasAny ? (
               <EmptyState
                 icon="search-outline"
-                title="Inga träffar"
-                message={`Ingen chatt matchar "${query.trim()}".`}
-                action={{ label: 'Rensa sökning', onPress: () => setQuery('') }}
+                title={t('chatList.noMatchTitle')}
+                message={t('chatList.noMatchMessage', { query: query.trim() })}
+                action={{ label: t('chatList.clearSearch'), onPress: () => setQuery('') }}
               />
             ) : (
               <EmptyState
                 icon="chatbubbles-outline"
-                title="Inga chattar än"
-                message="Skriv till en kompis eller starta en grupp inför nästa träff."
-                action={{ label: 'Ny chatt', icon: 'add', onPress: () => router.push('/chat/new') }}
+                title={t('chatList.emptyTitle')}
+                message={t('chatList.emptyMessage')}
+                action={{
+                  label: t('chatList.newChat'),
+                  icon: 'add',
+                  onPress: () => router.push('/chat/new'),
+                }}
               />
             )
           }
         />
       </SafeAreaView>
-      <Fab icon="add" accessibilityLabel="Ny chatt" onPress={() => router.push('/chat/new')} />
+      <Fab
+        icon="add"
+        accessibilityLabel={t('chatList.newChat')}
+        onPress={() => router.push('/chat/new')}
+      />
       <ActionSheet
         visible={!!menuFor}
         title={menuFor && userId ? conversationTitle(menuFor, userId) : undefined}
@@ -309,7 +317,7 @@ export default function ChatListScreen() {
       />
       <ActionSheet
         visible={!!muteFor}
-        title="Tysta aviseringar"
+        title={t('chatList.muteTitle')}
         onClose={() => setMuteFor(null)}
         actions={muteActions}
       />

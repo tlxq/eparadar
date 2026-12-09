@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
+import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { meetupVibe } from '@/features/map/map-icons';
 import { fetchSharedMeetup } from '@/features/meetups/api';
@@ -32,7 +33,9 @@ export function MeetupCard({ meetupId, onLongPress }: MeetupCardProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={meetup ? `Öppna träffen ${meetup.title}` : 'Träffen går inte att öppna'}
+      accessibilityLabel={
+        meetup ? t('meetupCard.open', { title: meetup.title }) : t('meetupCard.cantOpen')
+      }
       disabled={!meetup}
       onPress={() => meetup && router.push(`/meetups/${meetup.id}`)}
       onLongPress={onLongPress}
@@ -52,10 +55,10 @@ export function MeetupCard({ meetupId, onLongPress }: MeetupCardProps) {
       </View>
       <View style={styles.text}>
         <ThemedText type="smallBold" numberOfLines={1}>
-          {meetup ? meetup.title : 'Träffen finns inte längre'}
+          {meetup ? meetup.title : t('meetupCard.goneTitle')}
         </ThemedText>
         <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1}>
-          {meetup ? formatMeetupTime(meetup.starts_at) : 'Eller så är den bara för andra kompisar.'}
+          {meetup ? formatMeetupTime(meetup.starts_at) : t('meetupCard.goneMessage')}
         </ThemedText>
       </View>
       {meetup ? <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} /> : null}

@@ -32,7 +32,7 @@ export function ImagePreview({ uri, onCancel, onSend }: ImagePreviewProps) {
                   source={{ uri }}
                   style={styles.image}
                   resizeMode="contain"
-                  accessibilityLabel="Bilden du ska skicka"
+                  accessibilityLabel={t('imagePreview.label')}
                 />
               ) : null}
             </View>
@@ -40,9 +40,9 @@ export function ImagePreview({ uri, onCancel, onSend }: ImagePreviewProps) {
               <TextInput
                 value={caption}
                 onChangeText={setCaption}
-                placeholder="Skriv något till bilden…"
+                placeholder={t('imagePreview.placeholder')}
                 placeholderTextColor={theme.textSecondary}
-                accessibilityLabel="Bildtext"
+                accessibilityLabel={t('imagePreview.caption')}
                 multiline
                 maxLength={2000}
                 style={[
@@ -54,7 +54,7 @@ export function ImagePreview({ uri, onCancel, onSend }: ImagePreviewProps) {
                 icon="arrow-up"
                 variant="brand"
                 size={44}
-                accessibilityLabel="Skicka"
+                accessibilityLabel={t('words.send')}
                 onPress={() => {
                   onSend(caption.trim());
                   setCaption('');

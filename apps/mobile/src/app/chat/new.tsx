@@ -79,7 +79,7 @@ export default function NewChatScreen() {
 
   return (
     <FormScreen
-      title="Ny chatt"
+      title={t('chatList.newChat')}
       footer={
         <>
           {selected.length > 0 ? (
@@ -92,7 +92,7 @@ export default function NewChatScreen() {
                 <Pressable
                   key={user.id}
                   accessibilityRole="button"
-                  accessibilityLabel={`Ta bort ${user.display_name}`}
+                  accessibilityLabel={t('newChat.removeName', { name: user.display_name })}
                   onPress={() => toggleSelected(user)}
                   style={[styles.chip, { backgroundColor: theme.backgroundElement }]}
                 >
@@ -105,7 +105,7 @@ export default function NewChatScreen() {
           ) : null}
           {selected.length > 1 ? (
             <TextField
-              label="Gruppnamn (valfritt)"
+              label={t('newChat.groupName')}
               value={groupName}
               onChangeText={setGroupName}
               maxLength={40}
@@ -115,8 +115,11 @@ export default function NewChatScreen() {
           <Button
             label={
               selected.length > 1
-                ? `Starta grupp med ${selected.length} ${t('words.friends').toLowerCase()}`
-                : 'Starta chatt'
+                ? t('newChat.startGroup', {
+                    n: selected.length,
+                    friends: t('words.friends').toLowerCase(),
+                  })
+                : t('newChat.start')
             }
             onPress={() => mutation.mutate()}
             loading={mutation.isPending}
@@ -127,8 +130,8 @@ export default function NewChatScreen() {
     >
       {friends.length > 5 ? (
         <TextField
-          label="Till"
-          placeholder="Sök bland dina kompisar"
+          label={t('newChat.to')}
+          placeholder={t('words.searchFriends')}
           autoCapitalize="none"
           value={query}
           onChangeText={setQuery}
@@ -141,8 +144,8 @@ export default function NewChatScreen() {
       ) : friends.length === 0 ? (
         <EmptyState
           icon="people-outline"
-          title="Inga kompisar än"
-          message="Du kan chatta med dina kompisar. Lägg till någon du har träffat först."
+          title={t('newChat.emptyTitle')}
+          message={t('newChat.emptyMessage')}
           action={{
             label: t('words.addFriend'),
             icon: 'person-add-outline',
@@ -151,7 +154,7 @@ export default function NewChatScreen() {
         />
       ) : results.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
-          Ingen hittades.
+          {t('words.noOneFound')}
         </ThemedText>
       ) : (
         <View style={styles.results}>
@@ -170,7 +173,11 @@ export default function NewChatScreen() {
                     color={isSelected ? theme.brand : theme.border}
                   />
                 }
-                accessibilityLabel={`${isSelected ? 'Avmarkera' : 'Välj'} ${item.display_name}`}
+                accessibilityLabel={
+                  isSelected
+                    ? t('words.deselectName', { name: item.display_name })
+                    : t('words.selectName', { name: item.display_name })
+                }
                 onPress={() => toggleSelected(item)}
               />
             );

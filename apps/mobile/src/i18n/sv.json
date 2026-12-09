@@ -55,7 +55,16 @@
     "scanCode": "Skanna kod",
     "enterCode": "Skriv kod",
     "myCode": "Min kod",
-    "mutualFriends": "Gemensamma kompisar"
+    "mutualFriends": "Gemensamma kompisar",
+    "send": "Skicka",
+    "members": "{{n}} medlemmar",
+    "addMembers": "Lägg till medlemmar",
+    "leaveGroup": "Lämna gruppen",
+    "noOneFound": "Ingen hittades.",
+    "searchFriends": "Sök bland dina kompisar",
+    "selectName": "Välj {{name}}",
+    "deselectName": "Avmarkera {{name}}",
+    "muted": "Tystad"
   },
   "captcha": {
     "heading": "Bekräfta att du är en människa",
@@ -768,5 +777,133 @@
     "showProfile": "Visa profil",
     "driving": "Kör just nu",
     "onMap": "På kartan"
+  },
+  "chatList": {
+    "groupCreated": "Gruppen är skapad",
+    "sayHi": "Säg hej!",
+    "fromYou": "Du: {{text}}",
+    "fromName": "{{name}}: {{text}}",
+    "unread": "Oläst",
+    "seenBy": "Sedd av {{name}}",
+    "loadFailed": "Kunde inte ladda chattarna.",
+    "unmute": "Slå på ljudet",
+    "mute": "Tysta",
+    "markRead": "Markera som läst",
+    "rowUnread": "{{title}}, oläst",
+    "rowHint": "Håll inne för fler val",
+    "title": "Chatt",
+    "search": "Sök i chattar",
+    "noMatchTitle": "Inga träffar",
+    "noMatchMessage": "Ingen chatt matchar \"{{query}}\".",
+    "clearSearch": "Rensa sökning",
+    "emptyTitle": "Inga chattar än",
+    "emptyMessage": "Skriv till en kompis eller starta en grupp inför nästa träff.",
+    "newChat": "Ny chatt",
+    "muteTitle": "Tysta aviseringar"
+  },
+  "chat": {
+    "copied": "Kopierat!",
+    "unsendTitle": "Ångra skickat?",
+    "unsendMessage": "Meddelandet tas bort för alla i chatten.",
+    "unsend": "Ångra skickat",
+    "discard": "Släng",
+    "copy": "Kopiera",
+    "alreadyRead": "Redan läst, kan inte ångras",
+    "removedForAll": "Tas bort för alla",
+    "thePerson": "personen",
+    "opensGroupInfo": "Öppnar gruppinfo",
+    "showsProfile": "Visar profilen",
+    "notMember": "Du är inte längre med i den här chatten.",
+    "loadingMessages": "Laddar meddelanden",
+    "noMessages": "Inga meddelanden än. Säg hej!",
+    "sendPhoto": "Skicka en bild",
+    "placeholder": "Skriv ett meddelande…",
+    "message": "Meddelande",
+    "photo": "Bild",
+    "reactWith": "Reagera med {{emoji}}",
+    "photoInChat": "Bild i chatten",
+    "photoMore": "Fler val för bilden",
+    "closePhoto": "Stäng bilden",
+    "groupChat": "Gruppchatt"
+  },
+  "newChat": {
+    "removeName": "Ta bort {{name}}",
+    "groupName": "Gruppnamn (valfritt)",
+    "startGroup": "Starta grupp med {{n}} {{friends}}",
+    "start": "Starta chatt",
+    "to": "Till",
+    "emptyTitle": "Inga kompisar än",
+    "emptyMessage": "Du kan chatta med dina kompisar. Lägg till någon du har träffat först."
+  },
+  "addMembers": {
+    "addedOne": "{{name}} är med i gruppen nu!",
+    "addedMany": "{{names}} och {{last}} är med i gruppen nu!",
+    "addCount_one": "Lägg till {{count}} kompis",
+    "addCount_other": "Lägg till {{count}} kompisar",
+    "note": "De nya ser meddelanden från och med nu, inte det ni skrev innan.",
+    "search": "Sök",
+    "emptyTitle": "Alla är redan med",
+    "emptyMessage": "Alla dina kompisar är redan med i gruppen. Lägg till fler kompisar först."
+  },
+  "group": {
+    "photoRemoved": "Gruppbilden är borttagen.",
+    "removeTitle": "Ta bort {{name}}?",
+    "removeMessage": "{{name}} kan inte längre läsa eller skriva i gruppen.",
+    "info": "Gruppinfo",
+    "notMember": "Du är inte längre med i den här gruppen.",
+    "changePhoto": "Byt gruppbild",
+    "name": "Gruppnamn",
+    "edit": "Ändra",
+    "members": "Medlemmar",
+    "friendsOnly": "Bara dina kompisar",
+    "meName": "{{name}} (du)",
+    "admin": "Admin",
+    "report": "Rapportera gruppen",
+    "photo": "Gruppbild"
+  },
+  "chatActions": {
+    "oneHour": "1 timme",
+    "eightHours": "8 timmar",
+    "forever": "Tills jag slår på",
+    "mutedForever": "Tystad tills du slår på ljudet igen.",
+    "mutedOneHour": "Tystad i 1 timme.",
+    "mutedEightHours": "Tystad i 8 timmar.",
+    "unmuted": "Ljudet är på igen!",
+    "leaveTitle": "Lämna gruppen?",
+    "leaveMessage": "Du slutar få meddelanden från gruppen. Någon som är kvar kan lägga till dig igen senare.",
+    "leave": "Lämna",
+    "left": "Du har lämnat {{title}}."
+  },
+  "imagePreview": {
+    "label": "Bilden du ska skicka",
+    "placeholder": "Skriv något till bilden…",
+    "caption": "Bildtext"
+  },
+  "meetupCard": {
+    "open": "Öppna träffen {{title}}",
+    "cantOpen": "Träffen går inte att öppna",
+    "goneTitle": "Träffen finns inte längre",
+    "goneMessage": "Eller så är den bara för andra kompisar."
+  },
+  "messageBubble": {
+    "photo": "Bild, tryck för att visa stort",
+    "photoHint": "Dubbeltryck för {{emoji}}, håll inne för fler val",
+    "removeReaction": "Tryck för att ta bort din reaktion, håll inne för att se vem",
+    "sameReaction": "Tryck för att reagera likadant, håll inne för att se vem",
+    "readBy": "Läst av {{names}}",
+    "photoFailed": "Bild som inte skickades",
+    "photoSending": "Bild som skickas",
+    "sending": "Skickas…",
+    "tapRetry": "Tryck för att testa igen",
+    "hint": "Tryck för tiden, dubbeltryck för {{emoji}}, håll inne för fler val",
+    "failed": "Skickades inte · Tryck för att testa igen"
+  },
+  "reactors": {
+    "title": "Reaktioner"
+  },
+  "typing": {
+    "typing": "skriver…",
+    "nameTyping": "{{name}} skriver…",
+    "countTyping": "{{n}} skriver…"
   }
 }
