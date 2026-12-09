@@ -41,6 +41,7 @@ import {
 import { useIsAdmin } from '@/features/moderation/admin';
 import { openProblemReport, useShakeSetting } from '@/store/problem-report';
 import { showToast } from '@/store/toast';
+import { t } from '@/i18n';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '–';
 
@@ -49,9 +50,9 @@ const HELP_LINKS: {
   label: string;
   icon: ComponentProps<typeof Ionicons>['name'];
 }[] = [
-  { href: '/community', label: 'Communityregler', icon: 'people-outline' },
-  { href: '/terms', label: 'Användarvillkor', icon: 'document-text-outline' },
-  { href: '/privacy', label: 'Integritetspolicy', icon: 'shield-checkmark-outline' },
+  { href: '/community', label: t('settings.community'), icon: 'people-outline' },
+  { href: '/terms', label: t('settings.terms'), icon: 'document-text-outline' },
+  { href: '/privacy', label: t('settings.privacy'), icon: 'shield-checkmark-outline' },
 ];
 
 async function startLocationSharingQuietly() {
@@ -85,7 +86,7 @@ export default function SettingsScreen() {
         if (permission.status !== 'granted') {
           await stopLocationSharing();
           await setLocationSharing(userId, false);
-          setError('Platsen är avstängd i telefonens inställningar, så delningen är av nu.');
+          setError(t('settings.locationOff'));
           refetch();
           return;
         }
@@ -142,9 +143,9 @@ export default function SettingsScreen() {
 
   async function handleSignOut() {
     const ok = await confirmDestructive({
-      title: 'Logga ut?',
-      message: 'Du kan logga in igen när du vill.',
-      confirmLabel: 'Logga ut',
+      title: t('settings.logOutTitle'),
+      message: t('settings.logOutMessage'),
+      confirmLabel: t('auth.logOut'),
       icon: 'log-out-outline',
     });
     if (!ok) return;
@@ -155,18 +156,22 @@ export default function SettingsScreen() {
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <ScreenHeader title="Inställningar" />
+        <ScreenHeader title={t('settings.title')} />
         <ScrollView contentContainerStyle={styles.content}>
-          <SectionLabel style={styles.sectionLabel}>Plats</SectionLabel>
+          <SectionLabel style={styles.sectionLabel}>{t('settings.location')}</SectionLabel>
           <SettingsGroup>
             <SwitchRow
               testID="sharing-toggle"
-              title="Dela min plats"
-              hint="På: kompisarna ser dig på kartan. Av: spökläge, ingen ser dig."
+              title={t('settings.share')}
+              hint={t('settings.shareHint')}
               loading={locationLoading}
               value={pending ?? sharingEnabled}
               busyHint={
-                pending === null ? undefined : pending ? 'Slår på delning…' : 'Stänger av delning…'
+                pending === null
+                  ? undefined
+                  : pending
+                    ? t('settings.turningOn')
+                    : t('settings.turningOff')
               }
               onValueChange={handleToggle}
               disabled={busy}
@@ -175,7 +180,7 @@ export default function SettingsScreen() {
               <LinkRow
                 testID="background-sharing"
                 icon="navigate-outline"
-                label="Dela även när appen är stängd"
+                label={t('settings.background')}
                 role="button"
                 chevron
                 busy={busy}
@@ -184,8 +189,8 @@ export default function SettingsScreen() {
             ) : null}
             <SwitchRow
               testID="approximate-toggle"
-              title="Ungefärlig plats"
-              hint="Kompisarna ser bara ett område på ca 300 m, inte exakt var du är."
+              title={t('settings.approximate')}
+              hint={t('settings.approximateHint')}
               loading={locationLoading}
               value={approximateEnabled}
               onValueChange={handleApproximateToggle}
@@ -195,16 +200,16 @@ export default function SettingsScreen() {
           </SettingsGroup>
           {error ? <ThemedText type="error">{error}</ThemedText> : null}
 
-          <SectionLabel style={styles.sectionLabel}>Aviseringar</SectionLabel>
+          <SectionLabel style={styles.sectionLabel}>{t('settings.notifications')}</SectionLabel>
           <NotificationSection />
 
           {isAdmin ? (
             <>
-              <SectionLabel style={styles.sectionLabel}>Admin</SectionLabel>
+              <SectionLabel style={styles.sectionLabel}>{t('settings.admin')}</SectionLabel>
               <SettingsGroup>
                 <LinkRow
                   icon="shield-half-outline"
-                  label="Rapporter"
+                  label={t('settings.reports')}
                   chevron
                   onPress={() => router.push('/admin')}
                 />
@@ -212,32 +217,32 @@ export default function SettingsScreen() {
             </>
           ) : null}
 
-          <SectionLabel style={styles.sectionLabel}>Sekretess</SectionLabel>
+          <SectionLabel style={styles.sectionLabel}>{t('settings.privacySection')}</SectionLabel>
           <BlockedSection />
           <SettingsGroup>
             <LinkRow
               role="button"
               icon="download-outline"
-              label={exporting ? 'Hämtar dina uppgifter …' : 'Ladda ner mina uppgifter'}
+              label={exporting ? t('settings.exporting') : t('settings.export')}
               busy={exporting}
               onPress={handleExport}
             />
           </SettingsGroup>
 
-          <SectionLabel style={styles.sectionLabel}>Hjälp</SectionLabel>
+          <SectionLabel style={styles.sectionLabel}>{t('settings.help')}</SectionLabel>
           <SettingsGroup>
             <LinkRow
               testID="problem-report"
               role="button"
               icon="bug-outline"
-              label="Rapportera ett problem"
+              label={t('settings.reportProblem')}
               onPress={handleProblemReport}
             />
             {Platform.OS === 'web' ? null : (
               <SwitchRow
                 testID="shake-toggle"
-                title="Skaka för att rapportera"
-                hint="Skaka telefonen för att rapportera ett problem."
+                title={t('settings.shake')}
+                hint={t('settings.shakeHint')}
                 value={shakeEnabled}
                 onValueChange={setShakeEnabled}
               />
@@ -251,21 +256,25 @@ export default function SettingsScreen() {
                 onPress={() => router.push(link.href)}
               />
             ))}
-            <InfoRow icon="information-circle-outline" label="Version" value={APP_VERSION} />
+            <InfoRow
+              icon="information-circle-outline"
+              label={t('settings.version')}
+              value={APP_VERSION}
+            />
           </SettingsGroup>
 
-          <SectionLabel style={styles.sectionLabel}>Konto</SectionLabel>
+          <SectionLabel style={styles.sectionLabel}>{t('settings.account')}</SectionLabel>
           <SettingsGroup>
             <LinkRow
               role="button"
               icon="log-out-outline"
-              label="Logga ut"
+              label={t('auth.logOut')}
               danger
               onPress={handleSignOut}
             />
             <LinkRow
               icon="trash-outline"
-              label="Radera konto"
+              label={t('deleteAccount.title')}
               danger
               chevron
               onPress={() => router.push('/delete-account')}

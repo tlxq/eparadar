@@ -50,13 +50,13 @@ export function TimePickerSheet({ value, onClose, onPick }: TimePickerSheetProps
 
   return (
     <FormSheet
-      title="Välj tid"
+      title={t('meetupForm.pickTime')}
       onClose={onClose}
       gap="four"
       action={{ label: t('common.done'), disabled: !ok, onPress: () => onPick(picked) }}
     >
       <View style={styles.section}>
-        <SectionLabel>Dag</SectionLabel>
+        <SectionLabel>{t('timePicker.day')}</SectionLabel>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -75,11 +75,11 @@ export function TimePickerSheet({ value, onClose, onPick }: TimePickerSheetProps
       </View>
 
       <View style={styles.section}>
-        <SectionLabel>Klockan</SectionLabel>
+        <SectionLabel>{t('timePicker.clock')}</SectionLabel>
         <View style={styles.clock}>
           <IconButton
             icon="remove"
-            accessibilityLabel="En timme tidigare"
+            accessibilityLabel={t('timePicker.earlier')}
             onPress={() => setHour((h) => (h + 23) % 24)}
           />
           <ThemedText style={styles.time} accessibilityLiveRegion="polite">
@@ -87,7 +87,7 @@ export function TimePickerSheet({ value, onClose, onPick }: TimePickerSheetProps
           </ThemedText>
           <IconButton
             icon="add"
-            accessibilityLabel="En timme senare"
+            accessibilityLabel={t('timePicker.later')}
             onPress={() => setHour((h) => (h + 1) % 24)}
           />
         </View>
@@ -105,7 +105,7 @@ export function TimePickerSheet({ value, onClose, onPick }: TimePickerSheetProps
       </View>
 
       <ThemedText type="smallBold" themeColor={ok ? 'text' : 'textSecondary'} style={styles.result}>
-        {ok ? exactTimeText(picked) : 'Den tiden har redan varit. Välj en senare.'}
+        {ok ? exactTimeText(picked) : t('timePicker.passed')}
       </ThemedText>
     </FormSheet>
   );

@@ -1,5 +1,6 @@
 import { Platform, Share } from 'react-native';
 
+import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
 async function exportMyData(): Promise<string> {
@@ -14,10 +15,10 @@ export async function shareMyData(): Promise<void> {
     const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'eparadar-mina-uppgifter.json';
+    link.download = t('export.fileName');
     link.click();
     URL.revokeObjectURL(url);
     return;
   }
-  await Share.share({ title: 'Mina uppgifter från epaRadar', message: json });
+  await Share.share({ title: t('export.title'), message: json });
 }

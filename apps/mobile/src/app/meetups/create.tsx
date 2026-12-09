@@ -13,14 +13,14 @@ export default function CreateMeetupScreen() {
 
   return (
     <MeetupForm
-      heading="Ny träff"
+      heading={t('meetupForm.newTitle')}
       submitLabel={t('words.place')}
       submitIcon="location"
       pending={createMeetup.isPending}
       onSubmit={(values) => {
         if (!userId) return;
         if (!lat || !lng) {
-          showToast({ tone: 'error', message: 'Välj var träffen ska vara på kartan först.' });
+          showToast({ tone: 'error', message: t('meetupForm.pickPlaceFirst') });
           return;
         }
         createMeetup.mutate(

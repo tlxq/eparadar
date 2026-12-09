@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { t } from '@/i18n';
 import { useUserId } from '@/hooks/use-user-id';
 import { queryKeys } from '@/lib/query-keys';
 import { supabase } from '@/lib/supabase';
@@ -20,14 +21,14 @@ export type AdminReport = {
 };
 
 export const TARGET_LABELS: Record<ReportTargetType, string> = {
-  post: 'Post',
-  message: 'Chattmeddelande',
-  profile: 'Profil',
-  spot: 'Spot',
-  spot_photo: 'Bild på spot',
-  meetup: 'Träff',
-  status: 'Status',
-  conversation: 'Grupp',
+  post: t('report.targets.post'),
+  message: t('report.targets.message'),
+  profile: t('report.targets.profile'),
+  spot: t('report.targets.spot'),
+  spot_photo: t('report.targets.spot_photo'),
+  meetup: t('report.targets.meetup'),
+  status: t('report.targets.status'),
+  conversation: t('report.targets.conversation'),
 };
 
 export function canRemove(type: ReportTargetType): boolean {

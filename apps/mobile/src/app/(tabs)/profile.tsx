@@ -120,7 +120,7 @@ export default function ProfileScreen() {
       if (avatarPath) removeAvatarFile(avatarPath).catch(() => undefined);
       showToast({
         tone: 'error',
-        message: `Bilden kunde inte laddas upp. ${getErrorMessage(error)}`,
+        message: t('profile.avatarUploadError', { error: getErrorMessage(error) }),
       });
     } finally {
       setUploadingAvatar(false);
@@ -135,7 +135,7 @@ export default function ProfileScreen() {
       current ? { ...current, avatar_url: null } : current,
     );
     showUndoToast({
-      message: 'Profilbilden är borttagen.',
+      message: t('profile.avatarRemoved'),
       onUndo: () => queryClient.invalidateQueries({ queryKey: key }),
       onCommit: async () => {
         try {
@@ -162,8 +162,8 @@ export default function ProfileScreen() {
 
   async function handleDeleteCar(car: Car) {
     const ok = await confirmDestructive({
-      title: `Ta bort ${car.nickname ?? `${car.make} ${car.model}`}?`,
-      message: 'EPA:n och dess bild tas bort. Poster där den är taggad finns kvar, utan taggen.',
+      title: t('car.deleteTitle', { name: car.nickname ?? `${car.make} ${car.model}` }),
+      message: t('car.deleteMessage'),
       confirmLabel: t('common.remove'),
     });
     if (!ok) return;
@@ -171,7 +171,7 @@ export default function ProfileScreen() {
       await deleteCar(car);
       queryClient.invalidateQueries({ queryKey: queryKeys.cars(userId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.posts() });
-      showToast({ message: 'EPA:n är borttagen.' });
+      showToast({ message: t('car.deleted') });
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });
     }
@@ -189,11 +189,11 @@ export default function ProfileScreen() {
         >
           <ScreenHeader
             root
-            title="Profil"
+            title={t('profile.title')}
             actions={
               <IconButton
                 icon="settings-outline"
-                accessibilityLabel="Inställningar"
+                accessibilityLabel={t('settings.title')}
                 onPress={() => router.push('/settings')}
               />
             }
@@ -202,7 +202,7 @@ export default function ProfileScreen() {
             <View style={styles.hero}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Byt profilbild"
+                accessibilityLabel={t('profile.changeAvatar')}
                 onPress={() => setAvatarSheet(true)}
                 disabled={uploadingAvatar || !profile}
                 style={({ pressed }) => [pressed && styles.pressed]}
@@ -271,25 +271,25 @@ export default function ProfileScreen() {
               <Stat
                 value={cars?.length}
                 label={(count: number) => t('counts.vehicles', { count })}
-                hint="Visar dina EPA:or"
+                hint={t('profile.showsCars')}
                 onPress={() => scrollTo('cars')}
               />
               <Stat
                 value={friends?.length}
                 label={(count: number) => t('counts.friends', { count })}
-                hint="Öppnar Kompisar"
+                hint={t('profile.opensFriends')}
                 onPress={() => router.navigate('/friends')}
               />
               <Stat
                 value={postCount}
                 label={(count: number) => t('counts.posts', { count })}
-                hint="Visar dina poster"
+                hint={t('profile.showsPosts')}
                 onPress={() => scrollTo('posts')}
               />
             </View>
 
             <Button
-              label="Redigera profil"
+              label={t('profile.edit')}
               icon="create-outline"
               variant="secondary"
               disabled={!profile}
@@ -304,7 +304,7 @@ export default function ProfileScreen() {
             >
               <SectionLabel>{t('words.vehicles')}</SectionLabel>
               <Button
-                label="Lägg till"
+                label={t('profile.add')}
                 icon="add"
                 size="sm"
                 variant="ghost"
@@ -339,9 +339,9 @@ export default function ProfileScreen() {
               ]}
             >
               <Ionicons name="car-sport-outline" size={28} color={theme.brandOnSurface} />
-              <ThemedText type="smallBold">Lägg till din första EPA</ThemedText>
+              <ThemedText type="smallBold">{t('profile.firstCar')}</ThemedText>
               <ThemedText type="caption" themeColor="textSecondary" style={styles.center}>
-                Den visas på din profil och kan taggas i poster.
+                {t('profile.firstCarHint')}
               </ThemedText>
             </Pressable>
           ) : (
@@ -372,7 +372,7 @@ export default function ProfileScreen() {
           {myPosts.hasNextPage ? (
             <View style={styles.padded}>
               <Button
-                label="Visa fler"
+                label={t('person.showMore')}
                 variant="secondary"
                 loading={myPosts.isFetchingNextPage}
                 onPress={() => myPosts.fetchNextPage()}
@@ -385,14 +385,14 @@ export default function ProfileScreen() {
               themeColor="textSecondary"
               style={[styles.padded, styles.noPosts]}
             >
-              Du har inte postat något än. Dina poster syns här och i dina kompisars flöde.
+              {t('profile.noPosts')}
             </ThemedText>
           ) : null}
         </ScrollView>
       </SafeAreaView>
       <PhotoSourceSheet
         visible={avatarSheet}
-        title="Profilbild"
+        title={t('profile.avatar')}
         onClose={() => setAvatarSheet(false)}
         onPick={handlePickAvatar}
         onRemove={profile?.avatar_url ? handleRemoveAvatar : undefined}
@@ -419,18 +419,18 @@ export default function ProfileScreen() {
           selectedCar
             ? [
                 {
-                  label: 'Visa EPA',
+                  label: t('profile.showCar'),
                   icon: 'car-sport-outline',
                   onPress: () => openCar(selectedCar.id),
                 },
                 {
-                  label: 'Redigera EPA',
+                  label: t('car.edit'),
                   icon: 'create-outline',
                   onPress: () =>
                     router.push({ pathname: '/cars/[id]/edit', params: { id: selectedCar.id } }),
                 },
                 {
-                  label: 'Ta bort EPA',
+                  label: t('car.delete'),
                   icon: 'trash-outline',
                   destructive: true,
                   onPress: () => handleDeleteCar(selectedCar),

@@ -12,13 +12,21 @@ import {
 import type { NotificationKind } from '@/features/profile/api';
 
 const KINDS: { kind: NotificationKind; title: string; hint: string }[] = [
-  { kind: 'messages', title: 'Meddelanden', hint: 'När någon skriver till dig.' },
+  {
+    kind: 'messages',
+    title: t('notificationSettings.messages'),
+    hint: t('notificationSettings.messagesHint'),
+  },
   {
     kind: 'friend_requests',
-    title: 'Kompisförfrågningar',
-    hint: 'När någon vill bli kompis med dig.',
+    title: t('notificationSettings.friendRequests'),
+    hint: t('notificationSettings.friendRequestsHint'),
   },
-  { kind: 'meets', title: 'Träffar', hint: 'När någon vill med på din träff.' },
+  {
+    kind: 'meets',
+    title: t('notificationSettings.meets'),
+    hint: t('notificationSettings.meetsHint'),
+  },
 ];
 
 export function NotificationSection() {
@@ -30,7 +38,7 @@ export function NotificationSection() {
       <SettingsGroup>
         <View style={styles.row}>
           <ThemedText type="small" themeColor="textSecondary" style={styles.text}>
-            Kunde inte ladda aviseringarna.
+            {t('notificationSettings.loadError')}
           </ThemedText>
           <Button
             label={t('common.retry')}

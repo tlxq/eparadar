@@ -27,7 +27,7 @@ import { HOUR_MS } from '@/lib/time';
 const TIME_OPTIONS: { value: QuickTimeOption; label: string }[] = [
   { value: 'tonight', label: sentenceStart(t('days.tonight')) },
   { value: 'tomorrow', label: sentenceStart(t('days.tomorrow')) },
-  { value: 'weekend', label: 'Helgen' },
+  { value: 'weekend', label: t('meetupForm.weekend') },
 ];
 
 const DESCRIPTION_MAX = 300;
@@ -92,13 +92,13 @@ export function MeetupForm({
 
   const handleSubmit = () => {
     if (!title.trim()) {
-      setTitleError('Ge träffen ett namn först.');
+      setTitleError(t('meetupForm.nameMissing'));
       titleInput.current?.focus();
       return;
     }
     const timeChanged = !initial || time.date.getTime() !== initial.startsAt.getTime();
     if (timeChanged && !isPickableTime(time.date)) {
-      setTimeError('Den tiden har redan varit. Välj en ny.');
+      setTimeError(t('meetupForm.timePassed'));
       return;
     }
     onSubmit({ vibe, title: title.trim(), description: description.trim(), startsAt: time.date });
@@ -112,7 +112,7 @@ export function MeetupForm({
 
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
             <View style={styles.section}>
-              <ThemedText type="smallBold">Vad blir det?</ThemedText>
+              <ThemedText type="smallBold">{t('meetupForm.what')}</ThemedText>
               <View style={styles.vibeGrid} accessibilityRole="radiogroup">
                 {MEETUP_VIBES.map((item) => {
                   const selected = item.key === vibe;
@@ -146,7 +146,7 @@ export function MeetupForm({
 
             <TextField
               ref={titleInput}
-              label="Namn på träffen"
+              label={t('meetupForm.name')}
               value={title}
               onChangeText={(text) => {
                 setTitle(text);
@@ -157,7 +157,7 @@ export function MeetupForm({
             />
 
             <View style={styles.section}>
-              <ThemedText type="smallBold">När?</ThemedText>
+              <ThemedText type="smallBold">{t('meetupForm.when')}</ThemedText>
               <View style={styles.timeRow} accessibilityRole="radiogroup">
                 {quickTimes.map((option) => (
                   <Chip
@@ -173,7 +173,7 @@ export function MeetupForm({
                 ))}
                 <Chip
                   role="radio"
-                  label="Välj tid"
+                  label={t('meetupForm.pickTime')}
                   selected={time.choice === 'custom'}
                   leading={(_, color) => <Ionicons name="time-outline" size={16} color={color} />}
                   onPress={() => setPickerOpen(true)}
@@ -189,7 +189,7 @@ export function MeetupForm({
             </View>
 
             <TextField
-              label="Beskrivning (valfritt)"
+              label={t('meetupForm.description')}
               value={description}
               onChangeText={setDescription}
               maxLength={DESCRIPTION_MAX}
