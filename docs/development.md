@@ -296,6 +296,27 @@ the free queue was the slow part; EAS is for store builds only. An EAS project I
 slug for good, so the rename from Epadunk needed a new EAS project (`eas init --id <old id>` only
 rewrites the local slug back). `eas submit` holds no credentials in `eas.json` and asks for them.
 
+## When something live goes wrong
+
+Undo first, find the cause after. Every step that touches the live project needs Tom's OK, as always.
+
+- **An over-the-air update** breaks the app: `cd apps/mobile && mise exec -- eas update:rollback`
+  picks the latest update on the channel and publishes the one before it again (or the build's own
+  JS when there is none). Reaches phones at their next start.
+- **A store build** can't be taken back: Google never accepts a lower version code. Fix the JS with an
+  update when the fault is there; otherwise revert on master and run `release:build` again.
+- **A migration** has no down step. Revert the PR, or write a new migration that undoes it, and let it
+  go through the usual Approve. The pgTAP tests run on it like on any other.
+- **An Edge Function**: revert the PR; the deploy after the Approve puts the old code back. Faster by
+  hand: Tom runs `mise run fn:deploy <name>` from the old commit.
+- **The website**: Vercel's Instant Rollback (dashboard, Deployments) puts the last good deployment
+  back at once. After it, Vercel stops moving the domain to new deployments: once the fix is merged,
+  promote its deployment, or the next deploys never go live.
+- **Lost or broken data**: a nightly encrypted dump of the live database is kept 14 days on a private
+  machine (the job and its restore steps live outside this repo). Restore into a throwaway local
+  container, never straight onto live, and copy back only the rows that are needed. Photos and other
+  Storage files are not in the dump.
+
 ## Rules
 
 The project rules (privacy, database, workflow) live in [CLAUDE.md](../CLAUDE.md).
