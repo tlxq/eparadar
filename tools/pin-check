@@ -49,6 +49,15 @@ for (const fn of fs.readdirSync('supabase/functions')) {
   }
 }
 
+const mobileDeps = Object.keys(json('apps/mobile/package.json').dependencies);
+for (const pkg of mobileDeps) {
+  const copies = Object.keys(lock).filter((k) => k.endsWith(`node_modules/${pkg}`));
+  if (copies.length > 1)
+    problems.push(
+      `${pkg} is installed ${copies.length} times (${copies.map((k) => lock[k].version).join(', ')}): the app must ship one copy, add a root override to the app's version`,
+    );
+}
+
 if (problems.length) {
   console.error(`pin-check: ${problems.length} problem(s)`);
   problems.forEach((p) => console.error(`  ${p}`));

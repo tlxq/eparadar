@@ -226,7 +226,9 @@ out of that list.
   `osv-scanner.toml` with `ignoreUntil` and a reason.
 - `tools/pin-check` stops on a tool or Edge Function import that floats: every `mise.toml` tool is
   exact, `eas.json` `cli.version` equals mise's eas-cli, the web's `engines.node` is mise's Node major
-  (`22.x`, what Vercel builds with), and the functions' `deno.json` pin the app's supabase-js version.
+  (`22.x`, what Vercel builds with), and the functions' `deno.json` pin the app's supabase-js version, and every app dependency has one copy in
+  the lockfile (a second copy of a native module, like reanimated pulled in by expo-router, gets a root
+  `overrides` entry with the app's version).
 - No Dependabot: `mise run deps` lists outdated packages.
 
 ## Store builds and live deploys
