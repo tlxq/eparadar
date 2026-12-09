@@ -314,8 +314,8 @@ Undo first, find the cause after. Every step that touches the live project needs
   promote its deployment, or the next deploys never go live.
 - **Lost or broken data**: a nightly encrypted dump of the live database is kept 14 days on a private
   machine (the job and its restore steps live outside this repo). Restore into a throwaway local
-  container, never straight onto live, and copy back only the rows that are needed. Photos and other
-  Storage files are not in the dump.
+  container, never straight onto live, and copy back only the rows that are needed. The same job
+  copies the Storage files (avatars, post and spot photos) next to the dump, kept as long.
 
 ## Rules
 
