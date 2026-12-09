@@ -10,7 +10,10 @@
     "report": "Rapportera",
     "retry": "Testa igen",
     "save": "Spara",
-    "undo": "Ångra"
+    "undo": "Ångra",
+    "continue": "Fortsätt",
+    "notNow": "Inte nu",
+    "turnOn": "Slå på"
   },
   "words": {
     "friends": "Kompisar",
@@ -91,5 +94,157 @@
     "spots_other": "{{count}} spots",
     "meetups_one": "{{count}} träff",
     "meetups_other": "{{count}} träffar"
+  },
+  "time": {
+    "weekdays": ["sön", "mån", "tis", "ons", "tors", "fre", "lör"],
+    "months": [
+      "jan",
+      "feb",
+      "mars",
+      "apr",
+      "maj",
+      "juni",
+      "juli",
+      "aug",
+      "sep",
+      "okt",
+      "nov",
+      "dec"
+    ],
+    "monthNames": [
+      "januari",
+      "februari",
+      "mars",
+      "april",
+      "maj",
+      "juni",
+      "juli",
+      "augusti",
+      "september",
+      "oktober",
+      "november",
+      "december"
+    ],
+    "justNow": "nyss",
+    "ago": "{{count}} {{unit}} sedan",
+    "units": {
+      "minute": "min",
+      "minutes": "min",
+      "hour": "tim",
+      "hours": "tim",
+      "day": "dag",
+      "days": "dagar",
+      "week": "vecka",
+      "weeks": "veckor",
+      "month": "månad",
+      "months": "månader"
+    },
+    "hours": "{{count}} tim",
+    "disappearsAt": "Försvinner kl. {{time}}",
+    "disappearsOn": "Försvinner {{day}} {{time}}",
+    "minutes": "{{count}} min"
+  },
+  "errors": {
+    "fallback": "Kunde inte göra det just nu. Testa igen.",
+    "network": "Kunde inte nå servern. Kolla nätet. Testa igen.",
+    "auth": {
+      "invalid_credentials": "Kunde inte logga in. E-post eller lösenord stämmer inte. Testa igen.",
+      "email_not_confirmed": "Du behöver bekräfta din e-post först. Kolla inkorgen och skräpposten.",
+      "user_already_exists": "Det finns redan ett konto med den e-posten.",
+      "weak_password": "Lösenordet är för svagt. Välj minst 8 tecken.",
+      "email_address_invalid": "Den e-postadressen funkar inte.",
+      "validation_failed": "Kolla att e-post och lösenord stämmer.",
+      "over_email_send_rate_limit": "För många mejl på kort tid. Vänta en stund och testa igen.",
+      "over_request_rate_limit": "För många försök. Vänta en stund och testa igen.",
+      "same_password": "Det nya lösenordet måste skilja sig från det gamla.",
+      "session_not_found": "Du har loggats ut. Logga in igen.",
+      "user_not_found": "Kontot hittades inte.",
+      "signup_disabled": "Det går inte att skapa konto just nu.",
+      "otp_expired": "Länken har gått ut. Be om en ny."
+    },
+    "fileTooLarge": "Filen är för stor.",
+    "fileType": "Den filtypen funkar inte.",
+    "notAllowed": "Du har inte behörighet att göra det.",
+    "duplicate": "Det finns redan.",
+    "invalidField": "Något av fälten stämmer inte. Kolla och testa igen.",
+    "chatMembers": "En chatt behöver minst två personer.",
+    "deleteOwn": "Det gick inte att ta bort. Är det ditt?",
+    "noSignedUrl": "Ingen länk för {{path}}"
+  },
+  "crash": {
+    "title": "Något gick snett",
+    "body": "Appen stötte på ett fel. Oftast hjälper det att testa igen."
+  },
+  "password": {
+    "show": "Visa lösenordet",
+    "hide": "Dölj lösenordet"
+  },
+  "imageViewer": {
+    "close": "Stäng bilden",
+    "hint": "Nyp för att zooma. Dra nedåt för att stänga."
+  },
+  "photo": {
+    "camera": "Ta bild",
+    "library": "Välj från bilder",
+    "remove": "Ta bort bild",
+    "cameraAccess": "epaRadar behöver tillgång till kameran.",
+    "libraryAccess": "epaRadar behöver tillgång till dina bilder."
+  },
+  "birthDate": {
+    "day": "Dag",
+    "month": "Månad",
+    "year": "År",
+    "pick": "Välj ditt födelsedatum",
+    "age": "{{age}} år",
+    "incomplete": "Välj hela datumet: dag, månad och år.",
+    "invalid": "Det datumet ser inte rätt ut."
+  },
+  "detail": {
+    "showProfile": "Visa din profil",
+    "showPerson": "Visa {{name}}",
+    "createdThis": "skapade den här"
+  },
+  "testUsers": {
+    "signInFailed": "Kunde inte logga in som {{name}}. {{error}}",
+    "badge": "Databas: Local",
+    "badgeText": "Local",
+    "hint": "Håll in för att byta testanvändare",
+    "title": "Logga in som",
+    "current": "Inloggad nu"
+  },
+  "notificationPrompt": {
+    "chat": {
+      "title": "Vill du veta när de svarar?",
+      "message": "Slå på aviseringar så plingar det när du får ett meddelande. Du styr dem i Inställningar."
+    },
+    "friend_request": {
+      "title": "Vill du veta när de svarar?",
+      "message": "Slå på aviseringar så plingar det när någon tackar ja till din förfrågan. Du styr dem i Inställningar."
+    },
+    "friend_accepted": {
+      "title": "Missa inte när de skriver",
+      "message": "Slå på aviseringar så plingar det när en kompis skriver till dig. Du styr dem i Inställningar."
+    },
+    "meetup": {
+      "title": "Få koll på träffen?",
+      "message": "Slå på aviseringar så plingar det när det händer något på träffen. Du styr dem i Inställningar."
+    }
+  },
+  "sharing": {
+    "startedBackground": "Nu ser dina kompisar dig på kartan!",
+    "startedForeground": "Dina kompisar ser dig när appen är öppen. Slå på \"Dela även när appen är stängd\" i Inställningar.",
+    "noPosition": "Kunde inte hitta var du är. Öppna kartan och testa igen.",
+    "explainerTitle": "Dela din plats?",
+    "explainer": "Dina kompisar ser var du är på kartan medan du kör. Ingen annan ser dig. Spökläge stänger av det.",
+    "backgroundTitle": "Dela även när appen är stängd?",
+    "background": "Då ser dina kompisar var du är även när epaRadar ligger i bakgrunden, så att kartan stämmer när du kör. Välj \"Tillåt alltid\" på nästa skärm. Spökläge stänger av det.",
+    "blocked": "Platsen är blockerad för epaRadar. Tillåt den i telefonens inställningar så kan du synas. Spökläget är kvar på.",
+    "denied": "Du behöver tillåta plats för att synas. Spökläget är kvar på.",
+    "cancelled": "Okej, spökläget är kvar på.",
+    "backgroundBlocked": "Välj \"Tillåt alltid\" för plats i telefonens inställningar så syns du även när appen är stängd.",
+    "backgroundCancelled": "Okej, du syns bara när appen är öppen.",
+    "backgroundDenied": "Du syns bara när appen är öppen. Du kan ändra det i Inställningar.",
+    "serviceTitle": "epaRadar delar din plats",
+    "serviceBody": "Dina kompisar kan se var du är just nu. Stäng av i Inställningar när du vill."
   }
 }

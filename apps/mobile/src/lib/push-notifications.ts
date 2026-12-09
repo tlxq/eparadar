@@ -4,6 +4,7 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 
+import { t } from '@/i18n';
 import { Colors } from '@/constants/theme';
 import { confirm } from '@/lib/confirm';
 import { supabase } from '@/lib/supabase';
@@ -94,29 +95,6 @@ type NotificationPromptReason = 'chat' | 'friend_request' | 'friend_accepted' | 
 
 const PROMPT_DELAY_MS = 700;
 
-const PROMPT_COPY: Record<NotificationPromptReason, { title: string; message: string }> = {
-  chat: {
-    title: 'Vill du veta när de svarar?',
-    message:
-      'Slå på aviseringar så plingar det när du får ett meddelande. Du styr dem i Inställningar.',
-  },
-  friend_request: {
-    title: 'Vill du veta när de svarar?',
-    message:
-      'Slå på aviseringar så plingar det när någon tackar ja till din förfrågan. Du styr dem i Inställningar.',
-  },
-  friend_accepted: {
-    title: 'Missa inte när de skriver',
-    message:
-      'Slå på aviseringar så plingar det när en kompis skriver till dig. Du styr dem i Inställningar.',
-  },
-  meetup: {
-    title: 'Få koll på träffen?',
-    message:
-      'Slå på aviseringar så plingar det när det händer något på träffen. Du styr dem i Inställningar.',
-  },
-};
-
 export async function maybeRequestNotificationPermission(
   userId: string,
   reason: NotificationPromptReason,
@@ -131,9 +109,10 @@ export async function maybeRequestNotificationPermission(
   await new Promise((resolve) => setTimeout(resolve, PROMPT_DELAY_MS));
 
   const ok = await confirm({
-    ...PROMPT_COPY[reason],
-    confirmLabel: 'Slå på',
-    cancelLabel: 'Inte nu',
+    title: t(`notificationPrompt.${reason}.title`),
+    message: t(`notificationPrompt.${reason}.message`),
+    confirmLabel: t('common.turnOn'),
+    cancelLabel: t('common.notNow'),
     icon: 'notifications-outline',
   });
   if (!ok) return;

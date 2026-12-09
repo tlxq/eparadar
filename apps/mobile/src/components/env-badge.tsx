@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '@/i18n';
 import { ActionSheet } from '@/components/action-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
@@ -40,7 +41,10 @@ export function EnvBadge({ env = APP_ENV, dev = __DEV__ }: EnvBadgeProps) {
     } catch (err) {
       if (isCaptchaCancelled(err)) return;
       showToast({
-        message: `Kunde inte logga in som ${user.displayName}. ${getErrorMessage(err)}`,
+        message: t('testUsers.signInFailed', {
+          name: user.displayName,
+          error: getErrorMessage(err),
+        }),
         tone: 'error',
       });
     }
@@ -56,26 +60,26 @@ export function EnvBadge({ env = APP_ENV, dev = __DEV__ }: EnvBadgeProps) {
           accessibilityRole="button"
           disabled={!switcher}
           onLongPress={() => setOpen(true)}
-          accessibilityLabel="Databas: Local"
-          accessibilityHint={switcher ? 'Håll in för att byta testanvändare' : undefined}
+          accessibilityLabel={t('testUsers.badge')}
+          accessibilityHint={switcher ? t('testUsers.hint') : undefined}
           style={[styles.pill, { backgroundColor: theme.backgroundSelected }]}
         >
           <Ionicons name="laptop-outline" size={12} color={theme.textSecondary} />
           <ThemedText type="small" themeColor="textSecondary">
-            Local
+            {t('testUsers.badgeText')}
           </ThemedText>
         </Pressable>
       </View>
       {switcher ? (
         <ActionSheet
           visible={open}
-          title="Logga in som"
+          title={t('testUsers.title')}
           onClose={() => setOpen(false)}
           actions={TEST_USERS.map((user) => ({
             label: user.displayName,
             icon: 'person-outline',
             disabled: user.email === email,
-            hint: user.email === email ? 'Inloggad nu' : `@${user.username}`,
+            hint: user.email === email ? t('testUsers.current') : `@${user.username}`,
             onPress: () => switchTo(user),
           }))}
         />

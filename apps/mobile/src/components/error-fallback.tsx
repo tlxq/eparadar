@@ -32,10 +32,10 @@ export function ErrorFallback({ error, retry }: ErrorFallbackProps) {
         <Ionicons name="construct-outline" size={32} color={theme.danger} />
       </View>
       <ThemedText type="subtitle" style={styles.center}>
-        Något gick snett
+        {t('crash.title')}
       </ThemedText>
       <ThemedText themeColor="textSecondary" style={styles.center}>
-        Appen stötte på ett fel. Oftast hjälper det att testa igen.
+        {t('crash.body')}
       </ThemedText>
       <View style={styles.button}>
         <Button label={t('common.retry')} icon="refresh" onPress={() => retry()} />

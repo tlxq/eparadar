@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
 export const SIGNED_URL_TTL_S = 60 * 60;
@@ -29,7 +30,7 @@ async function flush(bucket: string) {
       const url = urls.get(path);
       for (const waiter of waiters) {
         if (url) waiter.resolve(url);
-        else waiter.reject(new Error(`Ingen länk för ${path}`));
+        else waiter.reject(new Error(t('errors.noSignedUrl', { path })));
       }
     }
   } catch (error) {

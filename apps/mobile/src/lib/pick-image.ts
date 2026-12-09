@@ -1,5 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 
+import { t } from '@/i18n';
 import { showToast } from '@/store/toast';
 
 export type ImageSource = 'library' | 'camera';
@@ -22,9 +23,7 @@ export async function pickImage({
   if (status !== 'granted') {
     showToast({
       tone: 'error',
-      message: camera
-        ? 'epaRadar behöver tillgång till kameran.'
-        : 'epaRadar behöver tillgång till dina bilder.',
+      message: camera ? t('photo.cameraAccess') : t('photo.libraryAccess'),
     });
     return null;
   }

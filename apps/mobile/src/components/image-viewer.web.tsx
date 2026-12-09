@@ -1,6 +1,7 @@
 import { Image, Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t } from '@/i18n';
 import { IconButton } from '@/components/icon-button';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -28,7 +29,7 @@ export function ImageViewer({
           />
         ) : null}
         <SafeAreaView style={styles.close} edges={['top']} pointerEvents="box-none">
-          <IconButton icon="close" accessibilityLabel="Stäng bilden" onPress={onClose} />
+          <IconButton icon="close" accessibilityLabel={t('imageViewer.close')} onPress={onClose} />
         </SafeAreaView>
       </View>
     </Modal>

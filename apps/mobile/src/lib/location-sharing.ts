@@ -1,5 +1,6 @@
 import * as Location from 'expo-location';
 
+import { t } from '@/i18n';
 import { upsertLocation } from '@/features/map/api';
 import { requestLocationPermissions, startLocationSharing } from '@/lib/location-task';
 
@@ -18,9 +19,7 @@ async function currentPosition() {
 }
 
 export function sharingStartedMessage(background: boolean) {
-  return background
-    ? 'Nu ser dina kompisar dig på kartan!'
-    : 'Dina kompisar ser dig när appen är öppen. Slå på "Dela även när appen är stängd" i Inställningar.';
+  return background ? t('sharing.startedBackground') : t('sharing.startedForeground');
 }
 
 export async function enableLocationSharing(userId: string): Promise<EnableResult> {
@@ -37,7 +36,7 @@ export async function enableLocationSharing(userId: string): Promise<EnableResul
   if (!position) {
     return {
       ok: false,
-      reason: 'Kunde inte hitta var du är. Öppna kartan och testa igen.',
+      reason: t('sharing.noPosition'),
       blocked: false,
       cancelled: false,
     };

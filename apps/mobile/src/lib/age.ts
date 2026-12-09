@@ -1,7 +1,9 @@
+import { t } from '@/i18n';
+
 export function birthDateError(input: string, now = new Date()): string | null {
   const value = input.trim();
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return 'Välj hela datumet: dag, månad och år.';
+  if (!match) return t('birthDate.incomplete');
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
@@ -9,24 +11,11 @@ export function birthDateError(input: string, now = new Date()): string | null {
   const real =
     date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  if (!real || year < 1900 || date.getTime() > today) return 'Det datumet ser inte rätt ut.';
+  if (!real || year < 1900 || date.getTime() > today) return t('birthDate.invalid');
   return null;
 }
 
-export const MONTH_NAMES = [
-  'januari',
-  'februari',
-  'mars',
-  'april',
-  'maj',
-  'juni',
-  'juli',
-  'augusti',
-  'september',
-  'oktober',
-  'november',
-  'december',
-];
+export const MONTH_NAMES = t('time.monthNames', { returnObjects: true });
 
 export type DateParts = { year: number; month: number; day: number };
 
