@@ -15,7 +15,8 @@ usage() {
   cat <<'EOF'
 Usage: mise run pictures [-- --no-reset] [-- --baseline]
 
-Runs the Maestro flows with pictures and compares each screen with master's latest pictures.
+Runs the Maestro flows with pictures, in dark and then light mode (<screen>-light.png), and compares
+each screen with master's latest pictures. Pictures of branches that no longer exist are removed.
 On master the pictures become the new baseline. On a branch it writes a before/after page:
   ~/.local/share/eparadar/pictures/<branch>/index.html
 --baseline saves the run as the baseline, for example once a change is approved.
@@ -39,11 +40,29 @@ while [ $# -gt 0 ]; do
   shift
 done
 
+for folder in "$STORE"/*/; do
+  name="$(basename "$folder")"
+  name="${name#run-}"
+  [ "$name" = master ] || [ "$name" = web ] || [ "$name" = "$slug" ] && continue
+  keep=0
+  while read -r local_branch; do
+    [ "$(printf '%s' "$local_branch" | tr -c 'A-Za-z0-9._-' '-')" = "$name" ] && keep=1
+  done < <(git for-each-ref --format='%(refname:short)' refs/heads)
+  [ "$keep" = 1 ] || rm -rf "$folder"
+done
+
 if [ "$compare_only" = 0 ]; then
-  bash apps/mobile/scripts/e2e.sh --pictures "$run" "${e2e_args[@]}"
   rm -rf "$here"
   mkdir -p "$here"
-  find "$run" -path '*takeScreenshot*' -name '*.png' -exec cp {} "$here/" \;
+  for theme in dark light; do
+    bash apps/mobile/scripts/e2e.sh --pictures "$run" --theme "$theme" "${e2e_args[@]}"
+    while IFS= read -r -d '' shot; do
+      name="$(basename "$shot" .png)"
+      [ "$theme" = dark ] || name="$name-light"
+      cp "$shot" "$here/$name.png"
+    done < <(find "$run" -path '*takeScreenshot*' -name '*.png' -print0)
+    rm -rf "$run"
+  done
 fi
 count="$(find "$here" -maxdepth 1 -name '*.png' | wc -l)"
 [ "$count" -gt 0 ] || {
