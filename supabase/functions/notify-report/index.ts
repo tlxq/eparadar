@@ -2,6 +2,8 @@ import '@supabase/functions-js/edge-runtime.d.ts';
 import { withSupabase } from '@supabase/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { sendMail } from '../_shared/resend.ts';
+
 const MODERATION_ADDRESS = Deno.env.get('MODERATION_ADDRESS') ?? 'contact@eparadar.se';
 
 const REASONS: Record<string, string> = {
@@ -14,13 +16,6 @@ const REASONS: Record<string, string> = {
   under15: 'Verkar vara under 15 år',
   annat: 'Annat',
 };
-
-function json(status: number, body: Record<string, unknown>): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
 
 function escapeHtml(value: string): string {
   return value
@@ -36,17 +31,13 @@ function htmlTable(rows: [string, string][]): string {
     .join('')}</table>`;
 }
 
-function sendMail(resendKey: string, subject: string, html: string): Promise<Response | null> {
-  return fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${resendKey}` },
-    body: JSON.stringify({
-      from: `epaRadar <${MODERATION_ADDRESS}>`,
-      to: [MODERATION_ADDRESS],
-      subject,
-      html,
-    }),
-  }).catch(() => null);
+function mailModeration(resendKey: string, subject: string, html: string): Promise<boolean> {
+  return sendMail(resendKey, {
+    from: `epaRadar <${MODERATION_ADDRESS}>`,
+    to: [MODERATION_ADDRESS],
+    subject,
+    html,
+  });
 }
 
 async function mailProblem(admin: SupabaseClient, resendKey: string, problemId: string): Promise<Response> {
@@ -57,7 +48,7 @@ async function mailProblem(admin: SupabaseClient, resendKey: string, problemId: 
     )
     .eq('id', problemId)
     .maybeSingle();
-  if (!problem) return json(404, { error: 'Rapporten hittades inte' });
+  if (!problem) return Response.json({ error: 'Rapporten hittades inte' }, { status: 404 });
 
   let picture = '';
   if (problem.screenshot_path) {
@@ -84,12 +75,11 @@ async function mailProblem(admin: SupabaseClient, resendKey: string, problemId: 
   ])}${picture}`;
 
   const subject = `Problem: ${problem.message.replace(/\s+/g, ' ').slice(0, 60)}`;
-  const response = await sendMail(resendKey, subject, html);
-  if (!response?.ok) {
+  if (!(await mailModeration(resendKey, subject, html))) {
     await admin.rpc('release_problem_mail', { p_problem_id: problemId });
-    return json(502, { error: 'E-post kunde inte skickas' });
+    return Response.json({ error: 'E-post kunde inte skickas' }, { status: 502 });
   }
-  return json(200, { sent: true });
+  return Response.json({ sent: true });
 }
 
 export default {
@@ -103,14 +93,14 @@ export default {
       rolled_up?: string[];
       problem_id?: string;
     };
-    if (!reportId && !problemId) return json(400, { error: 'report_id eller problem_id saknas' });
+    if (!reportId && !problemId) return Response.json({ error: 'report_id eller problem_id saknas' }, { status: 400 });
 
     const resendKey = Deno.env.get('RESEND_API_KEY');
-    if (!resendKey) return json(200, { skipped: 'RESEND_API_KEY saknas' });
+    if (!resendKey) return Response.json({ skipped: 'RESEND_API_KEY saknas' });
 
     const admin = ctx.supabaseAdmin;
     if (problemId) return await mailProblem(admin, resendKey, problemId);
-    if (!reportId) return json(400, { error: 'report_id saknas' });
+    if (!reportId) return Response.json({ error: 'report_id saknas' }, { status: 400 });
     const ids = [reportId, ...rolledUp];
     const { data, error } = await admin
       .from('reports')
@@ -118,11 +108,11 @@ export default {
         'id, target_type, target_id, reason, details, snapshot, created_at, reporter:profiles!reports_reporter_id_fkey(username), reported:profiles!reports_reported_user_id_fkey(id, username)',
       )
       .in('id', ids);
-    if (error || !data) return json(404, { error: 'Rapporterna hittades inte' });
+    if (error || !data) return Response.json({ error: 'Rapporterna hittades inte' }, { status: 404 });
 
     const reports = ids.flatMap((id) => data.filter((row) => row.id === id));
     const main = reports[0];
-    if (!main) return json(404, { error: 'Rapporten hittades inte' });
+    if (!main) return Response.json({ error: 'Rapporten hittades inte' }, { status: 404 });
 
     const tables = reports.map((report) => {
       const reporter = (report.reporter as { username?: string } | null)?.username ?? 'okänd';
@@ -144,16 +134,16 @@ export default {
         : '';
     const html = `${tables[0]}${extra}${tables.slice(1).join('<hr>')}`;
 
-    const response = await sendMail(
+    const sent = await mailModeration(
       resendKey,
       `Rapport: ${REASONS[main.reason] ?? main.reason} (${main.target_type})`,
       html,
     );
-    if (!response?.ok) {
+    if (!sent) {
       await admin.rpc('release_report_mail', { p_report_ids: ids });
-      return json(502, { error: 'E-post kunde inte skickas' });
+      return Response.json({ error: 'E-post kunde inte skickas' }, { status: 502 });
     }
 
-    return json(200, { sent: true });
+    return Response.json({ sent: true });
   }),
 };

@@ -79,3 +79,47 @@ test('a website change since the last good deploy still counts after later app-o
   commit('apps/web/src/index.astro');
   assert.strictEqual(run(dir, base, commit('apps/mobile/src/app.tsx')).website, 'yes');
 });
+
+const fn = (dir, name, source) => write(dir, `supabase/functions/${name}/index.ts`, source);
+
+const withFunctions = () => {
+  const r = repo();
+  fn(r.dir, 'mail', "import { sendMail } from '../_shared/resend.ts';\n");
+  fn(r.dir, 'push', 'import "@supabase/functions-js/edge-runtime.d.ts";\n');
+  fn(r.dir, 'waitlist', "import { CONTACT_EMAIL } from '../../../packages/legal/src/types.ts';\n");
+  write(r.dir, 'supabase/functions/_shared/resend.ts', "import { x } from './http.ts';\n");
+  write(r.dir, 'supabase/functions/_shared/http.ts', 'export const x = 1;\n');
+  write(r.dir, 'packages/legal/src/types.ts', 'export const CONTACT_EMAIL = "a";\n');
+  r.git('add', '.');
+  r.git('commit', '-qm', 'functions');
+  return r;
+};
+
+test('a function deploys when its own folder changed', () => {
+  const { dir, git, commit } = withFunctions();
+  const base = git('rev-parse', 'HEAD');
+  assert.strictEqual(run(dir, base, commit('supabase/functions/push/deno.json')).functions, 'push');
+});
+
+test('a shared file deploys every function that imports it, also through another shared file', () => {
+  const { dir, git, commit } = withFunctions();
+  const base = git('rev-parse', 'HEAD');
+  assert.strictEqual(
+    run(dir, base, commit('supabase/functions/_shared/http.ts')).functions,
+    'mail',
+  );
+});
+
+test('a package file a function imports deploys that function', () => {
+  const { dir, git, commit } = withFunctions();
+  const base = git('rev-parse', 'HEAD');
+  assert.strictEqual(run(dir, base, commit('packages/legal/src/types.ts')).functions, 'waitlist');
+});
+
+test('a deleted function is not deployed', () => {
+  const { dir, git } = withFunctions();
+  const base = git('rev-parse', 'HEAD');
+  git('rm', '-rq', 'supabase/functions/push');
+  git('commit', '-qm', 'drop push');
+  assert.strictEqual(run(dir, base, git('rev-parse', 'HEAD')).functions, '');
+});
