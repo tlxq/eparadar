@@ -54,10 +54,6 @@ export function timeAgo(ms: number): string {
   return t('time.ago', { count, unit: count === 1 ? step.one : step.many });
 }
 
-export function timeAgoSince(iso: string, now = new Date()): string {
-  return timeAgo(now.getTime() - new Date(iso).getTime());
-}
-
 export function formatPostAge(iso: string, now = new Date()): string {
   const date = new Date(iso);
   const minutes = Math.floor((now.getTime() - date.getTime()) / MINUTE_MS);

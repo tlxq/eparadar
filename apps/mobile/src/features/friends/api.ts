@@ -1,22 +1,6 @@
 import { type Profile, type ProfileSummary, PROFILE_CARD } from '@/features/profile/api';
-import type { DbRow, RpcRow } from '@/lib/db-types';
+import type { DbRow } from '@/lib/db-types';
 import { supabase } from '@/lib/supabase';
-
-type MeetupSuggestion = RpcRow<'suggested_friends_from_meetups'>;
-
-type MutualSuggestion = RpcRow<'suggested_friends_mutual'>;
-
-export async function fetchMeetupSuggestions(): Promise<MeetupSuggestion[]> {
-  const { data, error } = await supabase.rpc('suggested_friends_from_meetups');
-  if (error) throw error;
-  return data ?? [];
-}
-
-export async function fetchMutualSuggestions(): Promise<MutualSuggestion[]> {
-  const { data, error } = await supabase.rpc('suggested_friends_mutual');
-  if (error) throw error;
-  return data ?? [];
-}
 
 export async function blockUser(targetUserId: string): Promise<void> {
   const { error } = await supabase.rpc('block_user', { target_user_id: targetUserId });

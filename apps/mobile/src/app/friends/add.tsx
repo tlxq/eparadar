@@ -1,37 +1,14 @@
-import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ModalHeader } from '@/components/modal-header';
 import { ScreenBackground } from '@/components/screen-background';
 import { ThemedText } from '@/components/themed-text';
-import { CandidateRow } from '@/features/friends/components/candidate-row';
 import { AddTiles } from '@/features/friends/components/add-tiles';
-import { SuggestionSection } from '@/features/friends/components/suggestion-section';
-import { timeAgoSince } from '@/lib/time';
-import {
-  useMeetupSuggestions,
-  useMutualSuggestions,
-  useSendFriendRequest,
-} from '@/features/friends/hooks';
 import { t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 
 export default function AddFriendScreen() {
-  const meetupSuggestions = useMeetupSuggestions();
-  const mutualSuggestions = useMutualSuggestions();
-
-  const [sentIds, setSentIds] = useState<Set<string>>(new Set());
-  const send = useSendFriendRequest();
-  const sendingId = send.isPending ? send.variables.userId : null;
-
-  function add(candidate: { user_id: string; display_name: string }) {
-    send.mutate(
-      { userId: candidate.user_id, name: candidate.display_name },
-      { onSuccess: () => setSentIds((current) => new Set(current).add(candidate.user_id)) },
-    );
-  }
-
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -43,46 +20,6 @@ export default function AddFriendScreen() {
               {t('addFriends.onlyMet')}
             </ThemedText>
           </View>
-
-          <SuggestionSection
-            title={t('addFriends.metAtMeetup')}
-            isLoading={meetupSuggestions.isLoading}
-            isEmpty={!meetupSuggestions.data?.length}
-            emptyText={t('addFriends.noMeetups')}
-          >
-            {meetupSuggestions.data?.map((candidate) => (
-              <CandidateRow
-                key={candidate.user_id}
-                displayName={candidate.display_name}
-                avatarPath={candidate.avatar_url}
-                buttonVariant="primary"
-                topLine={t('addFriends.metAt', { title: candidate.last_meetup_title })}
-                subLine={timeAgoSince(candidate.last_checked_in_at)}
-                onAdd={() => add(candidate)}
-                sending={sendingId === candidate.user_id}
-                sent={sentIds.has(candidate.user_id)}
-              />
-            ))}
-          </SuggestionSection>
-
-          <SuggestionSection
-            title={t('words.mutualFriends')}
-            isLoading={mutualSuggestions.isLoading}
-            isEmpty={!mutualSuggestions.data?.length}
-            emptyText={t('addFriends.noMutual')}
-          >
-            {mutualSuggestions.data?.map((candidate) => (
-              <CandidateRow
-                key={candidate.user_id}
-                displayName={candidate.display_name}
-                avatarPath={candidate.avatar_url}
-                subLine={`${candidate.mutual_friend_count} ${t('counts.mutualFriends', { count: candidate.mutual_friend_count })}`}
-                onAdd={() => add(candidate)}
-                sending={sendingId === candidate.user_id}
-                sent={sentIds.has(candidate.user_id)}
-              />
-            ))}
-          </SuggestionSection>
         </ScrollView>
       </SafeAreaView>
     </ScreenBackground>
@@ -95,7 +32,6 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: Spacing.three,
     paddingTop: Spacing.three,
-    gap: Spacing.five,
   },
   intro: { gap: Spacing.three },
   introCopy: { textAlign: 'center' },
