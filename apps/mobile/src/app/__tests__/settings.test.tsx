@@ -483,3 +483,31 @@ describe('SettingsScreen notifications and blocked', () => {
     client.clear();
   });
 });
+
+describe('SettingsScreen help section', () => {
+  it('opens the problem report and saves the shake switch', async () => {
+    mockFetchMyLocation.mockResolvedValue(null as never);
+    const { useProblemReportStore, useShakeSetting } = require('@/store/problem-report');
+    const { client, screen } = await renderSettings();
+
+    await act(async () => {
+      fireEvent.press(await screen.findByText('Rapportera ett problem'));
+    });
+    expect(useProblemReportStore.getState().draft).toEqual({
+      source: 'settings',
+      screen: 'settings',
+      screenshotUri: null,
+    });
+
+    expect(useShakeSetting.getState().enabled).toBe(false);
+    await act(async () => {
+      fireEvent(screen.getByTestId('shake-toggle'), 'valueChange', true);
+    });
+    expect(useShakeSetting.getState().enabled).toBe(true);
+
+    useProblemReportStore.getState().close();
+    useShakeSetting.getState().setEnabled(false);
+    await screen.unmount();
+    client.clear();
+  });
+});

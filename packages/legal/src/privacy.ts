@@ -31,6 +31,7 @@ export const privacyPolicy: LegalDocument = {
           'Karta: din position, riktning och om du rör dig när platsdelning är på, din status, spots du placerar (Häng och Varning) med bilder, om du svarar att en varning finns kvar eller är borta, poster du släpper på kartan, träffar du skapar (namn, tid, plats och beskrivning), intresse och incheckningar.',
           'Radarn: din position i ungefär 20 sekunder medan du själv letar.',
           'Rapporter: när du rapporterar något sparar vi en kopia av innehållet, din anledning och det du skriver till oss. Rapporterna läses av epaRadars admin i appen, som kan ta bort innehåll som bryter mot reglerna. Den du rapporterar får aldrig veta vem som rapporterade.',
+          'Problemrapporter: när du rapporterar ett problem i appen sparar vi det du skriver, appversion, telefonmodell, vilken skärm du var på och, om du väljer det, en bild. Efter att du skakat telefonen är bilden en skärmbild av skärmen du var på, och den visar det som fanns på skärmen, till exempel kartan med dina kompisars platser eller meddelanden. Du ser bilden innan du skickar. Rapporten mejlas till oss.',
           'Teknik: en token för aviseringar, vilka sorters aviseringar du har stängt av, när du öppnar appen och felrapporter när appen kraschar.',
         ],
         'På webbplatsens väntelista sparar vi din e-postadress om du själv fyller i den. För att stoppa missbruk sparar vi också en hashad (oläslig) version av din IP-adress när du skickar formuläret.',
@@ -39,13 +40,13 @@ export const privacyPolicy: LegalDocument = {
     {
       heading: 'Varför vi behandlar uppgifterna',
       blocks: [
-        'För att driva ditt konto, visa ditt och dina kompisars innehåll, leverera chatt, karta och träffar, skicka aviseringar, hålla appen säker, hantera rapporter och hitta och rätta fel som får appen att krascha.',
+        'För att driva ditt konto, visa ditt och dina kompisars innehåll, leverera chatt, karta och träffar, skicka aviseringar, hålla appen säker, hantera rapporter och hitta och rätta fel, både de du rapporterar och de som får appen att krascha.',
       ],
     },
     {
       heading: 'Rättslig grund',
       blocks: [
-        'Det som behövs för att appen ska fungera grundar sig på avtalet med dig (våra användarvillkor). Platsdelning bygger på ditt samtycke, som du kan ta tillbaka när som helst. Åldersgräns, rapporter och blockering grundar sig på vårt berättigade intresse av att hålla appen trygg. Felrapporter grundar sig på vårt berättigade intresse av att appen fungerar.',
+        'Det som behövs för att appen ska fungera grundar sig på avtalet med dig (våra användarvillkor). Platsdelning bygger på ditt samtycke, som du kan ta tillbaka när som helst. Åldersgräns, rapporter, problemrapporter och blockering grundar sig på vårt berättigade intresse av att hålla appen trygg. Felrapporter grundar sig på vårt berättigade intresse av att appen fungerar.',
       ],
     },
     {
@@ -72,6 +73,7 @@ export const privacyPolicy: LegalDocument = {
           'Konto, profil, poster, reaktioner och meddelanden: tills du tar bort dem eller raderar kontot.',
           'Konto där e-postadressen inte bekräftas inom 7 dagar: raderas automatiskt.',
           'Rapporter: så länge vi behöver dem för att hantera ärendet.',
+          'Problemrapporter och bilder i dem: 30 dagar.',
           'Väntelistan: tills lanseringsbeskedet har skickats eller du ber oss radera adressen.',
           'Hashad IP-adress från väntelistans formulär: 10 minuter.',
           'Säkerhetskopior av databasen och uppladdade bilder: krypterade, sparas på en egen dator i Sverige och raderas efter 14 dagar. Raderar du kontot eller en bild finns uppgifterna kvar i säkerhetskopiorna i upp till 14 dagar.',
@@ -90,7 +92,7 @@ export const privacyPolicy: LegalDocument = {
         [
           'Supabase lagrar databas, bilder och inloggning i EU (Irland).',
           'Expo skickar aviseringar vidare till Google (Android) och Apple (iOS). Aviseringar för meddelanden innehåller bara avsändarens namn och, i grupper, gruppens namn, aldrig texten. Du väljer vilka sorters aviseringar du får under Inställningar → Aviseringar. Expo levererar också appens uppdateringar: när appen startar frågar den Expo om det finns en ny version och skickar då appversion, plattform och ett slumpat id för installationen. Expo ser din IP-adress men inte vem du är.',
-          'Resend skickar e-post från väntelistan, mejl när du bekräftar din e-post eller byter lösenord, och rapporter till oss.',
+          'Resend skickar e-post från väntelistan, mejl när du bekräftar din e-post eller byter lösenord, och rapporter och problemrapporter till oss.',
           'Cloudflare Turnstile kontrollerar att det är en människa och inte ett program som skapar konton eller skriver upp sig på väntelistan. Kontrollen körs när du skapar konto, loggar in, byter lösenord, ber om ett nytt bekräftelsemejl, raderar kontot och när du skriver upp dig på väntelistan på webbplatsen. Cloudflare får då din IP-adress och uppgifter om din enhet och webbläsare eller app, och svarar ja eller nej. Vi sparar inget av det själva.',
           'Google Firebase Crashlytics tar emot en felrapport när appen kraschar: vad som gick fel i koden, telefonmodell, version av operativsystemet och appen, och ett slumpat id för installationen. Rapporten säger inte vem du är, och Google raderar den efter 90 dagar.',
           'Kartan använder MapLibre (laddas från unpkg) och kartbilder från OpenFreeMap. De ser din IP-adress men inte vem du är.',

@@ -23,6 +23,7 @@ import { ToastHost } from '@/components/toast-host';
 import { useAuthLinks } from '@/features/auth/use-auth-links';
 import { ReportSheetHost } from '@/features/moderation/report-sheet';
 import { PersonSheetHost } from '@/features/people/person-sheet';
+import { ProblemReportHost } from '@/features/problem-report/problem-report-sheet';
 import { ShareSheetHost } from '@/features/feed/components/share-sheet';
 import { trackEvent } from '@/lib/analytics';
 import { queryClient } from '@/lib/queryClient';
@@ -138,6 +139,7 @@ function RootLayout() {
         {session ? <PersonSheetHost /> : null}
         {session ? <ReportSheetHost /> : null}
         {session ? <ShareSheetHost /> : null}
+        {session ? <ProblemReportHost /> : null}
         <ConfirmSheetHost />
         <EnvBadge />
         <CaptchaHost />
