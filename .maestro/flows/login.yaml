@@ -23,5 +23,5 @@ name: Logga in
     element: Alva Sund
 - tapOn: Alva Sund
 - extendedWaitUntil:
-    visible: 'Min plats.*'
+    visible: '(Min plats|Du, öppna din plats).*'
     timeout: 30000

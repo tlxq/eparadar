@@ -6,7 +6,7 @@ appId: com.tlxq.eparadar.dev
 - openLink: exp+eparadar://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081&disableOnboarding=1&disableFab=1&disableAutoLaunch=1
 - extendedWaitUntil:
     visible:
-      text: 'Min plats.*|Se var kompisarna kör.*|Development Build'
+      text: '(Min plats|Du, öppna din plats).*|Se var kompisarna kör.*|Development Build'
     timeout: 60000
 - runFlow:
     when:
@@ -15,5 +15,5 @@ appId: com.tlxq.eparadar.dev
       - openLink: exp+eparadar://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081&disableOnboarding=1&disableFab=1&disableAutoLaunch=1
       - extendedWaitUntil:
           visible:
-            text: 'Min plats.*|Se var kompisarna kör.*'
+            text: '(Min plats|Du, öppna din plats).*|Se var kompisarna kör.*'
           timeout: 90000
