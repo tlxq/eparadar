@@ -214,6 +214,20 @@ On GitHub the check runs with `MISE_ENV=ci`, so `mise.ci.toml` leaves out the to
 builds and flows need (Java, Android SDK, Maestro, eas-cli). A tool the check starts to need comes
 out of that list.
 
+### Package guards
+
+- `.npmrc` sets `strict-allow-scripts=true`: an install script not listed in the root `package.json`
+  `allowScripts` stops `npm ci` (a workspace's own `allowScripts` is ignored). A new dependency with an
+  install script needs an allow (`true`) or deny (`false`) entry there.
+- `min-release-age=3`: new resolutions only take versions 3+ days old.
+- `tools/osv-gate` in `mise run check` stops on a high or critical hole in a shipped package
+  (`--ships maplibre-gl`: a dev package inlined into the app). Accept one for a while in
+  `osv-scanner.toml` with `ignoreUntil` and a reason.
+- `tools/pin-check` stops on a tool or Edge Function import that floats: every `mise.toml` tool is
+  exact, `eas.json` `cli.version` equals mise's eas-cli, the web's `engines.node` is mise's Node major
+  (`22.x`, what Vercel builds with), and the functions' `deno.json` pin the app's supabase-js version.
+- No Dependabot: `mise run deps` lists outdated packages.
+
 ## Store builds and live deploys
 
 ```sh
