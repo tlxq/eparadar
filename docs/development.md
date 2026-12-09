@@ -74,9 +74,10 @@ file in `supabase/functions` changes. With no phone connected Metro starts anywa
 
 `mise run status` shows what runs (local Supabase, Metro and its database, the website, the
 `eparadar_play` emulator, and any `e2e`, `pictures`, `phone` or `dev` still going). `mise run stop`
-stops all of it, also what an earlier terminal or Claude session left behind. `e2e`, `pictures` and
-`mise run phone` stop what they started themselves when they end or are cancelled: Metro, the
-emulator and local Supabase; a Supabase that was already running keeps running.
+stops all of it, also what an earlier terminal or Claude session left behind. `e2e` and `pictures`
+stop what they started themselves when they end or are cancelled: Metro, the emulator and local
+Supabase. `mise run phone` stops Metro and a local Supabase it started, and leaves the emulator on
+for the next run. A Supabase that was already running keeps running.
 
 `mise run phone` runs only the Metro part. It finds the phone over Wi-Fi or USB, takes a real phone before the emulator, starts the emulator when no phone is on (a menu when
 two phones are on), rebuilds the app only when native code changed, starts
@@ -213,7 +214,8 @@ The checks a PR needs, and which of them run on GitHub, are listed under Workflo
 
 On GitHub the check runs with `MISE_ENV=ci`, so `mise.ci.toml` leaves out the tools only the phone
 builds and flows need (Java, Android SDK, Maestro, eas-cli). A tool the check starts to need comes
-out of that list.
+out of that list. The nightly e2e runs with `MISE_ENV=e2e`: `mise.e2e.toml` leaves out what the
+flows don't need (Android SDK, eas-cli, release-please).
 
 ### Package guards
 

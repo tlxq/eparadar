@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      MISE_DISABLE_TOOLS: android-sdk,npm:eas-cli,npm:release-please
+      MISE_ENV: e2e
       E2E_LOG_DIR: /tmp/e2e-logs
       ORG_GRADLE_PROJECT_reactNativeArchitectures: x86_64
     steps:
