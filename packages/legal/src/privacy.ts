@@ -74,7 +74,7 @@ export const privacyPolicy: LegalDocument = {
           'Rapporter: så länge vi behöver dem för att hantera ärendet.',
           'Väntelistan: tills lanseringsbeskedet har skickats eller du ber oss radera adressen.',
           'Hashad IP-adress från väntelistans formulär: 10 minuter.',
-          'Säkerhetskopior av databasen: krypterade, sparas på en egen dator i Sverige och raderas efter 14 dagar. Raderar du kontot finns dina uppgifter kvar i säkerhetskopiorna tills de raderas.',
+          'Säkerhetskopior av databasen och uppladdade bilder: krypterade, sparas på en egen dator i Sverige och raderas efter 14 dagar. Raderar du kontot eller en bild finns uppgifterna kvar i säkerhetskopiorna i upp till 14 dagar.',
         ],
       ],
     },
