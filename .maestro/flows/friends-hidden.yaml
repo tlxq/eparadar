@@ -1,0 +1,11 @@
+appId: com.tlxq.eparadar.dev
+name: Kartan säger när kompisar är dolda
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: Karta
+- runFlow: ../subflows/settle-map.yaml
+- tapOn: Visa kompisar på kartan
+- assertVisible: Kompisar är dolda
+- takeScreenshot: karta-kompisar-dolda
+- tapOn: Visa kompisar
+- assertNotVisible: Kompisar är dolda

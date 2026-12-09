@@ -57,3 +57,7 @@ export function visibleLayers<
     ),
   };
 }
+
+export function hiddenFriendCount(friends: unknown[], hidden: MapLayer[]): number {
+  return hidden.includes('friends') ? friends.length : 0;
+}

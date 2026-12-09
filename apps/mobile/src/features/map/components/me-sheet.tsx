@@ -9,7 +9,6 @@ import { Spacing } from '@/constants/theme';
 import type { Profile } from '@/lib/api';
 import type { DbRow } from '@/lib/db-types';
 import { showSharingOutcome, useSharingToggle } from '@/features/map/use-sharing-toggle';
-import { showToast } from '@/store/toast';
 
 type MeSheetProps = {
   visible: boolean;
