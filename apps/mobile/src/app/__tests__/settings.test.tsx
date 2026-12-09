@@ -151,6 +151,62 @@ describe('SettingsScreen sharing toggle', () => {
     client.clear();
   });
 
+  it('moves the switch at once and says what it is doing while sharing starts', async () => {
+    mockFetchMyLocation.mockResolvedValue(null as never);
+    let grant: (value: unknown) => void = () => {};
+    mockRequestLocationPermissions.mockReturnValue(new Promise((resolve) => (grant = resolve)));
+    jest.mocked(Location.getLastKnownPositionAsync).mockResolvedValue({
+      coords: { latitude: 59.3, longitude: 18.1 },
+    } as never);
+    mockUpsertLocation.mockResolvedValue(undefined as never);
+    mockStartLocationSharing.mockResolvedValue(undefined as never);
+
+    const { client, screen } = await renderSettings();
+    const { findByTestId, getByText, queryByText, unmount } = screen;
+    const toggle = await findByTestId('sharing-toggle');
+
+    await act(async () => {
+      fireEvent(toggle, 'valueChange', true);
+    });
+
+    expect(toggle.props.value).toBe(true);
+    expect(toggle.props.accessibilityState).toEqual({ busy: true });
+    expect(getByText('Slår på delning…')).toBeTruthy();
+
+    await act(async () => {
+      grant({ granted: true, background: true });
+    });
+
+    await waitFor(() => expect(queryByText('Slår på delning…')).toBeNull());
+    expect(mockUpsertLocation).toHaveBeenCalledTimes(1);
+    await unmount();
+    client.clear();
+  });
+
+  it('puts the switch back when sharing could not start', async () => {
+    mockFetchMyLocation.mockResolvedValue(null as never);
+    mockRequestLocationPermissions.mockResolvedValue({
+      granted: false,
+      background: false,
+      reason: 'Nekad',
+      blocked: false,
+      cancelled: false,
+    } as never);
+
+    const { client, screen } = await renderSettings();
+    const { findByTestId, unmount } = screen;
+    const toggle = await findByTestId('sharing-toggle');
+
+    await act(async () => {
+      fireEvent(toggle, 'valueChange', true);
+    });
+
+    await waitFor(() => expect(toggle.props.value).toBe(false));
+    expect(mockUpsertLocation).not.toHaveBeenCalled();
+    await unmount();
+    client.clear();
+  });
+
   it('says so when sharing starts without background permission', async () => {
     mockFetchMyLocation.mockResolvedValue(null as never);
     mockRequestLocationPermissions.mockResolvedValue({

@@ -64,7 +64,7 @@ async function startLocationSharingQuietly() {
 export default function SettingsScreen() {
   const userId = useUserId();
   const queryClient = useQueryClient();
-  const { setSharing, enableBackground, busy } = useSharingToggle();
+  const { setSharing, enableBackground, busy, pending } = useSharingToggle();
   const { data: isAdmin } = useIsAdmin();
   const [error, setError] = useState<string | null>(null);
 
@@ -163,7 +163,10 @@ export default function SettingsScreen() {
               title="Dela min plats"
               hint="På: kompisarna ser dig på kartan. Av: spökläge, ingen ser dig."
               loading={locationLoading}
-              value={sharingEnabled}
+              value={pending ?? sharingEnabled}
+              busyHint={
+                pending === null ? undefined : pending ? 'Slår på delning…' : 'Stänger av delning…'
+              }
               onValueChange={handleToggle}
               disabled={busy}
             />
