@@ -105,7 +105,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Flöde',
+          title: t('tabs.feed'),
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons name={focused ? 'home' : 'home-outline'} size={size} color={color} />
           ),
@@ -114,7 +114,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="chat"
         options={{
-          title: 'Chatt',
+          title: t('tabs.chat'),
           tabBarBadge: unreadChats > 0 ? unreadChats : undefined,
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons
@@ -128,7 +128,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="karta"
         options={{
-          title: 'Karta',
+          title: t('tabs.map'),
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons name={focused ? 'map' : 'map-outline'} size={size} color={color} />
           ),
@@ -147,7 +147,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profil',
+          title: t('tabs.profile'),
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={color} />
           ),

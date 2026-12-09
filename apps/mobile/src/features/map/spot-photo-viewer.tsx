@@ -54,7 +54,7 @@ export function SpotPhotoViewer({
             <View
               style={{ width }}
               accessibilityRole="image"
-              accessibilityLabel="Bild från spotten"
+              accessibilityLabel={t('spotPhotos.label')}
             >
               {item.url ? (
                 <Image source={{ uri: item.url }} style={styles.image} contentFit="contain" />

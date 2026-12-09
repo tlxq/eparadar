@@ -8,6 +8,7 @@ import { CarPaint } from '@eparadar/theme/colors';
 import { CAR_COLORS, carColorHex } from '@/features/map/car-colors';
 import { useProfile } from '@/features/profile/hooks';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 
 const SWATCH = 36;
 const MARKER = 30;
@@ -29,14 +30,15 @@ export function CarColorPicker({ value, onChange, disabled }: CarColorPickerProp
       <View style={styles.header}>
         <View style={styles.headerText}>
           <ThemedText type="smallBold">
-            Färg på kartan{selected ? ` · ${selected.label}` : ''}
+            {t('carColor.title')}
+            {selected ? ` · ${selected.label}` : ''}
           </ThemedText>
           <ThemedText type="caption" themeColor="textSecondary">
-            Syns som ringen runt dig för dina kompisar.
+            {t('carColor.why')}
           </ThemedText>
         </View>
         <View
-          accessibilityLabel="Så ser du ut på kartan"
+          accessibilityLabel={t('carColor.preview')}
           style={[styles.marker, { borderColor: carColorHex(value) }]}
         >
           <Avatar

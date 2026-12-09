@@ -1,8 +1,9 @@
 import { supabase } from '@/lib/supabase';
+import { t } from '@/i18n';
 
 export const STATUS_MAX_LENGTH = 30;
 
-export const STATUS_PRESETS = ['Ute och rullar', 'På Max', 'Tankar', 'Mekar', 'Hemma'];
+export const STATUS_PRESETS = t('mapStatus.presets', { returnObjects: true }) as string[];
 
 export type HeatCell = { lat: number; lng: number; people: number };
 
@@ -15,7 +16,7 @@ export async function setMapStatus(userId: string, text: string | null): Promise
     .select('user_id');
   if (error) throw error;
   if (!data?.length) {
-    throw new Error('Slå på platsdelning först, så kan dina kompisar se din status.');
+    throw new Error(t('mapStatus.needsSharing'));
   }
 }
 

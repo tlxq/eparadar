@@ -39,7 +39,7 @@ export function SpotComposer({
 
   async function handleSubmit() {
     if (nameMissing) {
-      setError('Ge spotten ett namn, t.ex. Max-rondellen.');
+      setError(t('spotComposer.nameMissing'));
       return;
     }
     setSaving(true);
@@ -71,7 +71,7 @@ export function SpotComposer({
 
   return (
     <FormSheet
-      title="Placera spot"
+      title={t('spotComposer.title')}
       onClose={onClose}
       gap="four"
       action={{ label: t('words.place'), onPress: handleSubmit, loading: saving }}
@@ -87,7 +87,7 @@ export function SpotComposer({
           <View style={styles.optionText}>
             <ThemedText type="smallBold">{t('words.ragga')}</ThemedText>
             <ThemedText type="caption" themeColor="textSecondary">
-              Ligger kvar i 24 timmar
+              {t('spotComposer.raggaStays')}
             </ThemedText>
           </View>
         </Pressable>
@@ -101,7 +101,7 @@ export function SpotComposer({
           <View style={styles.optionText}>
             <ThemedText type="smallBold">{t('words.warning')}</ThemedText>
             <ThemedText type="caption" themeColor="textSecondary">
-              Försvinner efter 2 timmar
+              {t('spotComposer.warningGone')}
             </ThemedText>
           </View>
         </Pressable>
@@ -109,7 +109,7 @@ export function SpotComposer({
 
       {kind === 'ragg' ? (
         <TextField
-          label="Namn"
+          label={t('spotComposer.name')}
           value={name}
           onChangeText={(text) => {
             setName(text);
@@ -121,7 +121,7 @@ export function SpotComposer({
         />
       ) : (
         <View style={styles.section}>
-          <ThemedText type="smallBold">Vad är det?</ThemedText>
+          <ThemedText type="smallBold">{t('spotComposer.whatIsIt')}</ThemedText>
           <View style={styles.chips}>
             {WARNING_TYPES.map((warning) => (
               <Chip
@@ -140,7 +140,7 @@ export function SpotComposer({
       )}
 
       <ThemedText type="caption" themeColor="textSecondary">
-        Bara dina kompisar ser den. Du kan ta bort den när du vill.
+        {t('spotComposer.who')}
       </ThemedText>
     </FormSheet>
   );

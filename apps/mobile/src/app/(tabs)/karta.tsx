@@ -272,7 +272,7 @@ export default function MapScreen() {
     if (!devicePosition) {
       showToast({
         tone: 'error',
-        message: 'Hittar inte din position. Håll in på kartan där spotten ska ligga.',
+        message: t('map.noPositionForSpot'),
       });
       return;
     }
@@ -301,11 +301,7 @@ export default function MapScreen() {
 
   const toggleGhost = async () => {
     const outcome = await setSharing(ghost);
-    showSharingOutcome(
-      outcome,
-      ghost,
-      ghost ? 'Du syns igen för dina kompisar!' : 'Spökläge på! Ingen ser dig nu.',
-    );
+    showSharingOutcome(outcome, ghost, ghost ? t('map.ghostOff') : t('map.ghostOn'));
   };
 
   const startPlacing = () => {
@@ -328,7 +324,7 @@ export default function MapScreen() {
       await updateMeetup(meetupId, { lat: at.lat, lng: at.lng });
       queryClient.invalidateQueries({ queryKey: queryKeys.meetups() });
       queryClient.invalidateQueries({ queryKey: queryKeys.meetupDetail(meetupId) });
-      showToast({ tone: 'success', message: 'Träffen är flyttad!' });
+      showToast({ tone: 'success', message: t('map.meetMoved') });
       router.push(`/meetups/${meetupId}`);
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });
@@ -401,11 +397,7 @@ export default function MapScreen() {
     return (
       <ScreenBackground style={styles.container}>
         <SafeAreaView style={styles.safeArea}>
-          <EmptyState
-            icon="map-outline"
-            title="Kartan finns i appen"
-            message="Öppna epaRadar på din telefon för att se kompisar och träffar på kartan."
-          />
+          <EmptyState icon="map-outline" title={t('map.webTitle')} message={t('map.webMessage')} />
         </SafeAreaView>
       </ScreenBackground>
     );
@@ -457,13 +449,13 @@ export default function MapScreen() {
             icon="location-outline"
             iconColor={theme.accent}
             title={
-              locationAccess === 'off' ? 'Platsen är av i telefonen' : 'Appen får inte se din plats'
+              locationAccess === 'off' ? t('map.locationOffTitle') : t('map.locationDeniedTitle')
             }
-            message="Slå på den så hittar kartan dig. Kompisar ser dig bara om du delar din plats, och du kan stänga av när du vill."
+            message={t('map.locationMessage')}
             actionLabel={
               locationAccess === 'ask' || (locationAccess === 'off' && Platform.OS === 'android')
-                ? 'Slå på plats'
-                : 'Öppna inställningar'
+                ? t('map.turnOnLocation')
+                : t('map.openSettings')
             }
             onAction={fixLocation}
           />
@@ -478,9 +470,9 @@ export default function MapScreen() {
             top={belowChips}
             icon="flame-outline"
             iconColor={theme.accent}
-            title="Här brukar folk vara på kvällen"
-            message="Det orangea skenet visar var minst två kompisar har varit de senaste timmarna. Det visar aldrig vem."
-            actionLabel="Fattar!"
+            title={t('map.heatTitle')}
+            message={t('map.heatMessage')}
+            actionLabel={t('map.gotIt')}
             onAction={heatHint.dismiss}
           />
         ) : hiddenFriends > 0 && !friendsHintClosed && placingStep === 'idle' ? (
@@ -488,9 +480,9 @@ export default function MapScreen() {
             top={belowChips}
             icon="eye-off-outline"
             iconColor={theme.textSecondary}
-            title="Kompisar är dolda"
+            title={t('map.hiddenFriendsTitle')}
             message={t('map.hiddenFriends', { count: hiddenFriends })}
-            actionLabel="Visa kompisar"
+            actionLabel={t('map.showFriends')}
             onAction={() => toggleLayer('friends')}
             onClose={() => setFriendsHintClosed(true)}
           />
@@ -520,25 +512,25 @@ export default function MapScreen() {
         )}
         <ActionSheet
           visible={!!holdPoint}
-          title="Lägg till här"
+          title={t('map.addHere')}
           onClose={closeHoldSheet}
           actions={[
             {
               label: t('words.ragga'),
               icon: 'sparkles-outline',
-              hint: 'Ett ställe där folk brukar hänga',
+              hint: t('map.raggaHint'),
               onPress: () => addAtHoldPoint('ragg'),
             },
             {
               label: t('words.warning'),
               icon: 'warning-outline',
-              hint: 'Vägarbete, halka, gropar',
+              hint: t('map.warningHint'),
               onPress: () => addAtHoldPoint('varning'),
             },
             {
               label: t('words.meet'),
               icon: 'calendar-outline',
-              hint: 'Bjud in kompisarna hit',
+              hint: t('map.meetHint'),
               onPress: () => addAtHoldPoint('meet'),
             },
           ]}
@@ -560,11 +552,11 @@ export default function MapScreen() {
               setStatusOpen(false);
               queryClient.invalidateQueries({ queryKey: queryKeys.myLocation(userId) });
               if (text || !previous) {
-                showToast({ tone: 'success', message: 'Statusen är ute! Den syns i en timme.' });
+                showToast({ tone: 'success', message: t('map.statusOut') });
                 return;
               }
               showUndoToast({
-                message: 'Statusen är borttagen.',
+                message: t('map.statusRemoved'),
                 onUndo: async () => {
                   try {
                     await setMapStatus(userId, previous);
@@ -588,10 +580,7 @@ export default function MapScreen() {
               queryClient.invalidateQueries({ queryKey: queryKeys.spots() });
               showToast({
                 tone: 'success',
-                message:
-                  kind === 'ragg'
-                    ? 'Spotten ligger på kartan!'
-                    : 'Varningen är ute i 2 timmar. Tack!',
+                message: kind === 'ragg' ? t('map.spotPlaced') : t('map.warningPlaced'),
               });
             }}
           />

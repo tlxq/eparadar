@@ -39,7 +39,7 @@ export function StatusSheet({ userId, current, ghost, onClose, onSaved }: Status
 
   return (
     <FormSheet
-      title="Din status"
+      title={t('mapStatus.title')}
       onClose={onClose}
       action={{
         label: t('common.save'),
@@ -50,7 +50,7 @@ export function StatusSheet({ userId, current, ghost, onClose, onSaved }: Status
     >
       {ghost ? (
         <ThemedText type="smallBold" themeColor="textSecondary">
-          Stäng av spökläge först. Ingen ser din status när du är osynlig.
+          {t('mapStatus.ghost')}
         </ThemedText>
       ) : null}
       <View
@@ -69,22 +69,25 @@ export function StatusSheet({ userId, current, ghost, onClose, onSaved }: Status
         ))}
       </View>
       <TextField
-        label="Eller skriv själv"
+        label={t('mapStatus.own')}
         value={text}
         onChangeText={setText}
         maxLength={STATUS_MAX_LENGTH}
         editable={!ghost}
         style={ghost ? styles.off : undefined}
-        hint={ghost ? 'Stäng av spökläge först' : `${text.length}/${STATUS_MAX_LENGTH} tecken`}
+        hint={
+          ghost
+            ? t('meSheet.ghostFirst')
+            : t('mapStatus.chars', { count: text.length, max: STATUS_MAX_LENGTH })
+        }
         error={error}
       />
       <ThemedText type="caption" themeColor="textSecondary">
-        Syns i en bubbla vid din avatar för kompisar som ser dig på kartan. Försvinner efter en
-        timme.
+        {t('mapStatus.why')}
       </ThemedText>
       {current ? (
         <Button
-          label="Ta bort status"
+          label={t('mapStatus.remove')}
           variant="ghost"
           disabled={saving}
           onPress={() => save(null)}

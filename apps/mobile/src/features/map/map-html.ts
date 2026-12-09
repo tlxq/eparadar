@@ -3,6 +3,7 @@ import { Colors, MapColors } from '@eparadar/theme/colors';
 import { MAP_LABEL_SCRIPT } from '@/features/map/map-labels';
 import { MAPLIBRE_CSS, MAPLIBRE_JS } from '@/features/map/maplibre-inline.generated';
 import { MINUTE_MS } from '@/lib/time';
+import { t } from '@/i18n';
 
 const SWEDEN_CENTER = { lat: 62.0, lng: 15.0, zoom: 4 };
 const LONG_PRESS_MS = 450;
@@ -446,7 +447,7 @@ export const MAP_HTML = `<!DOCTYPE html>
       if (!meMarker) {
         const el = makeEl(cls, html);
         el.setAttribute('role', 'button');
-        el.setAttribute('aria-label', 'Min plats, visa val');
+        el.setAttribute('aria-label', ${JSON.stringify(t('mapLabels.me'))});
         el.addEventListener('click', function (e) { e.stopPropagation(); sendToNative({ type: 'ME_TAP' }); });
         meMarker = new maplibregl.Marker({ element: el }).setLngLat([me.lng, me.lat]).addTo(map);
       } else {
@@ -493,7 +494,7 @@ export const MAP_HTML = `<!DOCTYPE html>
         const html = step === 'region' ? '<div class="dot many">' + g.members.length + '</div>' : '<div class="cluster">' + shown.map(function (f) {
           return '<div class="ring" style="--ring:' + f.ring + '">' + faceHtml(f) + '</div>';
         }).join('') + (rest > 0 ? '<div class="ring" style="--ring:${NIGHT.text};background:${NIGHT.text}"><span class="more">+' + rest + '</span></div>' : '') +
-          '</div>' + (step === 'street' ? '<span class="below label">' + g.members.length + ' kompisar här</span>' : '');
+          '</div>' + (step === 'street' ? '<span class="below label">' + ${JSON.stringify(t('mapLabels.friendsHere'))}.replace('{{count}}', g.members.length) + '</span>' : '');
         const el = makeEl('mk person', html);
         const lngLat = map.unproject([g.x, g.y]);
         el.addEventListener('click', function (e) {
@@ -589,7 +590,7 @@ export const MAP_HTML = `<!DOCTYPE html>
         (step === 'street' ? '<span class="below pill">' + chip + '</span>' : '');
     }
     function spotLabel(sp) {
-      return (sp.kind === 'varning' ? 'Varning: ' : 'Häng: ') + sp.title;
+      return (sp.kind === 'varning' ? ${JSON.stringify(t('mapLabels.warning'))} : ${JSON.stringify(t('mapLabels.ragga'))}).replace('{{title}}', sp.title);
     }
     function renderSpots() {
       const now = Date.now();

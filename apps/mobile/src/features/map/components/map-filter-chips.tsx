@@ -21,8 +21,8 @@ const CHIPS: {
 }[] = [
   { layer: 'friends', label: t('words.friends'), icon: 'people', color: 'text' },
   { layer: 'ragg', label: t('words.ragga'), icon: 'sparkles', color: 'accent' },
-  { layer: 'meets', label: 'Träffar', icon: 'calendar', color: 'brandOnSurface' },
-  { layer: 'warnings', label: 'Varningar', icon: 'warning', color: 'warning' },
+  { layer: 'meets', label: t('mapFilters.meets'), icon: 'calendar', color: 'brandOnSurface' },
+  { layer: 'warnings', label: t('mapFilters.warnings'), icon: 'warning', color: 'warning' },
 ];
 
 export function MapFilterChips({ top }: { top: number }) {
@@ -48,7 +48,7 @@ export function MapFilterChips({ top }: { top: number }) {
           <Pressable
             key={chip.layer}
             accessibilityRole="switch"
-            accessibilityLabel={`Visa ${chip.label.toLowerCase()} på kartan`}
+            accessibilityLabel={t('mapFilters.show', { what: chip.label.toLowerCase() })}
             accessibilityState={{ checked: !off }}
             onPress={() => {
               tapHaptic();
