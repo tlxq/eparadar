@@ -23,3 +23,15 @@ test('library native code still counts in the fingerprint', async () => {
     false,
   );
 });
+
+test('native folders stay out of the fingerprint without git, as on the EAS build server', async () => {
+  const gitDir = process.env.GIT_DIR;
+  process.env.GIT_DIR = path.join(mobile, 'no-git');
+  try {
+    const { useCNGForPlatforms } = await normalizeOptionsAsync(mobile, { silent: true });
+    assert.deepStrictEqual(useCNGForPlatforms, { android: true, ios: true });
+  } finally {
+    if (gitDir === undefined) delete process.env.GIT_DIR;
+    else process.env.GIT_DIR = gitDir;
+  }
+});

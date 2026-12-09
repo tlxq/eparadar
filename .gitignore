@@ -5,8 +5,6 @@ dist/
 .cache/
 web-build/
 expo-env.d.ts
-apps/mobile/ios
-apps/mobile/android
 
 .kotlin/
 *.orig.*

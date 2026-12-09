@@ -264,7 +264,11 @@ from the EAS environment `production`, never from `.env`. It builds the store va
 same runtime fingerprint (`runtimeVersion` policy `fingerprint`): the same native modules, config
 plugins and `app.json`, version included. A native change or a merged release PR needs a new build;
 the update then waits for it. `tools/ota-target` stops `release:update` when no finished build on the channel
-has this commit's fingerprint, since such an update would reach no phone. A fix for a frozen build then goes
+has this commit's fingerprint, since such an update would reach no phone. It also stops when packages
+are not installed or `apps/mobile/google-services.json` is missing (a fresh worktree), since the
+runtime would then be wrong. The EAS build server has no git, so it reads only
+`apps/mobile/.gitignore`: `/android` and `/ios` stay there, or the server hashes the generated
+native folders and no update from the desk matches its builds. A fix for a frozen build then goes
 out from a branch `release/<build>` off that build's commit: cherry-pick the fixes and the e2e workflow, run
 `gh workflow run e2e.yml --ref release/<build>`, and send `release:update` from that branch once it is green
 (`tools/e2e-green` takes a green run from any branch whose commit is in the history).
