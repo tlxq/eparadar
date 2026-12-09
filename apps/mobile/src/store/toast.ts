@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import { t } from '@/i18n';
+import { errorHaptic } from '@/lib/haptics';
 
 type ToastTone = 'info' | 'success' | 'error';
 
@@ -33,6 +34,7 @@ export const useToastStore = create<ToastState>((set, get) => ({
   show: ({ tone = 'info', ...toast }) => {
     const previous = get().toast;
     set({ toast: { ...toast, message: withFullStop(toast.message), tone, id: nextId++ } });
+    if (tone === 'error') errorHaptic();
     previous?.onClose?.();
   },
   dismiss: () => {

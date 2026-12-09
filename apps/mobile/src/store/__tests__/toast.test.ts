@@ -1,5 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
+import { errorHaptic } from '@/lib/haptics';
 import { showToast, showUndoToast, useToastStore, withFullStop } from '@/store/toast';
 
 describe('withFullStop', () => {
@@ -15,6 +16,15 @@ describe('withFullStop', () => {
 });
 
 describe('showToast', () => {
+  it('buzzes on an error and stays quiet otherwise', () => {
+    jest.mocked(errorHaptic).mockClear();
+    showToast({ message: 'Klart' });
+    showToast({ tone: 'success', message: 'Sparat' });
+    expect(errorHaptic).not.toHaveBeenCalled();
+    showToast({ tone: 'error', message: 'Kunde inte spara' });
+    expect(errorHaptic).toHaveBeenCalledTimes(1);
+  });
+
   it('always shows a message that ends with punctuation', () => {
     showToast({ message: 'Network request failed' });
     expect(useToastStore.getState().toast?.message).toBe('Network request failed.');

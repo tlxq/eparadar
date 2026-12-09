@@ -19,8 +19,6 @@ jest.mock('@/features/friends/api', () => ({
 
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
 jest.mock('@/lib/push-notifications', () => ({ maybeRequestNotificationPermission: jest.fn() }));
-jest.mock('@/lib/haptics', () => ({ successHaptic: jest.fn(), tapHaptic: jest.fn() }));
-
 describe('useDeclineFriendRequest', () => {
   beforeEach(() => {
     mockRespond.mockReset();

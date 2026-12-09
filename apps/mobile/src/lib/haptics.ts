@@ -15,3 +15,12 @@ export function successHaptic() {
   if (enabled)
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
 }
+
+export function toggleHaptic() {
+  if (Platform.OS === 'android') Haptics.selectionAsync().catch(() => undefined);
+}
+
+export function errorHaptic() {
+  if (enabled)
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => undefined);
+}
