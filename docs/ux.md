@@ -54,6 +54,8 @@ screens.
   text. No cap on font scaling.
 - Every control and picture has a Swedish label that says what it does; decorative pictures are hidden from
   TalkBack and VoiceOver. The reading order follows the screen. Each new screen gets a TalkBack pass.
+- Every toast is read aloud (a live region on Android, an announcement on iOS), so a result like "Spökläge på" is
+  never only seen.
 
 ## Colour and contrast
 
@@ -64,6 +66,8 @@ screens.
 
 - 100 ms for a press, 200 ms for a toggle, 300 ms for a panel; one easing; only fade and move.
 - The radar pulse may loop. With reduced motion, nothing moves.
+- Feel, all through `lib/haptics`: a switch ticks (iOS does it itself, `Switch` adds it on Android), an error
+  toast buzzes, send, react, post and add friend tap. Scrolling and plain navigation never vibrate.
 
 ## Times
 

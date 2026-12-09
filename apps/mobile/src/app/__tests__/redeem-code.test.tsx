@@ -22,8 +22,6 @@ jest.mock('@/features/chat/use-start-chat', () => ({
 }));
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'user-1' }));
 jest.mock('@/lib/push-notifications', () => ({ maybeRequestNotificationPermission: jest.fn() }));
-jest.mock('@/lib/haptics', () => ({ successHaptic: jest.fn() }));
-
 import { router } from 'expo-router';
 
 import RedeemFriendCodeScreen from '@/app/add/[code]';

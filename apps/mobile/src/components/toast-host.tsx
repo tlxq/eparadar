@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Animated, AppState, Pressable, StyleSheet, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  Animated,
+  AppState,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -20,6 +28,7 @@ export function ToastHost() {
 
   useEffect(() => {
     if (!toast) return;
+    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(toast.message);
     progress.setValue(0);
     Animated.timing(progress, { toValue: 1, duration: 220, useNativeDriver: true }).start();
     const timer = setTimeout(dismiss, toast.action ? DURATION_MS * 1.5 : DURATION_MS);
