@@ -80,6 +80,8 @@ cleanup() {
   if [ "$code" != 0 ] && [ -n "$serial" ]; then
     timeout 20 adb -s "$serial" exec-out screencap -p >"$LOG_DIR/failure.png" 2>/dev/null || true
     {
+      free -m 2>&1 || true
+      ps aux --sort=-rss 2>&1 | head -12 || true
       ss -ltnp 2>&1 || true
       adb -s "$serial" reverse --list 2>&1 || true
       curl -sS -m 5 "http://localhost:$METRO_PORT/status" 2>&1 || true
@@ -148,6 +150,10 @@ echo "$serial ($AVD)"
 step "App"
 ANDROID_SERIAL="$serial" bash apps/mobile/scripts/dev-build.sh "$AVD" --log "$LOG_DIR/build.log" ||
   fail "The app could not be built. See $LOG_DIR/build.log"
+
+if [ -n "${CI:-}" ]; then
+  (cd apps/mobile/android && ./gradlew --stop >/dev/null 2>&1) || true
+fi
 
 if device shell pm path "$STORE_PACKAGE" >/dev/null 2>&1; then
   echo "Removing $STORE_PACKAGE from the emulator: it answers the same link and stops the flows with a chooser."
