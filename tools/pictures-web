@@ -108,6 +108,7 @@ const main = async () => {
           viewport: { width, height: 900 },
           reducedMotion: 'reduce',
         });
+        await context.route('https://challenges.cloudflare.com/**', (route) => route.abort());
         const tab = await context.newPage();
         await tab.goto(base + page, { waitUntil: 'networkidle' });
         const file = `${slugOf(page)}-${name}.png`;
