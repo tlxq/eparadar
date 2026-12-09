@@ -826,6 +826,7 @@ export type Database = {
           device: string | null;
           expires_at: string;
           id: string;
+          mailed_at: string | null;
           message: string;
           reporter_id: string;
           screen: string | null;
@@ -837,6 +838,7 @@ export type Database = {
           device?: string | null;
           expires_at?: string;
           id?: string;
+          mailed_at?: string | null;
           message: string;
           reporter_id: string;
           screen?: string | null;
@@ -848,6 +850,7 @@ export type Database = {
           device?: string | null;
           expires_at?: string;
           id?: string;
+          mailed_at?: string | null;
           message?: string;
           reporter_id?: string;
           screen?: string | null;
@@ -1336,6 +1339,7 @@ export type Database = {
         Args: { p_conversation_id: string; p_created_at: string };
         Returns: boolean;
       };
+      can_see_owner: { Args: { owner: string }; Returns: boolean };
       can_see_profile: { Args: { p_id: string }; Returns: boolean };
       check_in_at_meetup: {
         Args: { p_lat: number; p_lng: number; p_meetup_id: string };
@@ -1378,6 +1382,7 @@ export type Database = {
         }[];
       };
       export_my_data: { Args: never; Returns: Json };
+      flush_problem_mails: { Args: never; Returns: number };
       flush_report_mails: { Args: never; Returns: undefined };
       generate_friend_code: { Args: never; Returns: string };
       has_any_friendship_row: {
@@ -1451,6 +1456,10 @@ export type Database = {
           user_id: string;
         }[];
       };
+      release_problem_mail: {
+        Args: { p_problem_id: string };
+        Returns: undefined;
+      };
       release_report_mail: {
         Args: { p_report_ids: string[] };
         Returns: undefined;
@@ -1522,6 +1531,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      send_problem_mail: { Args: { p_problem_id: string }; Returns: boolean };
       send_report_mail: {
         Args: { p_report_id: string; p_reporter_id: string };
         Returns: boolean;

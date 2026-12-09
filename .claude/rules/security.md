@@ -17,8 +17,11 @@ Supabase client code or the web API.
   ```sql
   create policy "owner and friends read things"
     on things for select to authenticated
-    using (auth.uid() = user_id or is_friend(auth.uid(), user_id));
+    using (public.can_see_owner(user_id));
   ```
+
+  `can_see_owner(owner)` is true for the owner and their kompisar. A policy with an extra
+  condition (fresh, sharing on) adds it next to the helper.
 
 - Before adding a table to the `supabase_realtime` publication, check its select
   policy. Realtime delivers every row that policy allows.
