@@ -1,6 +1,24 @@
 const expoConfig = require('eslint-config-expo/flat');
 const eslintConfigPrettier = require('eslint-config-prettier');
 
+const sv = 'src/i18n/sv.json and t() (docs/decisions/i18n.md)';
+
+const noLiteralText = [
+  {
+    selector: 'JSXText[value=/\\p{L}/u]',
+    message: `Text on screen comes from ${sv}.`,
+  },
+  {
+    selector:
+      'JSXAttribute[name.name=/^(accessibilityLabel|accessibilityHint|title|subtitle|label|placeholder|message|text|description|hint)$/] > Literal[value=/\\p{L}/u]',
+    message: `Labels and titles come from ${sv}.`,
+  },
+  {
+    selector: 'Literal[value=/[åäöÅÄÖ]/], TemplateElement[value.raw=/[åäöÅÄÖ]/]',
+    message: `Swedish text goes in ${sv}.`,
+  },
+];
+
 module.exports = [
   ...expoConfig,
   eslintConfigPrettier,
@@ -32,21 +50,9 @@ module.exports = [
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['**/__tests__/**', '**/*.test.{ts,tsx}'],
+    ignores: ['**/__tests__/**', '**/*.test.{ts,tsx}', 'src/features/dev/**'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector:
-            'Literal[value=/[Ff]örsök igen/], TemplateElement[value.raw=/[Ff]örsök igen/], JSXText[value=/[Ff]örsök igen/]',
-          message: 'Write "Testa igen" (docs/ux.md, errors).',
-        },
-        {
-          selector:
-            'Literal[value=/[Hh]oppsan|[Nn]ågot gick fel/], TemplateElement[value.raw=/[Hh]oppsan|[Nn]ågot gick fel/], JSXText[value=/[Hh]oppsan|[Nn]ågot gick fel/]',
-          message: 'Say what failed: "Kunde inte <vad>. Testa igen." (docs/ux.md, errors).',
-        },
-      ],
+      'no-restricted-syntax': ['error', ...noLiteralText],
     },
   },
   {

@@ -18,7 +18,7 @@ export function PostReactors({ post }: { post: Post }) {
   return (
     <View style={styles.list}>
       <ThemedText type="headline" accessibilityRole="header">
-        Reaktioner
+        {t('reactors.title')}
       </ThemedText>
       {groups.length === 0 ? (
         <ThemedText themeColor="textSecondary">{t('reactions.none')}</ThemedText>

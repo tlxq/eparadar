@@ -1,6 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 import i18next from 'i18next';
 
+import sv from '@/i18n/sv.json';
+
 import { loadError, sentenceStart, t } from '@/i18n';
 
 describe('i18n', () => {
@@ -25,6 +27,16 @@ describe('i18n', () => {
       Object.defineProperty(Intl, 'PluralRules', { value: real, configurable: true });
       i18next.services.pluralResolver.clearCache();
     }
+  });
+
+  it('says what failed and asks to test again (docs/ux.md, errors)', () => {
+    const texts: string[] = [];
+    const collect = (value: unknown): void => {
+      if (typeof value === 'string') texts.push(value);
+      else if (value && typeof value === 'object') Object.values(value).forEach(collect);
+    };
+    collect(sv);
+    expect(texts.filter((text) => /försök igen|hoppsan|något gick fel/i.test(text))).toEqual([]);
   });
 
   it('starts a sentence with a capital', () => {

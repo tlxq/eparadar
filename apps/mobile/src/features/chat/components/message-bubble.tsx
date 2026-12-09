@@ -209,7 +209,7 @@ export function ReadReceipt({
     if (message.sender_id !== myUserId) return null;
     return (
       <ThemedText type="caption" themeColor="textSecondary" style={styles.seen}>
-        Sedd {clock(readers[0].last_read_at!)}
+        {t('messageBubble.seen', { time: clock(readers[0].last_read_at!) })}
       </ThemedText>
     );
   }

@@ -22,7 +22,7 @@ export function AuthTopBar({ onBack, step, total }: AuthTopBarProps) {
         <IconButton icon="arrow-back" accessibilityLabel={t('common.back')} onPress={onBack} />
         {showSteps ? (
           <ThemedText type="smallBold" themeColor="textSecondary">
-            Steg {step} av {total}
+            {t('common.stepOf', { step, total })}
           </ThemedText>
         ) : null}
       </View>

@@ -7,6 +7,7 @@ import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { ScreenBackground } from '@/components/screen-background';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
+import { t } from '@/i18n';
 
 type AuthShellProps = {
   title: string;
@@ -21,7 +22,7 @@ function BrandMark() {
     <Image
       source={require('@/assets/images/icon.png')}
       accessibilityRole="image"
-      accessibilityLabel="epaRadar"
+      accessibilityLabel={t('common.appName')}
       style={styles.mark}
     />
   );

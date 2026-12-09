@@ -17,11 +17,11 @@ export default function StartScreen() {
           <Image
             source={require('@/assets/images/icon.png')}
             accessibilityRole="image"
-            accessibilityLabel="epaRadar"
+            accessibilityLabel={t('common.appName')}
             style={styles.mark}
           />
           <ThemedText type="title" accessibilityRole="header" style={styles.center}>
-            epaRadar
+            {t('common.appName')}
           </ThemedText>
           <ThemedText themeColor="textSecondary" style={styles.center}>
             {t('start.tagline')}
