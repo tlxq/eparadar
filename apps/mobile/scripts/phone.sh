@@ -4,12 +4,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # shellcheck source=/dev/null
-. scripts/emulator.sh
+. ../../tools/lib/stack.sh
 
 PACKAGE="com.tlxq.eparadar.dev"
 PHONE_HOST="${PHONE_HOST:-}"
 METRO_PORT=8081
-SUPABASE_PORT=54321
 
 build=()
 port=""
@@ -98,7 +97,7 @@ started_supabase=0
 opener=""
 cleanup() {
   [ -z "$opener" ] || kill "$opener" 2>/dev/null || true
-  [ "$started_supabase" = 0 ] || supabase --workdir ../.. stop >/dev/null 2>&1 || true
+  [ "$started_supabase" = 0 ] || stop_supabase
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
@@ -107,19 +106,18 @@ export EXPO_PUBLIC_APP_ENV="$app_env"
 if [ "$app_env" = local ]; then
   if [ "$dev" = 1 ]; then
     echo "Waiting for the local Supabase..."
-    ../../tools/wait-supabase
-  elif ! curl -fs -o /dev/null "http://127.0.0.1:$SUPABASE_PORT/auth/v1/health"; then
+    wait_supabase
+  elif ! supabase_up; then
     echo "Starting the local Supabase. It stops again when Metro ends."
     started_supabase=1
-    ../../tools/ensure-env
-    supabase --workdir ../.. start >/dev/null
+    start_supabase >/dev/null
   fi
   supabase_host="$host"
   if [ -n "$serial" ] && [ "$host" = localhost ]; then
     adb reverse "tcp:$SUPABASE_PORT" "tcp:$SUPABASE_PORT" >/dev/null
     supabase_host="127.0.0.1"
   fi
-  EXPO_PUBLIC_SUPABASE_ANON_KEY="$(supabase --workdir ../.. status -o env 2>/dev/null | sed -n 's/^PUBLISHABLE_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' || true)"
+  EXPO_PUBLIC_SUPABASE_ANON_KEY="$(supabase_key)"
   if [ -z "$EXPO_PUBLIC_SUPABASE_ANON_KEY" ]; then
     echo "No publishable key in supabase status." >&2
     exit 1

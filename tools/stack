@@ -2,11 +2,11 @@
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
+# shellcheck source=/dev/null
+. tools/lib/stack.sh
 
-AVD="eparadar_play"
 METRO_PORT=8081
 WEB_PORT=4321
-PROJECT="$(tools/project-id)"
 SCRIPTS='^bash (apps/mobile/)?scripts/(e2e|pictures|phone)\.sh|/turbo run dev'
 
 usage() {
@@ -20,21 +20,6 @@ port_pid() {
 
 metro_env() {
   tr '\0' '\n' <"/proc/$1/environ" 2>/dev/null | sed -n 's/^EXPO_PUBLIC_APP_ENV=//p' || true
-}
-
-supabase_up() {
-  curl -fs -o /dev/null --max-time 2 http://127.0.0.1:54321/auth/v1/health
-}
-
-emulator_serial() {
-  command -v adb >/dev/null || return 0
-  local serial
-  for serial in $(adb devices 2>/dev/null | awk '$1 ~ /^emulator-[0-9]+$/ && $2 == "device" { print $1 }'); do
-    if adb -s "$serial" emu avd name 2>/dev/null | head -n 1 | tr -d '\r' | grep -x "$AVD" >/dev/null; then
-      echo "$serial"
-      return 0
-    fi
-  done
 }
 
 scripts() {
@@ -74,8 +59,8 @@ stop() {
   done
   serial="$(emulator_serial)"
   [ -z "$serial" ] || adb -s "$serial" emu kill >/dev/null 2>&1 || true
-  if supabase_up || [ -n "$(docker ps -q --filter "name=supabase_db_$PROJECT" 2>/dev/null)" ]; then
-    supabase stop >/dev/null 2>&1 || true
+  if supabase_up || [ -n "$(docker ps -q --filter "name=supabase_db_$(stack_project)" 2>/dev/null)" ]; then
+    stop_supabase
   fi
   status
 }

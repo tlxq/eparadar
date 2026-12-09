@@ -2,6 +2,8 @@
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
+# shellcheck source=/dev/null
+. tools/lib/stack.sh
 
 started=0
 logs=""
@@ -9,23 +11,20 @@ finish() {
   [ -z "$logs" ] || kill "$logs" 2>/dev/null || true
   if [ "$started" = 1 ]; then
     echo "Stopping local Supabase..."
-    supabase stop >/dev/null
+    stop_supabase
   fi
   exit 0
 }
 trap finish INT TERM HUP
 
-if tools/wait-supabase 0 2>/dev/null; then
+if supabase_up; then
   echo "Local Supabase was already running and keeps running when dev ends."
 else
   started=1
-  tools/ensure-env
-  supabase stop >/dev/null 2>&1 || true
-  supabase start
+  start_supabase
 fi
 
-project="$(tools/project-id)"
-docker logs -f --tail 0 "supabase_db_$project" &
+docker logs -f --tail 0 "supabase_db_$(stack_project)" &
 logs=$!
 wait "$logs" || true
 finish

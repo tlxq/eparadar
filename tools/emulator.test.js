@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const script = path.join(__dirname, '..', 'apps', 'mobile', 'scripts', 'emulator.sh');
+const script = path.join(__dirname, 'lib', 'stack.sh');
 
 const made = [];
 after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));

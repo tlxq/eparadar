@@ -1,15 +1,65 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034
 
+STACK_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 AVD="eparadar_play"
 DEMO_LON="18.0450"
 DEMO_LAT="59.3150"
+SUPABASE_PORT=54321
+SUPABASE_URL="http://127.0.0.1:$SUPABASE_PORT"
+MAILPIT_URL="http://127.0.0.1:54324"
 export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/.config/.android/avd}"
 LOG_DIR="${E2E_LOG_DIR:-${TMPDIR:-/tmp}/eparadar-e2e}"
-mkdir -p "$LOG_DIR"
 
-our_emulator() {
+stack_project() {
+  awk -F'"' '/^\[/ { exit } /^project_id = / { print $2; exit }' "$STACK_ROOT/supabase/config.toml"
+}
+
+supabase_up() {
+  curl -fs -o /dev/null --max-time 2 "$SUPABASE_URL/auth/v1/health"
+}
+
+wait_supabase() {
+  local deadline=$((SECONDS + ${1:-600}))
+  until supabase_up; do
+    if [ "$SECONDS" -ge "$deadline" ]; then
+      echo "Local Supabase did not answer in time." >&2
+      return 1
+    fi
+    sleep 2
+  done
+}
+
+functions_up() {
+  [ "$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "$SUPABASE_URL/functions/v1/check-sign-up-age")" -lt 500 ]
+}
+
+start_supabase() {
+  local skip=()
+  if [ -n "${CI:-}" ]; then
+    case "${1:-app}" in
+      db) skip=(-x "studio,imgproxy,logflare,vector,edge-runtime,mailpit,realtime,postgres-meta,supavisor") ;;
+      *) skip=(-x "studio,imgproxy,logflare,vector,postgres-meta,supavisor") ;;
+    esac
+  fi
+  "$STACK_ROOT/tools/ensure-env"
+  supabase --workdir "$STACK_ROOT" stop >/dev/null 2>&1 || true
+  supabase --workdir "$STACK_ROOT" start "${skip[@]}"
+}
+
+stop_supabase() {
+  supabase --workdir "$STACK_ROOT" stop >/dev/null 2>&1 || true
+}
+
+supabase_key() {
+  supabase --workdir "$STACK_ROOT" status -o env 2>/dev/null |
+    sed -n 's/^PUBLISHABLE_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' || true
+}
+
+emulator_serial() {
+  command -v adb >/dev/null || return 0
   local found
-  for found in $(adb devices | awk '$1 ~ /^emulator-[0-9]+$/ && $2 == "device" { print $1 }'); do
+  for found in $(adb devices 2>/dev/null | awk '$1 ~ /^emulator-[0-9]+$/ && $2 == "device" { print $1 }'); do
     if adb -s "$found" emu avd name 2>/dev/null | head -n 1 | tr -d '\r' | grep -x "$AVD" >/dev/null; then
       echo "$found"
       return 0
@@ -31,7 +81,7 @@ emulator_alive() {
 
 start_emulator() {
   local deadline
-  serial="$(our_emulator)"
+  serial="$(emulator_serial)"
   if [ -n "$serial" ]; then
     return 0
   fi
@@ -48,11 +98,12 @@ start_emulator() {
       fi
       ;;
   esac
+  mkdir -p "$LOG_DIR"
   setsid emulator -avd "$AVD" -no-snapshot-save -no-audio -no-boot-anim "$@" >"$LOG_DIR/emulator.log" 2>&1 &
   emulator_pid=$!
   export emulator_pid
   deadline=$((SECONDS + 180))
-  until serial="$(our_emulator)" && [ -n "$serial" ]; do
+  until serial="$(emulator_serial)" && [ -n "$serial" ]; do
     emulator_alive || return 1
     if [ "$SECONDS" -ge "$deadline" ]; then
       echo "The emulator did not start in 3 minutes. See $LOG_DIR/emulator.log" >&2

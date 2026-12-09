@@ -6,10 +6,10 @@ cd "$(dirname "$0")/../../.."
 STORE_PACKAGE="com.tlxq.eparadar"
 PACKAGE="$STORE_PACKAGE.dev"
 METRO_PORT=8081
-SUPABASE_URL="http://127.0.0.1:54321"
 IMAGE="system-images;android-35;google_apis_playstore;x86_64"
 # shellcheck source=/dev/null
-. apps/mobile/scripts/emulator.sh
+. tools/lib/stack.sh
+mkdir -p "$LOG_DIR"
 
 usage() {
   cat <<'EOF'
@@ -112,31 +112,25 @@ cleanup() {
   elif [ -n "$serial" ]; then
     demo exit || true
   fi
-  [ "$started_supabase" = 0 ] || supabase stop >/dev/null 2>&1 || true
+  [ "$started_supabase" = 0 ] || stop_supabase
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
 
 functions_checkout() {
-  local project
-  project="$(tools/project-id)"
-  docker inspect "supabase_edge_runtime_$project" --format '{{range .Mounts}}{{println .Destination}}{{end}}' 2>/dev/null |
+  docker inspect "supabase_edge_runtime_$(stack_project)" --format '{{range .Mounts}}{{println .Destination}}{{end}}' 2>/dev/null |
     sed -n 's|/supabase/functions$||p' | head -n 1 || true
 }
 
 step "Local Supabase"
-if ! curl -fs -o /dev/null "$SUPABASE_URL/auth/v1/health"; then
+if ! supabase_up; then
   started_supabase=1
-  tools/ensure-env
-  supabase_exclude=()
-  [ -z "${CI:-}" ] || supabase_exclude=(-x "studio,imgproxy,vector,logflare,postgres-meta,supavisor")
-  supabase start "${supabase_exclude[@]}" >"$LOG_DIR/supabase.log" 2>&1 || fail "Supabase did not start. See $LOG_DIR/supabase.log"
+  start_supabase >"$LOG_DIR/supabase.log" 2>&1 || fail "Supabase did not start. See $LOG_DIR/supabase.log"
 else
   other="$(functions_checkout)"
   if [ -n "$other" ] && [ "$other" != "$PWD" ]; then
     echo "Local Supabase serves the Edge Functions of $other. Restarting it from this checkout."
-    tools/ensure-env
-    { supabase stop && supabase start; } >"$LOG_DIR/supabase.log" 2>&1 ||
+    start_supabase >"$LOG_DIR/supabase.log" 2>&1 ||
       fail "Supabase did not restart. See $LOG_DIR/supabase.log"
   fi
 fi
@@ -144,11 +138,8 @@ if [ "$reset" = 1 ]; then
   supabase db reset --local >"$LOG_DIR/reset.log" 2>&1 || fail "The demo data could not be reset. See $LOG_DIR/reset.log"
   echo "The demo data is fresh."
 fi
-curl -fs -o /dev/null "http://127.0.0.1:54324/api/v1/info" ||
+curl -fs -o /dev/null "$MAILPIT_URL/api/v1/info" ||
   fail "Mailpit does not answer, and sign-up needs the email. Run supabase stop, then mise run e2e again."
-functions_up() {
-  [ "$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "$SUPABASE_URL/functions/v1/check-sign-up-age")" -lt 500 ]
-}
 deadline=$((SECONDS + 120))
 until functions_up; do
   [ "$SECONDS" -lt "$deadline" ] || fail "The Edge Functions in local Supabase did not answer in 2 minutes. Run supabase stop, then mise run e2e again."
@@ -182,7 +173,7 @@ if [ "$reset" = 1 ]; then
   device shell pm clear "$PACKAGE" >/dev/null
 fi
 device reverse "tcp:$METRO_PORT" "tcp:$METRO_PORT" >/dev/null
-device reverse tcp:54321 tcp:54321 >/dev/null
+device reverse "tcp:$SUPABASE_PORT" "tcp:$SUPABASE_PORT" >/dev/null
 for permission in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do
   device shell pm grant "$PACKAGE" "android.permission.$permission" 2>/dev/null || true
 done
@@ -191,7 +182,7 @@ done
   while true; do
     set_demo_location "$serial"
     device reverse "tcp:$METRO_PORT" "tcp:$METRO_PORT" >/dev/null 2>&1 || true
-    device reverse tcp:54321 tcp:54321 >/dev/null 2>&1 || true
+    device reverse "tcp:$SUPABASE_PORT" "tcp:$SUPABASE_PORT" >/dev/null 2>&1 || true
     sleep 3
   done
 ) &
@@ -201,7 +192,7 @@ metro_running() { curl -fs "http://localhost:$METRO_PORT/status" 2>/dev/null | g
 
 step "Metro"
 if ! metro_running; then
-  anon_key="$(supabase status -o env 2>/dev/null | sed -n 's/^PUBLISHABLE_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' || true)"
+  anon_key="$(supabase_key)"
   [ -n "$anon_key" ] || fail "No publishable key found in supabase status."
   (
     cd apps/mobile
@@ -212,7 +203,7 @@ if ! metro_running; then
   metro_pid=$!
   deadline=$((SECONDS + 120))
   until metro_running; do
-    kill -0 "$metro_pid" 2>/dev/null || fail "Metro stannade. Se $LOG_DIR/metro.log"
+    kill -0 "$metro_pid" 2>/dev/null || fail "Metro stopped. See $LOG_DIR/metro.log"
     [ "$SECONDS" -lt "$deadline" ] || fail "Metro did not answer in 2 minutes. See $LOG_DIR/metro.log"
     sleep 1
   done

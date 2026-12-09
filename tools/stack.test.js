@@ -7,17 +7,22 @@ const { spawnSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const made = [];
+const project = (cwd) =>
+  spawnSync('bash', ['-c', '. tools/lib/stack.sh; stack_project'], { cwd, encoding: 'utf8' })
+    .stdout;
 after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
 
 const projectId = (config) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'project-id-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stack-'));
   made.push(dir);
-  spawnSync('git', ['init', '-q'], { cwd: dir });
-  fs.mkdirSync(path.join(dir, 'tools'));
+  fs.mkdirSync(path.join(dir, 'tools', 'lib'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'supabase'));
-  fs.copyFileSync(path.join(root, 'tools', 'project-id'), path.join(dir, 'tools', 'project-id'));
+  fs.copyFileSync(
+    path.join(root, 'tools', 'lib', 'stack.sh'),
+    path.join(dir, 'tools', 'lib', 'stack.sh'),
+  );
   fs.writeFileSync(path.join(dir, 'supabase', 'config.toml'), config);
-  return spawnSync('bash', ['tools/project-id'], { cwd: dir, encoding: 'utf8' }).stdout;
+  return project(dir);
 };
 
 test('prints only the local project id when a remote also has one', () => {
@@ -32,6 +37,5 @@ test('prints only the local project id when a remote also has one', () => {
 });
 
 test('reads the repo config', () => {
-  const out = spawnSync('bash', ['tools/project-id'], { cwd: root, encoding: 'utf8' }).stdout;
-  assert.match(out, /^[a-z0-9_-]+\n$/);
+  assert.match(project(root), /^[a-z0-9_-]+\n$/);
 });
