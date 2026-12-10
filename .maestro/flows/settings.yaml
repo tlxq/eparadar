@@ -6,7 +6,7 @@ name: Inställningar
 - runFlow: ../subflows/settle.yaml
 - tapOn: Inställningar
 - runFlow: ../subflows/settle.yaml
-- assertVisible: Dela min plats
+- assertVisible: Ungefärlig plats
 - takeScreenshot: installningar
 - scrollUntilVisible:
     element: Radera konto

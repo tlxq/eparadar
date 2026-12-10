@@ -1030,13 +1030,10 @@
     "logOutMessage": "Du kan logga in igen när du vill.",
     "title": "Inställningar",
     "location": "Plats",
-    "share": "Dela min plats",
-    "shareHint": "På: kompisarna ser dig på kartan. Av: spökläge, ingen ser dig.",
-    "turningOn": "Slår på delning…",
-    "turningOff": "Stänger av delning…",
     "background": "Dela även när appen är stängd",
     "approximate": "Ungefärlig plats",
     "approximateHint": "Kompisarna ser bara ett område på ca 300 m, inte exakt var du är.",
+    "approximateGhostHint": "Gäller när du delar din plats. Stäng av spökläget via din bild på kartan.",
     "notifications": "Aviseringar",
     "admin": "Admin",
     "reports": "Rapporter",
@@ -1048,8 +1045,7 @@
     "shake": "Skaka för att rapportera",
     "shakeHint": "Skaka telefonen för att rapportera ett problem.",
     "version": "Version",
-    "account": "Konto",
-    "shareUntilHint": "Delar till {{time}}. Av: spökläge, ingen ser dig."
+    "account": "Konto"
   },
   "admin": {
     "handledToast": "Klart, rapporten är hanterad.",
