@@ -1219,21 +1219,24 @@ export type Database = {
         };
         Relationships: [];
       };
-      waitlist_attempts: {
+      rate_limit_attempts: {
         Row: {
           attempted_at: string;
           id: number;
           ip_hash: string;
+          scope: string;
         };
         Insert: {
           attempted_at?: string;
           id?: never;
           ip_hash: string;
+          scope: string;
         };
         Update: {
           attempted_at?: string;
           id?: never;
           ip_hash?: string;
+          scope?: string;
         };
         Relationships: [];
       };
@@ -1409,6 +1412,10 @@ export type Database = {
         Args: { p_conversation_id: string; p_user_id: string };
         Returns: boolean;
       };
+      hit_rate_limit: {
+        Args: { p_ip: string; p_max: number; p_scope: string };
+        Returns: boolean;
+      };
       join_waitlist: {
         Args: { p_email: string; p_ip: string };
         Returns: string;
@@ -1448,7 +1455,7 @@ export type Database = {
       purge_expired_problem_reports: { Args: never; Returns: number };
       purge_friend_code_attempts: { Args: never; Returns: undefined };
       purge_unconfirmed_signups: { Args: never; Returns: undefined };
-      purge_waitlist_attempts: { Args: never; Returns: undefined };
+      purge_rate_limit_attempts: { Args: never; Returns: undefined };
       queue_orphan_storage_files: { Args: never; Returns: number };
       redeem_friend_code: {
         Args: { friend_code: string };
