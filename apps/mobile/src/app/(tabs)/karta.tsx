@@ -584,12 +584,12 @@ export default function MapScreen() {
             creatorId={userId}
             initialKind={composer.kind}
             onClose={closeComposer}
-            onCreated={(kind) => {
+            onCreated={(kind, name) => {
               closeComposer();
               queryClient.invalidateQueries({ queryKey: queryKeys.spots() });
               showToast({
                 tone: 'success',
-                message: kind === 'ragg' ? t('map.spotPlaced') : t('map.warningPlaced'),
+                message: kind === 'ragg' ? t('map.spotPlaced', { name }) : t('map.warningPlaced'),
               });
             }}
           />

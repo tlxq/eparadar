@@ -28,7 +28,7 @@ describe('showSharingOutcome', () => {
     expect(useToastStore.getState().toast).toMatchObject({
       tone: 'info',
       message:
-        'Dina kompisar ser dig när appen är öppen. Slå på ”Dela även när appen är stängd” i Inställningar.',
+        'Dina polare ser dig när appen är öppen. Slå på ”Dela även när appen är stängd” i Inställningar.',
     });
   });
 

@@ -1,19 +1,19 @@
 appId: com.tlxq.eparadar.dev
-name: Kartan säger när kompisar är dolda
+name: Kartan säger när polare är dolda
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn: Karta
 - runFlow: ../subflows/settle-map.yaml
 - tapOn: Välj vad kartan visar
 - extendedWaitUntil:
-    visible: Visa kompisar på kartan
+    visible: Visa polare på kartan
     timeout: 10000
 - takeScreenshot: kartlager
-- tapOn: Visa kompisar på kartan
+- tapOn: Visa polare på kartan
 - back
-- assertVisible: Kompisar är dolda
+- assertVisible: Polare är dolda
 - takeScreenshot: karta-kompisar-dolda
 - tapOn: 'Välj vad kartan visar, något är dolt'
-- tapOn: Visa kompisar på kartan
+- tapOn: Visa polare på kartan
 - back
-- assertNotVisible: Kompisar är dolda
+- assertNotVisible: Polare är dolda

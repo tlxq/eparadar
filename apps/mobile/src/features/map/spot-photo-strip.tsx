@@ -21,12 +21,19 @@ const THUMB_H = 99;
 
 type SpotPhotoStripProps = {
   spotId: string;
+  spotName: string;
   userId: string;
   spotCreatorId: string;
   onReport: (photo: SpotPhoto) => void;
 };
 
-export function SpotPhotoStrip({ spotId, userId, spotCreatorId, onReport }: SpotPhotoStripProps) {
+export function SpotPhotoStrip({
+  spotId,
+  spotName,
+  userId,
+  spotCreatorId,
+  onReport,
+}: SpotPhotoStripProps) {
   const theme = useTheme();
   const queryClient = useQueryClient();
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
@@ -88,7 +95,7 @@ export function SpotPhotoStrip({ spotId, userId, spotCreatorId, onReport }: Spot
           <Pressable
             key={photo.id}
             accessibilityRole="imagebutton"
-            accessibilityLabel={t('spotPhotos.openLabel')}
+            accessibilityLabel={t('spotPhotos.openLabel', { name: spotName })}
             onPress={() => setViewerIndex(index)}
             style={[styles.thumb, { backgroundColor: theme.backgroundElement }]}
           >
@@ -119,6 +126,7 @@ export function SpotPhotoStrip({ spotId, userId, spotCreatorId, onReport }: Spot
       </ScrollView>
       {viewerIndex !== null ? (
         <SpotPhotoViewer
+          spotName={spotName}
           photos={photos}
           startIndex={viewerIndex}
           userId={userId}

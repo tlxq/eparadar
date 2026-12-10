@@ -61,7 +61,7 @@ describe('ProblemReportHost', () => {
       fireEvent(screen.getByTestId('problem-picture'), 'valueChange', true);
     });
     expect(screen.getByLabelText('Bilden som skickas med')).toBeTruthy();
-    expect(screen.getByText(/Bilden visar var dina kompisar är/)).toBeTruthy();
+    expect(screen.getByText(/Bilden visar var dina polare är/)).toBeTruthy();
 
     await fireEvent.changeText(screen.getByTestId('problem-message'), 'Kartan laddar inte');
     await act(async () => {

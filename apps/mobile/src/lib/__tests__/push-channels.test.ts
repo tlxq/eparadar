@@ -32,7 +32,7 @@ describe('push channels', () => {
     expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledTimes(3);
     expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledWith(
       'friend_requests',
-      expect.objectContaining({ name: 'Kompisförfrågningar' }),
+      expect.objectContaining({ name: 'Förfrågningar från polare' }),
     );
     expect(Notifications.deleteNotificationChannelAsync).toHaveBeenCalledWith('default');
   });

@@ -47,10 +47,10 @@ screens.
 
 ## Empty screens
 
-- Say why it's empty and give one action: "Inga kompisar än" + "Lägg till kompis".
+- Say why it's empty and give one action: "Inga polare än" + "Lägg till polare".
 - Your own things that failed to load say they couldn't load, never that they are empty. A missing number is
   hidden, never 0 or "?".
-- Every screen works for someone brand new: no friends, no posts, no EPA.
+- Every screen works for someone brand new: no polare, no inlägg, no EPA.
 
 ## Text size and screen reader
 
@@ -58,7 +58,7 @@ screens.
   text. No cap on font scaling.
 - Every control and picture has a Swedish label that says what it does; decorative pictures are hidden from
   TalkBack and VoiceOver. The reading order follows the screen. Each new screen gets a TalkBack pass.
-- Every toast is read aloud (a live region on Android, an announcement on iOS), so a result like "Spökläge på" is
+- Every toast is read aloud (a live region on Android, an announcement on iOS), so a result like "Du är gömd" is
   never only seen.
 
 ## Colour and contrast
@@ -84,11 +84,11 @@ screens.
 
 ## Words
 
-- Buttons and labels start with the verb, sentence case, no full stop: "Lägg till kompis".
+- Buttons and labels start with the verb, sentence case, no full stop: "Lägg till polare".
 - One meaning per verb: "Radera" is gone for good, "Ta bort" takes it off a list (the thing stays), "Avbryt"
   leaves without doing anything, "Stäng" leaves a view, "Ångra" undoes the last action, "Testa igen" after an
   error, "Slå på" / "Slå av" for switches. Never "OK", "Ja" or "Nej" for an action.
-- A label says what it does: "Dela min plats med kompisar", not "Platsläge".
+- A label says what it does: "Dela min plats med polare", not "Platsläge".
 - Text about location says who can see it and how to turn it off.
 
 ### Swedish
@@ -98,12 +98,15 @@ The app talks like the big apps do in Swedish: short, plain, spoken.
 - No exclamation marks. No filler ("just nu", "när du vill", "när som helst").
 - Swedish quotes ”…”, an ellipsis with no space before it ("Sparar…"), "än" not "ännu", "håll in" not "håll inne".
 - "fungerar", not "funkar". Errors start "Kunde inte …", never "Det gick inte att …".
-- "Kompisar", "Kolla" and "Fattar" stay: they are the app's voice.
+- The words teens use (#282): "polare", "Kolla" and "Fattar" are the app's voice. "Träff", "Blockera", "är ute"
+  and "status" stay.
+- "pin" only where the thing has no name yet and in counts ("Sätt ut pin", "Radera pin", "3 pins"). A sentence
+  about a placed pin uses its name in ”…” ("”Macken” ligger på kartan"). Never "pinnen" or "pinen".
 
 | Use                                    | Not              |
 | -------------------------------------- | ---------------- |
 | plats, Dela din plats, Sluta dela      | position         |
-| Spökläge, Slå på / Slå av spökläge     | Ghost mode       |
+| Gömd, Slå på / Slå av Gömd, Du är gömd | Spökläge         |
 | Blockera, Avblockera                   | Spärra           |
 | Acceptera, Neka (a friend request)     | Godkänn, Avvisa  |
 | Aviseringar                            | Notifikationer   |
@@ -112,5 +115,10 @@ The app talks like the big apps do in Swedish: short, plain, spoken.
 | profilbild in Profil, bild on the map  | avatar           |
 | telefonen                              | mobilen, enheten |
 | Testa igen                             | Försök igen      |
-| EPA in labels, ride in chatty text     | kärran           |
-| spot (the thing placed on the map)     | ställe, pin      |
+| EPA in labels, bilen in chatty text    | kärran           |
+| polare                                 | kompisar         |
+| inlägg, Dela (to publish one)          | post, Posta      |
+| Sätt ut (on the map)                   | Placera, Släpp   |
+| pin (the thing on the map), its name   | spot, ställe     |
+| projekt (work on the EPA)              | bygge            |
+| säger till (we tell you)               | pingar           |

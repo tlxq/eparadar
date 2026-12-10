@@ -21,7 +21,7 @@ jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
 jest.mock('@/lib/push-notifications', () => ({ maybeRequestNotificationPermission: jest.fn() }));
 describe('friendRequestToast', () => {
   it('says friends when the request was accepted at once', () => {
-    expect(friendRequestToast('accepted', 'Kim')).toBe('Du och Kim är kompisar nu.');
+    expect(friendRequestToast('accepted', 'Kim')).toBe('Du och Kim är polare nu.');
   });
 
   it('says the request was sent otherwise', () => {

@@ -44,7 +44,7 @@ Icons are Ionicons.
 
 ## App-wide patterns
 
-- Tabs: Flöde · Chatt · Karta · Kompisar · Profil. Karta stays in the middle.
+- Tabs: Flöde · Chatt · Karta · Polare · Profil. Karta stays in the middle.
 - Loading: placeholder bars are `Skeleton` and `SkeletonList`.
 - Load errors: when a query fails and there is nothing to show, render
   `<ErrorState message={loadError("flödet")} onRetry={refetch} />` ("Kunde inte ladda flödet. Kolla nätet och testa igen.")
@@ -56,7 +56,7 @@ Icons are Ionicons.
   Open it after a sheet or menu has closed (`ActionSheet` and `DropdownMenu` already delay
   `onPress` for that).
 - Deleting: small stuff (status, photo, reaction) goes at once with `showUndoToast` from
-  `store/toast`; your own content (post, spot, meet, EPA) through a `⋯` menu, then
+  `store/toast`; your own content (inlägg, pin, träff, EPA) through a `⋯` menu, then
   `confirmDestructive`, no big red buttons; an account only on `/delete-account`.
 
 ## Text
@@ -65,9 +65,10 @@ Icons are Ionicons.
 - App text lives in `apps/mobile/src/i18n/sv.json`, one key per text, read with `t('…')` from
   `@/i18n` (plurals as `_one`/`_other` keys with `count`). Shared words (`Avbryt`, `Spara`,
   `Ta bort`) are under `common`, app words under `words`. Why: `docs/decisions/i18n.md`.
-- Word list: friends are "kompisar", posts are "poster" ("Posta"), the nearby feature is
-  "Radarn", anything on the map is a "spot" (kinds "Häng", "Träff", "Varning"), putting it there
-  is "Placera", the vehicle is "EPA" in labels and "kärra"/"traktor" in playful copy.
+- Word list (the full glossary is in `docs/ux.md`): friends are "polare", posts are "inlägg"
+  ("Dela"), the nearby feature is "Radarn", anything on the map is a "pin" (kinds "Häng", "Träff",
+  "Varning") and a sentence about one uses its name in ”…” (`spotTitle`), putting it there is
+  "Sätt ut", ghost mode is "Gömd", the vehicle is "EPA" in labels and "bilen" in chatty copy.
 
 ## Accessibility and motion
 

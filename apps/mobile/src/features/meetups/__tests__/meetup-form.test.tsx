@@ -13,7 +13,7 @@ async function renderForm() {
   const screen = await render(
     <MeetupForm
       heading="Ny träff"
-      submitLabel="Placera"
+      submitLabel="Sätt ut"
       submitIcon="location"
       pending={false}
       onSubmit={onSubmit}
@@ -26,7 +26,7 @@ describe('MeetupForm', () => {
   it('shows the name error and focuses the field when the name is empty', async () => {
     const focus = jest.spyOn(TextInput.prototype, 'focus').mockImplementation(() => {});
     const { getByRole, getByText, onSubmit } = await renderForm();
-    await fireEvent.press(getByRole('button', { name: 'Placera' }));
+    await fireEvent.press(getByRole('button', { name: 'Sätt ut' }));
     expect(getByText('Ge träffen ett namn först.')).toBeTruthy();
     expect(focus).toHaveBeenCalled();
     expect(onSubmit).not.toHaveBeenCalled();
@@ -41,7 +41,7 @@ describe('MeetupForm', () => {
   it('submits a trimmed name', async () => {
     const { getByRole, getByLabelText, onSubmit } = await renderForm();
     await fireEvent.changeText(getByLabelText('Namn på träffen'), '  Fika  ');
-    await fireEvent.press(getByRole('button', { name: 'Placera' }));
+    await fireEvent.press(getByRole('button', { name: 'Sätt ut' }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ title: 'Fika' }));
   });
 });

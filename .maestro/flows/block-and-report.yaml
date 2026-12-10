@@ -1,5 +1,5 @@
 appId: com.tlxq.eparadar.dev
-name: Blockera finns på varje kompis
+name: Blockera finns på varje polare
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn:
@@ -9,7 +9,7 @@ name: Blockera finns på varje kompis
 - tapOn: Fler val för Liam Berg
 - assertVisible: Rapportera
 - assertVisible: Blockera
-- assertVisible: Ta bort kompis
+- assertVisible: Ta bort polare
 - takeScreenshot: kompis-meny
 - back
 - tapOn: Fler val för Ines Kvist

@@ -52,7 +52,8 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
   const moderationItems = useModerationItems();
   const [uploading, setUploading] = useState(false);
 
-  async function handleAddPhoto(spotId: string, source: ImageSource) {
+  async function handleAddPhoto(spot: Spot, source: ImageSource) {
+    const spotId = spot.id;
     if (!userId) return;
     const uri = await pickImage({ aspect: [4, 3], quality: 0.7, source });
     if (!uri) return;
@@ -61,7 +62,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
       await addSpotPhoto(spotId, userId, uri);
       queryClient.invalidateQueries({ queryKey: queryKeys.spotPhotos(spotId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.spotPhotoCounts() });
-      showToast({ tone: 'success', message: t('spotSheet.photoAdded') });
+      showToast({ tone: 'success', message: t('spotSheet.photoAdded', { name: spotTitle(spot) }) });
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });
     } finally {
@@ -69,17 +70,18 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
     }
   }
 
-  async function handleDelete(spotId: string) {
+  async function handleDelete(spot: Spot) {
+    const name = spotTitle(spot);
     const ok = await confirmDestructive({
-      title: t('spotSheet.removeTitle'),
+      title: t('spotSheet.removeTitle', { name }),
       message: t('spotSheet.removeMessage'),
       confirmLabel: t('common.delete'),
     });
     if (!ok) return;
     try {
-      await deleteSpot(spotId);
+      await deleteSpot(spot.id);
       queryClient.invalidateQueries({ queryKey: queryKeys.spots() });
-      showToast({ message: t('spotSheet.removed') });
+      showToast({ message: t('spotSheet.removed', { name }) });
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });
     }
@@ -89,7 +91,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
   if (spot?.kind === 'ragg') {
     actions.push(
       ...photoSourceActions(
-        (source) => handleAddPhoto(spot.id, source),
+        (source) => handleAddPhoto(spot, source),
         uploading ? t('spotSheet.uploading') : undefined,
       ),
     );
@@ -99,7 +101,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
       label: t('spotSheet.remove'),
       icon: 'trash-outline',
       destructive: true,
-      onPress: () => handleDelete(spot.id),
+      onPress: () => handleDelete(spot),
     });
   } else if (spot) {
     actions.push(
@@ -109,6 +111,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
           id: spot.id,
           userId: spot.creator_id,
           name: creator?.display_name ?? null,
+          label: spotTitle(spot),
         },
         blockLabel: creator ? `${t('common.block')} ${creator.display_name}` : undefined,
         onBlocked: onClose,
@@ -164,6 +167,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
             {spot.kind === 'ragg' && userId ? (
               <SpotPhotoStrip
                 spotId={spot.id}
+                spotName={spotTitle(spot)}
                 userId={userId}
                 spotCreatorId={spot.creator_id}
                 onReport={(photo) => {

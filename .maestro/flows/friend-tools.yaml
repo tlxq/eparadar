@@ -1,5 +1,5 @@
 appId: com.tlxq.eparadar.dev
-name: Kompiskod och radar
+name: Kod och radar
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn:

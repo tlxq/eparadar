@@ -286,7 +286,7 @@ describe('SettingsScreen notifications and blocked', () => {
 
     const { client, screen } = await renderSettings();
     const { findByText, unmount } = screen;
-    await findByText('Gäller när du delar din plats. Spökläge slår du av via din bild på kartan.');
+    await findByText('Gäller när du delar din plats. Gömd slår du av via din bild på kartan.');
     await unmount();
     client.clear();
   });
@@ -302,7 +302,7 @@ describe('SettingsScreen notifications and blocked', () => {
 
     const { client, screen } = await renderSettings();
     const { findByText, unmount } = screen;
-    await findByText('Kompisarna ser bara ett område på ca 300 m, inte exakt var du är.');
+    await findByText('Polarna ser bara ett område på ca 300 m, inte exakt var du är.');
     await unmount();
     client.clear();
   });

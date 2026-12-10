@@ -18,7 +18,7 @@ type SpotComposerProps = {
   creatorId: string;
   initialKind: SpotKind;
   onClose: () => void;
-  onCreated: (kind: SpotKind) => void;
+  onCreated: (kind: SpotKind, name: string) => void;
 };
 
 export function SpotComposer({
@@ -53,7 +53,7 @@ export function SpotComposer({
         name: kind === 'ragg' ? name : undefined,
         warningType: kind === 'varning' ? warningType : undefined,
       });
-      onCreated(kind);
+      onCreated(kind, name.trim());
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {

@@ -12,6 +12,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 type SpotPhotoViewerProps = {
   photos: SpotPhoto[];
+  spotName: string;
   startIndex: number;
   userId: string;
   spotCreatorId: string;
@@ -22,6 +23,7 @@ type SpotPhotoViewerProps = {
 
 export function SpotPhotoViewer({
   photos,
+  spotName,
   startIndex,
   userId,
   spotCreatorId,
@@ -54,7 +56,7 @@ export function SpotPhotoViewer({
             <View
               style={{ width }}
               accessibilityRole="image"
-              accessibilityLabel={t('spotPhotos.label')}
+              accessibilityLabel={t('spotPhotos.label', { name: spotName })}
             >
               {item.url ? (
                 <Image source={{ uri: item.url }} style={styles.image} contentFit="contain" />
