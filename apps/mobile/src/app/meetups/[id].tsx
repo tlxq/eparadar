@@ -96,7 +96,7 @@ export default function MeetupDetailScreen() {
     const ok = await confirmDestructive({
       title: t('meetup.deleteTitle'),
       message: t('meetup.deleteMessage'),
-      confirmLabel: t('common.remove'),
+      confirmLabel: t('common.delete'),
     });
     if (!ok) return;
     try {

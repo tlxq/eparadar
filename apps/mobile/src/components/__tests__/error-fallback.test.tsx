@@ -23,7 +23,7 @@ describe('ErrorFallback', () => {
 
     const screen = await render(<ErrorFallback error={error} retry={retry} />);
 
-    expect(screen.getByText('Något gick snett')).toBeTruthy();
+    expect(screen.getByText('Appen kraschade')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Testa igen'));
     expect(retry).toHaveBeenCalledTimes(1);

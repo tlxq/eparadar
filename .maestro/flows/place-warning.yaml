@@ -18,15 +18,15 @@ name: Placera en varning
 - extendedWaitUntil:
     notVisible: Halka
     timeout: 15000
-- assertNotVisible: '.*gick inte.*'
+- assertNotVisible: '.*Kunde inte.*'
 - waitForAnimationToEnd
 - tapOn: 'Varning: Halka'
 - extendedWaitUntil:
-    visible: Ta bort spot
+    visible: Radera spot
     timeout: 10000
-- tapOn: Ta bort spot
+- tapOn: Radera spot
 - tapOn:
-    text: Ta bort
+    text: Radera
     index: -1
 - extendedWaitUntil:
     notVisible: 'Varning: Halka'

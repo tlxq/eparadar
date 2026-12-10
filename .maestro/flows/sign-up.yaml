@@ -37,7 +37,7 @@ name: Skapa ett konto och kom igång
 - inputText: hemligt123
 - tapOn: Skapa konto
 - extendedWaitUntil:
-    visible: Kolla din mejl!
+    visible: Kolla mejlen
     timeout: 20000
 - takeScreenshot: kolla-mejlen
 - retry:
@@ -49,17 +49,17 @@ name: Skapa ett konto och kom igång
 - inputText: ${output.code}
 - tapOn: Bekräfta
 - extendedWaitUntil:
-    visible: Välkommen till epaRadar, Kim!
+    visible: Välkommen till epaRadar, Kim
     timeout: 30000
 - takeScreenshot: kom-igang
 - tapOn: Kör igång
 - assertVisible: Vem kör du med\?
 - takeScreenshot: onboarding-kompisar
-- tapOn: Jag gör det sen
+- tapOn: Gör det sen
 - assertVisible: Synas på kartan\?
 - takeScreenshot: onboarding-plats
 - tapOn: Inte nu
-- assertVisible: Klart, nu rullar vi!
+- assertVisible: Klart, nu rullar vi
 - takeScreenshot: onboarding-klart
 - tapOn: Till flödet
 - extendedWaitUntil:

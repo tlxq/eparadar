@@ -49,7 +49,7 @@ describe('ProblemReportHost', () => {
       screenshotUri: null,
     });
     expect(useProblemReportStore.getState().draft).toBeNull();
-    expect(useToastStore.getState().toast?.message).toBe('Tack! Rapporten är skickad.');
+    expect(useToastStore.getState().toast?.message).toBe('Rapporten är skickad. Tack.');
     await screen.unmount();
   });
 

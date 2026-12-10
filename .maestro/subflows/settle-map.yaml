@@ -1,7 +1,7 @@
 appId: com.tlxq.eparadar.dev
 ---
 - extendedWaitUntil:
-    notVisible: Kartan laddar…
+    notVisible: Laddar kartan…
     timeout: 60000
 - extendedWaitUntil:
     visible:

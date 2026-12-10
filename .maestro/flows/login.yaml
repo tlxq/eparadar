@@ -16,7 +16,7 @@ name: Logga in
 - hideKeyboard
 - tapOn: Logga in
 - extendedWaitUntil:
-    visible: Kunde inte logga in. E-post eller lösenord stämmer inte. Testa igen.
+    visible: Fel e-post eller lösenord. Testa igen.
     timeout: 15000
 - takeScreenshot: inloggning
 - scrollUntilVisible:

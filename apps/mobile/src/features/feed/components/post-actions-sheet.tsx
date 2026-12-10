@@ -20,7 +20,7 @@ export function usePostActions() {
     const ok = await confirmDestructive({
       title: t('postActions.removeTitle'),
       message: t('postActions.removeMessage'),
-      confirmLabel: t('common.remove'),
+      confirmLabel: t('common.delete'),
     });
     if (!ok) return;
     try {

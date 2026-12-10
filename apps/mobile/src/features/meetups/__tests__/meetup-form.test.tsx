@@ -35,7 +35,7 @@ describe('MeetupForm', () => {
 
   it('shows the whole vibe description', async () => {
     const { getByText } = await renderForm();
-    expect(getByText('Runda genom stan').props.numberOfLines).toBeUndefined();
+    expect(getByText('Köra runt i stan').props.numberOfLines).toBeUndefined();
   });
 
   it('submits a trimmed name', async () => {

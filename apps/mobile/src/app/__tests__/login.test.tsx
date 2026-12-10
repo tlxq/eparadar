@@ -80,17 +80,11 @@ describe('LoginScreen test users', () => {
 
   it('shows the error when a test user cannot sign in', async () => {
     mockSignIn.mockImplementationOnce(() =>
-      Promise.reject(
-        new Error('Kunde inte logga in. E-post eller lösenord stämmer inte. Testa igen.'),
-      ),
+      Promise.reject(new Error('Fel e-post eller lösenord. Testa igen.')),
     );
     const screen = await render(<LoginScreen />);
     await fireEvent.press(screen.getByText('Ella Ek'));
-    expect(
-      await screen.findByText(
-        'Kunde inte logga in. E-post eller lösenord stämmer inte. Testa igen.',
-      ),
-    ).toBeTruthy();
+    expect(await screen.findByText('Fel e-post eller lösenord. Testa igen.')).toBeTruthy();
   });
 
   it('ignores a second tap while signing in', async () => {
