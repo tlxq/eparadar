@@ -64,6 +64,13 @@ export const MapColors = {
   scrimClear: 'rgba(14, 19, 32, 0)',
   radarSweepFrom: 'rgba(47, 111, 237, 0)',
   radarSweepTo: 'rgba(47, 111, 237, 0.5)',
+  land: '#0D1624',
+  landAlt: '#0E131B',
+  roadMinor: '#1A1F2B',
+  roadMajor: '#283043',
+  radarRing: 'rgba(47, 111, 237, 0.18)',
+  radarRingInner: 'rgba(47, 111, 237, 0.14)',
+  meetupPulse: 'rgba(47, 111, 237, 0.35)',
 } as const;
 
 export const CarPaint = {

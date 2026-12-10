@@ -1,0 +1,39 @@
+---
+import { SITE } from '../../config/site';
+import { LANDING } from '../../content/landing';
+
+interface Props {
+  t: (typeof LANDING)[keyof typeof LANDING];
+  id: string;
+  stacked?: boolean;
+}
+
+const { t, id, stacked = false } = Astro.props;
+---
+
+<div class="waitlist">
+  <form
+    class:list={['form', { stacked }]}
+    novalidate
+    data-endpoint={SITE.api.waitlist}
+    data-sitekey={SITE.turnstileSiteKey}
+    data-msg={JSON.stringify(t.form)}
+  >
+    <label class="sr" for={`email-${id}`}>{t.emailLabel}</label>
+    <input
+      id={`email-${id}`}
+      name="email"
+      type="email"
+      autocomplete="email"
+      placeholder={t.placeholder}
+      aria-describedby={`done-${id}`}
+    />
+    <button type="submit">{t.send}</button>
+    <div class="captcha"></div>
+    <div class="hp" aria-hidden="true">
+      <label for={`company-${id}`}>Företag</label>
+      <input type="text" id={`company-${id}`} name="company" tabindex="-1" autocomplete="off" />
+    </div>
+  </form>
+  <p class="done" id={`done-${id}`} aria-live="polite" tabindex="-1"></p>
+</div>

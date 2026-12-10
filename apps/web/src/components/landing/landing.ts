@@ -8,44 +8,34 @@ type Turnstile = {
   reset: (id: string) => void;
 };
 
-const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-
-function watchSections() {
-  const stage = byId('stage');
-  const bar = byId('mbar');
-  const stageImgs = [...stage.querySelectorAll<HTMLImageElement>('[data-screen-img]')];
-  const sections = [...document.querySelectorAll<HTMLElement>('.sec')];
+function fadeInOnce() {
   const io = new IntersectionObserver(
     (entries) =>
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        const section = entry.target as HTMLElement;
-        section.classList.add('on');
-        bar.classList.toggle('hide', section.id === 's7');
-        const n = Number(section.dataset.screen);
-        stage.classList.toggle('off', n < 0);
-        if (n >= 0) stageImgs.forEach((img, k) => img.classList.toggle('on', k === n));
+        entry.target.classList.add('on');
+        io.unobserve(entry.target);
       }),
-    { rootMargin: '-45% 0px -45% 0px' },
+    { rootMargin: '0px 0px -15% 0px' },
   );
-  sections.forEach((s) => io.observe(s));
-  requestAnimationFrame(() => sections[0].classList.add('on'));
+  document.querySelectorAll('.fade').forEach((el) => io.observe(el));
 }
 
-function hideNavOnScrollDown() {
-  const nav = document.querySelector<HTMLElement>('.nav');
-  if (!nav) return;
-  let lastY = window.scrollY;
-  window.addEventListener(
-    'scroll',
-    () => {
-      const y = window.scrollY;
-      if (Math.abs(y - lastY) < 6) return;
-      nav.classList.toggle('away', y > lastY && y > 80);
-      lastY = y;
-    },
-    { passive: true },
-  );
+let turnstileScript: Promise<void> | null = null;
+
+function loadTurnstile() {
+  turnstileScript ??= new Promise<void>((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      turnstileScript = null;
+      reject(new Error('turnstile'));
+    };
+    document.head.append(script);
+  });
+  return turnstileScript;
 }
 
 function startCaptcha(
@@ -57,7 +47,7 @@ function startCaptcha(
   let widget = '';
   let waiting: (() => void) | null = null;
   let timer = 0;
-  const holder = byId('captcha');
+  const holder = form.querySelector('.captcha') as HTMLElement;
   const turnstile = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
   const restart = () => {
     token = '';
@@ -102,12 +92,7 @@ function startCaptcha(
   const load = () => {
     if (loaded) return;
     loaded = true;
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.async = true;
-    script.onload = render;
-    script.onerror = onProblem;
-    document.head.append(script);
+    loadTurnstile().then(render, onProblem);
   };
   form.addEventListener('focusin', load, { once: true });
   form.addEventListener('pointerdown', load, { once: true });
@@ -128,19 +113,13 @@ function startCaptcha(
   };
 }
 
-function startForm() {
-  const form = byId<HTMLFormElement>('form');
-  const email = byId<HTMLInputElement>('email');
-  const honeypot = byId<HTMLInputElement>('company');
-  const done = byId('done');
+function startForm(form: HTMLFormElement) {
+  const email = form.querySelector('input[name="email"]') as HTMLInputElement;
+  const honeypot = form.querySelector('input[name="company"]') as HTMLInputElement;
+  const done = form.nextElementSibling as HTMLElement;
   const button = form.querySelector('button') as HTMLButtonElement;
   const label = button.textContent;
   const msg = JSON.parse(form.dataset.msg ?? '{}') as FormMessages;
-  document
-    .querySelectorAll<HTMLAnchorElement>('a[href="#s7"]')
-    .forEach((a) =>
-      a.addEventListener('click', () => setTimeout(() => email.focus({ preventScroll: true }))),
-    );
   let sending = false;
   const captcha = startCaptcha(
     form,
@@ -199,7 +178,12 @@ function startForm() {
 
 export function startLanding() {
   document.documentElement.classList.add('js-ready');
-  watchSections();
-  hideNavOnScrollDown();
-  startForm();
+  fadeInOnce();
+  document.querySelectorAll<HTMLFormElement>('form.form').forEach(startForm);
+  const endEmail = document.querySelector<HTMLInputElement>('#vantelista input[name="email"]');
+  document
+    .querySelectorAll('a[href="#vantelista"]')
+    .forEach((a) =>
+      a.addEventListener('click', () => setTimeout(() => endEmail?.focus({ preventScroll: true }))),
+    );
 }
