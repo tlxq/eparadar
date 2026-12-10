@@ -21,11 +21,11 @@ jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
 jest.mock('@/lib/push-notifications', () => ({ maybeRequestNotificationPermission: jest.fn() }));
 describe('friendRequestToast', () => {
   it('says friends when the request was accepted at once', () => {
-    expect(friendRequestToast('accepted', 'Kim')).toBe('Du och Kim är kompisar nu!');
+    expect(friendRequestToast('accepted', 'Kim')).toBe('Du och Kim är kompisar nu.');
   });
 
   it('says the request was sent otherwise', () => {
-    expect(friendRequestToast('pending', 'Kim')).toBe('Förfrågan skickad till Kim!');
+    expect(friendRequestToast('pending', 'Kim')).toBe('Förfrågan skickad till Kim.');
   });
 });
 
@@ -42,7 +42,7 @@ describe('useSendFriendRequest', () => {
       await result.current.mutateAsync({ userId: 'u2', name: 'Kim' });
     });
     expect(mockSend).toHaveBeenCalledWith('u2');
-    expect(useToastStore.getState().toast?.message).toBe('Förfrågan skickad till Kim!');
+    expect(useToastStore.getState().toast?.message).toBe('Förfrågan skickad till Kim.');
     expect(useToastStore.getState().toast?.tone).toBe('success');
   });
 
