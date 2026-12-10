@@ -2,7 +2,8 @@ appId: com.tlxq.eparadar.dev
 name: Blockera finns på varje kompis
 ---
 - runFlow: ../subflows/open-app.yaml
-- tapOn: 'Kompisar.*'
+- tapOn:
+    id: tab-friends
 - runFlow: ../subflows/settle.yaml
 - takeScreenshot: kompisar
 - tapOn: Fler val för Liam Berg

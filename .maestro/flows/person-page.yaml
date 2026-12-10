@@ -2,7 +2,8 @@ appId: com.tlxq.eparadar.dev
 name: Kompisens profil visar EPA:n
 ---
 - runFlow: ../subflows/open-app.yaml
-- tapOn: 'Kompisar.*'
+- tapOn:
+    id: tab-friends
 - runFlow: ../subflows/settle.yaml
 - tapOn: Liam Berg
 - tapOn: Visa profil

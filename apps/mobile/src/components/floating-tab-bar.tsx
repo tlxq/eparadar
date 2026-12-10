@@ -35,6 +35,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
         return (
           <Pressable
             key={route.key}
+            testID={`tab-${route.name}`}
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
             accessibilityLabel={badge ? `${label}, ${badge} nya` : label}
