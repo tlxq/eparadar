@@ -1,4 +1,5 @@
 ---
+import { Font } from 'astro:assets';
 import { Colors } from '@eparadar/theme/colors';
 import { SITE, urlFor } from '../config/site';
 
@@ -22,12 +23,8 @@ interface Props {
   og?: OgProps;
   lang?: string;
   alternates?: Alternate[];
-  fontsHref?: string;
   bodyClass?: string;
 }
-
-const DEFAULT_FONTS =
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wght@400;900&display=swap';
 
 const {
   title,
@@ -37,7 +34,6 @@ const {
   og,
   lang = 'sv',
   alternates = [],
-  fontsHref = DEFAULT_FONTS,
   bodyClass,
 } = Astro.props;
 const canonicalUrl = urlFor(canonicalPath);
@@ -80,8 +76,7 @@ const cssVars = Object.fromEntries(
     }
 
     <link rel="icon" type="image/svg+xml" href={SITE.favicon} />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href={fontsHref} />
+    <Font cssVariable="--font-inter" preload={[{ weight: 400 }]} />
     <slot name="head" />
 
     <style is:global define:vars={cssVars}>
@@ -89,7 +84,7 @@ const cssVars = Object.fromEntries(
         --bg: var(--background);
         --bg-element: var(--background-element);
         --bg-selected: var(--background-selected);
-        --font-display: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+        --font-display: var(--font-inter);
       }
 
       * {

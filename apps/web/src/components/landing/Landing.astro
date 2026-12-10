@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Font, Image } from 'astro:assets';
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Phone from './Phone.astro';
@@ -59,9 +59,10 @@ const heroWidths = [640, 960, 1280, 1600, 1920, 2400];
     imageAlt: t.ogImageAlt,
     image: lang === 'en' ? SITE.ogImageEn : SITE.ogImage,
   }}
-  fontsHref="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@500&display=swap"
   bodyClass="lp"
 >
+  <Font cssVariable="--font-inter-tight" slot="head" />
+  <Font cssVariable="--font-jetbrains-mono" slot="head" />
   <script is:inline slot="head">
     (() => {
       const root = document.documentElement;
