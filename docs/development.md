@@ -326,7 +326,7 @@ good deploy (`website=yes` from `tools/deploy-changes`). The web app on app.epar
 through the secret `VERCEL_APP_DEPLOY_HOOK` when `apps/mobile` or a package it uses changed (`app=yes`). Vercel's free plan allows 100 deployments a day for the whole account, a
 skipped build in Vercel's own Ignored Build Step still counts, and a deploy for every app-only push ran into that limit. `apps/web/vercel.json` turns off Vercel's own
 deploy of master, so the website never runs ahead of the database; PR previews deploy by themselves
-only when the website or its packages changed (Vercel's Skip unaffected projects setting). The CLI version is the one in `mise.toml`, and `tools/pin-check` fails on a workflow
+only when the website or its packages changed (Vercel's Skip unaffected projects setting). Both `vercel.json` files also set an `ignoreCommand` (`turbo-ignore`, pinned to the Turborepo version): a preview build is skipped when the site and its packages did not change since the last deployed commit, and a production build (deploy hook) never is. The CLI version is the one in `mise.toml`, and `tools/pin-check` fails on a workflow
 action that is not pinned to a commit SHA. Only the apply job and the website job queue (each its own
 concurrency group), not the whole run: a run waiting for the Approve holds only the apply slot, so a push
 without migrations or functions deploys the website at once. A newer run already holds everything since the
