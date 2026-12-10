@@ -97,17 +97,16 @@ const check = async (name, run) => {
   console.log(`ok  ${name}`);
 };
 
-const signIn = async (page, base, email) => {
-  await page.goto(`${base}/start`);
+const signIn = async (page, base, email, from = '/start') => {
+  await page.goto(`${base}${from}`);
   await page.getByRole('button', { name: 'Logga in' }).click();
   await page.getByLabel('E-post', { exact: true }).fill(email);
   await page.getByLabel('Lösenord', { exact: true }).fill('testtest');
   await page.getByRole('button', { name: 'Logga in' }).last().click();
-  await page
-    .getByRole('heading', { name: 'Profil' })
-    .or(page.getByText('Profil').first())
-    .waitFor();
 };
+
+const landsOnProfil = (page) =>
+  page.getByRole('heading', { name: 'Profil' }).or(page.getByText('Profil').first()).waitFor();
 
 const watch = async (page, gone = () => false) => {
   const note = (text) => problems.push(`${text} (during "${step}")`);
@@ -139,7 +138,10 @@ try {
   const page = await context.newPage();
   await watch(page);
 
-  await check('signing in lands on Profil', () => signIn(page, base, 'ella@test.se'));
+  await check('signing in lands on Profil', async () => {
+    await signIn(page, base, 'ella@test.se');
+    await landsOnProfil(page);
+  });
 
   await check('the web frame has Logga ut and no tab bar', async () => {
     await page.getByRole('button', { name: 'Logga ut' }).first().waitFor();
@@ -201,9 +203,9 @@ try {
   const tab = await second.newPage();
   let deleted = false;
   await watch(tab, () => deleted);
-  await check('a new account can delete itself', async () => {
-    await signIn(tab, base, throwawayEmail);
-    await tab.goto(`${base}/delete-account`);
+  await check("a new account can delete itself from the site's link", async () => {
+    await signIn(tab, base, throwawayEmail, '/delete-account');
+    await tab.waitForURL(`${base}/delete-account`);
     await tab.getByLabel('Lösenord', { exact: true }).fill('testtest');
     await tab.getByText('Radera mitt konto').click();
     deleted = true;

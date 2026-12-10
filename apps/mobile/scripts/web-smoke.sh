@@ -12,8 +12,8 @@ Usage: mise run e2e:web
 
 Builds the web app (app.eparadar.se) against the local demo data and runs apps/mobile/scripts/web-smoke.mjs
 on it in Chromium: sign in, Profil, Inställningar, export, a screen only in the app, a car page, and a
-throwaway account that deletes itself. Starts Supabase if it is down. GitHub runs it every night in
-.github/workflows/e2e.yml. SMOKE_SHOTS=<dir> saves a picture of each page when a check fails.
+throwaway account that opens the delete page signed out, signs in, comes back to it and deletes itself.
+Starts Supabase if it is down. GitHub runs it every night in .github/workflows/e2e.yml. SMOKE_SHOTS=<dir> saves a picture of each page when a check fails.
 EOF
 }
 

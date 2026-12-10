@@ -34,6 +34,11 @@ const doc: LegalDocument = {
     <p>Kontot raderas direkt.</p>
   </section>
   <section>
+    <h2>På webben</h2>
+    <p>Logga in på epaRadar i webbläsaren och radera kontot där. Du behöver ditt lösenord.</p>
+    <a class="action" href={SITE.app.deleteAccount}>Logga in och radera</a>
+  </section>
+  <section>
     <h2>Utan appen</h2>
     <p>
       Mejla <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Radera mitt konto')}`}>{CONTACT_EMAIL}</a>
@@ -41,3 +46,20 @@ const doc: LegalDocument = {
     </p>
   </section>
 </LegalPage>
+
+<style>
+  .action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 10px;
+    background: var(--brand);
+    color: var(--brand-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .action:hover {
+    filter: brightness(1.1);
+  }
+</style>
