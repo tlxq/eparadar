@@ -392,6 +392,11 @@ function startForm() {
   const button = form.querySelector('button') as HTMLButtonElement;
   const label = button.textContent;
   const msg = JSON.parse(form.dataset.msg ?? '{}') as FormMessages;
+  document
+    .querySelectorAll<HTMLAnchorElement>('a[href="#s7"]')
+    .forEach((a) =>
+      a.addEventListener('click', () => setTimeout(() => email.focus({ preventScroll: true }))),
+    );
   let sending = false;
   const captcha = startCaptcha(
     form,
