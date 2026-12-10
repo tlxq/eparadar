@@ -1,10 +1,10 @@
 appId: com.tlxq.eparadar.dev
-name: Lägg till en kompis
+name: Lägg till en polare
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn:
     id: tab-friends
-- tapOn: Lägg till kompis
+- tapOn: Lägg till polare
 - assertVisible: 'Skanna.*'
 - assertVisible: 'Min kod.*'
 - assertVisible: 'Radar.*'

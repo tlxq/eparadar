@@ -52,11 +52,11 @@ async function renderTop(ghost: boolean, sharingEndsAt: string | null = null) {
 }
 
 describe('MapActionBar', () => {
-  it('has Placera as one button that opens the place menu', async () => {
+  it('has Sätt ut as one button that opens the place menu', async () => {
     const { view } = await renderBar();
-    const place = view.getByLabelText('Placera på kartan');
+    const place = view.getByLabelText('Sätt ut på kartan');
     expect(place.props.accessibilityRole).toBe('button');
-    expect(view.getByText('Placera')).toBeTruthy();
+    expect(view.getByText('Sätt ut')).toBeTruthy();
   });
 
   it('follows me on the map with one tap', async () => {
@@ -75,8 +75,8 @@ describe('MapTopBar', () => {
 
   it('says ghost mode is on in words', async () => {
     const { view } = await renderTop(true);
-    expect(view.getByText('Spökläge på')).toBeTruthy();
-    expect(view.getByLabelText('Du, Spökläge på. Öppna din plats och status')).toBeTruthy();
+    expect(view.getByText('Gömd')).toBeTruthy();
+    expect(view.getByLabelText('Du, Gömd. Öppna din plats och status')).toBeTruthy();
   });
 
   it('shows when timed sharing ends', async () => {
@@ -86,13 +86,13 @@ describe('MapTopBar', () => {
 
   it('shows no pill when sharing has no end', async () => {
     const { view } = await renderTop(false);
-    expect(view.queryByText(/Spökläge|Delar till/)).toBeNull();
+    expect(view.queryByText(/Gömd|Delar till/)).toBeNull();
   });
 
   it('hides a layer from the layers sheet', async () => {
     const { view } = await renderTop(false);
     await fireEvent.press(view.getByLabelText('Välj vad kartan visar'));
-    const friends = view.getByLabelText('Visa kompisar på kartan', { includeHiddenElements: true });
+    const friends = view.getByLabelText('Visa polare på kartan', { includeHiddenElements: true });
     await fireEvent(friends, 'valueChange', false);
     expect(view.getByLabelText('Välj vad kartan visar, något är dolt')).toBeTruthy();
   });

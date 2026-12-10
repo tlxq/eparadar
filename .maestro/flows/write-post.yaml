@@ -1,15 +1,15 @@
 appId: com.tlxq.eparadar.dev
-name: Skriv en post
+name: Skriv ett inlägg
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn: Flöde
 - runFlow: ../subflows/settle.yaml
 - takeScreenshot: flode
-- tapOn: Ny post
-- tapOn: Post
+- tapOn: Nytt inlägg
+- tapOn: Inlägg
 - inputText: Maestro testar kärran
 - hideKeyboard
-- tapOn: Posta
+- tapOn: Dela
 - extendedWaitUntil:
     visible: Maestro testar kärran
     timeout: 15000

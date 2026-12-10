@@ -7,6 +7,7 @@ export type ReportTarget = {
   id: string;
   userId: string | null;
   name: string | null;
+  label?: string;
 };
 
 type ReportSheetState = {

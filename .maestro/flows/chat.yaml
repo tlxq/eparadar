@@ -1,5 +1,5 @@
 appId: com.tlxq.eparadar.dev
-name: Chatta med en kompis
+name: Chatta med en polare
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn: 'Chatt.*'

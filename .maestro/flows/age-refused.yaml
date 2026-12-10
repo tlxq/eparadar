@@ -20,4 +20,4 @@ name: Åldersgräns
     timeout: 15000
 - takeScreenshot: aldersgrans
 - tapOn: Till start
-- assertVisible: Se var kompisarna kör.*
+- assertVisible: Se var polarna kör.*

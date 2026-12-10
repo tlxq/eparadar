@@ -30,7 +30,7 @@ describe('CreateMeetupScreen', () => {
   it('tells the user when no place is chosen instead of doing nothing', async () => {
     const { getByRole, getByLabelText } = await render(<CreateMeetupScreen />);
     await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Fika');
-    await fireEvent.press(getByRole('button', { name: 'Placera' }));
+    await fireEvent.press(getByRole('button', { name: 'Sätt ut' }));
     expect(mockMutate).not.toHaveBeenCalled();
     expect(useToastStore.getState().toast?.message).toBe(
       'Välj var träffen ska vara på kartan först.',

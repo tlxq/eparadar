@@ -9,7 +9,7 @@ const ROOTS = ['app', 'features'];
 
 const BANNED: [RegExp, string][] = [
   [/istället/i, 'i stället'],
-  [/\bsläpp/i, 'Placera'],
+  [/\bsläpp/i, 'Sätt ut'],
   [/\bidag\b/i, 'i dag'],
   [/\bikväll\b/i, 'i kväll'],
   [/\bigår\b/i, 'i går'],

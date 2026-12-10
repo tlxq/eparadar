@@ -17,16 +17,14 @@ import { showToast } from '@/store/toast';
 
 const CLOSE_DELAY_MS = 400;
 
-const TITLES: Record<ReportTarget['type'], string> = {
-  post: t('report.titles.post'),
-  message: t('report.titles.message'),
-  profile: t('report.titles.profile'),
-  spot: t('report.titles.spot'),
-  spot_photo: t('report.titles.spot_photo'),
-  meetup: t('report.titles.meetup'),
-  status: t('report.titles.status'),
-  conversation: t('report.titles.conversation'),
-};
+function titleFor(target: ReportTarget): string {
+  switch (target.type) {
+    case 'spot':
+      return t('report.titles.spot', { name: target.label });
+    default:
+      return t(`report.titles.${target.type}`);
+  }
+}
 
 export function ReportSheetHost() {
   const target = useReportSheetStore((state) => state.target);
@@ -43,7 +41,7 @@ export function ReportSheetHost() {
         reported.name
           ? t('report.alsoBlock', { name: reported.name })
           : reported.type === 'spot'
-            ? t('report.alsoBlockSpot')
+            ? t('report.alsoBlockSpot', { name: reported.label })
             : t('report.alsoBlockPhoto'),
       );
     }, CLOSE_DELAY_MS);
@@ -110,7 +108,7 @@ function ReportSheet({
       gap="two"
       action={{ label: t('report.send'), onPress: submit, loading: sending, disabled: !canSend }}
     >
-      <ThemedText type="headline">{TITLES[target.type]}</ThemedText>
+      <ThemedText type="headline">{titleFor(target)}</ThemedText>
       <View accessibilityRole="radiogroup" style={styles.reasons}>
         {REPORT_REASONS.map((item) => {
           const selected = reason === item.key;

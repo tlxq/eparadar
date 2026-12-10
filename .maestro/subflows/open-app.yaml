@@ -3,7 +3,7 @@ appId: com.tlxq.eparadar.dev
 - runFlow: launch-app.yaml
 - runFlow:
     when:
-      visible: Se var kompisarna kör.*
+      visible: Se var polarna kör.*
     commands:
       - tapOn: Logga in
       - extendedWaitUntil:

@@ -5,6 +5,6 @@ name: Mitt val på kartan
 - tapOn: Karta
 - runFlow: ../subflows/settle-map.yaml
 - tapOn: 'Du, Delar din plats. Öppna din plats och status'
-- assertVisible: Så ser kompisarna dig
+- assertVisible: Så ser polarna dig
 - takeScreenshot: min-plats-sheet
 - back

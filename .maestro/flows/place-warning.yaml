@@ -1,19 +1,19 @@
 appId: com.tlxq.eparadar.dev
-name: Placera en varning
+name: Sätt ut en varning
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn: Karta
-- tapOn: Placera på kartan
+- tapOn: Sätt ut på kartan
 - tapOn: Varning
 - extendedWaitUntil:
-    visible: Placera här
+    visible: Sätt ut här
     timeout: 10000
 - takeScreenshot: placera
-- tapOn: Placera här
+- tapOn: Sätt ut här
 - tapOn: Halka
 - takeScreenshot: varning
 - tapOn:
-    text: Placera
+    text: Sätt ut
     index: -1
 - extendedWaitUntil:
     notVisible: Halka
@@ -22,9 +22,9 @@ name: Placera en varning
 - waitForAnimationToEnd
 - tapOn: 'Varning: Halka'
 - extendedWaitUntil:
-    visible: Radera spot
+    visible: Radera pin
     timeout: 10000
-- tapOn: Radera spot
+- tapOn: Radera pin
 - tapOn:
     text: Radera
     index: -1

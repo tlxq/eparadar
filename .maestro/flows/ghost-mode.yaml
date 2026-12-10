@@ -1,22 +1,22 @@
 appId: com.tlxq.eparadar.dev
-name: Spökläge från din bild på kartan
+name: Gömd från din bild på kartan
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn: Karta
 - runFlow: ../subflows/settle-map.yaml
 - takeScreenshot: karta
 - tapOn: 'Du, Delar din plats. Öppna din plats och status'
-- tapOn: Slå på spökläge
+- tapOn: Slå på Gömd
 - extendedWaitUntil:
-    visible: Spökläge på
+    visible: Gömd
     timeout: 10000
 - takeScreenshot: karta-spoklage
-- tapOn: 'Du, Spökläge på. Öppna din plats och status'
+- tapOn: 'Du, Gömd. Öppna din plats och status'
 - extendedWaitUntil:
-    visible: Slå av spökläge
+    visible: Slå av Gömd
     timeout: 10000
-- tapOn: Slå av spökläge
+- tapOn: Slå av Gömd
 - tapOn: Tills jag slutar dela
 - extendedWaitUntil:
-    notVisible: Spökläge på
+    notVisible: Gömd
     timeout: 10000
