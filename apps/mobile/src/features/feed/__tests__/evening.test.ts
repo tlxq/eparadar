@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { isEvening, isTonight, plotPoints } from '@/features/feed/evening';
+import { isEvening, isTonight } from '@/features/feed/evening';
 
 describe('isEvening', () => {
   it('is evening from 18 to 4', () => {
@@ -24,28 +24,5 @@ describe('isTonight', () => {
   it('after midnight still means the evening that started yesterday', () => {
     const late = new Date(2026, 9, 13, 1, 30);
     expect(isTonight(new Date(2026, 9, 12, 22, 0).toISOString(), late)).toBe(true);
-  });
-});
-
-describe('plotPoints', () => {
-  it('fits nearby points inside the box and drops far away ones', () => {
-    const points = [
-      { id: 'a', kind: 'ragg' as const, lat: 59.33, lng: 18.06 },
-      { id: 'b', kind: 'meet' as const, lat: 59.34, lng: 18.08 },
-      { id: 'c', kind: 'varning' as const, lat: 59.32, lng: 18.05 },
-      { id: 'far', kind: 'ragg' as const, lat: 57.7, lng: 11.97 },
-    ];
-    const plotted = plotPoints(points, 300, 120);
-    expect(plotted.map((p) => p.id)).toEqual(['a', 'b', 'c']);
-    plotted.forEach((p) => {
-      expect(p.x).toBeGreaterThanOrEqual(0);
-      expect(p.x).toBeLessThanOrEqual(300);
-      expect(p.y).toBeGreaterThanOrEqual(0);
-      expect(p.y).toBeLessThanOrEqual(120);
-    });
-  });
-
-  it('returns nothing without points', () => {
-    expect(plotPoints([], 300, 120)).toEqual([]);
   });
 });

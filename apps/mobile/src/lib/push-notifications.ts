@@ -105,6 +105,7 @@ export async function unregisterPushToken(): Promise<void> {
 function navigateForNotificationData(data: Record<string, unknown> | undefined): void {
   if (!data) return;
   if (data.type === 'message' && typeof data.conversationId === 'string') {
+    router.navigate('/chat');
     router.push(`/chat/${data.conversationId}`);
   } else if (data.type === 'friend_request' || data.type === 'friend_accepted') {
     router.push('/friends');

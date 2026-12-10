@@ -224,7 +224,7 @@ export default function MeetupDetailScreen() {
                 label={
                   meetup.isInterested ? t('meetup.youAreInterested') : t('meetup.imInterested')
                 }
-                icon={meetup.isInterested ? 'checkmark-circle' : 'eye-outline'}
+                icon={meetup.isInterested ? 'checkmark-circle' : 'add-circle-outline'}
                 variant={meetup.isInterested ? 'secondary' : 'primary'}
                 onPress={() => toggleInterest.mutate(!meetup.isInterested)}
                 disabled={toggleInterest.isPending}

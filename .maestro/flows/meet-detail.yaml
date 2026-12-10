@@ -7,5 +7,5 @@ name: En träff visar vem, när och vilka som kommer
     visible: Fika vid Tanto
     timeout: 20000
 - runFlow: ../subflows/settle.yaml
-- assertVisible: Jag är intresserad
+- assertVisible: Jag vill med
 - takeScreenshot: traff

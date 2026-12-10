@@ -21,6 +21,7 @@ name: Skapa en träff på kartan
     text: Placera
     index: -1
 - extendedWaitUntil:
-    notVisible: Ny träff
+    visible: Träffen ligger på kartan!
     timeout: 15000
+- assertNotVisible: Ny träff
 - assertNotVisible: '.*gick inte.*'

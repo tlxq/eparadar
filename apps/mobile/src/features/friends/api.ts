@@ -54,10 +54,19 @@ export async function fetchFriends(userId: string): Promise<Friendship[]> {
     .from('friendships')
     .select(FRIENDSHIP_SELECT)
     .eq('status', 'accepted')
-    .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`)
-    .order('responded_at', { ascending: false });
+    .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`);
   if (error) throw error;
-  return (data ?? []) as unknown as Friendship[];
+  return sortByName((data ?? []) as unknown as Friendship[], userId);
+}
+
+export function sortByName(friendships: Friendship[], myUserId: string): Friendship[] {
+  return [...friendships].sort((a, b) =>
+    friendProfile(a, myUserId).display_name.localeCompare(
+      friendProfile(b, myUserId).display_name,
+      'sv',
+      { sensitivity: 'base' },
+    ),
+  );
 }
 
 export async function fetchPendingRequests(userId: string): Promise<Friendship[]> {
