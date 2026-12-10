@@ -2,7 +2,6 @@ import { describe, expect, it } from '@jest/globals';
 
 import {
   formatFriendCode,
-  friendCodeLink,
   normalizeFriendCode,
   parseScannedFriendCode,
 } from '@/features/friends/friend-code';
@@ -26,16 +25,14 @@ describe('formatFriendCode', () => {
 });
 
 describe('parseScannedFriendCode', () => {
-  it('reads the web link, the old app link and a bare code', () => {
-    expect(parseScannedFriendCode(friendCodeLink('K7P2QX'))).toBe('K7P2QX');
-    expect(parseScannedFriendCode('https://eparadar.se/add/K7P2QX/')).toBe('K7P2QX');
-    expect(parseScannedFriendCode('eparadar://add/K7P2QX')).toBe('K7P2QX');
-    expect(parseScannedFriendCode('k7p-2qx')).toBe('K7P2QX');
+  it('reads a bare code', () => {
+    expect(parseScannedFriendCode('K7P2QX')).toBe('K7P2QX');
+    expect(parseScannedFriendCode(' k7p-2qx ')).toBe('K7P2QX');
   });
 
   it('ignores unrelated QR codes', () => {
     expect(parseScannedFriendCode('https://example.com/add/K7P2QX')).toBeNull();
-    expect(parseScannedFriendCode('eparadar://add/ABC')).toBeNull();
-    expect(parseScannedFriendCode('https://eparadar.se.example.com/add/K7P2QX')).toBeNull();
+    expect(parseScannedFriendCode('eparadar://add/K7P2QX')).toBeNull();
+    expect(parseScannedFriendCode('ABC')).toBeNull();
   });
 });

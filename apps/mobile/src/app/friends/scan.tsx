@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import { Linking, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { IconButton } from '@/components/icon-button';
 import { ModalHeader } from '@/components/modal-header';
@@ -54,7 +53,7 @@ export default function ScanFriendCodeScreen() {
       return;
     }
     handled.current = true;
-    router.replace(`/add/${code}`);
+    router.replace({ pathname: '/friends/redeem', params: { code } });
   }
 
   if (!permission) {
@@ -80,14 +79,6 @@ export default function ScanFriendCodeScreen() {
                       onPress: () => Linking.openSettings(),
                     }
               }
-            />
-          </View>
-          <View style={styles.permissionFooter}>
-            <Button
-              label={t('scan.typeInstead')}
-              icon="keypad-outline"
-              variant="secondary"
-              onPress={() => router.replace('/friends/enter-code')}
             />
           </View>
         </SafeAreaView>
@@ -128,14 +119,6 @@ export default function ScanFriendCodeScreen() {
             </View>
             <View style={styles.frameArea}>
               <Viewfinder />
-            </View>
-            <View style={styles.cameraFooter}>
-              <Button
-                label={t('scan.typeInstead')}
-                icon="keypad-outline"
-                variant="secondary"
-                onPress={() => router.replace('/friends/enter-code')}
-              />
             </View>
           </SafeAreaView>
         </View>
@@ -185,7 +168,5 @@ const styles = StyleSheet.create({
     borderRightWidth: 5,
     borderBottomRightRadius: Radius.xl,
   },
-  cameraFooter: { paddingHorizontal: Spacing.three, paddingBottom: Spacing.two },
   permissionBody: { flex: 1, justifyContent: 'center' },
-  permissionFooter: { paddingHorizontal: Spacing.three, paddingBottom: Spacing.two },
 });

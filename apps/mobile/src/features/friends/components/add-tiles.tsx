@@ -34,12 +34,6 @@ const TILES: Tile[] = [
     icon: 'qr-code-outline',
     href: '/friends/code',
   },
-  {
-    label: t('words.enterCode'),
-    hint: t('addFriends.enterCodeHint'),
-    icon: 'keypad-outline',
-    href: '/friends/enter-code',
-  },
 ];
 
 export function AddTiles() {

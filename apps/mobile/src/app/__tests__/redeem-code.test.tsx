@@ -6,7 +6,7 @@ import { QueryWrapper } from '@/test-utils/query-client';
 jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'light' }));
 jest.mock('expo-router', () => ({
   router: { replace: jest.fn(), back: jest.fn(), canGoBack: () => true },
-  useLocalSearchParams: () => ({ code: 'k7p-2q', via: 'typed' }),
+  useLocalSearchParams: () => ({ code: 'k7p-2q' }),
 }));
 jest.mock('@/features/friends/friend-code', () => ({
   normalizeFriendCode: (code: string) => code.replace(/[^a-z0-9]/gi, '').toUpperCase(),
@@ -24,19 +24,16 @@ jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'user-1' }));
 jest.mock('@/lib/push-notifications', () => ({ maybeRequestNotificationPermission: jest.fn() }));
 import { router } from 'expo-router';
 
-import RedeemFriendCodeScreen from '@/app/add/[code]';
+import RedeemFriendCodeScreen from '@/app/friends/redeem';
 
 describe('RedeemFriendCodeScreen', () => {
-  it('Skriv in igen goes back to the entry screen with the typed code', async () => {
+  it('Skanna igen goes back to the scanner', async () => {
     await render(
       <QueryWrapper>
         <RedeemFriendCodeScreen />
       </QueryWrapper>,
     );
-    await fireEvent.press(await screen.findByText('Skriv in igen'));
-    expect(router.replace).toHaveBeenCalledWith({
-      pathname: '/friends/enter-code',
-      params: { code: 'K7P2Q' },
-    });
+    await fireEvent.press(await screen.findByText('Skanna igen'));
+    expect(router.replace).toHaveBeenCalledWith('/friends/scan');
   });
 });

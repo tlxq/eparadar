@@ -11,8 +11,6 @@
 - **The website** (`apps/web`): Astro on Vercel. Static pages (start, privacy policy, terms,
   community rules, delete account). The waitlist form posts to the `join-waitlist` Edge Function.
   `app/version.json` names the lowest app build that still works ([why](decisions/version-gate.md)).
-  `.well-known/assetlinks.json` lets Android open friend links (`www.eparadar.se/add/<code>`, the QR
-  code) in the app; without the app, `/kompiskod` shows the code.
 - **Supabase**: Postgres with row-level security on every table, Realtime for the map, chats,
   friend requests and meetups, database triggers that call `send-push`, private storage buckets ([avatars too](decisions/private-avatars.md)), and
   Edge Functions. Migrations reach the live project only through an Approve on GitHub ([why](decisions/migrations-by-approve.md)).

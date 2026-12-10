@@ -83,8 +83,7 @@ function copyFor(outcome: RedeemOutcome, name: string): Copy {
 
 export default function RedeemFriendCodeScreen() {
   const theme = useTheme();
-  const { code: rawCode, via } = useLocalSearchParams<{ code: string; via?: string }>();
-  const typed = via === 'typed';
+  const { code: rawCode } = useLocalSearchParams<{ code: string }>();
   const userId = useUserId();
   const queryClient = useQueryClient();
   const started = useRef(false);
@@ -182,18 +181,9 @@ export default function RedeemFriendCodeScreen() {
         <View style={styles.footer}>
           {failed ? (
             <Button
-              label={typed ? t('redeem.typeAgain') : t('redeem.scanAgain')}
-              icon={typed ? 'keypad-outline' : 'scan-outline'}
-              onPress={() =>
-                router.replace(
-                  typed
-                    ? {
-                        pathname: '/friends/enter-code',
-                        params: { code: normalizeFriendCode(rawCode ?? '') },
-                      }
-                    : '/friends/scan',
-                )
-              }
+              label={t('redeem.scanAgain')}
+              icon="scan-outline"
+              onPress={() => router.replace('/friends/scan')}
             />
           ) : null}
           {canChat ? (

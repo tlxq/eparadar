@@ -6,6 +6,6 @@ name: Lägg till en kompis
 - tapOn: Lägg till kompis
 - assertVisible: 'Skanna.*'
 - assertVisible: 'Min kod.*'
-- assertVisible: 'Skriv kod.*'
+- assertVisible: 'Radar.*'
 - takeScreenshot: lagg-till-kompis
 - back
