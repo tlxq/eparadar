@@ -111,6 +111,7 @@ export default function MapScreen() {
   const [locating, setLocating] = useState(false);
   const [following, setFollowing] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+  const [mapIdle, setMapIdle] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const mapTimedOut = useMapLoadTimeout(mapReady, loadAttempt);
 
@@ -345,6 +346,7 @@ export default function MapScreen() {
 
   const reloadMap = () => {
     setMapReady(false);
+    setMapIdle(false);
     setLoadAttempt((n) => n + 1);
     webviewRef.current?.reload();
   };
@@ -358,6 +360,10 @@ export default function MapScreen() {
         if (wantFollowRef.current) postToMap({ type: 'FOLLOW_ME' });
         postToMap({ type: 'SET_INSETS', top: belowTop, bottom: tabBarInset });
         if (overviewRef.current) postToMap({ type: 'OVERVIEW', ...overviewRef.current });
+      } else if (msg.type === 'MAP_IDLE') {
+        setMapIdle(true);
+      } else if (msg.type === 'MAP_BUSY') {
+        setMapIdle(false);
       } else if (msg.type === 'FOLLOW_CHANGED') {
         wantFollowRef.current = !!msg.following;
         setFollowing(!!msg.following);
@@ -403,7 +409,7 @@ export default function MapScreen() {
   return (
     <ScreenBackground style={styles.container}>
       {focused ? <StatusBar style="light" /> : null}
-      <View style={styles.safeArea}>
+      <View style={styles.safeArea} testID={mapIdle ? 'map-idle' : 'map-busy'}>
         <WebView
           ref={webviewRef}
           originWhitelist={['*']}

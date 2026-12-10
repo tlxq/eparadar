@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { MINIMUM_AGE } from '@eparadar/legal';
 import { Link, router, useFocusEffect } from 'expo-router';
-import { BackHandler, Platform, StyleSheet } from 'react-native';
+import { BackHandler, Keyboard, Platform, StyleSheet } from 'react-native';
 
 import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
@@ -117,6 +117,7 @@ export default function SignUpScreen() {
       setStepIndex(stepIndex + 1);
       return;
     }
+    Keyboard.dismiss();
     setLoading(true);
     try {
       const email = entered.email.trim();

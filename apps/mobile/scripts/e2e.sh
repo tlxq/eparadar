@@ -23,7 +23,7 @@ A real phone is never touched. GitHub runs the same script in .github/workflows/
   --no-reset   keep the database as it is (otherwise: supabase db reset)
   --setup      create the emulator eparadar_play if it is missing
   --pictures D save the flows' pictures in the folder D, with the device clock held at one hour
-               (reads 12:00 in a fixed zone) and the demo data seeded relative to it, so two runs match
+               (reads 12:00 in a fixed zone) and the demo data seeded relative to it (needs the reset), so two runs match
   --theme T    run the emulator in dark (default) or light mode
 EOF
 }
@@ -109,9 +109,6 @@ set_device_clock() {
   device shell cmd time_detector set_time_state_for_tests --elapsed_realtime "$((10#$uptime * 10))" --unix_epoch_time "$((epoch * 1000))" --user_should_confirm_time false >/dev/null
   device shell cmd time_zone_detector set_time_zone_state_for_tests --zone_id "$zone" --user_should_confirm_id false >/dev/null
 }
-seed_anchor_db() {
-  docker exec "supabase_db_$(stack_project)" psql -U postgres -qc "$1" >/dev/null 2>&1 || true
-}
 demo() { device shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
 cleanup() {
   local code=$?
@@ -128,11 +125,8 @@ cleanup() {
     timeout 30 adb -s "$serial" logcat -d -t 4000 >"$LOG_DIR/logcat.txt" 2>/dev/null || true
   fi
   [ -z "$maestro_pid" ] || kill "$maestro_pid" 2>/dev/null || true
-  if [ -n "$anchor" ]; then
-    seed_anchor_db "alter role postgres reset app.seed_anchor"
-    if [ -n "$serial" ] && [ -z "$emulator_pid" ]; then
-      set_device_clock "$(date +%s)" "$(timedatectl show -p Timezone --value 2>/dev/null || echo UTC)" || true
-    fi
+  if [ -n "$anchor" ] && [ -n "$serial" ] && [ -z "$emulator_pid" ]; then
+    set_device_clock "$(date +%s)" "$(timedatectl show -p Timezone --value 2>/dev/null || echo UTC)" || true
   fi
   [ -z "$metro_pid" ] || kill -- "-$metro_pid" 2>/dev/null || true
   [ -z "$gps_pid" ] || kill "$gps_pid" 2>/dev/null || true
@@ -164,11 +158,17 @@ else
       fail "Supabase did not restart. See $LOG_DIR/supabase.log"
   fi
 fi
-if [ -n "$anchor" ]; then
-  seed_anchor_db "alter role postgres set app.seed_anchor = '$anchor'"
-fi
 if [ "$reset" = 1 ]; then
-  supabase db reset --local >"$LOG_DIR/reset.log" 2>&1 || fail "The demo data could not be reset. See $LOG_DIR/reset.log"
+  seed=()
+  if [ -n "$anchor" ]; then
+    mkdir -p supabase/.temp
+    {
+      echo "select set_config('app.seed_anchor', '$anchor', false);"
+      cat supabase/seed.sql
+    } >supabase/.temp/picture-seed.sql
+    seed=(--sql-paths ./.temp/picture-seed.sql)
+  fi
+  supabase db reset --local "${seed[@]}" >"$LOG_DIR/reset.log" 2>&1 || fail "The demo data could not be reset. See $LOG_DIR/reset.log"
   echo "The demo data is fresh."
 fi
 curl -fs -o /dev/null "$MAILPIT_URL/api/v1/info" ||
@@ -270,11 +270,9 @@ if [ "${#mobilecli[@]}" -gt 0 ]; then
   device shell kill "${mobilecli[@]}"
   echo "Stopped the mobile-mcp server on the emulator: it holds the screen and Maestro's driver cannot start."
 fi
-if [ -n "${CI:-}" ]; then
-  for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
-    device shell settings put global "$scale" 0
-  done
-fi
+for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+  device shell settings put global "$scale" 0
+done
 if [ "$theme" = dark ]; then
   device shell cmd uimode night yes >/dev/null
 else
@@ -284,7 +282,7 @@ device shell settings put global sysui_demo_allowed 1
 demo enter
 demo clock -e hhmm 1200
 demo battery -e level 100 -e plugged false
-demo network -e wifi show -e level 4 -e fully true
+demo network -e wifi hide
 demo network -e mobile hide
 demo notifications -e visible false
 if [ "${#flows[@]}" -eq 0 ]; then

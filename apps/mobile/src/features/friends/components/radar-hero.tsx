@@ -4,6 +4,7 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { MapColors } from '@eparadar/theme/colors';
 
 import { Radius } from '@/constants/theme';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useTheme } from '@/hooks/use-theme';
 
 const BLIP_POSITIONS = [
@@ -23,8 +24,10 @@ export function RadarHero({ size = 176, blipCount = 0 }: RadarHeroProps) {
   const [sweep] = useState(() => new Animated.Value(0));
   const [ringA] = useState(() => new Animated.Value(0));
   const [ringB] = useState(() => new Animated.Value(0));
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (reducedMotion) return;
     const sweepLoop = Animated.loop(
       Animated.timing(sweep, {
         toValue: 1,
@@ -60,7 +63,7 @@ export function RadarHero({ size = 176, blipCount = 0 }: RadarHeroProps) {
       ringBLoop.stop();
       clearTimeout(ringBTimeout);
     };
-  }, [sweep, ringA, ringB]);
+  }, [sweep, ringA, ringB, reducedMotion]);
 
   const rotate = sweep.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   const ringAScale = ringA.interpolate({ inputRange: [0, 1], outputRange: [0.82, 1.4] });
