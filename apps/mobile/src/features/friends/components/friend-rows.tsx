@@ -13,7 +13,6 @@ import { useUndoableRemoval } from '@/features/friends/use-undoable-removal';
 import { useAcceptFriendRequest, useDeclineFriendRequest } from '@/features/friends/hooks';
 import { useFriendLocations } from '@/features/map/hooks';
 import { useTheme } from '@/hooks/use-theme';
-import { isSharingNow } from '@/lib/sharing-duration';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { friendProfile, removeFriend, type Friendship } from '@/features/friends/api';
 import { queryKeys } from '@/lib/query-keys';
@@ -118,7 +117,7 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
   const removeWithUndo = useUndoableRemoval(queryKeys.friends(myUserId));
   const theme = useTheme();
   const { data: locations } = useFriendLocations();
-  const onMap = !!locations?.some((l) => l.user_id === friend.id && isSharingNow(l));
+  const onMap = !!locations?.some((l) => l.user_id === friend.id);
 
   function remove() {
     removeWithUndo({

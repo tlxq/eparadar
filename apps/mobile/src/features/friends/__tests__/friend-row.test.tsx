@@ -34,8 +34,8 @@ const friendship = {
   addressee: { id: 'kim', display_name: 'Kim Test', username: 'kim', avatar_url: null },
 } as unknown as Friendship;
 
-function location(overrides: Record<string, unknown> = {}) {
-  return { user_id: 'kim', sharing_enabled: true, sharing_until: null, ...overrides };
+function location(user_id = 'kim') {
+  return { user_id };
 }
 
 describe('FriendRow', () => {
@@ -51,17 +51,9 @@ describe('FriendRow', () => {
   });
 
   it('shows nothing extra for a friend who does not share', async () => {
-    mockLocations.mockReturnValue({ data: [location({ user_id: 'other' })] });
+    mockLocations.mockReturnValue({ data: [location('other')] });
     const screen = await render(<FriendRow friendship={friendship} myUserId="me" />);
     expect(screen.queryByText('På kartan')).toBeNull();
     expect(screen.getByLabelText('Kim Test')).toBeTruthy();
-  });
-
-  it('shows nothing when the sharing time has passed', async () => {
-    mockLocations.mockReturnValue({
-      data: [location({ sharing_until: new Date(Date.now() - 60000).toISOString() })],
-    });
-    const screen = await render(<FriendRow friendship={friendship} myUserId="me" />);
-    expect(screen.queryByText('På kartan')).toBeNull();
   });
 });
