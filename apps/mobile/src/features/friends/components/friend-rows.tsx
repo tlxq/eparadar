@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
@@ -5,10 +6,14 @@ import { DropdownButton } from '@/components/dropdown-menu';
 import { IconButton } from '@/components/icon-button';
 import { ListRow } from '@/components/list-row';
 import { Skeleton } from '@/components/skeleton';
+import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useStartChat } from '@/features/chat/use-start-chat';
 import { useUndoableRemoval } from '@/features/friends/use-undoable-removal';
 import { useAcceptFriendRequest, useDeclineFriendRequest } from '@/features/friends/hooks';
+import { useFriendLocations } from '@/features/map/hooks';
+import { useTheme } from '@/hooks/use-theme';
+import { isSharingNow } from '@/lib/sharing-duration';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { friendProfile, removeFriend, type Friendship } from '@/features/friends/api';
 import { queryKeys } from '@/lib/query-keys';
@@ -111,6 +116,9 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
   const moderationItems = useModerationItems();
   const { startChat, busy } = useStartChat();
   const removeWithUndo = useUndoableRemoval(queryKeys.friends(myUserId));
+  const theme = useTheme();
+  const { data: locations } = useFriendLocations();
+  const onMap = !!locations?.some((l) => l.user_id === friend.id && isSharingNow(l));
 
   function remove() {
     removeWithUndo({
@@ -126,6 +134,19 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
       title={friend.display_name}
       subtitle={`@${friend.username}`}
       onPress={() => openPerson(friend.id)}
+      accessibilityLabel={
+        onMap ? `${friend.display_name}, ${t('friends.onMap')}` : friend.display_name
+      }
+      extra={
+        onMap ? (
+          <View style={styles.onMap}>
+            <Ionicons name="location" size={12} color={theme.brandOnSurface} />
+            <ThemedText type="caption" style={{ color: theme.brandOnSurface }}>
+              {t('friends.onMap')}
+            </ThemedText>
+          </View>
+        ) : null
+      }
       leading={<Avatar name={friend.display_name} avatarPath={friend.avatar_url} size={52} />}
       trailing={
         <View style={styles.actions}>
@@ -178,6 +199,7 @@ export function FriendsSkeleton() {
 }
 
 const styles = StyleSheet.create({
+  onMap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   actions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   skeleton: { paddingHorizontal: Spacing.three, gap: Spacing.four, paddingTop: Spacing.two },
   skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
