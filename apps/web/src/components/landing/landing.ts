@@ -354,14 +354,22 @@ function startCaptcha(
       },
     });
   };
-  const script = document.createElement('script');
-  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-  script.async = true;
-  script.onload = render;
-  script.onerror = onProblem;
-  document.head.append(script);
+  let loaded = false;
+  const load = () => {
+    if (loaded) return;
+    loaded = true;
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.onload = render;
+    script.onerror = onProblem;
+    document.head.append(script);
+  };
+  form.addEventListener('focusin', load, { once: true });
+  form.addEventListener('pointerdown', load, { once: true });
   return {
     async take() {
+      load();
       if (!token)
         await new Promise<void>((resolve) => {
           waiting = resolve;

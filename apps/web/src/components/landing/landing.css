@@ -24,9 +24,9 @@ body.lp {
   --lp-fg: var(--text);
   --lp-muted: var(--text-secondary);
   --lp-line: color-mix(in srgb, var(--text) 28%, transparent);
-  --head: 'Inter Tight', system-ui, sans-serif;
-  --body: 'Inter', system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --head: var(--font-inter-tight);
+  --body: var(--font-inter);
+  --mono: var(--font-jetbrains-mono);
   color-scheme: dark;
   background: var(--lp-bg);
   color: var(--lp-fg);
