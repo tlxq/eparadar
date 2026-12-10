@@ -2,6 +2,7 @@ import * as Linking from 'expo-linking';
 
 import { t } from '@/i18n';
 import { requestCaptchaToken } from '@/lib/captcha';
+import { unregisterPushToken } from '@/lib/push-notifications';
 import { supabase } from '@/lib/supabase';
 
 export const RESEND_COOLDOWN_S = 60;
@@ -149,6 +150,7 @@ export async function signIn(email: string, password: string) {
 }
 
 export async function signOut() {
+  await unregisterPushToken();
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
 }

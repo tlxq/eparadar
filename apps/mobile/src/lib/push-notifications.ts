@@ -65,9 +65,14 @@ function platformName(): 'ios' | 'android' | 'web' {
   return 'web';
 }
 
-async function registerPushToken(userId: string): Promise<void> {
+async function devicePushToken(): Promise<string> {
   const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-  const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
+  const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
+  return data;
+}
+
+async function registerPushToken(userId: string): Promise<void> {
+  const token = await devicePushToken();
   const { error } = await supabase
     .from('push_tokens')
     .upsert({ user_id: userId, token, platform: platformName() }, { onConflict: 'user_id,token' });
@@ -81,6 +86,19 @@ export async function syncPushTokenIfGranted(userId: string): Promise<void> {
     await registerPushToken(userId);
   } catch (err) {
     console.warn('registerPushToken failed', err);
+  }
+}
+
+export async function unregisterPushToken(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  try {
+    const current = await Notifications.getPermissionsAsync();
+    if (current.status !== 'granted') return;
+    const token = await devicePushToken();
+    const { error } = await supabase.from('push_tokens').delete().eq('token', token);
+    if (error) throw error;
+  } catch (err) {
+    console.warn('unregisterPushToken failed', err);
   }
 }
 
