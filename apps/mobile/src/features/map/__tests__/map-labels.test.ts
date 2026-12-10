@@ -46,7 +46,7 @@ describe('labelParts', () => {
   it('puts name and age in one label', () => {
     expect(api.labelParts('Ella Ek', 18 * 60000, true, false)).toEqual({
       name: 'Ella Ek',
-      extra: '18 min sedan',
+      extra: 'för 18 min sedan',
     });
   });
 

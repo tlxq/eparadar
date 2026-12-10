@@ -180,13 +180,14 @@
       "november",
       "december"
     ],
+    "now": "nu",
     "justNow": "nyss",
-    "ago": "{{count}} {{unit}} sedan",
+    "ago": "för {{count}} {{unit}} sedan",
     "units": {
       "minute": "min",
       "minutes": "min",
-      "hour": "tim",
-      "hours": "tim",
+      "hour": "h",
+      "hours": "h",
       "day": "dag",
       "days": "dagar",
       "week": "vecka",
@@ -194,7 +195,7 @@
       "month": "månad",
       "months": "månader"
     },
-    "hours": "{{count}} tim",
+    "hours": "{{count}} h",
     "disappearsAt": "Försvinner kl. {{time}}",
     "disappearsOn": "Försvinner {{day}} {{time}}",
     "minutes": "{{count}} min"

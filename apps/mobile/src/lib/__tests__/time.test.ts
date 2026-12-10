@@ -55,7 +55,7 @@ function at(daysAgo: number, hours: number, minutes = 0) {
 describe('formatPostAge', () => {
   it('shows minutes and hours within today', () => {
     expect(formatPostAge(at(0, 14, 59), now)).toBe('1 min');
-    expect(formatPostAge(at(0, 12, 30), now)).toBe('2 tim');
+    expect(formatPostAge(at(0, 12, 30), now)).toBe('2 h');
   });
 
   it('shows nu for brand new posts', () => {
@@ -107,13 +107,13 @@ describe('timeAgo', () => {
   });
 
   it('counts minutes, hours, days, weeks and months', () => {
-    expect(timeAgo(18 * MINUTE_MS)).toBe('18 min sedan');
-    expect(timeAgo(3 * HOUR_MS)).toBe('3 tim sedan');
-    expect(timeAgo(DAY_MS)).toBe('1 dag sedan');
-    expect(timeAgo(3 * DAY_MS)).toBe('3 dagar sedan');
-    expect(timeAgo(14 * DAY_MS)).toBe('2 veckor sedan');
-    expect(timeAgo(40 * DAY_MS)).toBe('1 månad sedan');
-    expect(timeAgo(90 * DAY_MS)).toBe('3 månader sedan');
+    expect(timeAgo(18 * MINUTE_MS)).toBe('för 18 min sedan');
+    expect(timeAgo(3 * HOUR_MS)).toBe('för 3 h sedan');
+    expect(timeAgo(DAY_MS)).toBe('för 1 dag sedan');
+    expect(timeAgo(3 * DAY_MS)).toBe('för 3 dagar sedan');
+    expect(timeAgo(14 * DAY_MS)).toBe('för 2 veckor sedan');
+    expect(timeAgo(40 * DAY_MS)).toBe('för 1 månad sedan');
+    expect(timeAgo(90 * DAY_MS)).toBe('för 3 månader sedan');
   });
 
   it('ends with an open step', () => {

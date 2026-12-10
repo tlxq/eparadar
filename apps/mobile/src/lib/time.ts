@@ -57,7 +57,7 @@ export function timeAgo(ms: number): string {
 export function formatPostAge(iso: string, now = new Date()): string {
   const date = new Date(iso);
   const minutes = Math.floor((now.getTime() - date.getTime()) / MINUTE_MS);
-  if (minutes < 1) return 'nu';
+  if (minutes < 1) return t('time.now');
   if (minutes < 60) return t('time.minutes', { count: minutes });
   const days = daysBetween(date, now);
   if (days === 0) return t('time.hours', { count: Math.floor(minutes / 60) });
