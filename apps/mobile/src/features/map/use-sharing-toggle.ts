@@ -20,25 +20,15 @@ type SharingFailure = { message: string; blocked: boolean; cancelled: boolean };
 
 type SharingOutcome = { failure: SharingFailure | null; background: boolean };
 
-export function showSharingOutcome(
-  outcome: SharingOutcome,
-  value: boolean,
-  successMessage?: string,
-) {
+export function showSharingOutcome(outcome: SharingOutcome, value: boolean) {
   if (outcome.failure) {
     showSharingFailure(outcome.failure);
     return;
   }
-  if (!value) {
-    if (successMessage) showToast({ tone: 'success', message: successMessage });
-    return;
-  }
+  if (!value) return;
   showToast({
     tone: outcome.background ? 'success' : 'info',
-    message:
-      outcome.background && successMessage
-        ? successMessage
-        : sharingStartedMessage(outcome.background),
+    message: sharingStartedMessage(outcome.background),
   });
 }
 

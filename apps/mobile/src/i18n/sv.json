@@ -112,9 +112,8 @@
     "reportThanksUnnamed": "Tack, rapporten är skickad. Ingen får veta att du rapporterade."
   },
   "map": {
-    "hiddenFriends_one": "{{count}} kompis delar sin plats men syns inte. Du har stängt av Kompisar uppe på kartan.",
-    "hiddenFriends_other": "{{count}} kompisar delar sin plats men syns inte. Du har stängt av Kompisar uppe på kartan.",
-    "noPositionForSpot": "Hittar inte din position. Håll in på kartan där spotten ska ligga.",
+    "hiddenFriends_one": "{{count}} kompis delar sin plats men syns inte. Du har dolt Kompisar på kartan.",
+    "hiddenFriends_other": "{{count}} kompisar delar sin plats men syns inte. Du har dolt Kompisar på kartan.",
     "ghostOff": "Du syns igen för dina kompisar!",
     "ghostOn": "Spökläge på! Ingen ser dig nu.",
     "meetMoved": "Träffen är flyttad!",
@@ -136,7 +135,9 @@
     "statusOut": "Statusen är ute! Den syns i en timme.",
     "statusRemoved": "Statusen är borttagen.",
     "spotPlaced": "Spotten ligger på kartan!",
-    "warningPlaced": "Varningen är ute i 2 timmar. Tack!"
+    "warningPlaced": "Varningen är ute i 2 timmar. Tack!",
+    "holdTipTitle": "Snabbare: håll in",
+    "holdTipMessage": "Nästa gång kan du hålla in på kartan där den ska ligga."
   },
   "evening": {
     "friendsOut_one": "{{count}} kompis ute",
@@ -490,30 +491,26 @@
     "extendHint": "Välj en ny tid"
   },
   "mapActions": {
-    "raggaHere": "{{what}} där jag är",
-    "meetOnMap": "{{what}} på kartan",
-    "raggaHint": "Eller håll in på kartan där den ska ligga.",
-    "meetHint": "Du väljer platsen själv",
     "ghostOn": "Spökläge på",
-    "ghost": "Spökläge",
-    "ghostOnLabel": "Spökläge är på. Kompisarna ser dig inte",
-    "ghostLabel": "Spökläge, kompisarna slutar se dig",
     "following": "Följer dig",
     "follow": "Följ mig på kartan",
-    "sharingUntil": "Till {{time}}",
-    "sharingUntilLabel": "Spökläge, du delar till {{time}}"
+    "sharingUntil": "Delar till {{time}}",
+    "sharing": "Delar din plats",
+    "meWithStatus": "Du, {{status}}. Öppna din plats och status"
   },
   "mapFilters": {
     "meets": "Träffar",
     "warnings": "Varningar",
-    "show": "Visa {{what}} på kartan"
+    "show": "Visa {{what}} på kartan",
+    "title": "Visa på kartan",
+    "open": "Välj vad kartan visar",
+    "openSomeHidden": "Välj vad kartan visar, något är dolt"
   },
   "placing": {
-    "tapMeet": "Tryck där träffen ska vara",
-    "dragMeet": "Dra pinnen dit träffen ska flytta",
-    "drag": "Dra pinnen för att justera",
+    "dragMeet": "Dra kartan dit träffen ska flytta",
+    "drag": "Dra kartan så nålen hamnar rätt",
     "moveHere": "Flytta hit",
-    "placeHere": "{{place}} här"
+    "placeHere": "Placera här"
   },
   "carColor": {
     "title": "Färg på kartan",
@@ -592,7 +589,7 @@
   "mapLabels": {
     "post": "Post",
     "driving": "kör",
-    "me": "Min plats, visa val",
+    "me": "Du, öppna din plats och status",
     "friendsHere": "{{count}} kompisar här",
     "warning": "Varning: {{title}}",
     "ragga": "Häng: {{title}}"
