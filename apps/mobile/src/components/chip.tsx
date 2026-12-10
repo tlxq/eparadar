@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type ChipProps = {
@@ -36,7 +36,7 @@ export function Chip({
       style={({ pressed }) => [
         styles.chip,
         { backgroundColor: selected ? activeBackground : theme.backgroundElement },
-        pressed && styles.pressed,
+        pressed && Pressed.control,
       ]}
     >
       {typeof leading === 'function' ? leading(selected, textColor) : leading}
@@ -56,5 +56,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     borderRadius: Radius.pill,
   },
-  pressed: { opacity: 0.8 },
 });

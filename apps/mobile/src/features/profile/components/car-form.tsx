@@ -8,7 +8,7 @@ import { Button } from '@/components/button';
 import { FormScreen } from '@/components/form-screen';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { t } from '@/i18n';
 import { CarColorPicker } from '@/features/map/car-color-picker';
 import { PhotoSourceSheet } from '@/components/photo-source-sheet';
@@ -133,7 +133,7 @@ export function CarForm({ car }: { car?: Car }) {
           styles.photo,
           { backgroundColor: theme.backgroundElement, borderColor: theme.border },
           !shownPhoto && styles.photoEmpty,
-          pressed && styles.pressed,
+          pressed && Pressed.content,
         ]}
       >
         {shownPhoto ? (
@@ -240,7 +240,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.one,
     borderRadius: Radius.pill,
   },
-  pressed: { opacity: 0.8 },
   row: { flexDirection: 'row', gap: Spacing.three },
   flex: { flex: 1 },
 });

@@ -69,9 +69,11 @@ screens.
 ## Motion
 
 - 100 ms for a press, 200 ms for a toggle, 300 ms for a panel; one easing; only fade and move.
+- Press, through `Pressed` in `constants/theme`: a control dims and shrinks a little, content dims, a list row
+  or sheet item fills its background.
 - The radar pulse may loop. With reduced motion, nothing moves.
 - Feel, all through `lib/haptics`: a switch ticks (iOS does it itself, `Switch` adds it on Android), an error
-  toast buzzes, send, react, post and add friend tap. Scrolling and plain navigation never vibrate.
+  toast buzzes, send, react, post, add friend and changing tab tap. Scrolling and other navigation never vibrate.
 
 ## Times
 

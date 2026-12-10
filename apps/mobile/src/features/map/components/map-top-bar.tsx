@@ -4,7 +4,7 @@ import { Avatar } from '@/components/avatar';
 import { GhostIcon } from '@/components/ghost-icon';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { Radius, Shadow, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
 import { MAP_BUTTON, MapLayersButton } from '@/features/map/components/map-layers-button';
 import { useTheme } from '@/hooks/use-theme';
 import { tapHaptic } from '@/lib/haptics';
@@ -43,7 +43,7 @@ export function MapTopBar({
           onOpenMe();
         }}
         hitSlop={4}
-        style={({ pressed }) => [styles.me, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.me, pressed && Pressed.control]}
       >
         <View style={[styles.avatar, { borderColor: theme.text }]}>
           <Avatar name={name} avatarPath={avatarPath} size={MAP_BUTTON - 4} />
@@ -99,5 +99,4 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     boxShadow: Shadow.sm,
   },
-  pressed: { opacity: 0.85 },
 });

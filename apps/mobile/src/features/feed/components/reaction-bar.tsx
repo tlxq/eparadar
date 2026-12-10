@@ -6,7 +6,7 @@ import { t } from '@/i18n';
 import { ActionSheet } from '@/components/action-sheet';
 import { Avatar } from '@/components/avatar';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { Pressed, Radius, Spacing, Typography } from '@/constants/theme';
 import { REACTIONS } from '@/constants/reactions';
 import { usePostReaction } from '@/features/feed/hooks';
 import { useTheme } from '@/hooks/use-theme';
@@ -58,7 +58,7 @@ export function ReactionBar({ post }: { post: Post }) {
                 backgroundColor: mine ? theme.backgroundSelected : theme.backgroundElement,
                 borderColor: mine ? theme.brand : 'transparent',
               },
-              pressed && styles.pressed,
+              pressed && Pressed.content,
             ]}
           >
             <ThemedText type="small">{emoji}</ThemedText>
@@ -76,7 +76,7 @@ export function ReactionBar({ post }: { post: Post }) {
         style={({ pressed }) => [
           styles.chip,
           { backgroundColor: theme.backgroundElement, borderColor: 'transparent' },
-          pressed && styles.pressed,
+          pressed && Pressed.content,
         ]}
       >
         <Ionicons name="happy-outline" size={18} color={theme.textSecondary} />
@@ -87,7 +87,7 @@ export function ReactionBar({ post }: { post: Post }) {
           accessibilityLabel={t('reactions.showWho')}
           onPress={() => setListOpen(true)}
           hitSlop={14}
-          style={({ pressed }) => [styles.who, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.who, pressed && Pressed.content]}
         >
           <View style={styles.faces}>
             {people.slice(0, 3).map(([id, person], index) => (
@@ -122,7 +122,7 @@ export function ReactionBar({ post }: { post: Post }) {
                 style={({ pressed }) => [
                   styles.pick,
                   myEmojis.includes(emoji) && { backgroundColor: theme.backgroundSelected },
-                  pressed && styles.pressed,
+                  pressed && Pressed.content,
                 ]}
               >
                 <ThemedText style={Typography.emoji}>{emoji}</ThemedText>
@@ -161,11 +161,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.one,
     minHeight: 32,
-    paddingHorizontal: Spacing.two + Spacing.one,
+    paddingHorizontal: Spacing.twoHalf,
     borderRadius: Radius.pill,
     borderWidth: 1.5,
   },
-  pressed: { opacity: 0.7 },
   who: {
     flex: 1,
     minWidth: 0,

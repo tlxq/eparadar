@@ -15,7 +15,7 @@ import { ScreenBackground } from '@/components/screen-background';
 import { ErrorState } from '@/components/error-state';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { Pressed, Radius, Spacing, Typography } from '@/constants/theme';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useTheme } from '@/hooks/use-theme';
 import {
@@ -561,7 +561,7 @@ export default function ConversationScreen() {
                     style={({ pressed }) => [
                       styles.reactionButton,
                       myReaction === emoji && { backgroundColor: theme.backgroundSelected },
-                      pressed && styles.bubblePressed,
+                      pressed && Pressed.content,
                     ]}
                   >
                     <ThemedText style={styles.reactionEmoji}>{emoji}</ThemedText>
@@ -629,7 +629,12 @@ export default function ConversationScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   goneNotice: { textAlign: 'center', padding: Spacing.three },
-  list: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.three, gap: 2, flexGrow: 1 },
+  list: {
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.three,
+    gap: Spacing.half,
+    flexGrow: 1,
+  },
   reactionBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -653,7 +658,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.two,
   },
-  bubblePressed: { opacity: 0.8 },
   center: { textAlign: 'center' },
   loadingThread: { gap: Spacing.two, paddingTop: Spacing.two },
   emptyThread: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.two },

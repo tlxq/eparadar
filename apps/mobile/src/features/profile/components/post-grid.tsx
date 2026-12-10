@@ -5,7 +5,7 @@ import { Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-n
 import { ActionSheet } from '@/components/action-sheet';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { PostItem } from '@/features/feed/components/post-item';
 import { usePostActions } from '@/features/feed/components/post-actions-sheet';
 import { useTheme } from '@/hooks/use-theme';
@@ -40,7 +40,7 @@ export function PostGrid({ posts }: { posts: Post[] }) {
             style={({ pressed }) => [
               styles.tile,
               { width: size, height: size, backgroundColor: theme.backgroundElement },
-              pressed && styles.pressed,
+              pressed && Pressed.content,
             ]}
           >
             {post.image_signed_url ? (
@@ -107,5 +107,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { opacity: 0.8 },
 });

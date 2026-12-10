@@ -20,7 +20,7 @@ export const Typography = {
   caption: { fontSize: 12, lineHeight: 16, fontFamily: inter.semiBold },
   code: { fontSize: 12 },
   tabLabel: { fontSize: 11, lineHeight: 14 },
-  badge: { fontSize: 10, lineHeight: 12 },
+  badge: { fontSize: 11, lineHeight: 14, fontFamily: inter.bold },
   codeDigit: { fontSize: 24, lineHeight: 30 },
   emoji: { fontSize: 26, lineHeight: 32 },
 } as const;

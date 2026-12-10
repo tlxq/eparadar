@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Pressed, Spacing } from '@/constants/theme';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
 const FADE_MS = 160;
@@ -74,7 +74,7 @@ export function HeaderBar({
               accessibilityRole="button"
               accessibilityHint={titleHint}
               onPress={onTitlePress}
-              style={({ pressed }) => pressed && styles.pressed}
+              style={({ pressed }) => pressed && Pressed.content}
             >
               {text}
             </Pressable>
@@ -103,5 +103,4 @@ const styles = StyleSheet.create({
   center: { flexShrink: 1, maxWidth: '60%', alignItems: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   titleText: { flexShrink: 1, alignItems: 'center' },
-  pressed: { opacity: 0.7 },
 });

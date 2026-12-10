@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { DropdownMenu, useDropdown, type MenuItem } from '@/components/dropdown-menu';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { Radius, Shadow, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
 import { MAP_BUTTON } from '@/features/map/components/map-layers-button';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -68,7 +68,7 @@ export function MapActionBar({
               backgroundColor: following ? theme.brand : theme.backgroundElement,
               borderColor: following ? theme.brand : theme.border,
             },
-            pressed && styles.pressed,
+            pressed && Pressed.control,
           ]}
         >
           <Ionicons
@@ -92,7 +92,7 @@ export function MapActionBar({
             style={({ pressed }) => [
               styles.place,
               { backgroundColor: theme.brand },
-              pressed && styles.pressed,
+              pressed && Pressed.control,
             ]}
           >
             <Ionicons name="add" size={24} color={theme.brandText} />
@@ -140,5 +140,4 @@ const styles = StyleSheet.create({
     paddingRight: Spacing.four,
     boxShadow: Shadow.sm,
   },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.96 }] },
 });

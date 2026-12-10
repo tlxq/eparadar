@@ -16,7 +16,7 @@ import { Skeleton } from '@/components/skeleton';
 import { TextField } from '@/components/text-field';
 import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useTheme } from '@/hooks/use-theme';
 import {
@@ -180,7 +180,7 @@ export default function GroupInfoScreen() {
                     accessibilityLabel={t('group.changePhoto')}
                     onPress={() => setPhotoSheet(true)}
                     disabled={busy === 'photo'}
-                    style={({ pressed }) => [pressed && styles.pressed]}
+                    style={({ pressed }) => [pressed && Pressed.content]}
                   >
                     <ConversationAvatar conversation={conversation} myUserId={userId!} size={88} />
                     <View
@@ -346,7 +346,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: Spacing.three, gap: Spacing.four },
   hero: { alignItems: 'center', gap: Spacing.two },
-  pressed: { opacity: 0.7 },
   photoBadge: {
     position: 'absolute',
     right: -2,

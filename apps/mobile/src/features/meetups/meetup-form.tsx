@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     borderWidth: 2,
   },
-  vibeText: { flex: 1, gap: 2 },
+  vibeText: { flex: 1, gap: Spacing.half },
   timeRow: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
   footer: {
     paddingHorizontal: Spacing.three,

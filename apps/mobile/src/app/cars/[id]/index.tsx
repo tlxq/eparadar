@@ -16,7 +16,7 @@ import { SectionLabel } from '@/components/section-label';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { loadError, t } from '@/i18n';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { PostItem } from '@/features/feed/components/post-item';
 import { CAR_COLORS, carColorHex } from '@/features/map/car-colors';
@@ -188,7 +188,7 @@ export default function CarScreen() {
                   style={({ pressed }) => [
                     styles.ownerRow,
                     { backgroundColor: theme.backgroundElement },
-                    pressed && styles.pressed,
+                    pressed && Pressed.content,
                   ]}
                 >
                   {owner ? (
@@ -292,7 +292,6 @@ const styles = StyleSheet.create({
   scroll: { paddingBottom: Spacing.six },
   padded: { paddingHorizontal: Spacing.three, gap: Spacing.three },
   flex: { flex: 1 },
-  pressed: { opacity: 0.8 },
   photo: {
     width: '100%',
     aspectRatio: 4 / 3,
@@ -311,7 +310,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: Spacing.two + Spacing.half,
+    paddingVertical: Spacing.twoHalf,
   },
   detailValue: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   dot: { width: 12, height: 12, borderRadius: Radius.pill },

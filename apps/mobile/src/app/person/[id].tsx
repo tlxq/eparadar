@@ -16,7 +16,7 @@ import { SectionLabel } from '@/components/section-label';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { loadError, t } from '@/i18n';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { useOutgoingRequests, useSendFriendRequest } from '@/features/friends/hooks';
 import { carColorHex } from '@/features/map/car-colors';
 import { useStartChat } from '@/features/chat/use-start-chat';
@@ -289,7 +289,7 @@ function PersonProfile({ personId }: { personId: string }) {
                       accessibilityRole="button"
                       accessibilityLabel={t('detail.showPerson', { name: friend.display_name })}
                       onPress={() => openProfile(friend.id)}
-                      style={({ pressed }) => [styles.mutual, pressed && styles.pressed]}
+                      style={({ pressed }) => [styles.mutual, pressed && Pressed.content]}
                     >
                       <Avatar name={friend.display_name} avatarPath={friend.avatar_url} size={52} />
                       <ThemedText type="caption" numberOfLines={1} style={styles.center}>
@@ -423,7 +423,6 @@ const styles = StyleSheet.create({
   carRow: { flexDirection: 'row', gap: Spacing.two, paddingHorizontal: Spacing.three },
   mutualRow: { flexDirection: 'row', gap: Spacing.three, paddingHorizontal: Spacing.three },
   mutual: { width: 64, alignItems: 'center', gap: Spacing.one },
-  pressed: { opacity: 0.8 },
   locked: {
     marginHorizontal: Spacing.three,
     flexDirection: 'row',
