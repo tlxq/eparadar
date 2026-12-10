@@ -2,7 +2,8 @@ appId: com.tlxq.eparadar.dev
 name: Kompiskod och radar
 ---
 - runFlow: ../subflows/open-app.yaml
-- tapOn: 'Kompisar.*'
+- tapOn:
+    id: tab-friends
 - runFlow: ../subflows/settle.yaml
 - openLink: eparadar://friends/code
 - runFlow: ../subflows/settle.yaml

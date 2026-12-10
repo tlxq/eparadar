@@ -15,8 +15,9 @@ emulator and Metro if they are not running; `mise run e2e -- .maestro/flows/chat
 2. Start it with `- runFlow: ../subflows/open-app.yaml`: it clears the app, opens the dev client
    with its onboarding, dev menu and tools button turned off, and signs in. The clear keeps the background location task of the flow
    before from crashing the dev client.
-3. Tap and assert on the visible Swedish text. Regular expressions (`'Kompisar.*'`) cover counts
-   and names that change.
+3. Tap and assert on the visible Swedish text. Regular expressions (`'Chatt.*'`) cover counts
+   and names that change. Tabs whose name is also on the map (Kompisar) are tapped by id
+   (`id: tab-friends`, `tab-<route>`), since the app opens on Karta.
 4. Wait with the subflows instead of fixed sleeps:
    - `settle.yaml` after a navigation or a list loading,
    - `settle-map.yaml` before anything on the map tab,

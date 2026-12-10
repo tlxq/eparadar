@@ -17,6 +17,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
     >
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
+        if (StyleSheet.flatten(options.tabBarItemStyle)?.display === 'none') return null;
         const focused = state.index === index;
         const color = focused ? theme.brandOnSurface : theme.textSecondary;
         const label = typeof options.title === 'string' ? options.title : route.name;
@@ -34,6 +35,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
         return (
           <Pressable
             key={route.key}
+            testID={`tab-${route.name}`}
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
             accessibilityLabel={badge ? `${label}, ${badge} nya` : label}

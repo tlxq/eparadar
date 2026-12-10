@@ -13,5 +13,5 @@ appId: com.tlxq.eparadar.dev
           element: Alva Sund
       - tapOn: Alva Sund
 - extendedWaitUntil:
-    visible: Flöde
+    visible: '(Min plats|Du, öppna din plats).*'
     timeout: 30000

@@ -38,7 +38,7 @@ export default function PostScreen() {
             icon="eye-off-outline"
             title={t('postDetail.missingTitle')}
             message={t('postDetail.missingMessage')}
-            action={{ label: t('postDetail.toFeed'), onPress: () => router.navigate('/') }}
+            action={{ label: t('postDetail.toFeed'), onPress: () => router.navigate('/feed') }}
           />
         ) : (
           <ScrollView>

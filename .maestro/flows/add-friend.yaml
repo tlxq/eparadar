@@ -2,7 +2,8 @@ appId: com.tlxq.eparadar.dev
 name: Lägg till en kompis
 ---
 - runFlow: ../subflows/open-app.yaml
-- tapOn: 'Kompisar.*'
+- tapOn:
+    id: tab-friends
 - tapOn: Lägg till kompis
 - assertVisible: 'Skanna.*'
 - assertVisible: 'Min kod.*'
