@@ -854,6 +854,18 @@ export const MAP_HTML = `<!DOCTYPE html>
     document.addEventListener('message', handleMessage);
     window.addEventListener('message', handleMessage);
     map.on('load', function () { sendToNative({ type: 'MAP_READY' }); });
+    var mapBusy = true;
+    function markBusy() {
+      if (mapBusy) return;
+      mapBusy = true;
+      sendToNative({ type: 'MAP_BUSY' });
+    }
+    map.on('movestart', markBusy);
+    map.on('dataloading', markBusy);
+    map.on('idle', function () {
+      mapBusy = false;
+      sendToNative({ type: 'MAP_IDLE' });
+    });
   </script>
 </body>
 </html>`;
