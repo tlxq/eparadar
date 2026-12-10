@@ -118,7 +118,7 @@
     "getApp": "Hämta appen",
     "navLabel": "Webbens huvudmeny",
     "home": "Till profilen",
-    "toStart": "Till start"
+    "toWebsite": "Till eparadar.se"
   },
   "map": {
     "hiddenFriends_one": "{{count}} polare delar sin plats men syns inte. Du har dolt Polare på kartan.",

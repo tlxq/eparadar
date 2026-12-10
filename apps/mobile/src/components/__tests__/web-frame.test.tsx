@@ -1,0 +1,71 @@
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { fireEvent, render } from '@testing-library/react-native';
+import type { ReactElement } from 'react';
+import { Linking } from 'react-native';
+
+import { AppOnly } from '@/components/app-only';
+import { WebFrame } from '@/components/web-frame';
+import { t } from '@/i18n';
+import { WEBSITE_URL } from '@/lib/app-version';
+import { useAuthStore } from '@/store/auth';
+
+const mockNavigate = jest.fn();
+
+jest.mock('expo-router', () => ({
+  router: { navigate: (...args: unknown[]) => mockNavigate(...args) },
+  usePathname: () => '/profile',
+  Link: ({ href, children }: { href: string; children: ReactElement }) =>
+    jest
+      .requireActual<typeof import('react')>('react')
+      .cloneElement(children as ReactElement<{ href: string }>, { href }),
+}));
+
+jest.mock('expo-image', () => ({ Image: () => null }));
+jest.mock('expo-linear-gradient', () => ({
+  LinearGradient: ({ children }: { children: unknown }) => children,
+}));
+jest.mock('@/features/auth/confirm-sign-out', () => ({ confirmSignOut: jest.fn() }));
+
+function signIn(signedIn: boolean) {
+  useAuthStore.setState({ session: signedIn ? ({} as never) : null });
+}
+
+describe('WebFrame brand', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('links to the website when signed out', async () => {
+    signIn(false);
+    const view = await render(<WebFrame>{null}</WebFrame>);
+    expect(view.getByLabelText(t('web.toWebsite')).props.href).toBe(WEBSITE_URL);
+  });
+
+  it('links to the profile when signed in', async () => {
+    signIn(true);
+    const view = await render(<WebFrame>{null}</WebFrame>);
+    expect(view.getByLabelText(t('web.home')).props.href).toBe('/profile');
+  });
+});
+
+describe('AppOnly back button', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('opens the website when signed out', async () => {
+    signIn(false);
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const view = await render(<AppOnly />);
+    await fireEvent.press(view.getByText(t('web.toWebsite')));
+    expect(open).toHaveBeenCalledWith(WEBSITE_URL);
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('goes to the profile when signed in', async () => {
+    signIn(true);
+    const view = await render(<AppOnly />);
+    await fireEvent.press(view.getByText(t('web.home')));
+    expect(mockNavigate).toHaveBeenCalledWith('/profile');
+  });
+});

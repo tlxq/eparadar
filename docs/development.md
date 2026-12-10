@@ -324,9 +324,9 @@ secret `VERCEL_DEPLOY_HOOK` of the environment `website` (master only, no review
 when that job went through or had nothing to do, and only when Turborepo says `apps/web` or a package it uses changed since the last
 good deploy (`website=yes` from `tools/deploy-changes`). The web app on app.eparadar.se (`apps/mobile`, its own Vercel project) deploys the same way
 through the secret `VERCEL_APP_DEPLOY_HOOK` when `apps/mobile` or a package it uses changed (`app=yes`). Vercel's free plan allows 100 deployments a day for the whole account, a
-skipped build in Vercel's own Ignored Build Step still counts, and a deploy for every app-only push ran into that limit. `apps/web/vercel.json` turns off Vercel's own
-deploy of master, so the website never runs ahead of the database; PR previews deploy by themselves
-only when the website or its packages changed (Vercel's Skip unaffected projects setting). The CLI version is the one in `mise.toml`, and `tools/pin-check` fails on a workflow
+skipped build in Vercel's own Ignored Build Step still counts, and a deploy for every app-only push ran into that limit. Both `vercel.json` files turn off Vercel's own
+deploys from git (`git.deploymentEnabled: false`), for master and for PRs alike: the website never runs ahead of the database, and no PR
+push spends the daily limit. Nobody looked at the previews (the picture check runs on the emulator), and an Ignored Build Step skip still counts, so the deploy hooks are the only builds. The CLI version is the one in `mise.toml`, and `tools/pin-check` fails on a workflow
 action that is not pinned to a commit SHA. Only the apply job and the website job queue (each its own
 concurrency group), not the whole run: a run waiting for the Approve holds only the apply slot, so a push
 without migrations or functions deploys the website at once. A newer run already holds everything since the

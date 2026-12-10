@@ -20,7 +20,12 @@ export async function checkSignUpAge(email: string, birthDate: string): Promise<
   const { data, error } = await supabase.functions.invoke('check-sign-up-age', {
     body: { email, birthDate },
   });
-  if (error) throw error;
+  if (error) {
+    const status = (error.context as Response | undefined)?.status;
+    if (status === 429)
+      throw Object.assign(new Error('rate limit'), { code: 'over_request_rate_limit' });
+    throw error;
+  }
   return (data as { allowed?: boolean } | null)?.allowed === true;
 }
 
