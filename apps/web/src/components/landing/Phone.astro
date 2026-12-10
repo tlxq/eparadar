@@ -23,7 +23,7 @@ const { screens, id } = Astro.props;
         <Image
           src={screen.src}
           alt=""
-          class:list={[screen.key, { on: i === 0 }]}
+          class:list={{ on: i === 0 }}
           data-screen-img={screen.key}
           widths={[270, 540]}
           sizes="(max-width: 1099px) 290px, 370px"
@@ -31,7 +31,6 @@ const { screens, id } = Astro.props;
         />
       ))
     }
-    <slot />
   </div>
   <div class="glare"></div>
 </div>

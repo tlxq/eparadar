@@ -3,7 +3,6 @@ import { Font, Image } from 'astro:assets';
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Phone from './Phone.astro';
-import Words from './Words.astro';
 import './landing.css';
 import { SITE } from '../../config/site';
 import { LANDING, type Lang } from '../../content/landing';
@@ -34,11 +33,7 @@ const screens = [
   { key: 'p', src: friendsScreen, ...t.screens.friends },
 ];
 const tiles = [
-  { src: tile1, d: 70 },
-  { src: tile2, d: 180 },
-  { src: tile3, d: 40 },
-  { src: tile4, d: 130 },
-];
+  tile1, tile2, tile3, tile4];
 const legal = [SITE.routes.privacy, SITE.routes.terms, SITE.routes.community];
 const heroWidths = [640, 960, 1280, 1600, 1920, 2400];
 ---
@@ -82,12 +77,7 @@ const heroWidths = [640, 960, 1280, 1600, 1920, 2400];
   </header>
 
   <div class="stage" id="stage" aria-hidden="true">
-    <Phone id="phone" screens={screens}>
-      <div class="shot" id="shot">
-        <Image src={heroPhoto} alt="" widths={heroWidths} sizes="100vw" loading="eager" />
-        <div class="shade" id="shade"></div>
-      </div>
-    </Phone>
+    <Phone id="phone" screens={screens} />
   </div>
 
   <main>
@@ -96,12 +86,12 @@ const heroWidths = [640, 960, 1280, 1600, 1920, 2400];
         <Image src={heroPhoto} alt="" widths={heroWidths} sizes="100vw" loading="eager" fetchpriority="high" />
       </div>
       <div class="l">
-        <span class="label in-txt">{t.soon}</span>
-        <h1 class="h split"><Words text={t.h0} /></h1>
+        <span class="label">{t.soon}</span>
+        <h1 class="h">{t.h0}</h1>
       </div>
       <div class="r">
-        <p class="txt in-txt">{t.p0}</p>
-        <p class="stores in-txt">{t.stores}</p>
+        <p class="txt">{t.p0}</p>
+        <p class="stores">{t.stores}</p>
       </div>
     </section>
 
@@ -109,18 +99,16 @@ const heroWidths = [640, 960, 1280, 1600, 1920, 2400];
       screens.map((screen, i) => (
         <section class="sec three pad" id={`s${i + 1}`} data-screen={i}>
           <div class="l">
-            <h2 class="h split">
-              <Words text={screen.h} />
-            </h2>
+            <h2 class="h">{screen.h}</h2>
           </div>
           <div class="mphone">
             <Phone screens={[screen]} />
           </div>
           <div class="r">
             {'p' in screen ? (
-              <p class="txt in-txt">{screen.p}</p>
+              <p class="txt">{screen.p}</p>
             ) : (
-              <ul class="list in-txt">
+              <ul class="list">
                 {t.place.map((line) => (
                   <li>{line}</li>
                 ))}
@@ -135,10 +123,10 @@ const heroWidths = [640, 960, 1280, 1600, 1920, 2400];
       <div class="tiles">
         {
           tiles.map((tile, i) => (
-            <figure class="tile" data-d={tile.d}>
+            <figure class="tile">
               <div class="ti">
                 <Image
-                  src={tile.src}
+                  src={tile}
                   alt={t.tiles[i]}
                   widths={[400, 700, 1000]}
                   sizes="(max-width: 560px) 100vw, (max-width: 1099px) 50vw, 25vw"
@@ -152,13 +140,13 @@ const heroWidths = [640, 960, 1280, 1600, 1920, 2400];
 
     <section class="sec end pad" id="s7" data-screen="-1">
       <div class="bg">
-        <Image src={endPhoto} alt="" id="endImg" widths={[800, 1200]} sizes="100vw" />
+        <Image src={endPhoto} alt="" widths={[800, 1200]} sizes="100vw" />
       </div>
       <div class="l">
-        <h2 class="h split"><Words text={t.hE} /></h2>
+        <h2 class="h">{t.hE}</h2>
       </div>
       <form
-        class="form in-txt"
+        class="form"
         id="form"
         novalidate
         data-endpoint={SITE.api.waitlist}
