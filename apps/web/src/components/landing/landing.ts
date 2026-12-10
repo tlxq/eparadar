@@ -1,6 +1,5 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 
 type FormMessages = Record<
   'sending' | 'done' | 'empty' | 'bad' | 'slow' | 'many' | 'human' | 'fail',
@@ -65,26 +64,7 @@ function startMotion() {
   const root = document.documentElement;
   root.classList.add('motion');
   const bg = sectionBackgrounds();
-  const lenis = new Lenis({ duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4) });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
-  let busy = false;
-  let busyTimer = 0;
-  const setBusy = (on: boolean) => {
-    busy = on;
-    clearTimeout(busyTimer);
-    if (on) busyTimer = window.setTimeout(() => (busy = false), 1500);
-  };
-  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
-    a.addEventListener('click', (e) => {
-      const target = a.getAttribute('href') ?? '';
-      if (target.length < 2) return;
-      e.preventDefault();
-      setBusy(false);
-      lenis.scrollTo(target, { duration: 1.4 });
-    }),
-  );
 
   gsap.to('.scr img.k', {
     scale: 1.12,
@@ -198,62 +178,7 @@ function startMotion() {
       .to(phone, { opacity: 0, duration: 0.1 }, 4.8)
       .to({}, { duration: 1.2 }, 4.8);
 
-    let last = 0;
-    const go = (i: number) => {
-      setBusy(true);
-      lenis.scrollTo(i * innerHeight, {
-        duration: 1.05,
-        easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
-        lock: true,
-        force: true,
-        onComplete: () => window.setTimeout(() => setBusy(false), 120),
-      });
-    };
-    const step = (dir: number) => {
-      const i = Math.round(window.scrollY / innerHeight);
-      const next = Math.max(0, Math.min(LAST, i + dir));
-      if (next === i) return false;
-      go(next);
-      return true;
-    };
-    const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-      const now = performance.now();
-      const gap = now - last;
-      last = now;
-      if (busy || gap < 160 || Math.abs(e.deltaY) < 3) {
-        e.preventDefault();
-        e.stopPropagation();
-        return;
-      }
-      if (step(Math.sign(e.deltaY))) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
-    const keys: Record<string, number> = {
-      ArrowDown: 1,
-      PageDown: 1,
-      ' ': 1,
-      ArrowUp: -1,
-      PageUp: -1,
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if ((e.target as HTMLElement).closest('input,textarea,button,select')) return;
-      const dir = keys[e.key];
-      if (!dir) return;
-      if (busy) {
-        e.preventDefault();
-        return;
-      }
-      if (step(e.shiftKey && e.key === ' ' ? -1 : dir)) e.preventDefault();
-    };
-    document.addEventListener('wheel', onWheel, { passive: false, capture: true });
-    document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('wheel', onWheel, { capture: true });
-      document.removeEventListener('keydown', onKey);
       ScrollTrigger.removeEventListener('refreshInit', setFill);
       gsap.set('body', { clearProps: 'backgroundColor' });
     };
