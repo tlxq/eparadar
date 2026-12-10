@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -37,6 +37,7 @@ import { showToast } from '@/store/toast';
 import { useUserId } from '@/hooks/use-user-id';
 import { t } from '@/i18n';
 
+const ON_WEB = Platform.OS === 'web';
 const TITLE_REVEAL_Y = 80;
 
 type Person = { id: string; display_name: string; avatar_url: string | null };
@@ -91,6 +92,8 @@ export default function MeetupDetailScreen() {
   useAutoCheckIn(id);
   const myPosition = useLastKnownPosition();
 
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/meetups'));
+
   async function handleDelete() {
     if (!id) return;
     const ok = await confirmDestructive({
@@ -103,7 +106,7 @@ export default function MeetupDetailScreen() {
       await deleteMeetup.mutateAsync(id);
       showToast({ message: t('meetup.deleted') });
       if (router.canDismiss()) router.dismiss();
-      else router.replace('/karta');
+      else router.replace(ON_WEB ? '/meetups' : '/karta');
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });
     }
@@ -113,7 +116,7 @@ export default function MeetupDetailScreen() {
     return (
       <ScreenBackground style={styles.container}>
         <SafeAreaView style={styles.safeArea}>
-          <ModalHeader title="" leading="close" />
+          <ModalHeader title="" leading="close" onClose={close} />
           <View style={styles.center}>
             <ErrorState message={t('meetup.loadError')} onRetry={refetch} />
           </View>
@@ -126,7 +129,7 @@ export default function MeetupDetailScreen() {
     return (
       <ScreenBackground style={styles.container}>
         <SafeAreaView style={styles.safeArea}>
-          <ModalHeader title="" leading="close" />
+          <ModalHeader title="" leading="close" onClose={close} />
           <View style={styles.content}>
             <Skeleton width="70%" height={32} />
             <Skeleton width="45%" />
@@ -151,11 +154,16 @@ export default function MeetupDetailScreen() {
   }
   const menuItems: MenuItem[] = isMine
     ? [
-        {
-          label: t('meetup.edit'),
-          icon: 'create-outline',
-          onPress: () => router.push({ pathname: '/meetups/edit', params: { id: meetup.id } }),
-        },
+        ...(ON_WEB
+          ? []
+          : [
+              {
+                label: t('meetup.edit'),
+                icon: 'create-outline' as const,
+                onPress: () =>
+                  router.push({ pathname: '/meetups/edit', params: { id: meetup.id } }),
+              },
+            ]),
         {
           label: t('meetup.delete'),
           icon: 'trash-outline',
@@ -173,7 +181,8 @@ export default function MeetupDetailScreen() {
         },
         reportLabel: t('meetup.report'),
         blockLabel: `${t('common.block')} ${meetup.creator?.display_name ?? t('meetup.creator')}`,
-        onBlocked: () => (router.canDismiss() ? router.dismiss() : router.replace('/karta')),
+        onBlocked: () =>
+          router.canDismiss() ? router.dismiss() : router.replace(ON_WEB ? '/meetups' : '/karta'),
       });
 
   return (
@@ -182,6 +191,7 @@ export default function MeetupDetailScreen() {
         <ModalHeader
           title={meetup.title}
           leading="close"
+          onClose={close}
           titleVisible={reveal.revealed}
           trailing={<DropdownButton items={menuItems} accessibilityLabel={t('meetup.more')} />}
         />
@@ -191,7 +201,7 @@ export default function MeetupDetailScreen() {
           scrollEventThrottle={reveal.scrollEventThrottle}
           contentContainerStyle={styles.content}
         >
-          {meetup.here_now_count > 0 && (
+          {meetup.here_now_count > 0 && !ON_WEB && (
             <View style={[styles.liveBanner, { backgroundColor: `${theme.success}24` }]}>
               <View style={[styles.liveDot, { backgroundColor: theme.success }]} />
               <ThemedText type="smallBold" themeColor="success">
@@ -230,31 +240,33 @@ export default function MeetupDetailScreen() {
                 disabled={toggleInterest.isPending}
               />
             ) : null}
-            <View style={styles.actionRow}>
-              <View style={styles.action}>
-                <Button
-                  label={t('words.showOnMap')}
-                  icon="map-outline"
-                  variant="secondary"
-                  size="sm"
-                  onPress={() =>
-                    router.navigate({ pathname: '/karta', params: { meetup: meetup.id } })
-                  }
-                />
+            {ON_WEB ? null : (
+              <View style={styles.actionRow}>
+                <View style={styles.action}>
+                  <Button
+                    label={t('words.showOnMap')}
+                    icon="map-outline"
+                    variant="secondary"
+                    size="sm"
+                    onPress={() =>
+                      router.navigate({ pathname: '/karta', params: { meetup: meetup.id } })
+                    }
+                  />
+                </View>
+                <View style={styles.action}>
+                  <Button
+                    label={t('meetup.share')}
+                    icon="paper-plane-outline"
+                    variant="secondary"
+                    size="sm"
+                    onPress={() => setShareOpen(true)}
+                  />
+                </View>
               </View>
-              <View style={styles.action}>
-                <Button
-                  label={t('meetup.share')}
-                  icon="paper-plane-outline"
-                  variant="secondary"
-                  size="sm"
-                  onPress={() => setShareOpen(true)}
-                />
-              </View>
-            </View>
+            )}
           </View>
 
-          {meetup.hereNow.length > 0 ? (
+          {meetup.hereNow.length > 0 && !ON_WEB ? (
             <PeopleSection
               label={t('meetup.hereNow')}
               people={meetup.hereNow}
@@ -268,7 +280,7 @@ export default function MeetupDetailScreen() {
             emptyText={isMine ? t('meetup.noInterestMine') : t('meetup.noInterest')}
           />
 
-          {iAmHereNow && (
+          {iAmHereNow && !ON_WEB && (
             <View
               style={[
                 styles.autoStatus,
@@ -286,7 +298,9 @@ export default function MeetupDetailScreen() {
           )}
         </ScrollView>
       </SafeAreaView>
-      {shareOpen ? <ShareMeetupSheet meetup={meetup} onClose={() => setShareOpen(false)} /> : null}
+      {shareOpen && !ON_WEB ? (
+        <ShareMeetupSheet meetup={meetup} onClose={() => setShareOpen(false)} />
+      ) : null}
     </ScreenBackground>
   );
 }

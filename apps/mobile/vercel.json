@@ -22,6 +22,8 @@
     { "source": "/cars/:id/edit", "destination": "/cars/[id]/edit" },
     { "source": "/cars/:id", "destination": "/cars/[id]" },
     { "source": "/post/:id", "destination": "/post/[id]" },
+    { "source": "/person/:id", "destination": "/person/[id]" },
+    { "source": "/meetups/:id", "destination": "/meetups/[id]" },
     { "source": "/:path*", "destination": "/+not-found" }
   ]
 }

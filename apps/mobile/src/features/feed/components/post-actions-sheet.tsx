@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { Platform } from 'react-native';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { t } from '@/i18n';
@@ -33,14 +34,19 @@ export function usePostActions() {
   }
 
   function actionsFor(target: Post): SheetAction[] {
-    const share: SheetAction = {
-      label: t('postActions.sendInChat'),
-      icon: 'paper-plane-outline',
-      onPress: () => openSharePost(target.id),
-    };
+    const share: SheetAction[] =
+      Platform.OS === 'web'
+        ? []
+        : [
+            {
+              label: t('postActions.sendInChat'),
+              icon: 'paper-plane-outline',
+              onPress: () => openSharePost(target.id),
+            },
+          ];
     if (target.author_id === userId) {
       return [
-        share,
+        ...share,
         {
           label: t('postActions.remove'),
           icon: 'trash-outline',
@@ -51,7 +57,7 @@ export function usePostActions() {
     }
     const name = target.author?.display_name ?? t('postActions.thePerson');
     return [
-      share,
+      ...share,
       ...moderationItems({
         report: { type: 'post', id: target.id, userId: target.author_id, name },
         reportLabel: t('postActions.report'),

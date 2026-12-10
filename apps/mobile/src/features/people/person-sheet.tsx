@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
@@ -90,26 +90,30 @@ function PersonSheet({
     action({ requestId: incomingRequest.id, name });
     onClose();
   };
+  const onWeb = Platform.OS === 'web';
   const primary: SheetAction[] = isFriend
-    ? [
-        {
-          label: t('words.chat'),
-          icon: 'chatbubble-outline',
-          disabled: busy,
-          onPress: () => openChat(personId),
-        },
-        ...(hideShowOnMap
-          ? []
-          : [
-              {
-                label: t('words.showOnMap'),
-                icon: 'map-outline' as const,
-                disabled: !location,
-                hint: location ? undefined : t('personSheet.notSharing'),
-                onPress: () => router.navigate({ pathname: '/karta', params: { focus: personId } }),
-              },
-            ]),
-      ]
+    ? onWeb
+      ? []
+      : [
+          {
+            label: t('words.chat'),
+            icon: 'chatbubble-outline',
+            disabled: busy,
+            onPress: () => openChat(personId),
+          },
+          ...(hideShowOnMap
+            ? []
+            : [
+                {
+                  label: t('words.showOnMap'),
+                  icon: 'map-outline' as const,
+                  disabled: !location,
+                  hint: location ? undefined : t('personSheet.notSharing'),
+                  onPress: () =>
+                    router.navigate({ pathname: '/karta', params: { focus: personId } }),
+                },
+              ]),
+        ]
     : incomingRequest
       ? [
           {

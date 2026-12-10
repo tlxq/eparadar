@@ -1,0 +1,18 @@
+import { describe, expect, it } from '@jest/globals';
+
+import { onWeb } from '@/lib/web-routes';
+
+describe('onWeb', () => {
+  it('opens the feed, the meetups and the profiles', () => {
+    expect(onWeb('tabs', 'feed')).toBe(true);
+    expect(onWeb('root', 'meetups/index')).toBe(true);
+    expect(onWeb('root', 'meetups/[id]')).toBe(true);
+    expect(onWeb('root', 'person/[id]')).toBe(true);
+  });
+
+  it('keeps the map, chat, friends and new things in the app', () => {
+    for (const name of ['chat', 'map', 'friends']) expect(onWeb('tabs', name)).toBe(false);
+    for (const name of ['meetups/create', 'meetups/edit', 'post/create', 'chat/[id]'])
+      expect(onWeb('root', name)).toBe(false);
+  });
+});

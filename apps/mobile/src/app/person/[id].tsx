@@ -1,6 +1,6 @@
 import { useMemo, useRef, type ReactNode } from 'react';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -39,6 +39,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { openCar, openProfile } from '@/store/person-sheet';
 
+const ON_WEB = Platform.OS === 'web';
 const AVATAR_SIZE = 96;
 const BIG_CAR_WIDTH = 240;
 const TITLE_REVEAL_Y = 140;
@@ -104,7 +105,7 @@ function PersonProfile({ personId }: { personId: string }) {
   const menu: MenuItem[] = moderationItems({
     report: { type: 'profile', id: personId, userId: personId, name },
     disabled: !profile,
-    onBlocked: () => router.back(),
+    onBlocked: () => (router.canGoBack() ? router.back() : router.replace('/feed')),
   });
 
   if (profileQuery.isError && !profile) {
@@ -122,7 +123,10 @@ function PersonProfile({ personId }: { personId: string }) {
           icon="person-outline"
           title={t('person.missingTitle')}
           message={t('person.missingMessage')}
-          action={{ label: t('common.back'), onPress: () => router.back() }}
+          action={{
+            label: t('common.back'),
+            onPress: () => (router.canGoBack() ? router.back() : router.replace('/feed')),
+          }}
         />
       </Shell>
     );
@@ -173,7 +177,7 @@ function PersonProfile({ personId }: { personId: string }) {
             )}
           </View>
 
-          {isFriend ? (
+          {isFriend && ON_WEB ? null : isFriend ? (
             <View style={styles.actions}>
               <View style={styles.flex}>
                 <Button
