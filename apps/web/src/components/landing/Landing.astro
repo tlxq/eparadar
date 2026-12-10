@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Phone from './Phone.astro';
-import WaitlistForm from './WaitlistForm.astro';
 import './landing.css';
 import { SITE } from '../../config/site';
 import { LANDING, type Lang } from '../../content/landing';
@@ -86,7 +85,7 @@ const sections = [
       <a class="hide-s" href="#sa-funkar-det">{t.navHow}</a>
       <a class="hide-s" href="#trygghet">{t.navSafety}</a>
       <a href={t.other.href} hreflang={t.other.label.toLowerCase()} aria-label={t.other.aria}>{t.other.label}</a>
-      <a class="cta" href="#vantelista">{t.cta}</a>
+      <a class="cta" href={SITE.app.signUp}>{t.cta}</a>
     </nav>
   </header>
 
@@ -124,7 +123,7 @@ const sections = [
         <p class="kicker">{t.kicker}</p>
         <h1>{t.h1[0]} <span class="dim">{t.h1[1]}</span></h1>
         <p class="lead">{t.lead}</p>
-        <WaitlistForm t={t} id="hero" stacked />
+        <a class="button" href={SITE.app.signUp}>{t.cta}</a>
         <p class="note">{t.note}</p>
       </div>
       <div class="hero-phone">
@@ -170,14 +169,13 @@ const sections = [
       <a class="more" href={SITE.routes.safety}>{t.safety.more}</a>
     </section>
 
-    <section class="end fade" id="vantelista">
+    <section class="end fade">
       <div>
         <h2>{t.end.h[0]} <span class="dim">{t.end.h[1]}</span></h2>
         <p class="body">{t.end.p}</p>
       </div>
       <div>
-        <WaitlistForm t={t} id="end" />
-        <p class="consent"><a href={SITE.routes.privacy}>{t.consent}</a></p>
+        <a class="button" href={SITE.app.signUp}>{t.cta}</a>
       </div>
     </section>
   </main>

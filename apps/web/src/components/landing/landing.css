@@ -38,16 +38,6 @@ body.lp {
   outline-offset: 3px;
 }
 
-.lp .sr,
-.lp .hp {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .lp .skip {
   position: absolute;
   left: 16px;
@@ -326,68 +316,21 @@ body.lp {
   border-radius: 21px;
 }
 
-.lp .form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.lp .form input {
-  flex: 1 1 200px;
-  min-width: 0;
-  height: 48px;
-  padding: 0 14px;
-  border-radius: 10px;
-  background: var(--bg-element);
-  border: 1px solid var(--border);
-  color: var(--text);
-  font: inherit;
-  font-size: 16px;
-}
-.lp .form input::placeholder {
-  color: var(--text-secondary);
-}
-.lp .form button {
+.lp .button {
+  display: inline-flex;
+  align-items: center;
   height: 48px;
   padding: 0 22px;
-  border: 0;
   border-radius: 10px;
   background: var(--brand);
   color: var(--brand-text);
-  font: inherit;
   font-size: 15px;
   font-weight: 600;
-  cursor: pointer;
+  text-decoration: none;
 }
-.lp .form button:hover {
+.lp .button:hover {
+  color: var(--brand-text);
   filter: brightness(1.1);
-}
-.lp .form button:disabled {
-  cursor: progress;
-}
-.lp .form.stacked {
-  flex-direction: column;
-}
-.lp .form.stacked input {
-  flex: none;
-}
-.lp .captcha {
-  flex: 1 1 100%;
-  display: flex;
-  justify-content: center;
-}
-.lp .captcha:empty {
-  display: none;
-}
-.lp .captcha.open {
-  min-height: 70px;
-  margin-top: 8px;
-}
-.lp .done {
-  font-size: 15px;
-  font-weight: 500;
-}
-.lp .done:not(:empty) {
-  margin-top: 12px;
 }
 
 .lp .row {
@@ -520,19 +463,6 @@ body.lp {
 }
 .lp .end h2 {
   margin: 0;
-}
-.lp .end .waitlist {
-  max-width: 540px;
-}
-.lp .consent {
-  margin-top: 12px;
-  font-size: 13px;
-}
-.lp .consent a {
-  display: inline-block;
-  padding: 12px 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .lp .foot {
@@ -675,12 +605,6 @@ body.lp {
     row-gap: 26px;
     padding-top: 40px;
     padding-bottom: 48px;
-  }
-  .lp .end .form {
-    flex-direction: column;
-  }
-  .lp .end .form input {
-    flex: none;
   }
   .lp .foot {
     flex-direction: column;

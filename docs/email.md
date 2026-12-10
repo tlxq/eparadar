@@ -4,7 +4,7 @@
 
 - `contact@eparadar.se` is the only public address: store listings, the privacy policy, the Play
   developer email, and the sender of every mail epaRadar sends (sign-up codes, new passwords,
-  waitlist, reports). Replies reach a real inbox.
+  the launch mail, reports). Replies reach a real inbox.
 - No `no-reply@`: users reply to sign-up mails, and those replies must not get lost.
 - Accounts with services (Google Play, Apple, Resend, Supabase, Vercel, the domain) each use their
   own private alias outside this domain. The aliases are not written in this repo.

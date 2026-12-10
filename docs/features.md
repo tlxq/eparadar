@@ -145,12 +145,12 @@ screen. Screens are under `apps/mobile/src/app/`. Limits and expiry times are en
 
 ### 13. Website eparadar.se
 
-| Feature         | What the user can do                                                                      | Page                                                                        |
-| --------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Landing page    | Read about the app in Swedish or English; join the waitlist; "soon" badges for the stores | `apps/web/src/pages/index.astro`, `en/index.astro`                          |
-| Legal pages     | Terms, privacy policy, community rules                                                    | `anvandarvillkor.astro`, `integritetspolicy.astro`, `communityregler.astro` |
-| Delete account  | How to delete an account without the app                                                  | `radera-konto.astro`                                                        |
-| Found by search | robots.txt and sitemap                                                                    | `robots.txt.ts`, `sitemap.xml.ts`                                           |
+| Feature         | What the user can do                                                                                         | Page                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Landing page    | Read about the app in Swedish or English; create an account on app.eparadar.se; "soon" badges for the stores | `apps/web/src/pages/index.astro`, `en/index.astro`                          |
+| Legal pages     | Terms, privacy policy, community rules                                                                       | `anvandarvillkor.astro`, `integritetspolicy.astro`, `communityregler.astro` |
+| Delete account  | How to delete an account without the app                                                                     | `radera-konto.astro`                                                        |
+| Found by search | robots.txt and sitemap                                                                                       | `robots.txt.ts`, `sitemap.xml.ts`                                           |
 
 ## User roles
 
@@ -180,7 +180,7 @@ What each role can see and do, as the database policies (RLS) allow it.
 - `notify-report`: emails each report through Resend.
 - `delete-account`: deletes the user's files in batches of 500, then the login.
 - `purge-storage`: deletes up to 500 queued files per run; failed ones are queued again.
-- `join-waitlist`: takes waitlist sign-ups from the landing page and sends the confirmation through Resend.
+- `join-waitlist`: took waitlist sign-ups from the landing page; no longer linked, it goes after the launch mail.
 
 **Cron jobs**
 

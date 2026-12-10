@@ -9,7 +9,7 @@
   ([why](decisions/map-in-webview.md)). Background location runs as an `expo-task-manager` task with
   an Android foreground-service notice.
 - **The website** (`apps/web`): Astro on Vercel. Static pages (start, privacy policy, terms,
-  community rules, delete account). The waitlist form posts to the `join-waitlist` Edge Function.
+  community rules, delete account). "Skapa konto" links to sign-up on app.eparadar.se.
   `app/version.json` names the lowest app build that still works ([why](decisions/version-gate.md)).
 - **The web app** (`apps/mobile` built with Expo web): the app's account screens on app.eparadar.se,
   its own Vercel project. The rest of the app says "Finns i appen" there ([why](decisions/web-app.md)).
@@ -27,14 +27,14 @@ The database decides who sees what. Every read goes through a policy that checks
 
 ## Edge Functions
 
-| Function            | What it does                                                                                             |
-| ------------------- | -------------------------------------------------------------------------------------------------------- |
-| `send-push`         | Push for new messages, friend requests and meetup interest, each on its own Android channel              |
-| `notify-report`     | Emails a new report to the moderator                                                                     |
-| `delete-account`    | Deletes the caller's account and everything they own                                                     |
-| `check-sign-up-age` | Before sign-up: checks the full birth date before sign-up (reads and writes nothing about the e-mail)    |
-| `purge-storage`     | Removes files whose rows have expired                                                                    |
-| `join-waitlist`     | Website waitlist: `join_waitlist` checks the address and allows 5 tries per IP in 10 min; mail by Resend |
+| Function            | What it does                                                                                          |
+| ------------------- | ----------------------------------------------------------------------------------------------------- |
+| `send-push`         | Push for new messages, friend requests and meetup interest, each on its own Android channel           |
+| `notify-report`     | Emails a new report to the moderator                                                                  |
+| `delete-account`    | Deletes the caller's account and everything they own                                                  |
+| `check-sign-up-age` | Before sign-up: checks the full birth date before sign-up (reads and writes nothing about the e-mail) |
+| `purge-storage`     | Removes files whose rows have expired                                                                 |
+| `join-waitlist`     | The old website waitlist, no longer linked; goes after the launch mail                                |
 
 ## What runs on a timer
 

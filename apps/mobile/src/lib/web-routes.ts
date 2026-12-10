@@ -16,7 +16,7 @@ const ROOT = [
 
 const TABS = ['index', 'profile'];
 
-const AUTH = ['start', 'login', 'forgot-password', 'check-email'];
+const AUTH = ['start', 'login', 'sign-up', 'forgot-password', 'check-email'];
 
 export const WEB_ROUTES = {
   root: new Set(ROOT),

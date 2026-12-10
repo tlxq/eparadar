@@ -4,7 +4,6 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { t } from '@/i18n';
-import { NoAccountYet } from '@/components/app-only';
 import { Button } from '@/components/button';
 import { ScreenBackground } from '@/components/screen-background';
 import { ThemedText } from '@/components/themed-text';
@@ -31,15 +30,12 @@ export default function StartScreen() {
           </ThemedText>
         </View>
         <View style={styles.footer}>
-          {Platform.OS === 'web' ? null : (
-            <Button label={t('auth.signUp')} onPress={() => router.push('/(auth)/sign-up')} />
-          )}
+          <Button label={t('auth.signUp')} onPress={() => router.push('/(auth)/sign-up')} />
           <Button
             label={t('auth.logIn')}
-            variant={Platform.OS === 'web' ? 'primary' : 'secondary'}
+            variant="secondary"
             onPress={() => router.push('/(auth)/login')}
           />
-          <NoAccountYet />
         </View>
       </SafeAreaView>
     </ScreenBackground>

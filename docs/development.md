@@ -5,7 +5,7 @@ Everything needed to build and change epaRadar. The overview is in the [README](
 | Folder                | What                                      |
 | --------------------- | ----------------------------------------- |
 | `apps/mobile`         | The app (React Native, Expo, Expo Router) |
-| `apps/web`            | Website and waitlist (Astro on Vercel)    |
+| `apps/web`            | Website (Astro on Vercel)                 |
 | `packages/theme`      | Shared colors, fonts, spacing and logo    |
 | `packages/legal`      | Age limit and contact details, shared     |
 | `supabase/migrations` | Database schema and access rules          |

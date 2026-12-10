@@ -12,7 +12,8 @@ Usage: mise run e2e:web
 
 Builds the web app (app.eparadar.se) against the local demo data and runs apps/mobile/scripts/web-smoke.mjs
 on it in Chromium: sign in, Profil, Inställningar, export, a screen only in the app, a car page, and a
-throwaway account that opens the delete page signed out, signs in, comes back to it and deletes itself.
+throwaway account that opens the delete page signed out, signs in, comes back to it and deletes itself, and
+a new account that signs up with the mailed code.
 Starts Supabase if it is down. GitHub runs it every night in .github/workflows/e2e.yml. SMOKE_SHOTS=<dir> saves a picture of each page when a check fails.
 EOF
 }
@@ -51,4 +52,4 @@ trap 'rm -rf "$dist"' EXIT
 service_key=$(supabase --workdir "$STACK_ROOT" status -o env 2>/dev/null |
   sed -n 's/^SERVICE_ROLE_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')
 
-node apps/mobile/scripts/web-smoke.mjs "$dist" "$SUPABASE_URL" "$service_key"
+node apps/mobile/scripts/web-smoke.mjs "$dist" "$SUPABASE_URL" "$service_key" "$MAILPIT_URL"
