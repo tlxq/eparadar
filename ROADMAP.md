@@ -13,4 +13,4 @@ safe areas) until there is an Apple developer account.
 3. [1.0 App Store](https://github.com/tlxq/eparadar/milestone/3)
 
 Open work is in the [issues](https://github.com/tlxq/eparadar/issues). What works today:
-[docs/features.md](docs/features.md). What shipped: [CHANGELOG.md](CHANGELOG.md).
+[docs/features.md](docs/features.md). What shipped: the [releases](https://github.com/tlxq/eparadar/releases).
