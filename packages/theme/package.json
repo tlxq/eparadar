@@ -13,9 +13,11 @@
     "./assets/*": "./assets/*"
   },
   "scripts": {
-    "build-icons": "node scripts/build-icons.mjs"
+    "build-icons": "node scripts/build-icons.mjs",
+    "build-store-pictures": "node scripts/build-store-pictures.mjs"
   },
   "devDependencies": {
+    "@expo-google-fonts/inter": "^0.4.2",
     "sharp": "^0.35.4"
   }
 }
