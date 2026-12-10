@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 import type { Session } from '@supabase/supabase-js';
 
+import { useMapFilters } from '@/features/map/use-map-filters';
 import { queryClient } from '@/lib/queryClient';
 import { applySession } from '@/lib/session-change';
 import { useAuthStore } from '@/store/auth';
@@ -35,5 +36,21 @@ describe('applySession', () => {
     queryClient.setQueryData(['posts'], ['a’s post']);
     applySession(session('a'));
     expect(queryClient.getQueryData(['posts'])).toEqual(['a’s post']);
+  });
+
+  it('shows every map layer again when someone else signs in', () => {
+    applySession(session('a'));
+    useMapFilters.getState().toggle('friends');
+    applySession(null);
+    applySession(session('b'));
+    expect(useMapFilters.getState().hidden).toEqual([]);
+  });
+
+  it('keeps the map layers when the same user’s token refreshes', () => {
+    applySession(session('a'));
+    useMapFilters.getState().reset();
+    useMapFilters.getState().toggle('friends');
+    applySession(session('a'));
+    expect(useMapFilters.getState().hidden).toEqual(['friends']);
   });
 });

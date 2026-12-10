@@ -12,6 +12,7 @@ type MapFiltersState = {
   loaded: boolean;
   toggle: (layer: MapLayer) => void;
   load: () => Promise<void>;
+  reset: () => void;
 };
 
 export const useMapFilters = create<MapFiltersState>((set, get) => ({
@@ -24,6 +25,10 @@ export const useMapFilters = create<MapFiltersState>((set, get) => ({
       : [...current, layer];
     set({ hidden });
     AsyncStorage.setItem(FILTERS_KEY, JSON.stringify(hidden)).catch(() => undefined);
+  },
+  reset: () => {
+    set({ hidden: [], loaded: true });
+    AsyncStorage.removeItem(FILTERS_KEY).catch(() => undefined);
   },
   load: async () => {
     if (get().loaded) return;
