@@ -1,0 +1,16 @@
+name: Feature
+description: Something new or changed for users
+labels: [feature]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: What changes for the person using it, and why it is worth it.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done means
+      description: How we know it is finished.
