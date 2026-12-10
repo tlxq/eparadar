@@ -14,3 +14,4 @@ why, and what would change it.
 - [Old store builds are stopped by a file on the website](version-gate.md)
 - [The account screens on the web are the app, on app.eparadar.se](web-app.md)
 - [A status text expires by the purge, not by the read policy](status-text-expiry.md)
+- [The nearby radar is an exception to friends-only](nearby-radar.md)
