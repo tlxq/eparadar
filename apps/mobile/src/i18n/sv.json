@@ -1160,6 +1160,7 @@
     "included": "Med rapporten följer appversion, telefonmodell och vilken skärm du var på."
   },
   "legalDocument": {
-    "updated": "Senast uppdaterad: {{date}}"
+    "updated": "Senast uppdaterad: {{date}}",
+    "contents": "Innehåll"
   }
 }
