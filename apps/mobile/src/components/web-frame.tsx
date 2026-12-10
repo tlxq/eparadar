@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { Link } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -10,6 +10,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { confirmSignOut } from '@/features/auth/confirm-sign-out';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
+import { WEBSITE_URL } from '@/lib/app-version';
 import { useAuthStore } from '@/store/auth';
 
 const COLUMN_WIDTH = 600;
@@ -22,15 +23,16 @@ export function WebFrame({ children }: { children: ReactNode }) {
     <LinearGradient colors={[theme.gradientTop, theme.background]} style={styles.page}>
       <View style={[styles.bar, { borderBottomColor: theme.separator }]}>
         <View style={styles.barInner}>
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel={signedIn ? t('web.home') : t('common.appName')}
-            onPress={() => router.navigate(signedIn ? '/profile' : '/')}
-            style={styles.brand}
-          >
-            <Image source={require('@/assets/images/icon.png')} style={styles.mark} />
-            <ThemedText type="headline">{t('common.appName')}</ThemedText>
-          </Pressable>
+          <Link href={signedIn ? '/profile' : WEBSITE_URL} asChild>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={signedIn ? t('web.home') : t('web.toWebsite')}
+              style={styles.brand}
+            >
+              <Image source={require('@/assets/images/icon.png')} style={styles.mark} />
+              <ThemedText type="headline">{t('common.appName')}</ThemedText>
+            </Pressable>
+          </Link>
           {signedIn ? (
             <Button
               label={t('auth.logOut')}
