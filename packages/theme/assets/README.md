@@ -25,3 +25,10 @@ foreground, monochrome), the splash image, the iOS icon layer, the app's web fav
 website's `favicon.svg` and `wordmark.svg`, and the Play feature graphic
 (`docs/assets/feature-graphic.png`). The OG image is made from the website's `wordmark.svg`, so run
 the second command after the first.
+
+`scripts/build-store-pictures.mjs` frames the dark e2e pictures of a release with a headline in Inter
+ExtraBold into the Play listing's phone pictures (`docs/assets/store/`, 1080 × 1920, no alpha):
+
+```sh
+mise run release:pictures [tag]
+```

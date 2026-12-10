@@ -74,6 +74,20 @@ dir = "apps/mobile"
 usage = 'arg "<channel>" help="preview or production" { choices "preview" "production" }'
 run = "../../tools/e2e-green && ../../tools/ota-target ${usage_channel} && APP_VARIANT=store EXPO_PUBLIC_APP_ENV=production eas update --channel ${usage_channel} --environment production --platform android --auto"
 
+[tasks."release:pictures"]
+description = "Frames the dark e2e pictures of a release (default the newest tag) with a headline into docs/assets/store/, the Play listing's phone pictures"
+usage = 'arg "[tag]" help="release tag, for example v0.2.0"'
+run = """
+set -euo pipefail
+tag=${usage_tag:-$(git describe --tags --abbrev=0)}
+read -r id sha < <(tools/pictures-baseline "$tag")
+echo "Pictures from e2e run $id at ${sha:0:7} ($tag)"
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+gh run download "$id" -n pictures-dark -D "$dir"
+npm run build-store-pictures --workspace packages/theme -- "$dir"
+"""
+
 [tasks."db:diff"]
 description = "Migrations the live project is missing (read-only dry run against the linked project)"
 run = "supabase db push --dry-run"
