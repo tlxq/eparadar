@@ -27,7 +27,7 @@ describe('Sheet', () => {
       ),
     );
     expect(view.getByText('Innehåll')).toBeTruthy();
-    fireEvent.press(view.getByLabelText('Avbryt', { includeHiddenElements: true }));
+    await fireEvent.press(view.getByLabelText('Avbryt', { includeHiddenElements: true }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -58,9 +58,30 @@ describe('ActionSheet', () => {
         />,
       ),
     );
-    fireEvent.press(view.getByText('Ta bild'));
+    await fireEvent.press(view.getByText('Ta bild'));
     await act(() => jest.runAllTimers());
     expect(calls).toEqual(['close', 'pick']);
     jest.useRealTimers();
+  });
+
+  it('names each action by its label alone, with the hint read after it', async () => {
+    const view = await render(
+      inSafeArea(
+        <ActionSheet
+          visible
+          onClose={() => {}}
+          actions={[
+            {
+              label: 'Varning',
+              hint: 'Vägarbete, halka, gropar',
+              icon: 'warning-outline',
+              onPress: () => {},
+            },
+          ]}
+        />,
+      ),
+    );
+    const action = view.getByLabelText('Varning', { exact: true });
+    expect(action.props.accessibilityHint).toBe('Vägarbete, halka, gropar');
   });
 });

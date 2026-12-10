@@ -19,7 +19,8 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { MapActionBar } from '@/features/map/components/map-action-bar';
 import { MapBanner } from '@/features/map/components/map-banner';
-import { FILTER_ROW_HEIGHT, MapFilterChips } from '@/features/map/components/map-filter-chips';
+import { MAP_BUTTON } from '@/features/map/components/map-layers-button';
+import { MapTopBar } from '@/features/map/components/map-top-bar';
 import { WarningNearbyBanner } from '@/features/map/components/warning-nearby-banner';
 import { MeSheet } from '@/features/map/components/me-sheet';
 import { PlacingControls } from '@/features/map/components/placing-controls';
@@ -30,12 +31,11 @@ import { type SpotKind } from '@/features/map/spots';
 import { StatusSheet } from '@/features/map/status-sheet';
 import { sharingEndText } from '@/lib/sharing-duration';
 import { fixLocationAccess } from '@/features/map/use-device-position';
-import { useHeatHint } from '@/features/map/use-heat-hint';
+import { useOnceHint } from '@/features/map/use-once-hint';
 import { useMapLoadTimeout } from '@/features/map/use-map-load-timeout';
 import { hiddenFriendCount, useMapFilters, visibleLayers } from '@/features/map/use-map-filters';
 import { useMapLayers } from '@/features/map/use-map-layers';
 import { useNearbyWarning } from '@/features/map/use-nearby-warning';
-import { showSharingOutcome, useSharingToggle } from '@/features/map/use-sharing-toggle';
 import { updateMeetup } from '@/features/meetups/api';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { useUserId } from '@/hooks/use-user-id';
@@ -50,6 +50,8 @@ type LatLng = { lat: number; lng: number };
 
 const TOP_GAP = Spacing.two;
 
+type Placing = SpotKind | 'meet';
+
 export default function MapScreen() {
   const focused = useIsFocused();
   const tabBarInset = useTabBarInset();
@@ -58,8 +60,8 @@ export default function MapScreen() {
   const queryClient = useQueryClient();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const chipsTop = insets.top + TOP_GAP;
-  const belowChips = chipsTop + FILTER_ROW_HEIGHT + Spacing.two;
+  const barTop = insets.top + TOP_GAP;
+  const belowTop = barTop + MAP_BUTTON + Spacing.two;
   const {
     devicePosition,
     deviceMotion,
@@ -72,13 +74,13 @@ export default function MapScreen() {
     heat,
     layers,
   } = useMapLayers();
-  const heatHint = useHeatHint();
+  const heatHint = useOnceHint('eparadar.map.heatHintSeen');
+  const holdTip = useOnceHint('eparadar.map.holdTipSeen');
   const hiddenLayers = useMapFilters((state) => state.hidden);
   const toggleLayer = useMapFilters((state) => state.toggle);
   const shown = useMemo(() => visibleLayers(layers, hiddenLayers), [layers, hiddenLayers]);
   const hiddenFriends = hiddenFriendCount(layers.friends, hiddenLayers);
   const [friendsHintClosed, setFriendsHintClosed] = useState(false);
-  const { setSharing, busy: ghostBusy } = useSharingToggle();
   const ghost = !myLocation?.sharing_enabled;
   const nearbyWarning = useNearbyWarning({
     position: devicePosition,
@@ -104,8 +106,8 @@ export default function MapScreen() {
   const [statusOpen, setStatusOpen] = useState(false);
   const [composer, setComposer] = useState<{ at: LatLng; kind: SpotKind } | null>(null);
   const [selectedSpotId, setSelectedSpotId] = useState<string | null>(null);
-  const [placingStep, setPlacingStep] = useState<'idle' | 'placing' | 'confirming'>('idle');
-  const [draftPin, setDraftPin] = useState<LatLng | null>(null);
+  const [placing, setPlacing] = useState<Placing | null>(null);
+  const [pinAt, setPinAt] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState(false);
   const [following, setFollowing] = useState(false);
   const [mapReady, setMapReady] = useState(false);
@@ -196,8 +198,8 @@ export default function MapScreen() {
 
   useEffect(() => {
     if (!mapReady) return;
-    postToMap({ type: 'SET_INSETS', top: belowChips, bottom: tabBarInset });
-  }, [mapReady, postToMap, belowChips, tabBarInset]);
+    postToMap({ type: 'SET_INSETS', top: belowTop, bottom: tabBarInset });
+  }, [mapReady, postToMap, belowTop, tabBarInset]);
 
   useEffect(() => {
     if (!focusLat || !focusLng || !mapReady) return;
@@ -231,8 +233,8 @@ export default function MapScreen() {
   const beginMove = useCallback(
     (meetupId: string, at: LatLng) => {
       setMovingMeetupId(meetupId);
-      setPlacingStep('placing');
-      setDraftPin(null);
+      setPlacing('meet');
+      setPinAt(null);
       postToMap({ type: 'START_PLACING', lat: at.lat, lng: at.lng });
     },
     [postToMap],
@@ -269,17 +271,6 @@ export default function MapScreen() {
     setComposer(null);
   };
 
-  const dropHere = (kind: SpotKind) => {
-    if (!devicePosition) {
-      showToast({
-        tone: 'error',
-        message: t('map.noPositionForSpot'),
-      });
-      return;
-    }
-    openComposer(devicePosition, kind);
-  };
-
   const closeHoldSheet = () => {
     setHoldPoint(null);
     postToMap({ type: 'CLEAR_DRAFT_SPOT' });
@@ -300,22 +291,23 @@ export default function MapScreen() {
     openComposer(at, kind);
   };
 
-  const toggleGhost = async () => {
-    const outcome = await setSharing(ghost);
-    showSharingOutcome(outcome, ghost, ghost ? t('map.ghostOff') : t('map.ghostOn'));
+  const startPlacing = (kind: Placing) => {
+    setPlacing(kind);
+    setPinAt(null);
+    postToMap({ type: 'START_PLACING', ...devicePosition });
+    holdTip.show();
   };
 
-  const startPlacing = () => {
-    setPlacingStep('placing');
-    setDraftPin(null);
-    postToMap({ type: 'START_PLACING' });
+  const endPlacing = () => {
+    setPlacing(null);
+    setPinAt(null);
+    setMovingMeetupId(null);
+    holdTip.dismiss();
   };
 
   const cancelPlacing = () => {
     const moved = movingMeetupId;
-    setPlacingStep('idle');
-    setDraftPin(null);
-    setMovingMeetupId(null);
+    endPlacing();
     postToMap({ type: 'CANCEL_PLACING' });
     if (moved) router.push(`/meetups/${moved}`);
   };
@@ -333,22 +325,22 @@ export default function MapScreen() {
   };
 
   const confirmPlacement = () => {
-    if (!draftPin) return;
+    const at = pinAt;
+    const kind = placing;
+    const moved = movingMeetupId;
+    if (!at || !kind) return;
     postToMap({ type: 'CANCEL_PLACING' });
-    if (movingMeetupId) {
-      const id = movingMeetupId;
-      setMovingMeetupId(null);
-      setPlacingStep('idle');
-      setDraftPin(null);
-      moveMeetupTo(id, draftPin);
-      return;
+    endPlacing();
+    if (moved) {
+      moveMeetupTo(moved, at);
+    } else if (kind === 'meet') {
+      router.push({
+        pathname: '/meetups/create',
+        params: { lat: String(at.lat), lng: String(at.lng) },
+      });
+    } else {
+      openComposer(at, kind);
     }
-    router.push({
-      pathname: '/meetups/create',
-      params: { lat: String(draftPin.lat), lng: String(draftPin.lng) },
-    });
-    setPlacingStep('idle');
-    setDraftPin(null);
   };
 
   const reloadMap = () => {
@@ -364,7 +356,7 @@ export default function MapScreen() {
         setMapReady(true);
         sendAll();
         if (wantFollowRef.current) postToMap({ type: 'FOLLOW_ME' });
-        postToMap({ type: 'SET_INSETS', top: belowChips, bottom: tabBarInset });
+        postToMap({ type: 'SET_INSETS', top: belowTop, bottom: tabBarInset });
         if (overviewRef.current) postToMap({ type: 'OVERVIEW', ...overviewRef.current });
       } else if (msg.type === 'FOLLOW_CHANGED') {
         wantFollowRef.current = !!msg.following;
@@ -385,9 +377,8 @@ export default function MapScreen() {
         heatHint.show();
       } else if (msg.type === 'MEETUP_TAP') {
         router.push(`/meetups/${msg.id}`);
-      } else if (msg.type === 'DRAFT_PIN_SET' || msg.type === 'DRAFT_PIN_MOVED') {
-        setDraftPin({ lat: msg.lat, lng: msg.lng });
-        setPlacingStep('confirming');
+      } else if (msg.type === 'PIN_AT') {
+        setPinAt({ lat: msg.lat, lng: msg.lng });
       }
     } catch {
       return;
@@ -424,7 +415,7 @@ export default function MapScreen() {
         <LinearGradient
           pointerEvents="none"
           colors={[MapColors.scrimTop, MapColors.scrimClear]}
-          style={[styles.topScrim, { height: belowChips }]}
+          style={[styles.topScrim, { height: belowTop }]}
         />
 
         {mapReady ? null : (
@@ -442,11 +433,20 @@ export default function MapScreen() {
           </View>
         )}
 
-        {placingStep === 'idle' ? <MapFilterChips top={chipsTop} /> : null}
+        {placing ? null : (
+          <MapTopBar
+            top={barTop}
+            name={myProfile?.display_name ?? ''}
+            avatarPath={myProfile?.avatar_url}
+            ghost={ghost}
+            sharingEndsAt={ghost ? null : sharingEndText(myLocation?.sharing_until)}
+            onOpenMe={() => setMeSheetOpen(true)}
+          />
+        )}
 
         {locationOff ? (
           <MapBanner
-            top={belowChips}
+            top={belowTop}
             icon="location-outline"
             iconColor={theme.accent}
             title={
@@ -460,15 +460,25 @@ export default function MapScreen() {
             }
             onAction={fixLocation}
           />
-        ) : nearbyWarning.warning && placingStep === 'idle' ? (
+        ) : holdTip.visible && placing ? (
+          <MapBanner
+            top={belowTop}
+            icon="hand-left-outline"
+            iconColor={theme.brandOnSurface}
+            title={t('map.holdTipTitle')}
+            message={t('map.holdTipMessage')}
+            actionLabel={t('map.gotIt')}
+            onAction={holdTip.dismiss}
+          />
+        ) : nearbyWarning.warning && !placing ? (
           <WarningNearbyBanner
             warning={nearbyWarning.warning}
-            top={belowChips}
+            top={belowTop}
             onClose={nearbyWarning.dismiss}
           />
         ) : heatHint.visible ? (
           <MapBanner
-            top={belowChips}
+            top={belowTop}
             icon="flame-outline"
             iconColor={theme.accent}
             title={t('map.heatTitle')}
@@ -476,9 +486,9 @@ export default function MapScreen() {
             actionLabel={t('map.gotIt')}
             onAction={heatHint.dismiss}
           />
-        ) : hiddenFriends > 0 && !friendsHintClosed && placingStep === 'idle' ? (
+        ) : hiddenFriends > 0 && !friendsHintClosed && !placing ? (
           <MapBanner
-            top={belowChips}
+            top={belowTop}
             icon="eye-off-outline"
             iconColor={theme.textSecondary}
             title={t('map.hiddenFriendsTitle')}
@@ -489,10 +499,10 @@ export default function MapScreen() {
           />
         ) : null}
 
-        {placingStep !== 'idle' ? (
+        {placing ? (
           <PlacingControls
-            step={placingStep}
             bottom={tabBarInset}
+            ready={!!pinAt}
             moving={!!movingMeetupId}
             onCancel={cancelPlacing}
             onConfirm={confirmPlacement}
@@ -500,13 +510,9 @@ export default function MapScreen() {
         ) : (
           <MapActionBar
             bottom={tabBarInset}
-            ghost={ghost}
-            ghostBusy={ghostBusy}
-            sharingEndsAt={ghost ? null : sharingEndText(myLocation?.sharing_until)}
-            onToggleGhost={toggleGhost}
-            onAddRagga={() => dropHere('ragg')}
-            onAddWarning={() => dropHere('varning')}
-            onAddMeet={startPlacing}
+            onPlaceRagga={() => startPlacing('ragg')}
+            onPlaceWarning={() => startPlacing('varning')}
+            onPlaceMeet={() => startPlacing('meet')}
             onLocate={() => centerOnMe()}
             following={following}
             locating={locating}

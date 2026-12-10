@@ -232,6 +232,11 @@ else
 fi
 
 step "Maestro"
+mapfile -t mobilecli < <(device shell ps -A -o PID,ARGS | awk '/mobilecli\.DeviceServer/ {print $1}')
+if [ "${#mobilecli[@]}" -gt 0 ]; then
+  device shell kill "${mobilecli[@]}"
+  echo "Stopped the mobile-mcp server on the emulator: it holds the screen and Maestro's driver cannot start."
+fi
 if [ -n "${CI:-}" ]; then
   for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
     device shell settings put global "$scale" 0

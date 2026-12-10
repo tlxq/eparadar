@@ -39,6 +39,13 @@ export const MAP_HTML = `<!DOCTYPE html>
     .mk { display: flex; align-items: center; justify-content: center; pointer-events: auto; }
     .mk.spot, .mk.meet, .mk.drop { z-index: 2; }
     .mk.pin { z-index: 4; }
+    #center-pin {
+      position: fixed; left: 50%; z-index: 5; display: none; pointer-events: none; width: 48px; height: 48px;
+      top: calc(var(--inset-top, 0px) + (100% - var(--inset-top, 0px) - var(--inset-bottom, 0px)) / 2);
+      transform: translate(-50%, -100%); transition: transform 120ms ease-out;
+    }
+    body.placing #center-pin { display: block; }
+    body.placing.moving #center-pin { transform: translate(-50%, calc(-100% - 8px)); }
     .photo-pin {
       position: relative; width: 46px; height: 46px; border-radius: 12px; border: 2.5px solid ${NIGHT.text};
       background: ${MAP_SURFACE}; box-shadow: 0 0 0 2px ${MAP_BG}, 0 6px 16px rgba(0,0,0,0.55); transform: rotate(-4deg);
@@ -168,11 +175,12 @@ export const MAP_HTML = `<!DOCTYPE html>
     }
     .press-ring::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: ${NIGHT.brandOnSurface}; }
     @keyframes pressGrow { from { transform: scale(0.4); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) { .me .bubble::after, .tile.live { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .me .bubble::after, .tile.live { animation: none; } #center-pin { transition: none; } }
   </style>
 </head>
 <body>
   <div id="map"></div>
+  <div id="center-pin">${ICON_PIN}</div>
   <script>${MAPLIBRE_JS}</script>
   <script>
     ${MAP_LABEL_SCRIPT}
@@ -356,7 +364,7 @@ export const MAP_HTML = `<!DOCTYPE html>
       return 'region';
     }
     let step = stepFor(map.getZoom());
-    document.body.className = 'z-' + step;
+    document.body.classList.add('z-' + step);
     const STACK_PX = { street: 46, town: 34, region: 16 };
 
     function carTop(color) {
@@ -651,8 +659,8 @@ export const MAP_HTML = `<!DOCTYPE html>
     map.on('zoom', function () {
       const next = stepFor(map.getZoom());
       if (next === step) return;
+      document.body.classList.replace('z-' + step, 'z-' + next);
       step = next;
-      document.body.className = 'z-' + step;
       renderMe();
       renderFriends();
       renderMeetups();
@@ -713,26 +721,32 @@ export const MAP_HTML = `<!DOCTYPE html>
     map.on('zoomstart', cancelMapPress);
 
     let placing = false;
-    let draftMarker = null;
-    function placeDraft(lngLat) {
-      const el = makeEl('mk pin', '${ICON_PIN}');
-      draftMarker = new maplibregl.Marker({ element: el, anchor: 'bottom', draggable: true }).setLngLat(lngLat).addTo(map);
-      draftMarker.on('dragend', function () {
-        const ll = draftMarker.getLngLat();
-        sendToNative({ type: 'DRAFT_PIN_MOVED', lat: ll.lat, lng: ll.lng });
-      });
-      sendToNative({ type: 'DRAFT_PIN_SET', lat: lngLat.lat, lng: lngLat.lng });
+    function setPlacing(value) {
+      placing = value;
+      document.body.classList.toggle('placing', value);
+      document.body.classList.remove('moving');
     }
+    function sendPin() {
+      const c = map.getCenter();
+      sendToNative({ type: 'PIN_AT', lat: c.lat, lng: c.lng });
+    }
+    function pinTo(lngLat) {
+      map.easeTo({ center: [lngLat.lng, lngLat.lat], duration: 300 });
+    }
+    map.on('movestart', function () { if (placing) document.body.classList.add('moving'); });
+    map.on('moveend', function () {
+      if (!placing) return;
+      document.body.classList.remove('moving');
+      sendPin();
+    });
     map.on('click', function (e) {
-      if (!placing || draftMarker) return;
-      placeDraft(e.lngLat);
+      if (placing) pinTo(e.lngLat);
     });
     map.getContainer().addEventListener('click', function (e) {
       if (!placing || !e.target.closest || !e.target.closest('.mk')) return;
       e.stopPropagation();
-      if (draftMarker) return;
       const rect = map.getContainer().getBoundingClientRect();
-      placeDraft(map.unproject([e.clientX - rect.left, e.clientY - rect.top]));
+      pinTo(map.unproject([e.clientX - rect.left, e.clientY - rect.top]));
     }, true);
 
     map.on('moveend', renderFriends);
@@ -800,6 +814,7 @@ export const MAP_HTML = `<!DOCTYPE html>
       try { msg = JSON.parse(event.data); } catch (e) { return; }
       if (msg.type === 'SET_INSETS') {
         document.documentElement.style.setProperty('--inset-bottom', msg.bottom + 'px');
+        document.documentElement.style.setProperty('--inset-top', msg.top + 'px');
         const pad = map.getPadding();
         if (pad.top !== msg.top || pad.bottom !== msg.bottom) map.setPadding({ top: msg.top, bottom: msg.bottom, left: 0, right: 0 });
       }
@@ -825,18 +840,16 @@ export const MAP_HTML = `<!DOCTYPE html>
         map.flyTo({ center: [msg.lng, msg.lat], zoom: msg.zoom || 15, pitch: msg.pitch == null ? map.getPitch() : msg.pitch, speed: 1.4 });
       }
       if (msg.type === 'START_PLACING') {
-        placing = true;
-        if (draftMarker) { draftMarker.remove(); draftMarker = null; }
+        setFollowing(false);
+        setPlacing(true);
         if (msg.lat != null && msg.lng != null) {
-          setFollowing(false);
+          sendToNative({ type: 'PIN_AT', lat: msg.lat, lng: msg.lng });
           map.flyTo({ center: [msg.lng, msg.lat], zoom: Math.max(map.getZoom(), 15), speed: 1.4 });
-          placeDraft({ lat: msg.lat, lng: msg.lng });
+        } else {
+          sendPin();
         }
       }
-      if (msg.type === 'CANCEL_PLACING') {
-        placing = false;
-        if (draftMarker) { draftMarker.remove(); draftMarker = null; }
-      }
+      if (msg.type === 'CANCEL_PLACING') setPlacing(false);
     }
     document.addEventListener('message', handleMessage);
     window.addEventListener('message', handleMessage);

@@ -290,6 +290,8 @@ export default function ProfileScreen() {
           ) : cars ? (
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={t('profile.firstCar')}
+              accessibilityHint={t('profile.firstCarHint')}
               onPress={() => router.push('/cars/new')}
               style={({ pressed }) => [
                 styles.addCar,

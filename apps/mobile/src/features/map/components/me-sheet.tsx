@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
@@ -27,7 +27,11 @@ export function MeSheet({ visible, profile, location, onClose, onStatus }: MeShe
 
   async function toggleGhost() {
     const outcome = await setSharing(ghost);
-    showSharingOutcome(outcome, ghost, ghost ? t('map.ghostOff') : t('map.ghostOn'));
+    if (outcome.failure || (ghost && !outcome.background)) {
+      showSharingOutcome(outcome, ghost);
+      return;
+    }
+    AccessibilityInfo.announceForAccessibility(ghost ? t('map.ghostOff') : t('map.ghostOn'));
   }
 
   const seenText = !location?.sharing_enabled

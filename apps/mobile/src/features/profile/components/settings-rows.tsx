@@ -111,6 +111,7 @@ export function LinkRow({
     <Pressable
       testID={testID}
       accessibilityRole={role}
+      accessibilityLabel={label}
       accessibilityState={busy ? { busy } : undefined}
       disabled={busy}
       onPress={onPress}
