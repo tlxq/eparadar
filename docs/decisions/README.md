@@ -13,3 +13,4 @@ why, and what would change it.
 - [App text in sv.json through i18next](i18n.md)
 - [Old store builds are stopped by a file on the website](version-gate.md)
 - [The account screens on the web are the app, on app.eparadar.se](web-app.md)
+- [Friends are added only with a live QR scan](friends-in-person.md)

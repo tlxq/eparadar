@@ -12,7 +12,3 @@ name: Kod och radar
 - openLink: eparadar://friends/nearby
 - runFlow: ../subflows/settle.yaml
 - takeScreenshot: radar
-- openLink: eparadar://friends/redeem?code=XXXXXX
-- runFlow: ../subflows/settle.yaml
-- assertVisible: Koden har gått ut eller finns inte
-- takeScreenshot: lagg-till-ogiltig

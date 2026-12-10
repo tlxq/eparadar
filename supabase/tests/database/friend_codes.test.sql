@@ -1,6 +1,6 @@
 begin;
 
-select plan(16);
+select plan(23);
 
 select tests.create_user('c7000001-0000-0000-0000-000000000001', 'test-code-owner', 'CodeOwner');
 select tests.create_user('c7000002-0000-0000-0000-000000000001', 'test-code-scanner', 'CodeScanner');
@@ -30,8 +30,8 @@ select is(
 );
 
 select ok(
-  (select expires_at from public.current_friend_code()) <= now() + interval '10 minutes',
-  'a code is valid for at most ten minutes'
+  (select expires_at from public.current_friend_code()) <= now() + interval '5 minutes',
+  'a code is valid for at most five minutes'
 );
 
 select is(
@@ -125,6 +125,51 @@ select is(
   (select outcome from public.redeem_friend_code('M3RT9W')),
   'invalid',
   'an expired code no longer works'
+);
+
+select tests.login_as('c7000006-0000-0000-0000-000000000001');
+select is(
+  (select outcome from public.redeem_friend_code('M3RT9W')),
+  'invalid',
+  'a stranger is refused an expired code and no request is made'
+);
+select is(
+  (select count(*)::int from public.friendships
+   where requester_id = 'c7000006-0000-0000-0000-000000000001'
+     and addressee_id = 'c7000002-0000-0000-0000-000000000001'),
+  0,
+  'an expired code creates no friendship'
+);
+
+select tests.login_as('c7000001-0000-0000-0000-000000000001');
+select is(
+  (select outcome from public.redeem_friend_code('M3RT9W')),
+  'invalid',
+  'a friend is refused an expired code too'
+);
+
+select tests.login_as('c7000002-0000-0000-0000-000000000001');
+select is(
+  (select outcome from public.redeem_friend_code('M3RT9W')),
+  'invalid',
+  'the owner redeeming their own expired code is told it is invalid, not own code'
+);
+
+select tests.login_anon();
+select throws_ok(
+  $$select * from public.redeem_friend_code('M3RT9W')$$,
+  '42501', null, 'logged out cannot redeem an expired code'
+);
+
+select tests.login_as('c7000002-0000-0000-0000-000000000001');
+select ok(
+  (select expires_at from public.current_friend_code()) > now() + interval '4 minutes',
+  'the owner asking again after expiry gets a fresh code'
+);
+select isnt(
+  (select code from public.friend_codes where user_id = 'c7000002-0000-0000-0000-000000000001'),
+  'M3RT9W',
+  'the fresh code is not the expired one'
 );
 
 select tests.login_as('c7000005-0000-0000-0000-000000000001');

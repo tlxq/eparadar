@@ -4,10 +4,6 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { QueryWrapper } from '@/test-utils/query-client';
 
 jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'light' }));
-jest.mock('expo-router', () => ({
-  router: { replace: jest.fn(), back: jest.fn(), canGoBack: () => true },
-  useLocalSearchParams: () => ({ code: 'k7p-2q' }),
-}));
 jest.mock('@/features/friends/friend-code', () => ({
   normalizeFriendCode: (code: string) => code.replace(/[^a-z0-9]/gi, '').toUpperCase(),
   redeemFriendCode: jest.fn(async () => ({
@@ -22,18 +18,18 @@ jest.mock('@/features/chat/use-start-chat', () => ({
 }));
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'user-1' }));
 jest.mock('@/lib/push-notifications', () => ({ maybeRequestNotificationPermission: jest.fn() }));
-import { router } from 'expo-router';
 
-import RedeemFriendCodeScreen from '@/app/friends/redeem';
+import { RedeemPanel } from '@/features/friends/components/redeem-result';
 
-describe('RedeemFriendCodeScreen', () => {
-  it('Skanna igen goes back to the scanner', async () => {
+describe('RedeemPanel', () => {
+  it('Skanna igen calls back to the scanner', async () => {
+    const onScanAgain = jest.fn();
     await render(
       <QueryWrapper>
-        <RedeemFriendCodeScreen />
+        <RedeemPanel code="k7p-2q" onScanAgain={onScanAgain} onDone={jest.fn()} />
       </QueryWrapper>,
     );
     await fireEvent.press(await screen.findByText('Skanna igen'));
-    expect(router.replace).toHaveBeenCalledWith('/friends/scan');
+    expect(onScanAgain).toHaveBeenCalled();
   });
 });

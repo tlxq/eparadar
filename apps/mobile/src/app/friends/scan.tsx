@@ -10,6 +10,7 @@ import { ModalHeader } from '@/components/modal-header';
 import { ScreenBackground } from '@/components/screen-background';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
+import { RedeemPanel } from '@/features/friends/components/redeem-result';
 import { parseScannedFriendCode } from '@/features/friends/friend-code';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
@@ -38,6 +39,7 @@ export default function ScanFriendCodeScreen() {
   const [torch, setTorch] = useState(false);
   const [hint, setHint] = useState(DEFAULT_HINT);
   const handled = useRef(false);
+  const [scanned, setScanned] = useState<string | null>(null);
 
   useEffect(() => {
     if (hint === DEFAULT_HINT) return;
@@ -53,7 +55,21 @@ export default function ScanFriendCodeScreen() {
       return;
     }
     handled.current = true;
-    router.replace({ pathname: '/friends/redeem', params: { code } });
+    setScanned(code);
+  }
+
+  function scanAgain() {
+    handled.current = false;
+    setScanned(null);
+  }
+
+  function done() {
+    if (router.canGoBack()) router.back();
+    else router.replace('/friends');
+  }
+
+  if (scanned) {
+    return <RedeemPanel code={scanned} onScanAgain={scanAgain} onDone={done} />;
   }
 
   if (!permission) {
