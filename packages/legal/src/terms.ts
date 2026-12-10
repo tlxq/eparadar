@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
 export const termsOfUse: LegalDocument = {
   title: 'Användarvillkor',
-  updated: '7 december 2026',
+  updated: '10 december 2026',
   intro: [
     'De här villkoren gäller när du använder epaRadar. Genom att skapa ett konto godkänner du dem och våra communityregler.',
   ],
@@ -34,7 +34,7 @@ export const termsOfUse: LegalDocument = {
     {
       heading: 'Tjänsten',
       blocks: [
-        'epaRadar är ett skolprojekt och erbjuds som den är, utan garantier. Positioner och varningar kan vara fel eller gamla, så lita alltid på det du själv ser i trafiken. Vi kan ändra, pausa eller lägga ner appen.',
+        'epaRadar erbjuds som den är, utan garantier. Positioner och varningar kan vara fel eller gamla, så lita alltid på det du själv ser i trafiken. Vi kan ändra, pausa eller lägga ner appen.',
       ],
     },
     {
