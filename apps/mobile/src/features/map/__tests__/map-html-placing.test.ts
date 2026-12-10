@@ -75,6 +75,7 @@ function loadMapPage() {
   };
   g.ReactNativeWebView = { postMessage: (s: string) => sent.push(JSON.parse(s)) };
   g.requestAnimationFrame = () => 0;
+  g.matchMedia = () => ({ matches: false });
 
   const script = [...MAP_HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)][1][1];
   window.eval(script);

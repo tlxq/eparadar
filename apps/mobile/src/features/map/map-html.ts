@@ -188,6 +188,7 @@ export const MAP_HTML = `<!DOCTYPE html>
       window.ReactNativeWebView.postMessage(JSON.stringify(msg));
     }
 
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const map = new maplibregl.Map({
       container: 'map',
       style: '${STYLE_URL}',
@@ -195,6 +196,7 @@ export const MAP_HTML = `<!DOCTYPE html>
       zoom: ${SWEDEN_CENTER.zoom},
       attributionControl: false,
       maxPitch: 60,
+      fadeDuration: reduceMotion ? 0 : 300,
     });
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
 
@@ -786,7 +788,7 @@ export const MAP_HTML = `<!DOCTYPE html>
     function followMe(first) {
       if (!following || !me) return;
       if (!first && map.isMoving()) return;
-      const opts = { center: [me.lng, me.lat], duration: first ? 1200 : 1000, easing: function (t) { return t; }, essential: true };
+      const opts = { center: [me.lng, me.lat], duration: first ? 1200 : 1000, easing: function (t) { return t; }, essential: !reduceMotion };
       if (me.moving) {
         opts.zoom = Math.max(map.getZoom(), 16);
         opts.pitch = 55;

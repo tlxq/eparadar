@@ -133,6 +133,7 @@ test('--compare counts changed, new and missing screens', { skip: !hasMagick }, 
   const result = run(dir, ['--compare', before, after, '--before-label', 'master abc']);
   assert.strictEqual(result.status, 0, result.stderr);
   assert.match(result.stdout, /3 of 3 screens differ from master abc/);
+  assert.match(result.stdout, /Differ: chatt (ny|borta)/);
   const page = fs.readFileSync(path.join(after, 'index.html'), 'utf8');
   assert.match(page, /karta <span>Same/);
   assert.match(page, /borta <span>Missing/);

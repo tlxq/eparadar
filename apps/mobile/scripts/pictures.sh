@@ -28,7 +28,7 @@ command -v magick >/dev/null || magick() { convert "$@"; }
 
 compare() {
   local base="$1" here="$2" against="$3" label="$4" page="$2/index.html"
-  local rows="" changed=0 count name before after fraction percent before_cell status tone
+  local rows="" changed=0 count name before after fraction percent before_cell status tone names=""
   count="$(find "$here" -maxdepth 1 -name '*.png' | wc -l)"
   [ "$count" -gt 0 ] || {
     echo "There are no pictures in $here." >&2
@@ -47,6 +47,7 @@ compare() {
         status="Changed $percent %"
         tone="changed"
         changed=$((changed + 1))
+        names+=" $name"
       else
         status="Same"
         tone="same"
@@ -56,6 +57,7 @@ compare() {
       status="New"
       tone="changed"
       changed=$((changed + 1))
+      names+=" $name"
     fi
     rows+="<section class=\"$tone\"><h2>$name <span>$status</span></h2><div class=\"pair\"><figure>$before_cell<figcaption>$against</figcaption></figure><figure><img src=\"$name-after.jpg\" alt=\"$name after\"><figcaption>$label</figcaption></figure></div></section>"
   done
@@ -66,6 +68,7 @@ compare() {
     [ -f "$here/$name.png" ] && continue
     rows+="<section class=\"changed\"><h2>$name <span>Missing</span></h2><p>The screen was in $against but not in this run.</p></section>"
     changed=$((changed + 1))
+    names+=" $name"
   done
 
   cat >"$page" <<EOF
@@ -111,6 +114,7 @@ open(path, "w", encoding="utf-8").write(html[:start] + "".join(ordered) + html[e
 PY
 
   echo "$changed of $count screens differ from $against."
+  [ "$changed" -eq 0 ] || echo "Differ:$names"
   echo "Page: $page"
 }
 

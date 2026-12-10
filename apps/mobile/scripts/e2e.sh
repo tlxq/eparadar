@@ -165,6 +165,15 @@ if [ "$reset" = 1 ]; then
     {
       echo "select set_config('app.seed_anchor', '$anchor', false);"
       cat supabase/seed.sql
+      cat <<SQL
+create function public.picture_pin_message_time() returns trigger language plpgsql as \$f\$
+begin
+  new.created_at := '$anchor'::timestamptz - interval '1 minute';
+  return new;
+end \$f\$;
+create trigger picture_pin_message_time before insert on public.messages
+  for each row execute function public.picture_pin_message_time();
+SQL
     } >supabase/.temp/picture-seed.sql
     seed=(--sql-paths ./.temp/picture-seed.sql)
   fi
