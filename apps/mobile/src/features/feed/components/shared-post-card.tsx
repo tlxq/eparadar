@@ -31,6 +31,7 @@ export function SharedPostCard({
   if (!post) {
     return (
       <Pressable
+        accessibilityLabel={t('sharedPost.gone')}
         onLongPress={onLongPress}
         delayLongPress={300}
         style={[styles.card, styles.gone, { backgroundColor: theme.backgroundElement }]}
