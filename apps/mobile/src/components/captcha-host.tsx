@@ -69,7 +69,7 @@ export function CaptchaHost() {
       pointerEvents={interactive ? 'auto' : 'none'}
       style={interactive ? styles.layer : styles.hidden}
     >
-      <SheetBackdrop closeLabel={t('common.cancel')} onClose={() => cancelCaptcha(requestId)} />
+      <SheetBackdrop onClose={() => cancelCaptcha(requestId)} />
       <SheetPanel modal={interactive} style={styles.card}>
         <ThemedText type="subtitle" accessibilityRole="header" style={styles.center}>
           {t('captcha.heading')}

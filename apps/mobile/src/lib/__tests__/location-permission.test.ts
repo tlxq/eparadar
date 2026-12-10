@@ -53,6 +53,21 @@ describe('requestLocationPermissions', () => {
     expect(mockConfirm).toHaveBeenCalledTimes(2);
   });
 
+  it('goes straight to the system dialog when the screen already explained it', async () => {
+    mockGetForeground.mockResolvedValue(askable);
+    mockRequestForeground.mockResolvedValue(granted);
+    mockGetBackground.mockResolvedValue(askable);
+    mockConfirm.mockResolvedValue(false);
+
+    const result = await requestLocationPermissions({ explained: true });
+
+    expect(result).toEqual({ granted: true, background: false });
+    expect(mockConfirm).toHaveBeenCalledTimes(1);
+    expect(mockConfirm).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Dela även när appen är stängd?' }),
+    );
+  });
+
   it('keeps foreground-only sharing when the background disclosure is declined', async () => {
     mockGetForeground.mockResolvedValue(askable);
     mockRequestForeground.mockResolvedValue(granted);

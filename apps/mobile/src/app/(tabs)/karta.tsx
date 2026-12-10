@@ -30,7 +30,7 @@ import { SpotComposer } from '@/features/map/spot-composer';
 import { type SpotKind } from '@/features/map/spots';
 import { StatusSheet } from '@/features/map/status-sheet';
 import { sharingEndText } from '@/lib/sharing-duration';
-import { fixLocationAccess } from '@/features/map/use-device-position';
+import { fixLocationAccess, locationGranted } from '@/features/map/use-device-position';
 import { useOnceHint } from '@/features/map/use-once-hint';
 import { useMapLoadTimeout } from '@/features/map/use-map-load-timeout';
 import { hiddenFriendCount, useMapFilters, visibleLayers } from '@/features/map/use-map-filters';
@@ -121,13 +121,8 @@ export default function MapScreen() {
 
   const centerOnMe = useCallback(
     async (overview = false) => {
-      const { status } = await Location.getForegroundPermissionsAsync();
-      let granted = status === 'granted';
-      if (!granted) {
-        const result = await Location.requestForegroundPermissionsAsync();
-        granted = result.status === 'granted';
-        recheckLocation();
-      }
+      const granted = await locationGranted({ ask: !overview });
+      if (!overview) recheckLocation();
       if (!granted) return;
 
       wantFollowRef.current = !overview;

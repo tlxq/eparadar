@@ -65,12 +65,14 @@ function denied(blocked: boolean): LocationPermission {
   };
 }
 
-export async function requestLocationPermissions(): Promise<LocationPermission> {
+export async function requestLocationPermissions({
+  explained = false,
+}: { explained?: boolean } = {}): Promise<LocationPermission> {
   let foreground = await Location.getForegroundPermissionsAsync();
   let fresh = false;
   if (foreground.status !== 'granted') {
     if (!foreground.canAskAgain) return denied(true);
-    const understood = await confirm(EXPLAINER);
+    const understood = explained || (await confirm(EXPLAINER));
     if (!understood) {
       return {
         granted: false,

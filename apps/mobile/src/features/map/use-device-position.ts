@@ -16,6 +16,14 @@ async function readLocationAccess(): Promise<LocationAccess> {
   return servicesOn ? 'granted' : 'off';
 }
 
+export async function locationGranted({ ask }: { ask: boolean }): Promise<boolean> {
+  const { status } = await Location.getForegroundPermissionsAsync();
+  if (status === 'granted') return true;
+  if (!ask) return false;
+  const result = await Location.requestForegroundPermissionsAsync();
+  return result.status === 'granted';
+}
+
 export async function fixLocationAccess(access: LocationAccess): Promise<boolean> {
   if (access === 'ask') {
     await Location.requestForegroundPermissionsAsync();

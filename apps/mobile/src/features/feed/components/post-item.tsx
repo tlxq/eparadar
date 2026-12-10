@@ -55,14 +55,15 @@ export function PostItem({
           accessibilityLabel={t('postItem.showPerson', { name: authorName })}
           disabled={!post.author}
           onPress={() => post.author && openPerson(post.author.id)}
+          hitSlop={4}
           style={({ pressed }) => pressed && styles.pressed}
         >
           <Avatar name={authorName} avatarPath={post.author?.avatar_url} size={40} />
         </Pressable>
         <View style={styles.headerText}>
           <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('postItem.showPerson', { name: authorName })}
+            accessible={false}
+            importantForAccessibility="no"
             disabled={!post.author}
             onPress={() => post.author && openPerson(post.author.id)}
             style={({ pressed }) => pressed && styles.pressed}
@@ -130,6 +131,7 @@ export function PostItem({
           accessibilityRole="button"
           accessibilityLabel={t('postItem.showPlace')}
           onPress={() => showOnMap(post.place!)}
+          hitSlop={{ top: 12, bottom: 12 }}
           style={({ pressed }) => [
             styles.place,
             { backgroundColor: theme.backgroundElement },

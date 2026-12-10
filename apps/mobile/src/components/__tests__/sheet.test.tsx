@@ -17,17 +17,20 @@ function inSafeArea(ui: ReactElement) {
 }
 
 describe('Sheet', () => {
-  it('closes when the dim background is tapped', async () => {
+  it('closes when the dim background is tapped, which screen readers skip', async () => {
     const onClose = jest.fn();
     const view = await render(
       inSafeArea(
-        <Sheet visible onClose={onClose} closeLabel="Avbryt">
+        <Sheet visible onClose={onClose}>
           <Text>Innehåll</Text>
         </Sheet>,
       ),
     );
     expect(view.getByText('Innehåll')).toBeTruthy();
-    await fireEvent.press(view.getByLabelText('Avbryt', { includeHiddenElements: true }));
+    const backdrop = view.getByTestId('sheet-backdrop', { includeHiddenElements: true });
+    expect(backdrop.props.accessible).toBe(false);
+    expect(backdrop.props.importantForAccessibility).toBe('no');
+    await fireEvent.press(backdrop);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

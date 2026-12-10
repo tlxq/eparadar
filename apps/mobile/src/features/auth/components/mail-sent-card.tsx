@@ -17,7 +17,7 @@ export function MailSentCard({ email, action }: { email: string; action: string 
         <ThemedText type="small" themeColor="textSecondary">
           {t('auth.mailSentTo')}
         </ThemedText>
-        <ThemedText type="headline" selectable>
+        <ThemedText type="headline" selectable numberOfLines={1} adjustsFontSizeToFit>
           {email}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">

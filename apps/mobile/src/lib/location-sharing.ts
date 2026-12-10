@@ -23,8 +23,11 @@ export function sharingStartedMessage(background: boolean) {
   return background ? t('sharing.startedBackground') : t('sharing.startedForeground');
 }
 
-export async function enableLocationSharing(userId: string): Promise<EnableResult> {
-  const permission = await requestLocationPermissions();
+export async function enableLocationSharing(
+  userId: string,
+  options: { explained?: boolean } = {},
+): Promise<EnableResult> {
+  const permission = await requestLocationPermissions(options);
   if (!permission.granted) {
     return {
       ok: false,
