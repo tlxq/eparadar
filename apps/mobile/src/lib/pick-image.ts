@@ -1,4 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
+import { Linking } from 'react-native';
 
 import { t } from '@/i18n';
 import { showToast } from '@/store/toast';
@@ -24,6 +25,7 @@ export async function pickImage({
     showToast({
       tone: 'error',
       message: camera ? t('photo.cameraAccess') : t('photo.libraryAccess'),
+      action: { label: t('common.openSettings'), onPress: () => Linking.openSettings() },
     });
     return null;
   }
