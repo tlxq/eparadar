@@ -1,6 +1,6 @@
 ---
 import { Font } from 'astro:assets';
-import { Colors } from '@eparadar/theme/colors';
+import { Colors, MapColors } from '@eparadar/theme/colors';
 import { SITE, urlFor } from '../config/site';
 
 interface OgProps {
@@ -40,12 +40,12 @@ const canonicalUrl = urlFor(canonicalPath);
 
 const theme = Colors.dark;
 
-const cssVars = Object.fromEntries(
-  Object.entries(theme).map(([key, value]) => [
-    key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
-    value,
-  ])
-);
+const kebab = (key: string) => key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+
+const cssVars = Object.fromEntries([
+  ...Object.entries(theme).map(([key, value]) => [kebab(key), value]),
+  ...Object.entries(MapColors).map(([key, value]) => [`map-${kebab(key)}`, value]),
+]);
 ---
 
 <html lang={lang}>
@@ -76,7 +76,7 @@ const cssVars = Object.fromEntries(
     }
 
     <link rel="icon" type="image/svg+xml" href={SITE.favicon} />
-    <Font cssVariable="--font-inter" preload={[{ weight: 400 }]} />
+    <Font cssVariable="--font-familjen-grotesk" preload={[{ weight: 400 }, { weight: 700 }]} />
     <slot name="head" />
 
     <style is:global define:vars={cssVars}>
@@ -84,7 +84,7 @@ const cssVars = Object.fromEntries(
         --bg: var(--background);
         --bg-element: var(--background-element);
         --bg-selected: var(--background-selected);
-        --font-display: var(--font-inter);
+        --font-display: var(--font-familjen-grotesk);
       }
 
       * {

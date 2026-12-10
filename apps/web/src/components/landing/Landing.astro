@@ -1,22 +1,18 @@
 ---
-import { Font, Image } from 'astro:assets';
+import { Image } from 'astro:assets';
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Phone from './Phone.astro';
+import WaitlistForm from './WaitlistForm.astro';
 import './landing.css';
 import { SITE } from '../../config/site';
 import { LANDING, type Lang } from '../../content/landing';
 
-import heroPhoto from '../../assets/park-bokeh.webp';
 import mapScreen from '../../../../../docs/assets/screenshots/karta.png';
-import feedScreen from '../../../../../docs/assets/screenshots/flode.png';
-import chatScreen from '../../../../../docs/assets/screenshots/chatt.png';
 import friendsScreen from '../../../../../docs/assets/screenshots/kompisar.png';
-import tile1 from '../../../../../supabase/seed/assets/car-photos/00000000-0000-4000-a000-000000000002/car.jpg';
-import tile2 from '../../../../../supabase/seed/assets/post-images/00000000-0000-4000-a000-000000000002/kvallsrunda.jpg';
-import tile3 from '../../../../../supabase/seed/assets/car-photos/00000000-0000-4000-a000-000000000005/car.jpg';
-import tile4 from '../../../../../supabase/seed/assets/car-photos/00000000-0000-4000-a000-000000000007/car.jpg';
-import endPhoto from '../../../../../supabase/seed/assets/car-photos/00000000-0000-4000-a000-000000000004/car.jpg';
+import meetupScreen from '../../../../../docs/assets/screenshots/traff.jpg';
+import feedScreen from '../../../../../docs/assets/screenshots/flode.png';
+import bandPhoto from '../../../../../supabase/seed/assets/car-photos/00000000-0000-4000-a000-000000000007/car.jpg';
 
 interface Props {
   lang: Lang;
@@ -25,17 +21,35 @@ interface Props {
 const { lang } = Astro.props;
 const t = LANDING[lang];
 const path = lang === 'en' ? SITE.routes.homeEn : SITE.routes.home;
+const legal = [SITE.routes.privacy, SITE.routes.terms, SITE.routes.community, SITE.routes.safety];
 
-const screens = [
-  { key: 'k', src: mapScreen, ...t.screens.map },
-  { key: 'f', src: feedScreen, ...t.screens.feed },
-  { key: 'c', src: chatScreen, ...t.screens.chat },
-  { key: 'p', src: friendsScreen, ...t.screens.friends },
+const roads = {
+  a: 'M -40 430 C 200 380, 340 480, 520 400 S 820 250, 1000 300',
+  b: 'M 300 -40 C 320 150, 420 270, 520 400 S 600 560, 650 680',
+  c: 'M 1000 520 C 860 500, 700 470, 520 400',
+  d: 'M -40 150 C 150 190, 250 110, 400 200 S 480 330, 520 400',
+};
+const minorRoads = [
+  'M 520 400 L 470 470 L 400 520',
+  'M 560 360 L 640 400 L 700 360',
+  'M 480 350 L 430 300',
+  'M 600 450 L 560 520 L 620 600',
+  'M 700 120 C 760 200, 820 230, 900 210',
+  'M 150 300 C 220 320, 260 380, 240 470',
+  'M 820 250 L 860 120 L 940 60',
 ];
-const tiles = [
-  tile1, tile2, tile3, tile4];
-const legal = [SITE.routes.privacy, SITE.routes.terms, SITE.routes.community];
-const heroWidths = [640, 960, 1280, 1600, 1920, 2400];
+const friends = [
+  { letter: 'E', road: roads.a, time: 34, delay: -4 },
+  { letter: 'L', road: roads.b, time: 28, delay: -9 },
+  { letter: 'S', road: roads.c, time: 22, delay: -14 },
+  { letter: 'N', road: roads.d, time: 30, delay: -20 },
+  { letter: 'M', road: roads.a, time: 40, delay: -26 },
+];
+const sections = [
+  { id: 'sa-funkar-det', screen: friendsScreen, ...t.sections.friends },
+  { id: 'traffar', screen: meetupScreen, ...t.sections.meetups },
+  { id: 'flodet', screen: feedScreen, ...t.sections.feed },
+];
 ---
 
 <BaseLayout
@@ -56,8 +70,6 @@ const heroWidths = [640, 960, 1280, 1600, 1920, 2400];
   }}
   bodyClass="lp"
 >
-  <Font cssVariable="--font-inter-tight" slot="head" />
-  <Font cssVariable="--font-jetbrains-mono" slot="head" />
   <script is:inline slot="head">
     (() => {
       const root = document.documentElement;
@@ -66,110 +78,118 @@ const heroWidths = [640, 960, 1280, 1600, 1920, 2400];
     })();
   </script>
 
-  <header class="nav pad">
-    <a class="logo" href="#s0"><img src={SITE.wordmark} alt="epaRadar" width="176" height="22" /></a>
-    <div class="pills">
-      <a class="pill line" href={t.other.href} hreflang={t.other.label.toLowerCase()} aria-label={t.other.aria}
-        >{t.other.label}</a
-      >
-      <a class="pill fill" href="#s7">{t.cta}</a>
-    </div>
+  <a class="skip" href="#innehall">{t.skip}</a>
+
+  <header class="nav">
+    <a class="logo" href={path}><img src={SITE.wordmark} alt="epaRadar" width="176" height="22" /></a>
+    <nav class="links" aria-label={t.navLabel}>
+      <a class="hide-s" href="#sa-funkar-det">{t.navHow}</a>
+      <a class="hide-s" href="#trygghet">{t.navSafety}</a>
+      <a href={t.other.href} hreflang={t.other.label.toLowerCase()} aria-label={t.other.aria}>{t.other.label}</a>
+      <a class="cta" href="#vantelista">{t.cta}</a>
+    </nav>
   </header>
 
-  <div class="stage" id="stage" aria-hidden="true">
-    <Phone id="phone" screens={screens} />
-  </div>
-
-  <main>
-    <section class="sec three hero pad" id="s0" data-screen="0">
-      <div class="bg">
-        <Image src={heroPhoto} alt="" widths={heroWidths} sizes="100vw" loading="eager" fetchpriority="high" />
+  <main id="innehall">
+    <section class="hero">
+      <div class="map" aria-hidden="true">
+        <div class="world">
+          <svg viewBox="0 0 952 640" width="952" height="640">
+            <path class="land" d="M 60 520 C 120 470, 260 490, 300 560 S 200 660, 80 640 Z" />
+            <path class="land" d="M 760 420 C 830 380, 920 400, 940 470 S 860 560, 780 520 Z" />
+            <path class="land alt" d="M 620 40 C 700 20, 800 60, 780 140 S 640 160, 610 100 Z" />
+            <path class="land alt" d="M 80 40 C 160 20, 230 60, 200 110 S 70 120, 60 80 Z" />
+            {minorRoads.map((d) => <path class="road" d={d} />)}
+            {Object.values(roads).map((d) => <path class="road major" d={d} />)}
+          </svg>
+          <div class="sweep"></div>
+          <div class="ring"></div>
+          <div class="ring inner"></div>
+          {
+            friends.map((f) => (
+              <span
+                class="mv"
+                style={`offset-path: path('${f.road}'); animation-duration: ${f.time}s; animation-delay: ${f.delay}s`}
+              >
+                {f.letter}
+              </span>
+            ))
+          }
+          <span class="pulse"></span>
+          <span class="dot"></span>
+          <span class="tag">{t.meetup}</span>
+        </div>
       </div>
-      <div class="l">
-        <span class="label">{t.soon}</span>
-        <h1 class="h">{t.h0}</h1>
+      <div class="copy">
+        <p class="kicker">{t.kicker}</p>
+        <h1>{t.h1[0]} <span class="dim">{t.h1[1]}</span></h1>
+        <p class="lead">{t.lead}</p>
+        <WaitlistForm t={t} id="hero" stacked />
+        <p class="note">{t.note}</p>
       </div>
-      <div class="r">
-        <p class="txt">{t.p0}</p>
-        <p class="stores">{t.stores}</p>
+      <div class="hero-phone">
+        <Phone src={mapScreen} alt={t.mapAlt} eager />
       </div>
     </section>
 
     {
-      screens.map((screen, i) => (
-        <section class="sec three pad" id={`s${i + 1}`} data-screen={i}>
-          <div class="l">
-            <h2 class="h">{screen.h}</h2>
-          </div>
-          <div class="mphone">
-            <Phone screens={[screen]} />
-          </div>
-          <div class="r">
-            {'p' in screen ? (
-              <p class="txt">{screen.p}</p>
-            ) : (
-              <ul class="list">
-                {t.place.map((line) => (
-                  <li>{line}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
+      sections.map((s, i) => (
+        <>
+          <section class={i === 1 ? "row flip fade" : "row fade"} id={s.id}>
+            <div>
+              <p class="eyebrow">{s.eyebrow}</p>
+              <h2>
+                {s.h[0]} <span class="dim">{s.h[1]}</span>
+              </h2>
+              <p class="body">{s.p}</p>
+            </div>
+            <Phone src={s.screen} alt={s.alt} />
+          </section>
+          {i === 1 && (
+            <figure class="band">
+              <Image src={bandPhoto} alt={t.band.alt} widths={[640, 1280, 1920]} sizes="100vw" />
+              <figcaption>{t.band.credit}</figcaption>
+            </figure>
+          )}
+        </>
       ))
     }
 
-    <section class="sec grid pad" id="s5" data-screen="-1">
-      <div class="tiles">
+    <section class="safety fade" id="trygghet">
+      <h2>{t.safety.h[0]} <span class="dim">{t.safety.h[1]}</span></h2>
+      <ul>
         {
-          tiles.map((tile, i) => (
-            <figure class="tile">
-              <div class="ti">
-                <Image
-                  src={tile}
-                  alt={t.tiles[i]}
-                  widths={[400, 700, 1000]}
-                  sizes="(max-width: 560px) 100vw, (max-width: 1099px) 50vw, 25vw"
-                />
-              </div>
-            </figure>
+          t.safety.items.map(([title, text]) => (
+            <li>
+              <strong>{title}</strong>
+              <span>{text}</span>
+            </li>
           ))
         }
-      </div>
+      </ul>
+      <a class="more" href={SITE.routes.safety}>{t.safety.more}</a>
     </section>
 
-    <section class="sec end pad" id="s7" data-screen="-1">
-      <div class="bg">
-        <Image src={endPhoto} alt="" widths={[800, 1200]} sizes="100vw" />
+    <section class="end fade" id="vantelista">
+      <div>
+        <h2>{t.end.h[0]} <span class="dim">{t.end.h[1]}</span></h2>
+        <p class="body">{t.end.p}</p>
       </div>
-      <div class="l">
-        <h2 class="h">{t.hE}</h2>
+      <div>
+        <WaitlistForm t={t} id="end" />
+        <p class="consent"><a href={SITE.routes.privacy}>{t.consent}</a></p>
       </div>
-      <form
-        class="form"
-        id="form"
-        novalidate
-        data-endpoint={SITE.api.waitlist}
-        data-sitekey={SITE.turnstileSiteKey}
-        data-msg={JSON.stringify(t.form)}
-      >
-        <label class="field" for="email">{t.emailLabel}</label>
-        <input id="email" name="email" type="email" autocomplete="email" />
-        <button class="pill fill" type="submit">{t.send}</button>
-        <div id="captcha" class="captcha"></div>
-        <div class="hp" aria-hidden="true">
-          <label for="company">Företag</label>
-          <input type="text" id="company" name="company" tabindex="-1" autocomplete="off" />
-        </div>
-      </form>
-      <p id="done" aria-live="polite" tabindex="-1"></p>
-      <p class="small"><a href={SITE.routes.privacy}>{t.consent}</a></p>
-      <nav class="foot" aria-label={t.legalNav}>
-        {legal.map((href, i) => <a href={href}>{t.legal[i]}</a>)}
-      </nav>
     </section>
-    <a class="mbar" id="mbar" href="#s7"><span>{t.bar}</span><span aria-hidden="true">→</span></a>
   </main>
+
+  <footer class="foot">
+    <a class="logo" href={path}><img src={SITE.wordmark} alt="epaRadar" width="141" height="18" /></a>
+    <span class="grow">{t.madeIn}</span>
+    <nav aria-label={t.legalNav}>
+      {legal.map((href, i) => <a href={href}>{t.legal[i]}</a>)}
+      <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
+    </nav>
+  </footer>
 </BaseLayout>
 
 <script>
