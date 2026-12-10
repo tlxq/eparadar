@@ -605,12 +605,9 @@ export default function ConversationScreen() {
                   items={moderationItems({
                     report: messageReportTarget(viewer.message),
                     blockLabel: `${t('common.block')} ${viewer.message.sender?.display_name ?? t('chat.thePerson')}`,
+                    onReport: () => reportImage(viewer.message),
                     onBlocked: () => setViewer(null),
-                  }).map((item) =>
-                    item.icon === 'flag-outline'
-                      ? { ...item, onPress: () => reportImage(viewer.message) }
-                      : item,
-                  )}
+                  })}
                 />
               ) : null}
               <IconButton
