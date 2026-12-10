@@ -1,7 +1,7 @@
 # UX rules
 
 How every screen in the app behaves and reads. The UX reviewer holds each new or changed screen to this page.
-Built on Material 3, WCAG 2.2 AA and the reference apps in `CLAUDE.md` (Snapchat, Life360, Bluesky). How the
+Built on Material 3, WCAG 2.2 AA and the reference apps. How the
 code does it (tokens, components, file places): `.claude/rules/design.md`.
 
 A common pattern that meets WCAG better than ours replaces ours: this page changes first, in its own PR, then the
@@ -10,7 +10,7 @@ screens.
 ## Fields
 
 - The label stays visible above the field. The field is empty until you type.
-- A placeholder only in search boxes ("Sök i chattar") and the message and post boxes ("Skriv ett meddelande…", "Vad händer med kärran?"), like Bluesky's composer. Never an
+- A placeholder only in search boxes ("Sök i chattar") and the message and post boxes ("Skriv ett meddelande…", "Vad händer med kärran?"), like the big apps' composers. Never an
   example value (a name, a car, a year, an email). A hint goes below the field when one is needed. The lint
   stops a placeholder outside those files (`apps/mobile/eslint.config.js`).
 
@@ -43,7 +43,7 @@ screens.
 - "Kunde inte <vad>. <varför, om det är känt>. Testa igen." Next to the problem, what you typed kept.
 - Never "Något gick fel", "hoppsan", "vi" or blame on the user. The lint stops "Försök igen", "Något gick fel" and "hoppsan".
 - Without a connection a pill at the top says so ("Ingen anslutning") over what was last loaded; when the net is
-  back, the open screens reload by themselves. Like Snapchat and WhatsApp.
+  back, the open screens reload by themselves, like the big chat apps.
 
 ## Empty screens
 

@@ -10,7 +10,7 @@ nobody can lock an e-mail out, or probe whether its owner was refused. The lock 
 `set_my_birth_date`, for a signed-in user with a confirmed e-mail, and the answer goes only to
 that user. Only the birth year is kept (`user_ages`), the full date is dropped.
 
-**Order, like Snapchat:** the app opens on a start page (Skapa konto, Logga in). Sign-up asks
+**Order, like the big social apps:** the app opens on a start page (Skapa konto, Logga in). Sign-up asks
 the birth date first, on day, month and year wheels titled "Födelsedatum", without saying the
 limit. Under 15 before an account exists shows a calm explanation and "Till start"; nothing is
 saved on the device, so someone who typed the wrong date can start over. A refusal of a

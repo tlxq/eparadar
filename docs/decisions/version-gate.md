@@ -8,7 +8,7 @@ read, the app opens as normal.
 
 **Why:** updates over the air reach only builds with the same native fingerprint, so a build from
 before a native change keeps its old code until the person updates in the store. When the database
-changes in a way old code can't handle, those phones need a way to be stopped. Snapchat and Life360
+changes in a way old code can't handle, those phones need a way to be stopped. The big social apps
 do the same with a forced update screen. A static file on the website costs nothing, needs no
 table or Edge Function, and goes live with the website deploy on master. Play's in-app updates API
 covers Android only and needs its own native module.
