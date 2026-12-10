@@ -74,11 +74,6 @@ export async function removeCarPhoto(url: string | null): Promise<void> {
   await removeStoredFile('car-photos', url);
 }
 
-export async function setCarColor(carId: string, color: string | null): Promise<void> {
-  const { error } = await supabase.from('cars').update({ color }).eq('id', carId);
-  if (error) throw error;
-}
-
 export async function deleteCar(car: Pick<Car, 'id' | 'photo_url'>): Promise<void> {
   await deleteOwnRow('cars', car.id);
   await removeStoredFile('car-photos', car.photo_url);
