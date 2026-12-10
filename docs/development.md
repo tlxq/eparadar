@@ -265,7 +265,8 @@ mise run fn:deploy [name]  # deploy Edge Functions by hand (fallback): asks for 
 A release starts with `mise run release:pr`. release-please reads the Conventional Commits since
 the last release (`apps/web` left out) and keeps one release PR open. It bumps the version in
 `package.json`, `apps/mobile/package.json`, `apps/mobile/app.json` and the lockfile, and writes
-`CHANGELOG.md`. Before the merge, run the e2e workflow on the release PR against the last release (`gh workflow run e2e.yml --ref <release branch> -f against=<last tag>`): the page shows every screen against the last release's pictures, and Tom looks at it. Merge it when `check` is green and Tom has looked. The next `release:pr` tags the merge `vX.Y.Z` and makes
+`CHANGELOG.md`. release-please makes its commit through the GitHub API, unsigned, and the ruleset takes only signed
+commits, so `tools/release-pr` signs it again on the desk and force-pushes the release branch. Before the merge, run the e2e workflow on the release PR against the last release (`gh workflow run e2e.yml --ref <release branch> -f against=<last tag>`): the page shows every screen against the last release's pictures, and Tom looks at it. Merge it when `check` is green and Tom has looked. The next `release:pr` tags the merge `vX.Y.Z` and makes
 the GitHub release. Then run `release:build`. EAS counts the build numbers and builds only what is committed
 (`requireCommit` in `eas.json`), so commit first. A local Android build rewrites library manifests in
 `node_modules`, so `apps/mobile/.fingerprintignore` leaves them out of the fingerprint, or EAS stops

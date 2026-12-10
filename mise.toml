@@ -55,9 +55,8 @@ description = "Printable docs/features.md with a Keep / Later / Drop column, in 
 run = "mkdir -p dist && mise exec pandoc@3.14 -- pandoc docs/features.md --standalone --embed-resources --css docs/features-print.css --metadata pagetitle='epaRadar features' -o dist/features.html && echo dist/features.html"
 
 [tasks."release:pr"]
-description = "Tag and publish a merged release PR, then open or update the next one (release-please; version, CHANGELOG.md)"
-shell = "bash -c"
-run = "for step in github-release release-pr; do release-please $step --repo-url tlxq/eparadar --token <(gh auth token) \"$@\" || exit; done"
+description = "Tag and publish a merged release PR, then open or update the next one (release-please; version, CHANGELOG.md) and sign its commit"
+run = "tools/release-pr"
 
 [tasks."release:build"]
 description = "EAS production build for Android (the Play Store bundle; starts an EAS cloud build), only from a commit a green e2e covers and only when a build on that channel has the same native runtime"
