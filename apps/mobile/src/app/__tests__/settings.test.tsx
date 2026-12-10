@@ -286,7 +286,7 @@ describe('SettingsScreen notifications and blocked', () => {
 
     const { client, screen } = await renderSettings();
     const { findByText, unmount } = screen;
-    await findByText('Gäller när du delar din plats. Stäng av spökläget via din bild på kartan.');
+    await findByText('Gäller när du delar din plats. Spökläge slår du av via din bild på kartan.');
     await unmount();
     client.clear();
   });

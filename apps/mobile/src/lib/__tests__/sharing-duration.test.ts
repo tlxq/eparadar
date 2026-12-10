@@ -45,7 +45,7 @@ describe('chooseSharingUntil', () => {
     expect(request?.options.map((option) => option.label)).toEqual([
       '1 timme',
       '8 timmar',
-      'Tills jag stänger av',
+      'Tills jag slutar dela',
     ]);
     useChooseStore.getState().answer(0);
     expect(await pick).toBe(new Date(NOW + 60 * 60 * 1000).toISOString());

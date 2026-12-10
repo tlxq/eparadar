@@ -73,7 +73,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
     const ok = await confirmDestructive({
       title: t('spotSheet.removeTitle'),
       message: t('spotSheet.removeMessage'),
-      confirmLabel: t('common.remove'),
+      confirmLabel: t('common.delete'),
     });
     if (!ok) return;
     try {

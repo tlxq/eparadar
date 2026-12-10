@@ -48,7 +48,7 @@ function ReportCard({ report }: { report: AdminReport }) {
     const ok = await confirmDestructive({
       title: t('admin.removeTitle'),
       message: t('admin.removeMessage'),
-      confirmLabel: t('common.remove'),
+      confirmLabel: t('common.delete'),
       icon: 'trash-outline',
     });
     if (!ok) return;

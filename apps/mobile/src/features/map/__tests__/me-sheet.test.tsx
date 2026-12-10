@@ -101,7 +101,7 @@ describe('MeSheet ghost mode', () => {
     mockRequestLocationPermissions.mockResolvedValue({ granted: true, background: true } as never);
 
     const { client, screen } = await renderSheet(null);
-    await fireEvent.press(screen.getByLabelText('Stäng av spökläge'));
+    await fireEvent.press(screen.getByLabelText('Slå av spökläge'));
 
     await waitFor(() => expect(mockUpsertLocation).toHaveBeenCalledTimes(1));
     expect(mockUpsertLocation).toHaveBeenCalledWith({
@@ -112,7 +112,7 @@ describe('MeSheet ghost mode', () => {
       sharingUntil: null,
     });
     await waitFor(() => expect(mockStartLocationSharing).toHaveBeenCalledTimes(1));
-    expect(announce).toHaveBeenCalledWith('Du syns igen för dina kompisar!');
+    expect(announce).toHaveBeenCalledWith('Du syns för dina kompisar igen.');
     await screen.unmount();
     client.clear();
   });
@@ -121,11 +121,11 @@ describe('MeSheet ghost mode', () => {
     mockRequestLocationPermissions.mockResolvedValue({ granted: true, background: false } as never);
 
     const { client, screen } = await renderSheet(null);
-    await fireEvent.press(screen.getByLabelText('Stäng av spökläge'));
+    await fireEvent.press(screen.getByLabelText('Slå av spökläge'));
 
     await waitFor(() =>
       expect(useToastStore.getState().toast?.message).toBe(
-        'Dina kompisar ser dig när appen är öppen. Slå på "Dela även när appen är stängd" i Inställningar.',
+        'Dina kompisar ser dig när appen är öppen. Slå på ”Dela även när appen är stängd” i Inställningar.',
       ),
     );
     expect(mockStartLocationSharing).not.toHaveBeenCalled();
@@ -142,7 +142,7 @@ describe('MeSheet ghost mode', () => {
     } as never);
 
     const { client, screen } = await renderSheet(null);
-    await fireEvent.press(screen.getByLabelText('Stäng av spökläge'));
+    await fireEvent.press(screen.getByLabelText('Slå av spökläge'));
 
     await waitFor(() =>
       expect(useToastStore.getState().toast?.message).toBe(
@@ -161,7 +161,7 @@ describe('MeSheet ghost mode', () => {
     jest.mocked(Location.getLastKnownPositionAsync).mockResolvedValue(null);
 
     const { client, screen } = await renderSheet(null);
-    await fireEvent.press(screen.getByLabelText('Stäng av spökläge'));
+    await fireEvent.press(screen.getByLabelText('Slå av spökläge'));
 
     await waitFor(() =>
       expect(useToastStore.getState().toast?.message).toBe(

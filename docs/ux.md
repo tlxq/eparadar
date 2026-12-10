@@ -87,5 +87,27 @@ screens.
 - One meaning per verb: "Radera" is gone for good, "Ta bort" takes it off a list (the thing stays), "Avbryt"
   leaves without doing anything, "Stäng" leaves a view, "Ångra" undoes the last action, "Testa igen" after an
   error, "Slå på" / "Slå av" for switches. Never "OK", "Ja" or "Nej" for an action.
-- A label says what it does: "Dela min position med kompisar", not "Platsläge".
-- Text about location says who can see the position and how to turn it off.
+- A label says what it does: "Dela min plats med kompisar", not "Platsläge".
+- Text about location says who can see it and how to turn it off.
+
+### Swedish
+
+The app talks like the big apps do in Swedish: short, plain, spoken.
+
+- No exclamation marks. No filler ("just nu", "när du vill", "när som helst").
+- Swedish quotes ”…”, an ellipsis with no space before it ("Sparar…"), "än" not "ännu", "håll in" not "håll inne".
+- "fungerar", not "funkar". Errors start "Kunde inte …", never "Det gick inte att …".
+- "Kompisar", "Kolla" and "Fattar" stay: they are the app's voice.
+
+| Use                                    | Not              |
+| -------------------------------------- | ---------------- |
+| plats, Dela din plats, Sluta dela      | position         |
+| Spökläge, Slå på / Slå av spökläge     | Ghost mode       |
+| Blockera, Avblockera                   | Spärra           |
+| Acceptera, Neka (a friend request)     | Godkänn, Avvisa  |
+| Aviseringar                            | Notifikationer   |
+| Integritet                             | Sekretess        |
+| e-post (the address), mejl (a message) | mail, email      |
+| profilbild in Profil, bild on the map  | avatar           |
+| telefonen                              | mobilen, enheten |
+| Testa igen                             | Försök igen      |

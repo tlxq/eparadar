@@ -13,10 +13,10 @@ name: Spökläge från din bild på kartan
 - takeScreenshot: karta-spoklage
 - tapOn: 'Du, Spökläge på. Öppna din plats och status'
 - extendedWaitUntil:
-    visible: Stäng av spökläge
+    visible: Slå av spökläge
     timeout: 10000
-- tapOn: Stäng av spökläge
-- tapOn: Tills jag stänger av
+- tapOn: Slå av spökläge
+- tapOn: Tills jag slutar dela
 - extendedWaitUntil:
     notVisible: Spökläge på
     timeout: 10000

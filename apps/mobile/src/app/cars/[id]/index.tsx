@@ -71,7 +71,7 @@ export default function CarScreen() {
     const ok = await confirmDestructive({
       title: t('car.deleteTitle', { name }),
       message: t('car.deleteMessage'),
-      confirmLabel: t('common.remove'),
+      confirmLabel: t('common.delete'),
     });
     if (!ok) return;
     try {

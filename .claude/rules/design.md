@@ -38,6 +38,10 @@ choices is an `ActionSheet`.
 
 Icons are Ionicons.
 
+## Swedish text
+
+- Words and the glossary: `docs/ux.md` (Words, Swedish). Check new text against the glossary before adding it to `sv.json`.
+
 ## App-wide patterns
 
 - Tabs: Flöde · Chatt · Karta · Kompisar · Profil. Karta stays in the middle.
