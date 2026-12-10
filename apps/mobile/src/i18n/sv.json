@@ -455,7 +455,7 @@
     "added": "Klart",
     "offByDefault": "Av som standard",
     "locationTitle": "Synas på kartan?",
-    "locationText": "Du väljer själv. Det går att ändra när som helst i Inställningar.",
+    "locationText": "Kompisarna ser var du är på kartan medan du kör. Ingen annan ser dig. Du kan stänga av det när som helst i Inställningar.",
     "doneTitle": "Klart, nu rullar vi!",
     "doneText": "Visa upp traktorn och lägg till din EPA på profilen när du har en stund.",
     "go": "Kör igång",

@@ -2,20 +2,19 @@ import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { t } from '@/i18n';
 import { Overlay, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type SheetBackdropProps = {
   onClose: () => void;
-  closeLabel?: string;
 };
 
-export function SheetBackdrop({ onClose, closeLabel = t('common.close') }: SheetBackdropProps) {
+export function SheetBackdrop({ onClose }: SheetBackdropProps) {
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={closeLabel}
+      accessible={false}
+      importantForAccessibility="no"
+      testID="sheet-backdrop"
       style={styles.backdrop}
       onPress={onClose}
     />
@@ -55,10 +54,10 @@ type SheetProps = SheetBackdropProps & {
   children: ReactNode;
 };
 
-export function Sheet({ visible, onClose, closeLabel, style, children }: SheetProps) {
+export function Sheet({ visible, onClose, style, children }: SheetProps) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <SheetBackdrop onClose={onClose} closeLabel={closeLabel} />
+      <SheetBackdrop onClose={onClose} />
       <SheetPanel style={style}>{children}</SheetPanel>
     </Modal>
   );

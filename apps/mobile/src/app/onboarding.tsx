@@ -164,7 +164,7 @@ export default function OnboardingScreen() {
     setLocationBusy(true);
     setLocationNote(null);
     try {
-      const result = await enableLocationSharing(userId);
+      const result = await enableLocationSharing(userId, { explained: true });
       if (result.ok) {
         queryClient.invalidateQueries({ queryKey: queryKeys.myLocation(userId) });
         showToast({

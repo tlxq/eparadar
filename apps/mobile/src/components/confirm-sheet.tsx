@@ -18,12 +18,7 @@ export function ConfirmSheetHost() {
   const icon = request?.icon ?? (request?.destructive ? 'trash-outline' : 'help-circle-outline');
 
   return (
-    <Sheet
-      visible={!!request}
-      onClose={() => answer(false)}
-      closeLabel={request?.cancelLabel ?? t('common.cancel')}
-      style={styles.sheet}
-    >
+    <Sheet visible={!!request} onClose={() => answer(false)} style={styles.sheet}>
       {request ? (
         <>
           <View style={[styles.iconTile, { backgroundColor: `${tone}24` }]}>

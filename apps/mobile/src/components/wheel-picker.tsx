@@ -94,6 +94,8 @@ export function WheelPicker({ label, items, index, onChange, testID, flex = 1 }:
                 <ThemedText
                   type={selected ? 'subtitle' : 'default'}
                   themeColor={selected ? 'text' : 'textSecondary'}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
                 >
                   {item}
                 </ThemedText>

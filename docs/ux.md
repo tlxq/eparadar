@@ -16,7 +16,7 @@ screens.
 
 ## Tap size
 
-- Everything you can tap is at least 48 × 48 dp. A small icon keeps its look; its tap area grows (`hitSlop`).
+- Everything you can tap is at least 48 × 48 dp. A small icon keeps its look; its tap area grows (`hitSlop`). Two exceptions, as in WCAG 2.5.8: a link inside a sentence, and a name beside an avatar that opens the same thing (screen readers skip the name and read the avatar).
 
 ## Showing that something worked
 

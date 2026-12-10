@@ -58,7 +58,12 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
                 </View>
               ) : null}
             </View>
-            <ThemedText type="caption" style={[styles.label, { color }]} numberOfLines={1}>
+            <ThemedText
+              type="caption"
+              style={[styles.label, { color }]}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.3}
+            >
               {label}
             </ThemedText>
           </Pressable>

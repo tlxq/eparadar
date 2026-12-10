@@ -21,7 +21,7 @@ frivilligt delade positionen under dessa tillfällen.
 
 Platsdelning är avstängd som standard. Användaren slår själv på `Dela min plats` i
 Inställningar. Appen förklarar först vad delningen innebär ("Dela din plats?") och ber sedan
-om platsåtkomst medan appen används. Direkt efter det förklarar appen bakgrundsdelningen
+om platsåtkomst medan appen används. I introduktionen står samma förklaring på skärmen "Synas på kartan?", och knappen "Dela med kompisar" ber direkt om platsåtkomst. Direkt efter det förklarar appen bakgrundsdelningen
 ("Dela även när appen är stängd?", med knappen "Inte nu") innan Android ber om "Tillåt
 alltid". Har användaren sagt nej visar Inställningar raden "Dela även när appen är stängd",
 som visar samma förklaring innan Android frågar. Säger användaren nej delas platsen bara medan appen är öppen. Appen visar en foreground-service-notis medan bakgrundsdelningen är aktiv.
