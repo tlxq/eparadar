@@ -545,7 +545,7 @@
   },
   "spotPhotos": {
     "removed": "Bilden är borttagen.",
-    "empty": "Inga bilder än. Lägg upp en bild från stället. Den syns i 24 timmar.",
+    "empty": "Inga bilder än. Lägg upp en bild från spotten. Den syns i 24 timmar.",
     "openLabel": "Bild från spotten, tryck för att förstora",
     "more": "Fler val för bilden",
     "label": "Bild från spotten"
@@ -606,7 +606,7 @@
     "noFriendsTitle": "Flödet är tomt utan kompisar",
     "noFriendsMessage": "Här ser du poster från dina kompisar. Lägg till några så fylls det på.",
     "emptyTitle": "Inga poster än",
-    "emptyMessage": "Dina kompisar har inte postat något än. Visa upp kärran eller dela en bild från helgens tur.",
+    "emptyMessage": "Dina kompisar har inte postat något än. Visa upp ditt ride eller dela en bild från helgens tur.",
     "onMapNow": "På kartan nu",
     "onMapWithStatus": "{{name}} är på kartan: {{status}}",
     "onMap": "{{name}} är på kartan"
@@ -629,7 +629,7 @@
     "posted": "Posten är ute.",
     "addPhoto": "Lägg till bild",
     "captionPlaceholder": "Bildtext (valfritt)",
-    "textPlaceholder": "Vad händer med kärran?",
+    "textPlaceholder": "Vad händer med ditt ride?",
     "textLabel": "Post",
     "chosenPhoto": "Vald bild",
     "removePhoto": "Ta bort bild",
