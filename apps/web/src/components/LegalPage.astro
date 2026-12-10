@@ -1,5 +1,5 @@
 ---
-import type { LegalBlock, LegalDocument } from '@eparadar/legal';
+import { sectionId, type LegalBlock, type LegalDocument } from '@eparadar/legal';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
@@ -35,11 +35,23 @@ const isList = (block: LegalBlock): block is string[] => Array.isArray(block);
         ),
       )
     }
+    <nav class="contents" aria-labelledby="contents-heading">
+      <h2 id="contents-heading">Innehåll</h2>
+      <ol>
+        {
+          doc.sections.map((section) => (
+            <li>
+              <a href={`#${sectionId(section.heading)}`}>{section.heading}</a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
     <slot />
     {
       doc.sections.map((section) => (
         <section>
-          <h2>{section.heading}</h2>
+          <h2 id={sectionId(section.heading)}>{section.heading}</h2>
           {section.blocks.map((block) =>
             isList(block) ? (
               <ul>
@@ -100,6 +112,30 @@ const isList = (block: LegalBlock): block is string[] => Array.isArray(block);
   main :global(li) {
     color: var(--text);
     font-size: 0.98rem;
+  }
+  main :global(h2[id]) {
+    scroll-margin-top: 16px;
+  }
+  .contents {
+    margin: 24px 0 8px;
+    padding: 4px 24px 12px;
+    background: var(--bg-element);
+    border-radius: 12px;
+  }
+  .contents h2 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    margin: 12px 0 4px;
+  }
+  .contents li {
+    margin: 0;
+  }
+  .contents a {
+    display: inline-block;
+    padding: 6px 0;
   }
   main :global(ul),
   main :global(ol) {
