@@ -9,8 +9,8 @@ How screens behave and read: `docs/ux.md`. How-to rules per area (security, desi
 
 ## Reference apps
 
-- How the app works: Snapchat's Snap Map and Life360 (friends on a map, sharing on and off, ghost mode).
-- How the code is built: the Bluesky app (`bluesky-social/social-app`, open-source Expo and React Native).
+- The reference apps are named in `CLAUDE.local.md`, not in the repo. Files, issues and PRs say "the reference
+  apps" or "big apps", never their names.
 - Before a choice, say what these apps and a 2–5 person team do. A choice that goes against them gets a note in
   `docs/decisions/`.
 
@@ -47,7 +47,7 @@ How screens behave and read: `docs/ux.md`. How-to rules per area (security, desi
 ## Workflow
 
 - Run commands through `mise exec --`.
-- GitHub runs `mise run check` (lint, types, tests, pgTAP, tools tests, shellcheck, knip, the package guards; Turborepo skips unchanged parts) and `tools/public-guard range` on every PR and on master, and the Maestro e2e (`.github/workflows/e2e.yml`, ~40 min, ~60 with a native build) every night on master, like Bluesky (skipped when nothing in the app changed since the last green run; a failed night is the next session's first fix). `mise run release:build` and `release:update` only run from a commit a green e2e covers (`tools/e2e-green`; `gh workflow run e2e.yml` runs it now). A ruleset holds the merge until `check` is green; Claude opens each PR with auto-merge on (`gh pr merge --auto --squash`). The PR checklist (`.github/pull_request_template.md`) says what ran.
+- GitHub runs `mise run check` (lint, types, tests, pgTAP, tools tests, shellcheck, knip, the package guards; Turborepo skips unchanged parts) and `tools/public-guard range` on every PR and on master, and the Maestro e2e (`.github/workflows/e2e.yml`, ~40 min, ~60 with a native build) every night on master, like the reference apps (skipped when nothing in the app changed since the last green run; a failed night is the next session's first fix). `mise run release:build` and `release:update` only run from a commit a green e2e covers (`tools/e2e-green`; `gh workflow run e2e.yml` runs it now). A ruleset holds the merge until `check` is green; Claude opens each PR with auto-merge on (`gh pr merge --auto --squash`). The PR checklist (`.github/pull_request_template.md`) says what ran.
 - On the desk: only the tests of what the change touches, plus `npx knip` before each push. `mise run e2e` only to write a flow or chase a failure.
 - The e2e workflow also takes a picture of every screen in dark and light mode and compares them with the last green run before the branch left master (`workflow:picture-check`); each night's master run is the next baseline. Tom looks at the page only on a PR whose point is how screens look (`gh workflow run e2e.yml --ref <branch>`) and on the release PR (`-f against=<last release tag>`). `mise run pictures` is only for writing a flow or chasing a failure. Machines check every PR; a person looks at releases and design changes.
 - Package guards, pins and `mise run deps` (no Dependabot): `docs/development.md`. Git hooks are lefthook: `lefthook install` once per clone. Inside Claude Code, long tasks log to `.cache/logs/<task>.log` (`tools/quiet`).

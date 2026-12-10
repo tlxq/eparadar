@@ -5,7 +5,7 @@ their own; a render error the app catches (`ErrorFallback`) is sent with `report
 `apps/mobile/src/lib/crash-reports.ts`. No user id is set: a report holds the stack trace, device,
 OS, app version and a random installation id.
 
-**Why:** Bluesky uses Sentry, but Sentry's free plan is too small to count on and the paid plan
+**Why:** the reference app uses Sentry, but Sentry's free plan is too small to count on and the paid plan
 costs money. Crashlytics is free on the Firebase Spark plan, the Firebase project already exists for
 push, and its crashes also show in Play Console.
 
