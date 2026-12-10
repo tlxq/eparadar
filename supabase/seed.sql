@@ -1,3 +1,13 @@
+create function pg_temp.seed_now() returns timestamptz language sql as $$
+  select case
+    when nullif(current_setting('app.seed_anchor', true), '') is not null
+      and nullif(current_setting('app.seed_anchor', true), '')::timestamptz <= now()
+      and nullif(current_setting('app.seed_anchor', true), '')::timestamptz > now() - interval '2 hours'
+    then current_setting('app.seed_anchor', true)::timestamptz
+    else now()
+  end
+$$;
+
 with seed_users (id, email, username, display_name, birth_date) as (
   values
     ('00000000-0000-4000-a000-000000000001'::uuid, 'test@test.se', 'alva', 'Alva Sund', '2008-06-15'),
@@ -19,10 +29,10 @@ new_users as (
   )
   select
     '00000000-0000-0000-0000-000000000000', id, 'authenticated', 'authenticated', email,
-    extensions.crypt('testtest', extensions.gen_salt('bf')), now(),
+    extensions.crypt('testtest', extensions.gen_salt('bf')), pg_temp.seed_now(),
     '{"provider":"email","providers":["email"]}',
     jsonb_build_object('username', username, 'display_name', display_name, 'birth_date', birth_date),
-    now(), now(), '', '', '', ''
+    pg_temp.seed_now(), pg_temp.seed_now(), '', '', '', ''
   from seed_users
   returning id, email
 )
@@ -30,10 +40,10 @@ insert into auth.identities (id, user_id, provider_id, identity_data, provider, 
 select
   gen_random_uuid(), id, id::text,
   jsonb_build_object('sub', id::text, 'email', email, 'email_verified', true),
-  'email', now(), now(), now()
+  'email', pg_temp.seed_now(), pg_temp.seed_now(), pg_temp.seed_now()
 from new_users;
 
-update profiles set onboarded_at = now()
+update profiles set onboarded_at = pg_temp.seed_now()
 where id::text like '00000000-0000-4000-a000-%';
 
 insert into profile_bios (user_id, bio)
@@ -48,16 +58,16 @@ from (
 
 insert into friendships (requester_id, addressee_id, status, responded_at)
 values
-  ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000002', 'accepted', now()),
-  ('00000000-0000-4000-a000-000000000003', '00000000-0000-4000-a000-000000000001', 'accepted', now()),
-  ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000004', 'accepted', now()),
-  ('00000000-0000-4000-a000-000000000005', '00000000-0000-4000-a000-000000000001', 'accepted', now()),
-  ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000007', 'accepted', now()),
-  ('00000000-0000-4000-a000-000000000008', '00000000-0000-4000-a000-000000000001', 'accepted', now()),
-  ('00000000-0000-4000-a000-000000000004', '00000000-0000-4000-a000-000000000005', 'accepted', now()),
-  ('00000000-0000-4000-a000-000000000004', '00000000-0000-4000-a000-000000000003', 'accepted', now()),
-  ('00000000-0000-4000-a000-000000000004', '00000000-0000-4000-a000-000000000006', 'accepted', now()),
-  ('00000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000006', 'accepted', now()),
+  ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000002', 'accepted', pg_temp.seed_now()),
+  ('00000000-0000-4000-a000-000000000003', '00000000-0000-4000-a000-000000000001', 'accepted', pg_temp.seed_now()),
+  ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000004', 'accepted', pg_temp.seed_now()),
+  ('00000000-0000-4000-a000-000000000005', '00000000-0000-4000-a000-000000000001', 'accepted', pg_temp.seed_now()),
+  ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000007', 'accepted', pg_temp.seed_now()),
+  ('00000000-0000-4000-a000-000000000008', '00000000-0000-4000-a000-000000000001', 'accepted', pg_temp.seed_now()),
+  ('00000000-0000-4000-a000-000000000004', '00000000-0000-4000-a000-000000000005', 'accepted', pg_temp.seed_now()),
+  ('00000000-0000-4000-a000-000000000004', '00000000-0000-4000-a000-000000000003', 'accepted', pg_temp.seed_now()),
+  ('00000000-0000-4000-a000-000000000004', '00000000-0000-4000-a000-000000000006', 'accepted', pg_temp.seed_now()),
+  ('00000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000006', 'accepted', pg_temp.seed_now()),
   ('00000000-0000-4000-a000-000000000009', '00000000-0000-4000-a000-000000000001', 'pending', null);
 
 insert into cars (id, owner_id, make, model, year, nickname, color)
@@ -72,24 +82,24 @@ values
 
 insert into locations (user_id, lat, lng, sharing_enabled, approximate_enabled, heading, moving, status_text, updated_at)
 values
-  ('00000000-0000-4000-a000-000000000001', 59.3152, 18.0332, true, false, null, false, null, now()),
-  ('00000000-0000-4000-a000-000000000002', 59.3178, 18.0395, true, false, 80, true, 'På väg till macken', now() - interval '1 minute'),
-  ('00000000-0000-4000-a000-000000000003', 59.3121, 18.0468, true, false, 250, true, null, now() - interval '2 minutes'),
-  ('00000000-0000-4000-a000-000000000004', 59.3109, 18.0581, true, false, null, false, 'Fika vid Tanto, kom!', now() - interval '4 minutes'),
-  ('00000000-0000-4000-a000-000000000005', 59.3196, 18.0702, true, false, 170, true, null, now()),
-  ('00000000-0000-4000-a000-000000000007', 59.3083, 18.0290, true, true, null, false, null, now() - interval '9 minutes'),
-  ('00000000-0000-4000-a000-000000000008', 59.3140, 18.0225, true, false, null, false, 'Byter tändstift', now() - interval '6 minutes');
+  ('00000000-0000-4000-a000-000000000001', 59.3152, 18.0332, true, false, null, false, null, pg_temp.seed_now()),
+  ('00000000-0000-4000-a000-000000000002', 59.3178, 18.0395, true, false, 80, true, 'På väg till macken', pg_temp.seed_now() - interval '1 minute'),
+  ('00000000-0000-4000-a000-000000000003', 59.3121, 18.0468, true, false, 250, true, null, pg_temp.seed_now() - interval '2 minutes'),
+  ('00000000-0000-4000-a000-000000000004', 59.3109, 18.0581, true, false, null, false, 'Fika vid Tanto, kom!', pg_temp.seed_now() - interval '4 minutes'),
+  ('00000000-0000-4000-a000-000000000005', 59.3196, 18.0702, true, false, 170, true, null, pg_temp.seed_now()),
+  ('00000000-0000-4000-a000-000000000007', 59.3083, 18.0290, true, true, null, false, null, pg_temp.seed_now() - interval '9 minutes'),
+  ('00000000-0000-4000-a000-000000000008', 59.3140, 18.0225, true, false, null, false, 'Byter tändstift', pg_temp.seed_now() - interval '6 minutes');
 
 insert into posts (id, author_id, car_id, body, created_at)
 values
   ('00000000-0000-4000-d000-000000000001', '00000000-0000-4000-a000-000000000004', '00000000-0000-4000-c000-000000000004',
-   'Ny avgas på Saaben! Låter som en riktig bil nu.', now() - interval '25 minutes'),
+   'Ny avgas på Saaben! Låter som en riktig bil nu.', pg_temp.seed_now() - interval '25 minutes'),
   ('00000000-0000-4000-d000-000000000002', '00000000-0000-4000-a000-000000000002', '00000000-0000-4000-c000-000000000002',
-   'Kvällsrunda runt Söder, vem hänger på?', now() - interval '1 hour'),
+   'Kvällsrunda runt Söder, vem hänger på?', pg_temp.seed_now() - interval '1 hour'),
   ('00000000-0000-4000-d000-000000000003', '00000000-0000-4000-a000-000000000008', '00000000-0000-4000-c000-000000000008',
-   'Någon som har en bakruta till en 242 över?', now() - interval '3 hours'),
+   'Någon som har en bakruta till en 242 över?', pg_temp.seed_now() - interval '3 hours'),
   ('00000000-0000-4000-d000-000000000004', '00000000-0000-4000-a000-000000000005', '00000000-0000-4000-c000-000000000005',
-   'Tvättad och klar inför helgen.', now() - interval '20 hours');
+   'Tvättad och klar inför helgen.', pg_temp.seed_now() - interval '20 hours');
 
 insert into post_places (post_id, author_id, lat, lng)
 values
@@ -107,15 +117,15 @@ values
 insert into meetups (id, creator_id, title, vibe, description, lat, lng, starts_at)
 values
   ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-000000000002',
-   'Cruising Södermalm', 'cruising', null, 59.3150, 18.0710, now() - interval '1 day'),
+   'Cruising Södermalm', 'cruising', null, 59.3150, 18.0710, pg_temp.seed_now() - interval '1 day'),
   ('00000000-0000-4000-b000-000000000002', '00000000-0000-4000-a000-000000000004',
-   'Fika vid Tanto', 'hang', 'Vi står vid parkeringen. Ta med termos.', 59.3109, 18.0581, now() + interval '40 minutes'),
+   'Fika vid Tanto', 'hang', 'Vi står vid parkeringen. Ta med termos.', 59.3109, 18.0581, pg_temp.seed_now() + interval '40 minutes'),
   ('00000000-0000-4000-b000-000000000003', '00000000-0000-4000-a000-000000000003',
-   'Kvällsrunda', 'cruising', 'Lugn runda runt Söder, samling vid Hornstull.', 59.3157, 18.0339, now() + interval '3 hours'),
+   'Kvällsrunda', 'cruising', 'Lugn runda runt Söder, samling vid Hornstull.', 59.3157, 18.0339, pg_temp.seed_now() + interval '3 hours'),
   ('00000000-0000-4000-b000-000000000004', '00000000-0000-4000-a000-000000000008',
-   'Mekkväll', 'hang', 'Byter tändstift och lagar bakljus. Alla får hjälpa till.', 59.3140, 18.0225, now() + interval '1 day'),
+   'Mekkväll', 'hang', 'Byter tändstift och lagar bakljus. Alla får hjälpa till.', 59.3140, 18.0225, pg_temp.seed_now() + interval '1 day'),
   ('00000000-0000-4000-b000-000000000005', '00000000-0000-4000-a000-000000000001',
-   'Söndagsrunda', 'cruising', 'Lugn runda och fika på slutet.', 59.3152, 18.0332, now() + interval '2 days');
+   'Söndagsrunda', 'cruising', 'Lugn runda och fika på slutet.', 59.3152, 18.0332, pg_temp.seed_now() + interval '2 days');
 
 insert into meetup_interests (meetup_id, user_id)
 values
@@ -127,7 +137,7 @@ values
   ('00000000-0000-4000-b000-000000000004', '00000000-0000-4000-a000-000000000003');
 
 insert into meetup_checkins (meetup_id, user_id, checked_in_at)
-select '00000000-0000-4000-b000-000000000001', user_id, now() - interval '1 day'
+select '00000000-0000-4000-b000-000000000001', user_id, pg_temp.seed_now() - interval '1 day'
 from unnest(array[
   '00000000-0000-4000-a000-000000000001',
   '00000000-0000-4000-a000-000000000002',
@@ -145,28 +155,28 @@ values
 
 insert into conversations (id, is_group, name, created_at)
 values
-  ('00000000-0000-4000-f000-000000000001', false, null, now() - interval '2 days'),
-  ('00000000-0000-4000-f000-000000000002', true, 'Södergänget', now() - interval '5 days');
+  ('00000000-0000-4000-f000-000000000001', false, null, pg_temp.seed_now() - interval '2 days'),
+  ('00000000-0000-4000-f000-000000000002', true, 'Södergänget', pg_temp.seed_now() - interval '5 days');
 
 insert into conversation_members (conversation_id, user_id, role, joined_at, last_read_at)
 values
-  ('00000000-0000-4000-f000-000000000001', '00000000-0000-4000-a000-000000000001', 'member', now() - interval '2 days', now() - interval '10 minutes'),
-  ('00000000-0000-4000-f000-000000000001', '00000000-0000-4000-a000-000000000004', 'member', now() - interval '2 days', now()),
-  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000002', 'admin', now() - interval '5 days', now()),
-  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000001', 'member', now() - interval '5 days', now() - interval '30 minutes'),
-  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000003', 'member', now() - interval '5 days', now()),
-  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000004', 'member', now() - interval '5 days', now()),
-  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000008', 'member', now() - interval '5 days', now());
+  ('00000000-0000-4000-f000-000000000001', '00000000-0000-4000-a000-000000000001', 'member', pg_temp.seed_now() - interval '2 days', pg_temp.seed_now() - interval '10 minutes'),
+  ('00000000-0000-4000-f000-000000000001', '00000000-0000-4000-a000-000000000004', 'member', pg_temp.seed_now() - interval '2 days', pg_temp.seed_now()),
+  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000002', 'admin', pg_temp.seed_now() - interval '5 days', pg_temp.seed_now()),
+  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000001', 'member', pg_temp.seed_now() - interval '5 days', pg_temp.seed_now() - interval '30 minutes'),
+  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000003', 'member', pg_temp.seed_now() - interval '5 days', pg_temp.seed_now()),
+  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000004', 'member', pg_temp.seed_now() - interval '5 days', pg_temp.seed_now()),
+  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000008', 'member', pg_temp.seed_now() - interval '5 days', pg_temp.seed_now());
 
 insert into messages (conversation_id, sender_id, body, created_at, meetup_id)
 values
-  ('00000000-0000-4000-f000-000000000001', '00000000-0000-4000-a000-000000000001', 'Kommer du ikväll?', now() - interval '50 minutes', null),
-  ('00000000-0000-4000-f000-000000000001', '00000000-0000-4000-a000-000000000004', 'Japp! Står vid Tanto om en stund.', now() - interval '45 minutes', null),
-  ('00000000-0000-4000-f000-000000000001', '00000000-0000-4000-a000-000000000004', 'Ta med kaffe ☕', now() - interval '5 minutes', null),
-  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000003', 'Runda ikväll?', now() - interval '2 hours', null),
-  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000002', 'Ja! Jag tankar först.', now() - interval '1 hour 50 minutes', null),
-  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000003', 'Lagt upp en träff.', now() - interval '1 hour 40 minutes', '00000000-0000-4000-b000-000000000003'),
-  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000008', 'Jag är med om tändstiften sitter i 😅', now() - interval '20 minutes', null);
+  ('00000000-0000-4000-f000-000000000001', '00000000-0000-4000-a000-000000000001', 'Kommer du ikväll?', pg_temp.seed_now() - interval '50 minutes', null),
+  ('00000000-0000-4000-f000-000000000001', '00000000-0000-4000-a000-000000000004', 'Japp! Står vid Tanto om en stund.', pg_temp.seed_now() - interval '45 minutes', null),
+  ('00000000-0000-4000-f000-000000000001', '00000000-0000-4000-a000-000000000004', 'Ta med kaffe ☕', pg_temp.seed_now() - interval '5 minutes', null),
+  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000003', 'Runda ikväll?', pg_temp.seed_now() - interval '2 hours', null),
+  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000002', 'Ja! Jag tankar först.', pg_temp.seed_now() - interval '1 hour 50 minutes', null),
+  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000003', 'Lagt upp en träff.', pg_temp.seed_now() - interval '1 hour 40 minutes', '00000000-0000-4000-b000-000000000003'),
+  ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-a000-000000000008', 'Jag är med om tändstiften sitter i 😅', pg_temp.seed_now() - interval '20 minutes', null);
 
 update profiles
 set avatar_url = id || '/avatar.jpg'
@@ -177,3 +187,6 @@ set photo_url = 'http://127.0.0.1:54321/storage/v1/object/public/car-photos/' ||
 
 update posts set image_url = author_id || '/kvallsrunda.jpg' where id = '00000000-0000-4000-d000-000000000002';
 update posts set image_url = author_id || '/tvattad.jpg' where id = '00000000-0000-4000-d000-000000000004';
+
+insert into friend_codes (user_id, code, expires_at)
+values ('00000000-0000-4000-a000-000000000001', 'ABCD23', '2100-01-01');

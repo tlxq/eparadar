@@ -181,7 +181,7 @@ figcaption { font-size: 12px; color: var(--muted); }
 </style>
 <main>
 <h1>Picture check: $branch</h1>
-<p>$changed of $count screens differ from $against. Changed first, same at the bottom. The map redraws every time and the chat times follow the clock, so they always differ a little: look at them yourself.</p>
+<p>$changed of $count screens differ from $against. Changed first, same at the bottom. The clock is held, so times and codes match between runs; the map redraws and the keyboard and status bar come in at slightly different moments, so a few screens still differ: look at them yourself.</p>
 $rows
 </main>
 </html>
