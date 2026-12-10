@@ -1552,6 +1552,29 @@ export type Database = {
         Args: { p_bucket: string; p_name: string };
         Returns: boolean;
       };
+      suggested_friends_from_meetups: {
+        Args: never;
+        Returns: {
+          avatar_url: string;
+          display_name: string;
+          last_checked_in_at: string;
+          last_meetup_id: string;
+          last_meetup_title: string;
+          shared_meetup_count: number;
+          user_id: string;
+          username: string;
+        }[];
+      };
+      suggested_friends_mutual: {
+        Args: { p_limit?: number };
+        Returns: {
+          avatar_url: string;
+          display_name: string;
+          mutual_friend_count: number;
+          user_id: string;
+          username: string;
+        }[];
+      };
       take_storage_cleanup: {
         Args: never;
         Returns: {

@@ -6,7 +6,7 @@ the other person's QR (Skanna, Min kod) or from the radar of people within 100 m
 
 - A friend code lasts 5 minutes and the server refuses an older one (`redeem_friend_code`), so a
   screenshot or a forwarded code stops working.
-- There is no typed code, no link that redeems a code, and no suggested-friends list. The result of
+- There is no typed code, no link that redeems a code, and no suggested-friends list in the app. The result of
   a scan is shown on the scan screen, not on a route a link could open.
 - What would change it: a store or age-check rule that needs a different flow, or evidence that the
   in-person rule keeps friends from finding each other.

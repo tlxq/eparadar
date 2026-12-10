@@ -1,6 +1,3 @@
-drop function public.suggested_friends_from_meetups();
-drop function public.suggested_friends_mutual(integer);
-
 create or replace function public.current_friend_code(rotate boolean DEFAULT false) RETURNS public.friend_codes
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
