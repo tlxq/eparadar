@@ -99,6 +99,9 @@ checked against `supabase/seed.sql`.
 `production` are production and read the EAS environment `production` (`apps/mobile/eas.json`).
 There is no staging project, a deliberate choice: every PR applies all migrations to a fresh
 database in `check` instead. `mise run e2e` and `mise run pictures` always run local.
+`mise run e2e:web` builds the web app against the local stack and runs the Playwright smoke test on it
+(sign in, Profil, Inställningar, export, an app-only route, delete a throwaway account); the nightly e2e
+workflow runs it too.
 
 Picture runs hold the clock so two runs of one commit give the same pictures: `e2e.sh --pictures` sets the
 emulator to 12:00 (a fixed-offset zone) at the start of the current UTC hour before each flow, seeds the
@@ -223,6 +226,9 @@ builds or installs)
 - To clear a text field use `mobile_type_keys` or `adb shell input keyevent 67`. On some phones
   keyevent 123 opens a system settings screen.
 - `expo start --web` runs from `apps/mobile`, not the repo root.
+- `expo export` reads the live `apps/mobile/.env` and reuses Metro's cache, so a local web build can
+  talk to the live project. Local web builds set `EXPO_NO_DOTENV=1` and `--clear` and pass the local
+  values in the shell, as `mise run e2e:web` does.
 
 ## Before a pull request
 
@@ -316,7 +322,8 @@ timestamp order) and then `supabase functions deploy` for the changed functions.
 password: the CLI logs in with a short-lived login role made from the access token, as on the desk. The last job starts the Vercel production deploy through the deploy hook in the
 secret `VERCEL_DEPLOY_HOOK` of the environment `website` (master only, no reviewer), and runs only
 when that job went through or had nothing to do, and only when Turborepo says `apps/web` or a package it uses changed since the last
-good deploy (`website=yes` from `tools/deploy-changes`). Vercel's free plan allows 100 deployments a day for the whole account, a
+good deploy (`website=yes` from `tools/deploy-changes`). The web app on app.eparadar.se (`apps/mobile`, its own Vercel project) deploys the same way
+through the secret `VERCEL_APP_DEPLOY_HOOK` when `apps/mobile` or a package it uses changed (`app=yes`). Vercel's free plan allows 100 deployments a day for the whole account, a
 skipped build in Vercel's own Ignored Build Step still counts, and a deploy for every app-only push ran into that limit. `apps/web/vercel.json` turns off Vercel's own
 deploy of master, so the website never runs ahead of the database; PR previews deploy by themselves
 only when the website or its packages changed (Vercel's Skip unaffected projects setting). The CLI version is the one in `mise.toml`, and `tools/pin-check` fails on a workflow

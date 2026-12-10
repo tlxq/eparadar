@@ -1,0 +1,31 @@
+const ROOT = [
+  '(auth)',
+  '(tabs)',
+  'cars/[id]/index',
+  'cars/[id]/edit',
+  'post/[id]',
+  'settings',
+  'delete-account',
+  'reset-password',
+  'age',
+  'age-refused',
+  'privacy',
+  'terms',
+  'community',
+];
+
+const TABS = ['index', 'profile'];
+
+const AUTH = ['start', 'login', 'forgot-password', 'check-email'];
+
+export const WEB_ROUTES = {
+  root: new Set(ROOT),
+  tabs: new Set(TABS),
+  auth: new Set(AUTH),
+};
+
+export type WebNavigator = keyof typeof WEB_ROUTES;
+
+export function onWeb(navigator: WebNavigator, routeName: string): boolean {
+  return WEB_ROUTES[navigator].has(routeName);
+}

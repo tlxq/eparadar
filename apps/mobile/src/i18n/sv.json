@@ -111,6 +111,14 @@
     "reportThanks": "Tack, rapporten är skickad. {{name}} får inte veta att du rapporterade.",
     "reportThanksUnnamed": "Tack, rapporten är skickad. Ingen får veta att du rapporterade."
   },
+  "web": {
+    "appOnlyTitle": "Finns i appen",
+    "appOnlyMessage": "Här på webben har du bara ditt konto. Resten gör du i appen på telefonen.",
+    "getApp": "Hämta appen",
+    "home": "Till profilen",
+    "toStart": "Till start",
+    "noAccount": "Inget konto än? Skapa ett i appen."
+  },
   "map": {
     "hiddenFriends_one": "{{count}} polare delar sin plats men syns inte. Du har dolt Polare på kartan.",
     "hiddenFriends_other": "{{count}} polare delar sin plats men syns inte. Du har dolt Polare på kartan.",

@@ -486,7 +486,7 @@ project_id = "irdwhxbruxdbjfsmwcnp"
 
 [remotes.production.auth]
 site_url = "https://www.eparadar.se"
-additional_redirect_urls = ["https://www.eparadar.se/**", "https://eparadar.se/**", "https://eparadar.vercel.app/**", "https://eparadar-*-tlxq.vercel.app/**", "eparadar://**", "https://eparadar-tlxq.vercel.app/", "https://eparadar-tlxq.vercel.app/**", "https://eparadar-*-tlxq.vercel.app", "https://eparadar-*-tlxq.vercel.app/**"]
+additional_redirect_urls = ["https://www.eparadar.se/**", "https://app.eparadar.se/**", "https://eparadar.se/**", "https://eparadar.vercel.app/**", "https://eparadar-*-tlxq.vercel.app/**", "eparadar://**", "https://eparadar-tlxq.vercel.app/", "https://eparadar-tlxq.vercel.app/**", "https://eparadar-*-tlxq.vercel.app", "https://eparadar-*-tlxq.vercel.app/**"]
 
 [remotes.production.auth.rate_limit]
 email_sent = 60

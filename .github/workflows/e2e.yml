@@ -113,6 +113,37 @@ jobs:
           retention-days: 90
           if-no-files-found: ignore
 
+  web:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MISE_ENV: e2e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+      - name: npm download cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: npm-${{ runner.os }}-
+      - run: mise exec -- npm ci
+      - name: web app smoke test in Chromium
+        env:
+          SMOKE_SHOTS: /tmp/web-smoke
+        run: mise exec -- bash apps/mobile/scripts/web-smoke.sh
+      - name: pictures of a failed check
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-smoke
+          path: /tmp/web-smoke
+          if-no-files-found: ignore
+
   compare:
     needs: e2e
     if: always() && needs.e2e.result != 'skipped'

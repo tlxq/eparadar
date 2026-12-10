@@ -70,6 +70,7 @@ test('the website stays when only the app and the database changed', () => {
   commit('apps/mobile/src/app.tsx');
   const changes = run(dir, base, commit('supabase/migrations/20261201000000_a.sql'));
   assert.strictEqual(changes.website, '');
+  assert.strictEqual(changes.app, 'yes');
   assert.strictEqual(changes.migrations, 'supabase/migrations/20261201000000_a.sql');
 });
 
@@ -78,6 +79,14 @@ test('a website change since the last good deploy still counts after later app-o
   const base = git('rev-parse', 'HEAD');
   commit('apps/web/src/index.astro');
   assert.strictEqual(run(dir, base, commit('apps/mobile/src/app.tsx')).website, 'yes');
+});
+
+test('the web app stays when only the website changed', () => {
+  const { dir, git, commit } = repo();
+  const base = git('rev-parse', 'HEAD');
+  const changes = run(dir, base, commit('apps/web/src/index.astro'));
+  assert.strictEqual(changes.website, 'yes');
+  assert.strictEqual(changes.app, '');
 });
 
 const fn = (dir, name, source) => write(dir, `supabase/functions/${name}/index.ts`, source);

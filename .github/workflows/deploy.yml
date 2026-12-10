@@ -17,12 +17,13 @@ jobs:
       migrations: ${{ steps.diff.outputs.migrations }}
       functions: ${{ steps.diff.outputs.functions }}
       website: ${{ steps.diff.outputs.website }}
+      app: ${{ steps.diff.outputs.app }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: list the migrations, Edge Functions and website changes since the last deploy
+      - name: list the migrations, Edge Functions, website and web app changes since the last deploy
         id: diff
         env:
           GH_TOKEN: ${{ github.token }}
@@ -35,6 +36,7 @@ jobs:
           migrations=$(sed -n 's/^migrations=//p' <<<"$changes")
           functions=$(sed -n 's/^functions=//p' <<<"$changes")
           website=$(sed -n 's/^website=//p' <<<"$changes")
+          app=$(sed -n 's/^app=//p' <<<"$changes")
           {
             echo "### Since $base"
             if [ -n "$migrations$functions" ]; then
@@ -48,6 +50,11 @@ jobs:
               echo "The website changed and deploys after them."
             else
               echo "The website did not change, so Vercel does not deploy it."
+            fi
+            if [ -n "$app" ]; then
+              echo "The web app changed and deploys after them."
+            else
+              echo "The web app did not change, so Vercel does not deploy it."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -98,4 +105,21 @@ jobs:
           HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
         run: |
           [ -n "$HOOK" ] || { echo "::error::The website environment has no VERCEL_DEPLOY_HOOK secret."; exit 1; }
+          curl -fsS -X POST "$HOOK" | jq -c '.job // .'
+
+  app:
+    needs: [changes, apply]
+    if: always() && needs.changes.result == 'success' && needs.changes.outputs.app != '' && (needs.apply.result == 'success' || needs.apply.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: website
+    concurrency:
+      group: deploy-app
+      cancel-in-progress: false
+    steps:
+      - name: start the Vercel production deploy of the web app
+        env:
+          HOOK: ${{ secrets.VERCEL_APP_DEPLOY_HOOK }}
+        run: |
+          [ -n "$HOOK" ] || { echo "::error::The website environment has no VERCEL_APP_DEPLOY_HOOK secret."; exit 1; }
           curl -fsS -X POST "$HOOK" | jq -c '.job // .'

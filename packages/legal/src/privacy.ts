@@ -93,10 +93,10 @@ export const privacyPolicy: LegalDocument = {
           'Supabase lagrar databas, bilder och inloggning i EU (Irland).',
           'Expo skickar aviseringar vidare till Google (Android) och Apple (iOS). Aviseringar för meddelanden innehåller bara avsändarens namn och, i grupper, gruppens namn, aldrig texten. Du väljer vilka sorters aviseringar du får under Inställningar → Aviseringar. Expo levererar också appens uppdateringar: när appen startar frågar den Expo om det finns en ny version och skickar då appversion, plattform och ett slumpat id för installationen. Expo ser din IP-adress men inte vem du är.',
           'Resend skickar e-post från väntelistan, mejl när du bekräftar din e-post eller byter lösenord, och rapporter och problemrapporter till oss.',
-          'Cloudflare Turnstile kontrollerar att det är en människa och inte ett program som skapar konton eller skriver upp sig på väntelistan. Kontrollen körs när du skapar konto, loggar in, byter lösenord, ber om ett nytt bekräftelsemejl, raderar kontot och när du skriver upp dig på väntelistan på webbplatsen. Cloudflare får då din IP-adress och uppgifter om din enhet och webbläsare eller app, och svarar ja eller nej. Vi sparar inget av det själva.',
+          'Cloudflare Turnstile kontrollerar att det är en människa och inte ett program som skapar konton eller skriver upp sig på väntelistan. Kontrollen körs i appen och på app.eparadar.se när du skapar konto, loggar in, byter lösenord, ber om ett nytt bekräftelsemejl, raderar kontot och när du skriver upp dig på väntelistan på webbplatsen. Cloudflare får då din IP-adress och uppgifter om din enhet och webbläsare eller app, och svarar ja eller nej. Vi sparar inget av det själva.',
           'Google Firebase Crashlytics tar emot en felrapport när appen kraschar: vad som gick fel i koden, telefonmodell, version av operativsystemet och appen, och ett slumpat id för installationen. Rapporten säger inte vem du är, och Google raderar den efter 90 dagar.',
           'Kartbilderna kommer från OpenFreeMap. De ser din IP-adress men inte vem du är.',
-          'Webbplatsen ligger hos Vercel. När appen startar hämtar den en liten fil från webbplatsen som säger vilken version av appen som minst behövs. Vercel ser då din IP-adress men inte vem du är.',
+          'Webbplatsen och kontosidorna på app.eparadar.se ligger hos Vercel. När appen startar hämtar den en liten fil från webbplatsen som säger vilken version av appen som minst behövs. Vercel ser då din IP-adress men inte vem du är.',
         ],
         'Leverantörerna behandlar uppgifterna åt oss enligt sina villkor och personuppgiftsbiträdesavtal. När uppgifter hanteras utanför EU sker det med EU:s standardavtalsklausuler.',
       ],
@@ -105,9 +105,9 @@ export const privacyPolicy: LegalDocument = {
       heading: 'Dina rättigheter',
       blocks: [
         [
-          'Ladda ner dina uppgifter i appen under Inställningar → Ladda ner mina uppgifter.',
+          'Ladda ner dina uppgifter i appen eller på app.eparadar.se under Inställningar → Ladda ner mina uppgifter.',
           'Rätta uppgifter direkt i appen, eller be oss göra det.',
-          'Radera ditt konto i appen under Inställningar → Radera konto, eller på eparadar.se/radera-konto.',
+          'Radera ditt konto i appen eller på app.eparadar.se under Inställningar → Radera konto. Hur det går till står på eparadar.se/radera-konto.',
           'Ta tillbaka ditt samtycke till platsdelning när som helst.',
           'Klaga hos Integritetsskyddsmyndigheten (IMY) om du tycker att vi gör fel.',
         ],
@@ -116,7 +116,9 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       heading: 'Webbplatsen',
-      blocks: ['eparadar.se använder inga cookies och ingen spårning för reklam.'],
+      blocks: [
+        'eparadar.se och app.eparadar.se använder inga cookies och ingen spårning för reklam. När du loggar in på app.eparadar.se sparas inloggningen och några inställningar i webbläsarens lokala lagring tills du loggar ut.',
+      ],
     },
     {
       heading: 'Ändringar',

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Fragment, useEffect } from 'react';
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -11,10 +11,11 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 
 import '@/lib/location-task';
 
+import { webScreenLayout } from '@/components/app-only';
 import { CaptchaHost } from '@/components/captcha-host';
 import { ChooseSheetHost } from '@/components/choose-sheet';
 import { ConfirmSheetHost } from '@/components/confirm-sheet';
@@ -22,6 +23,7 @@ import { EnvBadge } from '@/components/env-badge';
 import { ErrorFallback } from '@/components/error-fallback';
 import { ToastHost } from '@/components/toast-host';
 import { UpdateRequired } from '@/components/update-required';
+import { WebFrame } from '@/components/web-frame';
 import { useAuthLinks } from '@/features/auth/use-auth-links';
 import { ReportSheetHost } from '@/features/moderation/report-sheet';
 import { PersonSheetHost } from '@/features/people/person-sheet';
@@ -40,6 +42,16 @@ import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store/auth';
 
 SplashScreen.preventAutoHideAsync();
+
+const rootScreenLayout = webScreenLayout('root');
+const Frame = Platform.OS === 'web' ? WebFrame : Fragment;
+
+function seeThrough(theme: typeof DefaultTheme): typeof DefaultTheme {
+  if (Platform.OS !== 'web') return theme;
+  return { ...theme, colors: { ...theme.colors, background: 'transparent' } };
+}
+
+const NAV_THEMES = { dark: seeThrough(DarkTheme), light: seeThrough(DefaultTheme) };
 
 function RootLayout() {
   const colorScheme = useColorScheme();
@@ -91,7 +103,7 @@ function RootLayout() {
 
   if (storeLink) {
     return (
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <ThemeProvider value={colorScheme === 'dark' ? NAV_THEMES.dark : NAV_THEMES.light}>
         <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
         <UpdateRequired storeLink={storeLink} />
       </ThemeProvider>
@@ -100,54 +112,60 @@ function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <ThemeProvider value={colorScheme === 'dark' ? NAV_THEMES.dark : NAV_THEMES.light}>
         <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-          }}
-        >
-          <Stack.Protected guard={!session}>
-            <Stack.Screen name="(auth)" />
-          </Stack.Protected>
-          <Stack.Protected guard={!!session}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="age" options={{ gestureEnabled: false, animation: 'fade' }} />
+        <Frame>
+          <Stack
+            screenLayout={rootScreenLayout}
+            screenOptions={{
+              headerShown: false,
+            }}
+          >
+            <Stack.Protected guard={!session}>
+              <Stack.Screen name="(auth)" />
+            </Stack.Protected>
+            <Stack.Protected guard={!!session}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="age" options={{ gestureEnabled: false, animation: 'fade' }} />
+              <Stack.Screen
+                name="onboarding"
+                options={{ gestureEnabled: false, animation: 'fade' }}
+              />
+              <Stack.Screen name="post/new" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="cars/new" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="cars/[id]/index" />
+              <Stack.Screen name="cars/[id]/edit" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="person/[id]" />
+              <Stack.Screen name="chat/new" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="chat/[id]" />
+              <Stack.Screen name="friends/add" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="friends/code" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="friends/nearby" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="friends/scan" options={{ presentation: 'fullScreenModal' }} />
+              <Stack.Screen name="friends/redeem" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="group/[id]" />
+              <Stack.Screen name="post/[id]" />
+              <Stack.Screen name="group/add-members" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="settings" />
+              <Stack.Screen name="admin" />
+              <Stack.Screen name="delete-account" />
+              <Stack.Screen name="meetups/create" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="meetups/[id]" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="meetups/edit" options={{ presentation: 'modal' }} />
+            </Stack.Protected>
             <Stack.Screen
-              name="onboarding"
+              name="reset-password"
               options={{ gestureEnabled: false, animation: 'fade' }}
             />
-            <Stack.Screen name="post/new" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="cars/new" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="cars/[id]/index" />
-            <Stack.Screen name="cars/[id]/edit" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="person/[id]" />
-            <Stack.Screen name="chat/new" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="chat/[id]" />
-            <Stack.Screen name="friends/add" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="friends/code" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="friends/nearby" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="friends/scan" options={{ presentation: 'fullScreenModal' }} />
-            <Stack.Screen name="friends/redeem" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="group/[id]" />
-            <Stack.Screen name="post/[id]" />
-            <Stack.Screen name="group/add-members" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="settings" />
-            <Stack.Screen name="admin" />
-            <Stack.Screen name="delete-account" />
-            <Stack.Screen name="meetups/create" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="meetups/[id]" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="meetups/edit" options={{ presentation: 'modal' }} />
-          </Stack.Protected>
-          <Stack.Screen
-            name="reset-password"
-            options={{ gestureEnabled: false, animation: 'fade' }}
-          />
-          <Stack.Screen name="age-refused" options={{ gestureEnabled: false, animation: 'fade' }} />
-          <Stack.Screen name="privacy" />
-          <Stack.Screen name="terms" />
-          <Stack.Screen name="community" />
-        </Stack>
+            <Stack.Screen
+              name="age-refused"
+              options={{ gestureEnabled: false, animation: 'fade' }}
+            />
+            <Stack.Screen name="privacy" />
+            <Stack.Screen name="terms" />
+            <Stack.Screen name="community" />
+          </Stack>
+        </Frame>
         {session ? <PersonSheetHost /> : null}
         {session ? <ReportSheetHost /> : null}
         {session ? <ShareSheetHost /> : null}

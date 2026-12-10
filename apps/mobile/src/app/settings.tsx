@@ -13,8 +13,7 @@ import { ThemedText } from '@/components/themed-text';
 import { SectionLabel } from '@/components/section-label';
 import { Spacing } from '@/constants/theme';
 import { setLocationApproximate, setLocationSharing } from '@/features/map/api';
-import { signOut } from '@/features/auth/api';
-import { confirmDestructive } from '@/lib/confirm';
+import { confirmSignOut } from '@/features/auth/confirm-sign-out';
 import { getErrorMessage } from '@/lib/errors';
 import {
   startLocationSharing,
@@ -40,6 +39,7 @@ import { showToast } from '@/store/toast';
 import { t } from '@/i18n';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '–';
+const ON_PHONE = Platform.OS !== 'web';
 
 const HELP_LINKS: {
   href: '/privacy' | '/terms' | '/community';
@@ -77,7 +77,7 @@ export default function SettingsScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      if (!userId || !sharingEnabled) return;
+      if (!ON_PHONE || !userId || !sharingEnabled) return;
       Location.getForegroundPermissionsAsync().then(async (permission) => {
         if (permission.status !== 'granted') {
           await stopLocationSharing();
@@ -130,55 +130,49 @@ export default function SettingsScreen() {
     openProblemReport({ source: 'settings', screen: 'settings', screenshotUri: null });
   }
 
-  async function handleSignOut() {
-    const ok = await confirmDestructive({
-      title: t('settings.logOutTitle'),
-      message: t('settings.logOutMessage'),
-      confirmLabel: t('auth.logOut'),
-      icon: 'log-out-outline',
-    });
-    if (!ok) return;
-    await stopLocationSharingQuietly();
-    await signOut();
-  }
-
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <ScreenHeader title={t('settings.title')} />
         <ScrollView contentContainerStyle={styles.content}>
-          <SectionLabel style={styles.sectionLabel}>{t('settings.location')}</SectionLabel>
-          <SettingsGroup>
-            {sharingEnabled && backgroundGranted === false ? (
-              <LinkRow
-                testID="background-sharing"
-                icon="navigate-outline"
-                label={t('settings.background')}
-                role="button"
-                chevron
-                busy={busy}
-                onPress={handleBackground}
-              />
-            ) : null}
-            <SwitchRow
-              testID="approximate-toggle"
-              title={t('settings.approximate')}
-              hint={
-                sharingEnabled ? t('settings.approximateHint') : t('settings.approximateGhostHint')
-              }
-              loading={locationLoading}
-              value={approximateEnabled}
-              onValueChange={handleApproximateToggle}
-              disabled={!sharingEnabled || approximateBusy}
-              dimmed={!sharingEnabled}
-            />
-          </SettingsGroup>
-          {error ? <ThemedText type="error">{error}</ThemedText> : null}
+          {ON_PHONE ? (
+            <>
+              <SectionLabel style={styles.sectionLabel}>{t('settings.location')}</SectionLabel>
+              <SettingsGroup>
+                {sharingEnabled && backgroundGranted === false ? (
+                  <LinkRow
+                    testID="background-sharing"
+                    icon="navigate-outline"
+                    label={t('settings.background')}
+                    role="button"
+                    chevron
+                    busy={busy}
+                    onPress={handleBackground}
+                  />
+                ) : null}
+                <SwitchRow
+                  testID="approximate-toggle"
+                  title={t('settings.approximate')}
+                  hint={
+                    sharingEnabled
+                      ? t('settings.approximateHint')
+                      : t('settings.approximateGhostHint')
+                  }
+                  loading={locationLoading}
+                  value={approximateEnabled}
+                  onValueChange={handleApproximateToggle}
+                  disabled={!sharingEnabled || approximateBusy}
+                  dimmed={!sharingEnabled}
+                />
+              </SettingsGroup>
+              {error ? <ThemedText type="error">{error}</ThemedText> : null}
 
-          <SectionLabel style={styles.sectionLabel}>{t('settings.notifications')}</SectionLabel>
-          <NotificationSection />
+              <SectionLabel style={styles.sectionLabel}>{t('settings.notifications')}</SectionLabel>
+              <NotificationSection />
+            </>
+          ) : null}
 
-          {isAdmin ? (
+          {ON_PHONE && isAdmin ? (
             <>
               <SectionLabel style={styles.sectionLabel}>{t('settings.admin')}</SectionLabel>
               <SettingsGroup>
@@ -213,7 +207,7 @@ export default function SettingsScreen() {
               label={t('settings.reportProblem')}
               onPress={handleProblemReport}
             />
-            {Platform.OS === 'web' ? null : (
+            {ON_PHONE ? (
               <SwitchRow
                 testID="shake-toggle"
                 title={t('settings.shake')}
@@ -221,7 +215,7 @@ export default function SettingsScreen() {
                 value={shakeEnabled}
                 onValueChange={setShakeEnabled}
               />
-            )}
+            ) : null}
             {HELP_LINKS.map((link) => (
               <LinkRow
                 key={link.href}
@@ -245,7 +239,7 @@ export default function SettingsScreen() {
               icon="log-out-outline"
               label={t('auth.logOut')}
               danger
-              onPress={handleSignOut}
+              onPress={confirmSignOut}
             />
             <LinkRow
               icon="trash-outline"
