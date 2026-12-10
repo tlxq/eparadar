@@ -229,6 +229,7 @@ export default function OnboardingScreen() {
                     <Pressable
                       key={way.href}
                       accessibilityRole="button"
+                      accessibilityLabel={way.title}
                       accessibilityHint={way.detail}
                       accessibilityState={{ checked: done }}
                       onPress={() => openFriendWay(way.href)}

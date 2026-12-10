@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render } from '@testing-library/react-native';
 
 import { MapActionBar } from '@/features/map/components/map-action-bar';
+import { MapTopBar } from '@/features/map/components/map-top-bar';
 
 jest.mock('@/hooks/use-color-scheme', () => ({
   useColorScheme: () => 'dark',
@@ -11,85 +12,88 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
-async function renderBar(ghost: boolean, ghostBusy = false, sharingEndsAt: string | null = null) {
-  const onToggleGhost = jest.fn();
+jest.mock('@/hooks/use-signed-url', () => ({
+  useSignedUrl: () => ({ data: null }),
+}));
+
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: jest.fn(async () => null),
+  setItem: jest.fn(async () => undefined),
+}));
+
+async function renderBar() {
   const onLocate = jest.fn();
   const view = await render(
     <MapActionBar
       bottom={0}
-      ghost={ghost}
-      ghostBusy={ghostBusy}
-      sharingEndsAt={sharingEndsAt}
-      onToggleGhost={onToggleGhost}
-      onAddRagga={jest.fn()}
-      onAddWarning={jest.fn()}
-      onAddMeet={jest.fn()}
+      onPlaceRagga={jest.fn()}
+      onPlaceWarning={jest.fn()}
+      onPlaceMeet={jest.fn()}
       onLocate={onLocate}
       following={false}
       locating={false}
     />,
   );
-  const ghostSwitch = () => view.getByLabelText(/^Spökläge/);
-  return { view, ghostSwitch, onToggleGhost, onLocate };
+  return { view, onLocate };
 }
 
-describe('MapActionBar ghost switch', () => {
-  it('switches ghost mode with one tap', async () => {
-    const { ghostSwitch, onToggleGhost } = await renderBar(false);
-    const toggle = ghostSwitch();
-    expect(toggle.props.accessibilityRole).toBe('switch');
-    expect(toggle.props.accessibilityState).toMatchObject({ checked: false });
-    await fireEvent.press(toggle);
-    expect(onToggleGhost).toHaveBeenCalledTimes(1);
-  });
+async function renderTop(ghost: boolean, sharingEndsAt: string | null = null) {
+  const onOpenMe = jest.fn();
+  const view = await render(
+    <MapTopBar
+      top={0}
+      name="Demo Förare"
+      ghost={ghost}
+      sharingEndsAt={sharingEndsAt}
+      onOpenMe={onOpenMe}
+    />,
+  );
+  return { view, onOpenMe };
+}
 
-  it('shows that ghost mode is on', async () => {
-    const { ghostSwitch } = await renderBar(true);
-    expect(ghostSwitch().props.accessibilityState).toMatchObject({ checked: true });
-    expect(ghostSwitch().props.accessibilityLabel).toBe('Spökläge är på. Kompisarna ser dig inte');
-  });
-
-  it('ignores taps while the change is saving', async () => {
-    const { ghostSwitch, onToggleGhost } = await renderBar(false, true);
-    await fireEvent.press(ghostSwitch());
-    expect(onToggleGhost).not.toHaveBeenCalled();
-  });
-});
-
-describe('MapActionBar buttons', () => {
+describe('MapActionBar', () => {
   it('has Placera as one button that opens the place menu', async () => {
-    const { view } = await renderBar(false);
+    const { view } = await renderBar();
     const place = view.getByLabelText('Placera på kartan');
     expect(place.props.accessibilityRole).toBe('button');
     expect(view.getByText('Placera')).toBeTruthy();
   });
 
   it('follows me on the map with one tap', async () => {
-    const { view, onLocate } = await renderBar(false);
+    const { view, onLocate } = await renderBar();
     await fireEvent.press(view.getByLabelText('Följ mig på kartan'));
     expect(onLocate).toHaveBeenCalledTimes(1);
   });
+});
 
-  it('says ghost mode is on in words, not only with an icon', async () => {
-    const { view } = await renderBar(true);
+describe('MapTopBar', () => {
+  it('opens my sheet from the avatar', async () => {
+    const { view, onOpenMe } = await renderTop(false);
+    await fireEvent.press(view.getByLabelText('Du, Delar din plats. Öppna din plats och status'));
+    expect(onOpenMe).toHaveBeenCalledTimes(1);
+  });
+
+  it('says ghost mode is on in words', async () => {
+    const { view } = await renderTop(true);
     expect(view.getByText('Spökläge på')).toBeTruthy();
-  });
-
-  it('labels the ghost button when ghost mode is off', async () => {
-    const { view } = await renderBar(false);
-    expect(view.getByText('Spökläge')).toBeTruthy();
-  });
-
-  it('shows the ghost icon as an outline when off and filled when on', async () => {
-    const off = await renderBar(false);
-    expect(off.view.getByTestId('ghost-icon-off')).toBeTruthy();
-    const on = await renderBar(true);
-    expect(on.view.getByTestId('ghost-icon-on')).toBeTruthy();
+    expect(view.getByLabelText('Du, Spökläge på. Öppna din plats och status')).toBeTruthy();
   });
 
   it('shows when timed sharing ends', async () => {
-    const { view, ghostSwitch } = await renderBar(false, false, '14:20');
-    expect(view.getByText('Till 14:20')).toBeTruthy();
-    expect(ghostSwitch().props.accessibilityLabel).toBe('Spökläge, du delar till 14:20');
+    const { view } = await renderTop(false, '14:20');
+    expect(view.getByText('Delar till 14:20')).toBeTruthy();
+  });
+
+  it('shows no pill when sharing has no end', async () => {
+    const { view } = await renderTop(false);
+    expect(view.queryByText(/Spökläge|Delar till/)).toBeNull();
+  });
+
+  it('hides a layer from the layers sheet', async () => {
+    const { view } = await renderTop(false);
+    await fireEvent.press(view.getByLabelText('Välj vad kartan visar'));
+    const friends = view.getByLabelText('Visa kompisar på kartan', { includeHiddenElements: true });
+    await fireEvent(friends, 'valueChange', false);
+    expect(view.getByLabelText('Välj vad kartan visar, något är dolt')).toBeTruthy();
   });
 });

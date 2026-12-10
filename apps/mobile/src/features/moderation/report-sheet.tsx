@@ -118,6 +118,7 @@ function ReportSheet({
             <Pressable
               key={item.key}
               accessibilityRole="radio"
+              accessibilityLabel={item.label}
               accessibilityState={{ checked: selected }}
               onPress={() => setReason(item.key)}
               style={({ pressed }) => [

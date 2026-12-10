@@ -1,22 +1,23 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { Radius, Spacing } from '@/constants/theme';
+import { Radius, Shadow, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type PlacingControlsProps = {
-  step: 'placing' | 'confirming';
   bottom: number;
+  ready: boolean;
   moving?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 };
 
 export function PlacingControls({
-  step,
   bottom,
+  ready,
   moving,
   onCancel,
   onConfirm,
@@ -27,40 +28,27 @@ export function PlacingControls({
   return (
     <>
       <View
+        pointerEvents="none"
         style={[
           styles.hint,
-          { top: insets.top + Spacing.three, backgroundColor: theme.backgroundElement },
+          { top: insets.top + Spacing.two, backgroundColor: theme.backgroundElement },
         ]}
       >
         <ThemedText type="smallBold">
-          {step === 'placing'
-            ? t('placing.tapMeet')
-            : moving
-              ? t('placing.dragMeet')
-              : t('placing.drag')}
+          {moving ? t('placing.dragMeet') : t('placing.drag')}
         </ThemedText>
       </View>
       <View style={[styles.bar, { bottom }]}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={onCancel}
-          style={[styles.button, { backgroundColor: theme.backgroundElement }]}
-        >
-          <ThemedText type="smallBold" themeColor="textSecondary">
-            {t('common.cancel')}
-          </ThemedText>
-        </Pressable>
-        {step === 'confirming' && (
-          <Pressable
-            accessibilityRole="button"
+        <View style={styles.cancel}>
+          <Button label={t('common.cancel')} variant="secondary" onPress={onCancel} />
+        </View>
+        <View style={styles.confirm}>
+          <Button
+            label={moving ? t('placing.moveHere') : t('placing.placeHere')}
             onPress={onConfirm}
-            style={[styles.button, styles.primary, { backgroundColor: theme.brand }]}
-          >
-            <ThemedText type="smallBold" style={{ color: theme.brandText }}>
-              {moving ? t('placing.moveHere') : t('placing.placeHere', { place: t('words.place') })}
-            </ThemedText>
-          </Pressable>
-        )}
+            disabled={!ready}
+          />
+        </View>
       </View>
     </>
   );
@@ -73,7 +61,9 @@ const styles = StyleSheet.create({
     right: Spacing.four,
     borderRadius: Radius.pill,
     paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.three,
     alignItems: 'center',
+    boxShadow: Shadow.sm,
   },
   bar: {
     position: 'absolute',
@@ -82,11 +72,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.two,
   },
-  button: {
-    flex: 1,
-    borderRadius: Radius.pill,
-    paddingVertical: Spacing.three,
-    alignItems: 'center',
-  },
-  primary: { flex: 2 },
+  cancel: { flex: 1 },
+  confirm: { flex: 2 },
 });
