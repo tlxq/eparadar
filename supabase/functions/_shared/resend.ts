@@ -6,6 +6,8 @@ export type Mail = {
   text?: string;
 };
 
+export const MailColors = { text: '#10131A', muted: '#5B6472' };
+
 export async function sendMail(resendKey: string, mail: Mail): Promise<boolean> {
   try {
     const response = await fetch('https://api.resend.com/emails', {
