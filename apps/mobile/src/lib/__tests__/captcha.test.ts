@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-function load(siteKey: string | undefined, os = 'ios') {
+function load(siteKey: string | undefined) {
   jest.resetModules();
   if (siteKey === undefined) delete process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY;
   else process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY = siteKey;
-  jest.doMock('react-native', () => ({ Platform: { OS: os } }));
   return require('@/lib/captcha') as typeof import('@/lib/captcha');
 }
 
@@ -21,11 +20,6 @@ describe('requestCaptchaToken', () => {
     const captcha = load(undefined);
     await expect(captcha.requestCaptchaToken()).resolves.toBeUndefined();
     expect(captcha.useCaptchaStore.getState().requestId).toBeNull();
-  });
-
-  it('returns no token on the web build', async () => {
-    const captcha = load('key', 'web');
-    await expect(captcha.requestCaptchaToken()).resolves.toBeUndefined();
   });
 
   it('resolves with the solved token and closes the request', async () => {

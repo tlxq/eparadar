@@ -1,4 +1,3 @@
-import { Platform } from 'react-native';
 import { create } from 'zustand';
 
 import { t } from '@/i18n';
@@ -33,7 +32,7 @@ let nextId = 1;
 let queue: Promise<unknown> = Promise.resolve();
 
 function captchaEnabled() {
-  return Platform.OS !== 'web' && CAPTCHA_SITE_KEY !== '';
+  return CAPTCHA_SITE_KEY !== '';
 }
 
 function open(): Promise<string> {

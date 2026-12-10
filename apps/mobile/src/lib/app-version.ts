@@ -57,3 +57,5 @@ export function useStoreLinkIfTooOld(): string | null {
 
   return storeLink;
 }
+
+export const GET_APP_URL = 'https://eparadar.se';

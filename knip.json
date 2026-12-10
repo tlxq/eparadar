@@ -4,11 +4,10 @@
   "ignoreBinaries": ["supabase", "tools/db-test"],
   "workspaces": {
     ".": {
-      "entry": [".maestro/scripts/*.js", "tools/*.test.js"],
-      "ignoreDependencies": ["playwright-core"]
+      "entry": [".maestro/scripts/*.js", "tools/*.test.js"]
     },
     "apps/mobile": {
-      "entry": ["src/**/*.web.{ts,tsx}", "metro.config.js"]
+      "entry": ["src/**/*.web.{ts,tsx}", "metro.config.js", "scripts/*.mjs"]
     }
   }
 }

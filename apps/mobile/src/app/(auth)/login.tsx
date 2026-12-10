@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, type TextInput } from 'react-native';
+import { Platform, StyleSheet, type TextInput } from 'react-native';
 
 import { t } from '@/i18n';
+import { NoAccountYet } from '@/components/app-only';
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
 import { ListRow } from '@/components/list-row';
@@ -92,14 +93,18 @@ export default function LoginScreen() {
       footer={
         <>
           <Button label={t('auth.logIn')} onPress={handleSubmit} loading={loading} />
-          <Link href="/(auth)/sign-up" replace style={styles.link}>
-            <ThemedText type="small" themeColor="textSecondary">
-              {t('login.newHere')}{' '}
-              <ThemedText type="smallBold" themeColor="brandOnSurface">
-                {t('auth.signUp')}
+          {Platform.OS === 'web' ? (
+            <NoAccountYet />
+          ) : (
+            <Link href="/(auth)/sign-up" replace style={styles.link}>
+              <ThemedText type="small" themeColor="textSecondary">
+                {t('login.newHere')}{' '}
+                <ThemedText type="smallBold" themeColor="brandOnSurface">
+                  {t('auth.signUp')}
+                </ThemedText>
               </ThemedText>
-            </ThemedText>
-          </Link>
+            </Link>
+          )}
         </>
       }
     >

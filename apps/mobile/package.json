@@ -73,6 +73,7 @@
     "android": "expo run:android",
     "dev": "bash scripts/phone.sh --dev",
     "web": "expo start --web",
+    "export:web": "expo export --platform web",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "jest",

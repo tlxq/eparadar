@@ -39,10 +39,13 @@ functions=$(git ls-tree -d --name-only "$after" -- supabase/functions/ | xargs -
     if grep -qFxf <(sources "$name") <<<"$changed"; then echo "$name"; fi
   done | xargs)
 turbo=$(jq -r '.packages["node_modules/turbo"].version' package-lock.json)
-website=$(npx --yes "turbo@$turbo" query affected --packages web --base "$base" --head "$after" |
-  jq -r 'if .data.affectedPackages.length > 0 then "yes" else "" end')
+affected=$(npx --yes "turbo@$turbo" query affected --packages web mobile --base "$base" --head "$after" |
+  jq -r '.data.affectedPackages.items[].name')
+website=$(grep -qx web <<<"$affected" && echo yes || true)
+app=$(grep -qx mobile <<<"$affected" && echo yes || true)
 
 echo "base=$(git rev-parse --short "$base")"
 echo "migrations=$migrations"
 echo "functions=$functions"
 echo "website=$website"
+echo "app=$app"

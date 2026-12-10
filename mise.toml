@@ -50,6 +50,10 @@ run = ["npm outdated --workspaces --include-workspace-root || true", "cd apps/mo
 description = "Maestro flows on the desk emulator against the local demo data (starts Supabase, emulator and Metro if needed)"
 run = "tools/quiet e2e bash apps/mobile/scripts/e2e.sh"
 
+[tasks."e2e:web"]
+description = "Builds the web app against the local demo data and runs the Playwright smoke test on it (starts Supabase if needed)"
+run = "tools/quiet e2e-web bash apps/mobile/scripts/web-smoke.sh"
+
 [tasks."features:print"]
 description = "Printable docs/features.md with a Keep / Later / Drop column, in dist/features.html"
 run = "mkdir -p dist && mise exec pandoc@3.14 -- pandoc docs/features.md --standalone --embed-resources --css docs/features-print.css --metadata pagetitle='epaRadar features' -o dist/features.html && echo dist/features.html"

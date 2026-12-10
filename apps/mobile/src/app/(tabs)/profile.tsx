@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { router } from 'expo-router';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -50,6 +51,8 @@ import {
 } from '@/features/profile/components/profile-parts';
 import { loadError, t } from '@/i18n';
 const AVATAR_SIZE = 96;
+
+const CAN_ADD_CAR = Platform.OS !== 'web';
 
 export default function ProfileScreen() {
   const theme = useTheme();
@@ -260,21 +263,25 @@ export default function ProfileScreen() {
               onPress={() => setEditing(true)}
             />
 
-            <View
-              style={styles.sectionHeader}
-              onLayout={(event) => {
-                offsets.current.cars = event.nativeEvent.layout.y;
-              }}
-            >
-              <SectionLabel>{t('words.vehicles')}</SectionLabel>
-              <Button
-                label={t('profile.add')}
-                icon="add"
-                size="sm"
-                variant="ghost"
-                onPress={() => router.push('/cars/new')}
-              />
-            </View>
+            {CAN_ADD_CAR || !cars || cars.length > 0 ? (
+              <View
+                style={styles.sectionHeader}
+                onLayout={(event) => {
+                  offsets.current.cars = event.nativeEvent.layout.y;
+                }}
+              >
+                <SectionLabel>{t('words.vehicles')}</SectionLabel>
+                {CAN_ADD_CAR ? (
+                  <Button
+                    label={t('profile.add')}
+                    icon="add"
+                    size="sm"
+                    variant="ghost"
+                    onPress={() => router.push('/cars/new')}
+                  />
+                ) : null}
+              </View>
+            ) : null}
           </View>
 
           {cars && cars.length > 0 ? (
@@ -287,7 +294,7 @@ export default function ProfileScreen() {
                 <CarCard key={car.id} car={car} onPress={() => openCar(car.id)} />
               ))}
             </ScrollView>
-          ) : cars ? (
+          ) : cars && !CAN_ADD_CAR ? null : cars ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('profile.firstCar')}

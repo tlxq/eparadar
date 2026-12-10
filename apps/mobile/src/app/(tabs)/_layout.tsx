@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect, Tabs } from 'expo-router';
+import { Platform } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 
+import { webScreenLayout } from '@/components/app-only';
 import { TabBar } from '@/components/tab-bar';
 import { t } from '@/i18n';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
@@ -14,6 +16,8 @@ import { useMyBirthYear } from '@/features/profile/age';
 import { useFriendRequests } from '@/features/friends/hooks';
 import { useConversations } from '@/features/chat/hooks';
 import { useUserId } from '@/hooks/use-user-id';
+
+const tabsScreenLayout = webScreenLayout('tabs');
 
 export default function TabsLayout() {
   const userId = useUserId();
@@ -96,12 +100,16 @@ export default function TabsLayout() {
     return <Redirect href="/age" />;
   }
 
-  if (profile && !profile.onboarded_at) {
+  if (profile && !profile.onboarded_at && Platform.OS !== 'web') {
     return <Redirect href="/onboarding" />;
   }
 
   return (
-    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
+    <Tabs
+      tabBar={(props) => (Platform.OS === 'web' ? null : <TabBar {...props} />)}
+      screenLayout={tabsScreenLayout}
+      screenOptions={{ headerShown: false }}
+    >
       <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen
         name="feed"
