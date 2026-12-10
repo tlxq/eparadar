@@ -319,13 +319,6 @@ export default function ProfileScreen() {
             }}
           >
             <SectionLabel>{t('words.myPosts')}</SectionLabel>
-            <Button
-              label={t('words.publishPost')}
-              icon="create-outline"
-              size="sm"
-              variant="ghost"
-              onPress={() => router.push('/post/new')}
-            />
           </View>
           {posts.map((post) => (
             <PostItem key={post.id} post={post} onMore={() => setSelectedPost(post)} />
@@ -399,12 +392,7 @@ const styles = StyleSheet.create({
   bio: { maxWidth: 320, marginTop: Spacing.one },
   stats: { flexDirection: 'row', gap: Spacing.two },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  postsHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: Spacing.four,
-  },
+  postsHeader: { marginTop: Spacing.four },
   noPosts: { paddingBottom: Spacing.four },
   carRow: { flexDirection: 'row', gap: Spacing.two, paddingHorizontal: Spacing.three },
   addCar: {

@@ -13,7 +13,6 @@ import { ThemedText } from '@/components/themed-text';
 import { SectionLabel } from '@/components/section-label';
 import { Spacing } from '@/constants/theme';
 import { setLocationApproximate, setLocationSharing } from '@/features/map/api';
-import { sharingEndText } from '@/lib/sharing-duration';
 import { signOut } from '@/features/auth/api';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
@@ -25,11 +24,7 @@ import {
 import { queryKeys } from '@/lib/query-keys';
 import { useMyLocation } from '@/features/map/hooks';
 import { BlockedSection } from '@/features/friends/components/blocked-section';
-import {
-  showSharingFailure,
-  showSharingOutcome,
-  useSharingToggle,
-} from '@/features/map/use-sharing-toggle';
+import { showSharingFailure, useSharingToggle } from '@/features/map/use-sharing-toggle';
 import { useUserId } from '@/hooks/use-user-id';
 import { shareMyData } from '@/features/profile/export';
 import { NotificationSection } from '@/features/profile/components/notification-section';
@@ -67,13 +62,12 @@ async function startLocationSharingQuietly() {
 export default function SettingsScreen() {
   const userId = useUserId();
   const queryClient = useQueryClient();
-  const { setSharing, enableBackground, busy, pending } = useSharingToggle();
+  const { enableBackground, busy } = useSharingToggle();
   const { data: isAdmin } = useIsAdmin();
   const [error, setError] = useState<string | null>(null);
 
   const { data: location, refetch, isPending: locationLoading } = useMyLocation();
   const sharingEnabled = location?.sharing_enabled ?? false;
-  const sharingEndsAt = sharingEnabled ? sharingEndText(location?.sharing_until) : null;
   const approximateEnabled = location?.approximate_enabled ?? false;
   const [backgroundGranted, setBackgroundGranted] = useState<boolean | null>(null);
   const [approximateBusy, setApproximateBusy] = useState(false);
@@ -99,13 +93,6 @@ export default function SettingsScreen() {
       });
     }, [userId, sharingEnabled, refetch]),
   );
-
-  async function handleToggle(value: boolean) {
-    setError(null);
-    const outcome = await setSharing(value);
-    showSharingOutcome(outcome, value);
-    if (!outcome.failure && value) setBackgroundGranted(outcome.background);
-  }
 
   async function handleBackground() {
     setError(null);
@@ -162,26 +149,6 @@ export default function SettingsScreen() {
         <ScrollView contentContainerStyle={styles.content}>
           <SectionLabel style={styles.sectionLabel}>{t('settings.location')}</SectionLabel>
           <SettingsGroup>
-            <SwitchRow
-              testID="sharing-toggle"
-              title={t('settings.share')}
-              hint={
-                sharingEndsAt
-                  ? t('settings.shareUntilHint', { time: sharingEndsAt })
-                  : t('settings.shareHint')
-              }
-              loading={locationLoading}
-              value={pending ?? sharingEnabled}
-              busyHint={
-                pending === null
-                  ? undefined
-                  : pending
-                    ? t('settings.turningOn')
-                    : t('settings.turningOff')
-              }
-              onValueChange={handleToggle}
-              disabled={busy}
-            />
             {sharingEnabled && backgroundGranted === false ? (
               <LinkRow
                 testID="background-sharing"
@@ -196,7 +163,9 @@ export default function SettingsScreen() {
             <SwitchRow
               testID="approximate-toggle"
               title={t('settings.approximate')}
-              hint={t('settings.approximateHint')}
+              hint={
+                sharingEnabled ? t('settings.approximateHint') : t('settings.approximateGhostHint')
+              }
               loading={locationLoading}
               value={approximateEnabled}
               onValueChange={handleApproximateToggle}

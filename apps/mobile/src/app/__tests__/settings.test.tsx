@@ -134,125 +134,7 @@ describe('SettingsScreen privacy section', () => {
   });
 });
 
-describe('SettingsScreen sharing toggle', () => {
-  it('requests permission and upserts a shared location when enabled', async () => {
-    mockFetchMyLocation.mockResolvedValue(null as never);
-    mockRequestLocationPermissions.mockResolvedValue({ granted: true, background: true } as never);
-    jest.mocked(Location.getLastKnownPositionAsync).mockResolvedValue({
-      coords: { latitude: 59.3, longitude: 18.1 },
-    } as never);
-    mockUpsertLocation.mockResolvedValue(undefined as never);
-    mockStartLocationSharing.mockResolvedValue(undefined as never);
-
-    const { client, screen } = await renderSettings();
-    const { findByTestId, unmount } = screen;
-    const toggle = await findByTestId('sharing-toggle');
-    expect(toggle.props.value).toBe(false);
-
-    await act(async () => {
-      fireEvent(toggle, 'valueChange', true);
-    });
-
-    await waitFor(() => expect(mockUpsertLocation).toHaveBeenCalledTimes(1));
-    expect(mockRequestLocationPermissions).toHaveBeenCalledTimes(1);
-    expect(mockUpsertLocation).toHaveBeenCalledWith({
-      userId: 'user-1',
-      lat: 59.3,
-      lng: 18.1,
-      sharingEnabled: true,
-      sharingUntil: null,
-    });
-    expect(mockStartLocationSharing).toHaveBeenCalledTimes(1);
-    expect(useToastStore.getState().toast?.message).toBe('Nu ser dina kompisar dig på kartan!');
-    await unmount();
-    client.clear();
-  });
-
-  it('moves the switch at once and says what it is doing while sharing starts', async () => {
-    mockFetchMyLocation.mockResolvedValue(null as never);
-    let grant: (value: unknown) => void = () => {};
-    mockRequestLocationPermissions.mockReturnValue(new Promise((resolve) => (grant = resolve)));
-    jest.mocked(Location.getLastKnownPositionAsync).mockResolvedValue({
-      coords: { latitude: 59.3, longitude: 18.1 },
-    } as never);
-    mockUpsertLocation.mockResolvedValue(undefined as never);
-    mockStartLocationSharing.mockResolvedValue(undefined as never);
-
-    const { client, screen } = await renderSettings();
-    const { findByTestId, getByText, queryByText, unmount } = screen;
-    const toggle = await findByTestId('sharing-toggle');
-
-    await act(async () => {
-      fireEvent(toggle, 'valueChange', true);
-    });
-
-    expect(toggle.props.value).toBe(true);
-    expect(toggle.props.accessibilityState).toEqual({ busy: true });
-    expect(getByText('Slår på delning…')).toBeTruthy();
-
-    await act(async () => {
-      grant({ granted: true, background: true });
-    });
-
-    await waitFor(() => expect(queryByText('Slår på delning…')).toBeNull());
-    expect(mockUpsertLocation).toHaveBeenCalledTimes(1);
-    await unmount();
-    client.clear();
-  });
-
-  it('puts the switch back when sharing could not start', async () => {
-    mockFetchMyLocation.mockResolvedValue(null as never);
-    mockRequestLocationPermissions.mockResolvedValue({
-      granted: false,
-      background: false,
-      reason: 'Nekad',
-      blocked: false,
-      cancelled: false,
-    } as never);
-
-    const { client, screen } = await renderSettings();
-    const { findByTestId, unmount } = screen;
-    const toggle = await findByTestId('sharing-toggle');
-
-    await act(async () => {
-      fireEvent(toggle, 'valueChange', true);
-    });
-
-    await waitFor(() => expect(toggle.props.value).toBe(false));
-    expect(mockUpsertLocation).not.toHaveBeenCalled();
-    await unmount();
-    client.clear();
-  });
-
-  it('says so when sharing starts without background permission', async () => {
-    mockFetchMyLocation.mockResolvedValue(null as never);
-    mockRequestLocationPermissions.mockResolvedValue({
-      granted: true,
-      background: false,
-    } as never);
-    jest.mocked(Location.getLastKnownPositionAsync).mockResolvedValue({
-      coords: { latitude: 59.3, longitude: 18.1 },
-    } as never);
-    mockUpsertLocation.mockResolvedValue(undefined as never);
-
-    const { client, screen } = await renderSettings();
-    const { findByTestId, unmount } = screen;
-    const toggle = await findByTestId('sharing-toggle');
-
-    await act(async () => {
-      fireEvent(toggle, 'valueChange', true);
-    });
-
-    await waitFor(() =>
-      expect(useToastStore.getState().toast?.message).toBe(
-        'Dina kompisar ser dig när appen är öppen. Slå på "Dela även när appen är stängd" i Inställningar.',
-      ),
-    );
-    expect(mockStartLocationSharing).not.toHaveBeenCalled();
-    await unmount();
-    client.clear();
-  });
-
+describe('SettingsScreen background sharing', () => {
   it('keeps the background row and shows the reason when background is declined', async () => {
     mockFetchMyLocation.mockResolvedValue({
       user_id: 'user-1',
@@ -336,86 +218,6 @@ describe('SettingsScreen sharing toggle', () => {
     await unmount();
     client.clear();
   });
-
-  it('shows an error and does not enable sharing when no cached location exists', async () => {
-    mockFetchMyLocation.mockResolvedValue(null as never);
-    mockRequestLocationPermissions.mockResolvedValue({ granted: true, background: true } as never);
-    jest.mocked(Location.getLastKnownPositionAsync).mockResolvedValue(null);
-
-    const { client, screen } = await renderSettings();
-    const { findByTestId, unmount } = screen;
-    const toggle = await findByTestId('sharing-toggle');
-
-    await act(async () => {
-      fireEvent(toggle, 'valueChange', true);
-    });
-
-    await waitFor(() =>
-      expect(useToastStore.getState().toast?.message).toBe(
-        'Kunde inte hitta var du är. Öppna kartan och testa igen.',
-      ),
-    );
-    expect(mockUpsertLocation).not.toHaveBeenCalled();
-    expect(mockStartLocationSharing).not.toHaveBeenCalled();
-    await unmount();
-    client.clear();
-  });
-
-  it('shows the Swedish denial reason and never upserts when permission is denied', async () => {
-    mockFetchMyLocation.mockResolvedValue(null as never);
-    mockRequestLocationPermissions.mockResolvedValue({
-      granted: false,
-      reason: 'Du behöver tillåta plats för att synas. Spökläget är kvar på.',
-      blocked: false,
-      cancelled: false,
-    } as never);
-
-    const { client, screen } = await renderSettings();
-    const { findByTestId, unmount } = screen;
-    const toggle = await findByTestId('sharing-toggle');
-
-    await act(async () => {
-      fireEvent(toggle, 'valueChange', true);
-    });
-
-    await waitFor(() =>
-      expect(useToastStore.getState().toast?.message).toBe(
-        'Du behöver tillåta plats för att synas. Spökläget är kvar på.',
-      ),
-    );
-    expect(useToastStore.getState().toast?.action).toBeUndefined();
-    expect(mockUpsertLocation).not.toHaveBeenCalled();
-    expect(mockStartLocationSharing).not.toHaveBeenCalled();
-    await unmount();
-    client.clear();
-  });
-
-  it('stops sharing and persists the off-state when disabled', async () => {
-    mockFetchMyLocation.mockResolvedValue({
-      user_id: 'user-1',
-      lat: 59.3,
-      lng: 18.1,
-      sharing_enabled: true,
-      updated_at: new Date().toISOString(),
-    } as never);
-    mockStopLocationSharing.mockResolvedValue(undefined as never);
-    mockSetLocationSharing.mockResolvedValue(undefined as never);
-
-    const { client, screen } = await renderSettings();
-    const { findByTestId, unmount } = screen;
-    const toggle = await findByTestId('sharing-toggle');
-    await waitFor(() => expect(toggle.props.value).toBe(true));
-
-    await act(async () => {
-      fireEvent(toggle, 'valueChange', false);
-    });
-
-    await waitFor(() => expect(mockSetLocationSharing).toHaveBeenCalledWith('user-1', false));
-    expect(mockStopLocationSharing).toHaveBeenCalledTimes(1);
-    expect(mockUpsertLocation).not.toHaveBeenCalled();
-    await unmount();
-    client.clear();
-  });
 });
 
 describe('SettingsScreen approximate toggle', () => {
@@ -479,12 +281,27 @@ describe('SettingsScreen notifications and blocked', () => {
     client.clear();
   });
 
-  it('says what friends see when sharing is on and when it is approximate', async () => {
+  it('points to the map to leave ghost mode while sharing is off', async () => {
     mockFetchMyLocation.mockResolvedValue(null as never);
 
     const { client, screen } = await renderSettings();
     const { findByText, unmount } = screen;
-    await findByText('På: kompisarna ser dig på kartan. Av: spökläge, ingen ser dig.');
+    await findByText('Gäller när du delar din plats. Stäng av spökläget via din bild på kartan.');
+    await unmount();
+    client.clear();
+  });
+
+  it('says what approximate means while sharing is on', async () => {
+    mockFetchMyLocation.mockResolvedValue({
+      user_id: 'user-1',
+      lat: 59.3,
+      lng: 18.1,
+      sharing_enabled: true,
+      updated_at: new Date().toISOString(),
+    } as never);
+
+    const { client, screen } = await renderSettings();
+    const { findByText, unmount } = screen;
     await findByText('Kompisarna ser bara ett område på ca 300 m, inte exakt var du är.');
     await unmount();
     client.clear();
