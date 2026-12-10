@@ -3,7 +3,7 @@
 Social map app for EPA-traktor drivers. Most users are minors (15+), so the privacy
 rules below are hard requirements, not preferences. Setup and commands: `README.md`.
 Builds, phone and gotchas: `docs/development.md`. Writing database tests: `supabase/tests/README.md`.
-Open work: `ROADMAP.md`.
+Open work: GitHub issues and milestones (`gh issue list`); the goal: `ROADMAP.md`.
 How screens behave and read: `docs/ux.md`. How-to rules per area (security, design, …): `.claude/rules/`. Why things are the way they are:
 `docs/decisions/`. The parts and how they talk: `docs/architecture.md`.
 
