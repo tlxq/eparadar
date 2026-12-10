@@ -56,105 +56,97 @@ const commit = (dir, message) =>
     '-m',
     message,
   );
-const appCommit = (dir, file) => {
-  fs.writeFileSync(path.join(dir, 'apps', 'mobile', file), file);
-  git(dir, 'add', '.');
-  commit(dir, file);
-};
-const flowsRan = (dir) =>
-  fs.existsSync(path.join(dir, 'data', 'eparadar', 'pictures', 'flows-ran'));
+const store = (dir, ...parts) => path.join(dir, 'data', 'eparadar', 'pictures', ...parts);
 
-const run = (dir) =>
-  spawnSync('bash', ['apps/mobile/scripts/pictures.sh'], {
+const run = (dir, args = []) =>
+  spawnSync('bash', ['apps/mobile/scripts/pictures.sh', ...args], {
     cwd: dir,
     env: { ...process.env, XDG_DATA_HOME: path.join(dir, 'data') },
     encoding: 'utf8',
   });
 
-const shots = (dir) =>
+const shots = (folder) =>
   fs
-    .readdirSync(path.join(dir, 'data', 'eparadar', 'pictures', 'master'))
+    .readdirSync(folder)
     .filter((f) => f.endsWith('.png'))
     .sort();
+
+const hasMagick = ['magick', 'convert'].some(
+  (bin) => spawnSync('sh', ['-c', `command -v ${bin}`]).status === 0,
+);
+
+const im = (...args) =>
+  spawnSync('sh', [
+    '-c',
+    'command -v magick >/dev/null && exec magick "$@" || exec convert "$@"',
+    'im',
+    ...args,
+  ]);
 
 test('a failed flow keeps the pictures of both modes and fails the run', () => {
   const dir = repo('light');
   const result = run(dir);
   assert.strictEqual(result.status, 1);
-  assert.deepStrictEqual(shots(dir), ['karta-light.png', 'karta.png']);
+  assert.deepStrictEqual(shots(store(dir, 'master')), ['karta-light.png', 'karta.png']);
 });
 
-test('a green run saves the baseline and passes', () => {
+test('a green run saves the pictures and the commit in the branch folder', () => {
   const dir = repo('none');
   const result = run(dir);
   assert.strictEqual(result.status, 0, result.stderr);
-  assert.deepStrictEqual(shots(dir), ['karta-light.png', 'karta.png']);
-});
-
-test('the baseline remembers the commit it was shot from', () => {
-  const dir = repo('none');
-  run(dir);
-  const saved = fs.readFileSync(
-    path.join(dir, 'data', 'eparadar', 'pictures', 'master', 'commit'),
-    'utf8',
-  );
+  assert.deepStrictEqual(shots(store(dir, 'master')), ['karta-light.png', 'karta.png']);
+  const saved = fs.readFileSync(store(dir, 'master', 'commit'), 'utf8');
   assert.strictEqual(saved.trim(), git(dir, 'rev-parse', 'HEAD').stdout.trim());
 });
 
-test('a branch off a master with a newer app stops before the flows', () => {
+test('--theme runs one mode into --out, as the e2e workflow does', () => {
   const dir = repo('none');
-  run(dir);
-  fs.rmSync(path.join(dir, 'data', 'eparadar', 'pictures', 'flows-ran'));
-  appCommit(dir, 'new.ts');
-  git(dir, 'switch', '-q', '-c', 'feat/x');
-  const result = run(dir);
-  assert.strictEqual(result.status, 1);
-  assert.match(result.stderr, /Run mise run pictures on master first/);
-  assert.strictEqual(flowsRan(dir), false);
+  const out = path.join(dir, 'data', 'out');
+  const result = run(dir, ['--out', out, '--theme', 'light']);
+  assert.strictEqual(result.status, 0, result.stderr);
+  assert.deepStrictEqual(shots(out), ['karta-light.png']);
 });
 
-test('a branch off the baseline commit runs the flows', () => {
+test('pictures of a deleted branch are removed', () => {
   const dir = repo('none');
-  appCommit(dir, 'old.ts');
+  git(dir, 'switch', '-q', '-c', 'feat/old');
   run(dir);
-  fs.rmSync(path.join(dir, 'data', 'eparadar', 'pictures', 'flows-ran'));
-  commit(dir, 'docs only');
-  git(dir, 'switch', '-q', '-c', 'feat/x');
-  appCommit(dir, 'mine.ts');
-  const result = run(dir);
-  assert.doesNotMatch(result.stderr, /master first|Rebase/);
-  assert.strictEqual(flowsRan(dir), true);
-});
-
-test('a branch behind a newer baseline is told to rebase', () => {
-  const dir = repo('none');
-  git(dir, 'switch', '-q', '-c', 'feat/x');
   git(dir, 'switch', '-q', 'master');
-  appCommit(dir, 'new.ts');
+  git(dir, 'branch', '-q', '-D', 'feat/old');
   run(dir);
-  git(dir, 'switch', '-q', 'feat/x');
-  const result = run(dir);
-  assert.strictEqual(result.status, 1);
-  assert.match(result.stderr, /Rebase the branch onto master/);
+  assert.strictEqual(fs.existsSync(store(dir, 'feat-old')), false);
+  assert.strictEqual(fs.existsSync(store(dir, 'master')), true);
 });
 
-test('--release on master also saves the release pictures, and a release branch compares with them', () => {
+test('--compare counts changed, new and missing screens', { skip: !hasMagick }, () => {
   const dir = repo('none');
-  const saved = spawnSync('bash', ['apps/mobile/scripts/pictures.sh', '--release'], {
-    cwd: dir,
-    env: { ...process.env, XDG_DATA_HOME: path.join(dir, 'data') },
-    encoding: 'utf8',
-  });
-  assert.strictEqual(saved.status, 0, saved.stderr);
-  assert.ok(fs.existsSync(path.join(dir, 'data', 'eparadar', 'pictures', 'release', 'karta.png')));
-  appCommit(dir, 'new.ts');
-  git(dir, 'switch', '-q', '-c', 'release-please--branches--master');
-  fs.rmSync(path.join(dir, 'data', 'eparadar', 'pictures', 'flows-ran'));
-  const result = spawnSync('bash', ['apps/mobile/scripts/pictures.sh', '--release'], {
-    cwd: dir,
-    env: { ...process.env, XDG_DATA_HOME: path.join(dir, 'data') },
-    encoding: 'utf8',
-  });
-  assert.doesNotMatch(result.stderr, /master first|Rebase|no release pictures/);
-  assert.strictEqual(flowsRan(dir), true);
+  const before = path.join(dir, 'data', 'before');
+  const after = path.join(dir, 'data', 'after');
+  fs.mkdirSync(before, { recursive: true });
+  fs.mkdirSync(after, { recursive: true });
+  im('-size', '40x80', 'xc:black', path.join(before, 'karta.png'));
+  im('-size', '40x80', 'xc:black', path.join(after, 'karta.png'));
+  im('-size', '40x80', 'xc:black', path.join(before, 'chatt.png'));
+  im('-size', '40x80', 'xc:white', path.join(after, 'chatt.png'));
+  im('-size', '40x80', 'xc:black', path.join(after, 'ny.png'));
+  im('-size', '40x80', 'xc:black', path.join(before, 'borta.png'));
+  const result = run(dir, ['--compare', before, after, '--before-label', 'master abc']);
+  assert.strictEqual(result.status, 0, result.stderr);
+  assert.match(result.stdout, /3 of 3 screens differ from master abc/);
+  const page = fs.readFileSync(path.join(after, 'index.html'), 'utf8');
+  assert.match(page, /karta <span>Same/);
+  assert.match(page, /borta <span>Missing/);
+});
+
+test('--compare against an empty folder shows every screen as new', { skip: !hasMagick }, () => {
+  const dir = repo('none');
+  const before = path.join(dir, 'data', 'before');
+  const after = path.join(dir, 'data', 'after');
+  fs.mkdirSync(before, { recursive: true });
+  fs.mkdirSync(after, { recursive: true });
+  im('-size', '40x80', 'xc:black', path.join(after, 'karta.png'));
+  const result = run(dir, ['--compare', before, after]);
+  assert.strictEqual(result.status, 0, result.stderr);
+  assert.match(result.stdout, /1 of 1 screens differ/);
+  assert.doesNotMatch(fs.readFileSync(path.join(after, 'index.html'), 'utf8'), /Missing/);
 });

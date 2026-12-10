@@ -296,7 +296,7 @@ if [ -n "$pictures" ]; then
   mkdir -p "$pictures"
 fi
 attempts=1
-[ -z "${CI:-}" ] || [ -n "$pictures" ] || attempts=2
+[ -z "${CI:-}" ] || attempts=2
 restarted=0
 failed=0
 for flow in "${flows[@]}"; do
@@ -308,10 +308,10 @@ for flow in "${flows[@]}"; do
     start_metro
     restarted=1
   fi
-  [ -z "$anchor" ] || set_device_clock "$(date -u -d "$anchor" +%s)" "$clock_zone"
   output=()
   [ -z "$pictures" ] || output=(--test-output-dir "$pictures/$name" -e PICTURE_STAMP=bild)
   for attempt in $(seq "$attempts"); do
+    [ -z "$anchor" ] || set_device_clock "$(date -u -d "$anchor" +%s)" "$clock_zone"
     maestro --device "$serial" test --format junit --output "$LOG_DIR/report-$name.xml" --debug-output "$LOG_DIR/maestro-$name" "${output[@]}" "$flow" &
     maestro_pid=$!
     if wait "$maestro_pid"; then

@@ -108,6 +108,15 @@ user. Plain `e2e` keeps the real clock. Every e2e run turns the emulator's anima
 map read as reduced motion (the radar and the map pulses stand still), hides the wifi icon, and
 `settle-map.yaml` waits until the map reports it is idle (testID `map-idle`) instead of a fixed pause.
 
+The e2e workflow runs the flows as picture runs, once per mode (dark and light), and keeps the pictures as
+the artifacts `pictures-dark` and `pictures-light` for 90 days. Its `compare` job finds the baseline with
+`tools/pictures-baseline`: the newest green e2e with pictures whose commit is in the history of where the
+branch meets `against` (default `master`; the night's master run is the next one), and writes the
+before/after page as the artifact `picture-page`; the run's summary gives the count and the download
+command. `gh workflow run e2e.yml --ref <branch>` runs it for a design PR; `-f against=<tag>` compares with
+a release, `-f against=<branch>` with an earlier run of the same branch. `pictures.sh --compare BEFORE AFTER`
+builds the same page from two folders on the desk.
+
 Captcha: the Turnstile site key is public, but it lives in one place for the app: the EAS environment
 `production`, read by store builds and `release:update`. The website uses it on Vercel Production. Vercel Preview and local runs use Cloudflare's
 always-pass test key, because the real key only works on eparadar.se. Development EAS builds have no key and
@@ -256,7 +265,7 @@ mise run fn:deploy [name]  # deploy Edge Functions by hand (fallback): asks for 
 A release starts with `mise run release:pr`. release-please reads the Conventional Commits since
 the last release (`apps/web` left out) and keeps one release PR open. It bumps the version in
 `package.json`, `apps/mobile/package.json`, `apps/mobile/app.json` and the lockfile, and writes
-`CHANGELOG.md`. Before the merge, check out the release PR and run `mise run pictures -- --release`: the page shows every screen against the last release's pictures, and Tom looks at it. Merge it when `check` is green and Tom has looked, then run `mise run pictures -- --release` on master: it saves both the master baseline and the release pictures the next release compares against. Any other branch compares only with a master baseline of the same app; when master's app has moved on, the run says so before the flows: shoot master first. The next `release:pr` tags the merge `vX.Y.Z` and makes
+`CHANGELOG.md`. Before the merge, run the e2e workflow on the release PR against the last release (`gh workflow run e2e.yml --ref <release branch> -f against=<last tag>`): the page shows every screen against the last release's pictures, and Tom looks at it. Merge it when `check` is green and Tom has looked. The next `release:pr` tags the merge `vX.Y.Z` and makes
 the GitHub release. Then run `release:build`. EAS counts the build numbers and builds only what is committed
 (`requireCommit` in `eas.json`), so commit first. A local Android build rewrites library manifests in
 `node_modules`, so `apps/mobile/.fingerprintignore` leaves them out of the fingerprint, or EAS stops
