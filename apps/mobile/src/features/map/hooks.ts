@@ -11,6 +11,7 @@ export function useFriendLocations() {
     queryKey: queryKeys.friendLocations(userId),
     queryFn: () => fetchFriendLocations(userId!),
     enabled: !!userId,
+    select: (locations) => locations.filter((location) => isSharingNow(location)),
   });
 }
 
