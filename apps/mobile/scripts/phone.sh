@@ -85,8 +85,6 @@ if [ -n "$picked" ]; then
   esac
   echo "Phone: $model ($serial)"
 
-  bash scripts/dev-build.sh "$model" "${build[@]}"
-
   if ! adb reverse "tcp:$METRO_PORT" "tcp:$METRO_PORT" >/dev/null 2>&1; then
     host="$(tailscale ip -4 | head -n 1)"
   fi
@@ -94,9 +92,9 @@ fi
 metro_url="http://$host:$METRO_PORT"
 
 started_supabase=0
-opener=""
+metro_pid=""
 cleanup() {
-  [ -z "$opener" ] || kill "$opener" 2>/dev/null || true
+  [ -z "$metro_pid" ] || kill -- "-$metro_pid" 2>/dev/null || true
   [ "$started_supabase" = 0 ] || stop_supabase
 }
 trap cleanup EXIT
@@ -135,9 +133,6 @@ metro_running() {
 
 open_app() {
   [ -n "$serial" ] || return 0
-  until metro_running; do
-    sleep 1
-  done
   encoded="$(node -e 'console.log(encodeURIComponent(process.argv[1]))' "$metro_url")"
   adb shell am start -a android.intent.action.VIEW \
     -d "exp+eparadar://expo-development-client/?url=$encoded" "$PACKAGE" >/dev/null
@@ -151,22 +146,49 @@ metro_env() {
   tr '\0' '\n' <"/proc/$pid/environ" 2>/dev/null | sed -n 's/^EXPO_PUBLIC_APP_ENV=//p' || true
 }
 
+metro_log="$(git rev-parse --show-toplevel)/.cache/logs/phone-metro.log"
 if metro_running; then
   running_env="$(metro_env)"
   if [ "$running_env" != "$app_env" ]; then
     echo "Metro already runs against ${running_env:-an unknown environment}, not $app_env. Stop it and run again." >&2
     exit 1
   fi
-  open_app
   echo "Metro already runs against $app_env, using it."
+else
+  mkdir -p "$(dirname "$metro_log")"
+  : >"$metro_log"
+  echo "Starting Metro before the build. Log: $metro_log"
+  if [ "$app_env" = local ]; then
+    setsid npx expo start --dev-client --port "$METRO_PORT" >>"$metro_log" 2>&1 &
+  else
+    setsid npx eas env:exec "$eas_env" --non-interactive "npx expo start --dev-client --port $METRO_PORT" >>"$metro_log" 2>&1 &
+  fi
+  metro_pid=$!
+  deadline=$((SECONDS + 120))
+  until metro_running; do
+    if ! kill -0 "$metro_pid" 2>/dev/null; then
+      metro_pid=""
+      echo "Metro stopped before it answered. See $metro_log" >&2
+      exit 1
+    fi
+    if [ "$SECONDS" -ge "$deadline" ]; then
+      echo "Metro did not answer in 2 minutes. See $metro_log" >&2
+      exit 1
+    fi
+    sleep 1
+  done
+fi
+
+if [ -n "$serial" ]; then
+  if ! bash scripts/dev-build.sh "$model" "${build[@]}"; then
+    echo "The build of the dev app failed. Metro is stopped. Run again, or see the build output above." >&2
+    exit 1
+  fi
+  open_app
+fi
+
+if [ -z "$metro_pid" ]; then
   exit 0
 fi
-
-open_app &
-opener=$!
-
-if [ "$app_env" = local ]; then
-  npx expo start --dev-client --port "$METRO_PORT"
-else
-  npx eas env:exec "$eas_env" --non-interactive "npx expo start --dev-client --port $METRO_PORT"
-fi
+echo "Metro runs in the background (log: $metro_log). Press Ctrl-C to stop it."
+wait "$metro_pid" || true

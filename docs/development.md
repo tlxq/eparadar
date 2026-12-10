@@ -80,8 +80,9 @@ Supabase. `mise run phone` stops Metro and a local Supabase it started, and leav
 for the next run. A Supabase that was already running keeps running.
 
 `mise run phone` runs only the Metro part. It finds the phone over Wi-Fi or USB, takes a real phone before the emulator, starts the emulator when no phone is on (a menu when
-two phones are on), rebuilds the app only when native code changed, starts
-Metro against the local database and opens the app. Code changes then show up on the phone right
+two phones are on), starts Metro against the local database in the background first (log
+`.cache/logs/phone-metro.log`), rebuilds the app only when native code changed and opens the app. A failed
+build stops Metro and exits with an error. Code changes then show up on the phone right
 away.
 
 The app it builds is the dev app: `com.tlxq.eparadar.dev`, named "epaRadar Dev", with a green icon.
