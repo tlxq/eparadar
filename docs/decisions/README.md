@@ -13,3 +13,4 @@ why, and what would change it.
 - [App text in sv.json through i18next](i18n.md)
 - [Old store builds are stopped by a file on the website](version-gate.md)
 - [The account screens on the web are the app, on app.eparadar.se](web-app.md)
+- [The nearby radar is an exception to friends-only](nearby-radar.md)
