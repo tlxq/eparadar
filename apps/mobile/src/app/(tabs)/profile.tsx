@@ -19,7 +19,7 @@ import { ScreenHeader } from '@/components/screen-header';
 import { Skeleton } from '@/components/skeleton';
 import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
@@ -171,7 +171,7 @@ export default function ProfileScreen() {
                 accessibilityLabel={t('profile.changeAvatar')}
                 onPress={() => setAvatarSheet(true)}
                 disabled={uploadingAvatar || !profile}
-                style={({ pressed }) => [pressed && styles.pressed]}
+                style={({ pressed }) => [pressed && Pressed.content]}
               >
                 <View style={[styles.ring, { borderColor: theme.brand }]}>
                   {profile ? (
@@ -296,7 +296,7 @@ export default function ProfileScreen() {
               style={({ pressed }) => [
                 styles.addCar,
                 { borderColor: theme.border },
-                pressed && styles.pressed,
+                pressed && Pressed.content,
               ]}
             >
               <Ionicons name="car-sport-outline" size={28} color={theme.brandOnSurface} />
@@ -397,7 +397,6 @@ const styles = StyleSheet.create({
   },
   center: { textAlign: 'center' },
   bio: { maxWidth: 320, marginTop: Spacing.one },
-  pressed: { opacity: 0.8 },
   stats: { flexDirection: 'row', gap: Spacing.two },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   postsHeader: {

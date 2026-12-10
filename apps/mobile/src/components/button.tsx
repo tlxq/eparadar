@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { Pressed, Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type ButtonProps = {
@@ -52,7 +52,7 @@ export function Button({
         styles.button,
         small ? styles.small : styles.medium,
         { backgroundColor },
-        pressed && styles.pressed,
+        pressed && Pressed.control,
         disabled && styles.disabled,
       ]}
       onPress={onPress}
@@ -85,10 +85,6 @@ const styles = StyleSheet.create({
   small: {
     minHeight: 36,
     paddingHorizontal: Spacing.three,
-  },
-  pressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.97 }],
   },
   disabled: {
     opacity: 0.4,

@@ -6,7 +6,7 @@ import { Sheet } from '@/components/sheet';
 import { Switch } from '@/components/switch';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { Radius, Shadow, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
 import { useMapFilters, type MapLayer } from '@/features/map/use-map-filters';
 import { useTheme } from '@/hooks/use-theme';
 import { tapHaptic } from '@/lib/haptics';
@@ -53,7 +53,7 @@ export function MapLayersButton() {
         style={({ pressed }) => [
           styles.button,
           { backgroundColor: theme.backgroundElement, borderColor: theme.border },
-          pressed && styles.pressed,
+          pressed && Pressed.control,
         ]}
       >
         <Ionicons name="layers-outline" size={22} color={theme.text} />
@@ -114,7 +114,6 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     borderWidth: 2,
   },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.96 }] },
   title: { paddingHorizontal: Spacing.two, paddingBottom: Spacing.one },
   row: {
     flexDirection: 'row',

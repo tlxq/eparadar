@@ -468,7 +468,11 @@
     "feed": "Flöde",
     "chat": "Chatt",
     "map": "Karta",
-    "profile": "Profil"
+    "profile": "Profil",
+    "chatBadge_one": "Chatt, {{count}} oläst",
+    "chatBadge_other": "Chatt, {{count}} olästa",
+    "friendsBadge_one": "Kompisar, {{count}} förfrågan",
+    "friendsBadge_other": "Kompisar, {{count}} förfrågningar"
   },
   "meSheet": {
     "ghostOnText": "Spökläge är på. Ingen av dina kompisar ser dig på kartan.",

@@ -5,7 +5,7 @@ import { t } from '@/i18n';
 import { Avatar } from '@/components/avatar';
 import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { carColorHex } from '@/features/map/car-colors';
 import { latestCarColor } from '@/features/map/markers';
 import { useTheme } from '@/hooks/use-theme';
@@ -47,7 +47,7 @@ export function OnMapRow({ friends }: { friends: FriendLocation[] }) {
               onPress={() =>
                 router.navigate({ pathname: '/karta', params: { focus: friend.user_id } })
               }
-              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.item, pressed && Pressed.content]}
             >
               <View style={[styles.ring, { borderColor: ring }]}>
                 <Avatar name={name} avatarPath={friend.profile.avatar_url} size={AVATAR} />
@@ -79,7 +79,6 @@ const styles = StyleSheet.create({
   container: { gap: Spacing.two, paddingBottom: Spacing.three },
   row: { gap: Spacing.two, paddingRight: Spacing.three },
   item: { alignItems: 'center', width: ITEM_WIDTH },
-  pressed: { opacity: 0.7 },
   ring: { borderWidth: 2.5, borderRadius: (AVATAR + 10) / 2, padding: 2.5 },
   bubble: {
     marginTop: -Spacing.three,

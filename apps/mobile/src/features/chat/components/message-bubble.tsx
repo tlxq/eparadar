@@ -6,7 +6,7 @@ import { MeetupCard } from '@/features/chat/components/meetup-card';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { QUICK_REACTION } from '@/constants/reactions';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { useSignedUrl } from '@/hooks/use-signed-url';
 import { useTheme } from '@/hooks/use-theme';
 import { type Conversation, type Message, memberName } from '@/features/chat/api';
@@ -155,7 +155,7 @@ function ReactionChips({
               backgroundColor: theme.backgroundSelected,
               borderColor: group.mine ? theme.brand : theme.background,
             },
-            pressed && styles.bubblePressed,
+            pressed && Pressed.content,
           ]}
         >
           <ThemedText type="caption">{group.emoji}</ThemedText>
@@ -364,7 +364,7 @@ export function MessageBubble({
                 corners,
                 { backgroundColor: isMine ? theme.brand : theme.backgroundElement },
                 message.failed && styles.pending,
-                pressed && styles.bubblePressed,
+                pressed && Pressed.content,
               ]}
             >
               <ThemedText style={isMine ? { color: theme.brandText } : undefined}>
@@ -398,7 +398,7 @@ export function MessageBubble({
 
 const styles = StyleSheet.create({
   groupStart: { marginTop: Spacing.two },
-  bubbleColumn: { maxWidth: '78%', gap: 2, alignItems: 'flex-start' },
+  bubbleColumn: { maxWidth: '78%', gap: Spacing.half, alignItems: 'flex-start' },
   bubbleColumnMine: { alignItems: 'flex-end' },
   image: { width: IMAGE_WIDTH, height: IMAGE_HEIGHT, borderRadius: ROUND },
   reactions: {
@@ -427,17 +427,16 @@ const styles = StyleSheet.create({
   },
   typingBubble: {
     flexDirection: 'row',
-    gap: 4,
+    gap: Spacing.one,
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two + Spacing.one,
+    paddingVertical: Spacing.twoHalf,
     borderRadius: ROUND,
   },
   typingDot: { width: 7, height: 7, borderRadius: 4 },
   divider: { alignSelf: 'center', paddingVertical: Spacing.two },
-  senderName: { marginLeft: AVATAR_SIZE + Spacing.two + Spacing.two, marginBottom: Spacing.half },
+  senderName: { marginLeft: AVATAR_SIZE + Spacing.three, marginBottom: Spacing.half },
   bubbleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.two },
   bubbleRowMine: { justifyContent: 'flex-end' },
-  bubblePressed: { opacity: 0.8 },
   pending: { opacity: 0.6 },
   seen: { alignSelf: 'flex-end', paddingTop: Spacing.one },
   readers: {

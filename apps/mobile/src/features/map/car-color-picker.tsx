@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Pressed, Spacing } from '@/constants/theme';
 import { Avatar } from '@/components/avatar';
 import { CarPaint } from '@eparadar/theme/colors';
 import { CAR_COLORS, carColorHex } from '@/features/map/car-colors';
@@ -64,7 +64,7 @@ export function CarColorPicker({ value, onChange, disabled }: CarColorPickerProp
                 styles.swatch,
                 { backgroundColor: color.hex, borderColor: theme.border },
                 isSelected && { borderColor: theme.text, borderWidth: 3 },
-                pressed && styles.pressed,
+                pressed && Pressed.control,
               ]}
             >
               {isSelected ? (
@@ -96,5 +96,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { opacity: 0.7 },
 });

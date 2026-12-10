@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     minHeight: 48,
     paddingLeft: Spacing.one,
-    paddingRight: Spacing.two + Spacing.one,
+    paddingRight: Spacing.twoHalf,
     borderRadius: Radius.pill,
   },
   results: { marginHorizontal: -Spacing.three },

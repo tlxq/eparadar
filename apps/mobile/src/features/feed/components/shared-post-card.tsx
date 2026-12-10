@@ -6,7 +6,7 @@ import { Avatar } from '@/components/avatar';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { carLabel } from '@/features/feed/components/post-item';
 import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
 import { usePost } from '@/features/feed/hooks';
@@ -57,7 +57,7 @@ export function SharedPostCard({
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: theme.backgroundElement },
-        pressed && styles.pressed,
+        pressed && Pressed.content,
       ]}
     >
       {post.image_signed_url ? (
@@ -87,7 +87,6 @@ export function SharedPostCard({
 
 const styles = StyleSheet.create({
   card: { width: CARD_WIDTH, borderRadius: Radius.lg, overflow: 'hidden' },
-  pressed: { opacity: 0.8 },
   image: { width: '100%', aspectRatio: 4 / 3 },
   body: { padding: Spacing.two, gap: Spacing.half },
   author: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },

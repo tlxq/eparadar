@@ -97,13 +97,13 @@ export function TextField({
 }
 
 const styles = StyleSheet.create({
-  field: { gap: Spacing.one + Spacing.half },
+  field: { gap: Spacing.two },
   input: {
     minHeight: 48,
     borderWidth: 1,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two + Spacing.half,
+    paddingVertical: Spacing.twoHalf,
     ...Typography.input,
   },
   multiline: { minHeight: 96, textAlignVertical: 'top' },

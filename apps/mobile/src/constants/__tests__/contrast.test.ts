@@ -54,10 +54,11 @@ const TEXT_ON_SURFACES: Token[] = [
 const TEXT_ON_FILL: [Token, Token][] = [
   ['brandText', 'brand'],
   ['onAccent', 'accent'],
+  ['onBadge', 'badge'],
   ['onScrim', 'scrimSurface'],
   ['qrInk', 'qrPaper'],
 ];
-const PARTS_ON_SURFACES: Token[] = ['border', 'brand', 'accent'];
+const PARTS_ON_SURFACES: Token[] = ['border', 'brand', 'accent', 'badge'];
 
 function pairs(theme: Theme) {
   const rows: { fg: string; bg: string; ratio: number; min: number }[] = [];
@@ -67,6 +68,12 @@ function pairs(theme: Theme) {
   for (const [fg, bg] of TEXT_ON_FILL) add(fg, bg, theme[bg], 4.5);
   for (const fg of PARTS_ON_SURFACES) for (const bg of SURFACES) add(fg, bg, theme[bg], 3);
   add('success', 'success tint', `${theme.success}18`, 4.5);
+  rows.push({
+    fg: 'brandOnSurface',
+    bg: 'brandSoft on tabBar',
+    ratio: contrast(theme.brandOnSurface, theme.brandSoft, theme.tabBar),
+    min: 4.5,
+  });
   return rows;
 }
 

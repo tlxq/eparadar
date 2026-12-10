@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Redirect, Tabs } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { FloatingTabBar } from '@/components/floating-tab-bar';
+import { TabBar } from '@/components/tab-bar';
 import { t } from '@/i18n';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { isUnread } from '@/lib/chat-state';
@@ -101,7 +101,7 @@ export default function TabsLayout() {
   }
 
   return (
-    <Tabs tabBar={(props) => <FloatingTabBar {...props} />} screenOptions={{ headerShown: false }}>
+    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
       <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen
         name="feed"
@@ -117,6 +117,8 @@ export default function TabsLayout() {
         options={{
           title: t('tabs.chat'),
           tabBarBadge: unreadChats > 0 ? unreadChats : undefined,
+          tabBarAccessibilityLabel:
+            unreadChats > 0 ? t('tabs.chatBadge', { count: unreadChats }) : undefined,
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons
               name={focused ? 'chatbubble' : 'chatbubble-outline'}
@@ -140,6 +142,8 @@ export default function TabsLayout() {
         options={{
           title: t('words.friends'),
           tabBarBadge: pendingCount > 0 ? pendingCount : undefined,
+          tabBarAccessibilityLabel:
+            pendingCount > 0 ? t('tabs.friendsBadge', { count: pendingCount }) : undefined,
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons name={focused ? 'people' : 'people-outline'} size={size} color={color} />
           ),

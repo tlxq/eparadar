@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     borderWidth: 2,
   },
-  optionText: { flex: 1, gap: 2 },
+  optionText: { flex: 1, gap: Spacing.half },
   section: { gap: Spacing.two },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
 });

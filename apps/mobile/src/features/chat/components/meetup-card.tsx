@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { meetupVibe } from '@/features/map/map-icons';
 import { fetchSharedMeetup } from '@/features/meetups/api';
 import { formatMeetupTime } from '@/features/meetups/time';
@@ -43,7 +43,7 @@ export function MeetupCard({ meetupId, onLongPress }: MeetupCardProps) {
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: theme.backgroundElement, borderColor: theme.separator },
-        pressed && styles.pressed,
+        pressed && Pressed.content,
       ]}
     >
       <View style={[styles.icon, { backgroundColor: theme.backgroundSelected }]}>
@@ -76,7 +76,6 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  pressed: { opacity: 0.8 },
   icon: {
     width: 44,
     height: 44,

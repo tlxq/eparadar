@@ -6,7 +6,7 @@ import { FormSheet } from '@/components/form-sheet';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { REPORT_REASONS, reportContent, type ReportReason } from '@/features/moderation/api';
 import { useBlockPerson } from '@/features/moderation/use-block-person';
 import { useTheme } from '@/hooks/use-theme';
@@ -127,7 +127,7 @@ function ReportSheet({
                   backgroundColor: selected ? theme.backgroundSelected : theme.backgroundElement,
                   borderColor: selected ? theme.brand : 'transparent',
                 },
-                pressed && styles.pressed,
+                pressed && Pressed.content,
               ]}
             >
               <Ionicons name={item.icon} size={20} color={theme.text} />
@@ -172,5 +172,4 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   reasonLabel: { flex: 1 },
-  pressed: { opacity: 0.7 },
 });

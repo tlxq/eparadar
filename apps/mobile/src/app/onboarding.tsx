@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.four,
   },
-  dots: { flexDirection: 'row', gap: Spacing.one + Spacing.half },
+  dots: { flexDirection: 'row', gap: Spacing.two },
   dot: { width: 8, height: 8, borderRadius: 4 },
   dotActive: { width: 24 },
   content: {

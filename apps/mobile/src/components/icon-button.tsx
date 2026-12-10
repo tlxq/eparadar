@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { Pressed } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type IconButtonProps = {
@@ -42,7 +43,7 @@ export function IconButton({
       style={({ pressed }) => [
         styles.base,
         { width: size, height: size, borderRadius: size / 2, backgroundColor },
-        pressed && styles.pressed,
+        pressed && Pressed.control,
         disabled && styles.disabled,
       ]}
     >
@@ -53,6 +54,5 @@ export function IconButton({
 
 const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center' },
-  pressed: { opacity: 0.75, transform: [{ scale: 0.94 }] },
   disabled: { opacity: 0.4 },
 });

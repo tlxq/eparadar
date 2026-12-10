@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { Overlay, Radius, Shadow, Spacing, Typography } from '@/constants/theme';
+import { Overlay, Pressed, Radius, Shadow, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -206,7 +206,7 @@ export function DropdownButton({
               ? [styles.pill, { minHeight: size }]
               : { width: size, height: size, borderRadius: size / 2 },
             { backgroundColor },
-            pressed && styles.pressed,
+            pressed && Pressed.control,
             (disabled || empty) && styles.disabled,
           ]}
         >
@@ -268,6 +268,5 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   triggerLabel: Typography.button,
-  pressed: { opacity: 0.75, transform: [{ scale: 0.96 }] },
   disabled: { opacity: 0.4 },
 });

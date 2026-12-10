@@ -5,7 +5,7 @@ import { CarPhoto } from '@/components/car-photo';
 import { Skeleton } from '@/components/skeleton';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { updateProfile, type Profile } from '@/features/profile/api';
 import { type Car } from '@/features/cars/api';
@@ -40,7 +40,7 @@ export function CarCard({ car, onPress, width = CAR_CARD_WIDTH }: CarCardProps) 
       style={({ pressed }) => [
         styles.carCard,
         { width, backgroundColor: theme.backgroundElement },
-        pressed && styles.pressed,
+        pressed && Pressed.content,
       ]}
     >
       <CarPhoto imageUrl={car.photo_url} size={width} radius={0} />
@@ -78,7 +78,7 @@ export function Stat({ value, label, onPress, hint }: StatProps) {
       style={({ pressed }) => [
         styles.stat,
         { backgroundColor: theme.backgroundElement },
-        pressed && styles.pressed,
+        pressed && Pressed.content,
       ]}
     >
       {value === undefined ? (
@@ -183,7 +183,6 @@ const styles = StyleSheet.create({
   carTitle: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   carDot: { width: 10, height: 10, borderRadius: Radius.pill },
   flex: { flexShrink: 1 },
-  pressed: { opacity: 0.8 },
-  carText: { padding: Spacing.two + Spacing.half, gap: Spacing.half },
+  carText: { padding: Spacing.twoHalf, gap: Spacing.half },
   counter: { alignSelf: 'flex-end', marginTop: -Spacing.two },
 });

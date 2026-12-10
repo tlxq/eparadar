@@ -5,7 +5,7 @@ import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { Avatar } from '@/components/avatar';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import {
   useAcceptFriendRequest,
   useDeclineFriendRequest,
@@ -217,7 +217,7 @@ function CarTag({ car, onPress, onClose }: { car: Car; onPress: () => void; onCl
       style={({ pressed }) => [
         styles.car,
         { backgroundColor: theme.background },
-        pressed && styles.pressed,
+        pressed && Pressed.content,
       ]}
     >
       <View style={[styles.carDot, { backgroundColor: carColorHex(car.color) }]} />
@@ -254,6 +254,5 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.one,
     borderRadius: Radius.pill,
   },
-  pressed: { opacity: 0.7 },
   carDot: { width: 10, height: 10, borderRadius: Radius.pill },
 });

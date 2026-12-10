@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 
 import { ThemedText } from '@/components/themed-text';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Colors, Pressed, Radius, Spacing } from '@/constants/theme';
 import { t } from '@/i18n';
 import { isEvening, isLive, isTonight } from '@/features/feed/evening';
 import { fetchSpots } from '@/features/map/spots';
@@ -54,7 +54,7 @@ export function EveningCard({ friendsOut }: { friendsOut: FriendLocation[] }) {
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: NIGHT.background, borderColor: NIGHT.separator },
-        pressed && styles.pressed,
+        pressed && Pressed.content,
       ]}
     >
       <Ionicons name="moon" size={16} color={NIGHT.brandOnSurface} />
@@ -79,9 +79,8 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two + Spacing.one,
+    paddingVertical: Spacing.twoHalf,
     marginBottom: Spacing.two,
   },
-  pressed: { opacity: 0.85 },
   text: { flex: 1, gap: Spacing.half },
 });

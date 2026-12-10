@@ -1,19 +1,31 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Shadow, Spacing, Typography } from '@/constants/theme';
-import { TAB_BAR_HEIGHT, useTabBarOffset } from '@/hooks/use-tab-bar-inset';
+import { Pressed, Radius, Spacing, Typography } from '@/constants/theme';
+import { useTabItemHeight } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
+import { tapHaptic } from '@/lib/haptics';
 
-export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const theme = useTheme();
-  const bottom = useTabBarOffset();
+  const insets = useSafeAreaInsets();
+  const itemHeight = useTabItemHeight();
 
   return (
     <View
       accessibilityRole="tablist"
-      style={[styles.bar, { bottom, backgroundColor: theme.tabBar, borderColor: theme.separator }]}
+      style={[
+        styles.bar,
+        {
+          paddingBottom: insets.bottom,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+          backgroundColor: theme.tabBar,
+          borderTopColor: theme.separator,
+        },
+      ]}
     >
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
@@ -29,7 +41,10 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
             target: route.key,
             canPreventDefault: true,
           });
-          if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+          if (!focused && !event.defaultPrevented) {
+            tapHaptic();
+            navigation.navigate(route.name, route.params);
+          }
         }
 
         return (
@@ -38,32 +53,31 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
             testID={`tab-${route.name}`}
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
-            accessibilityLabel={badge ? `${label}, ${badge} nya` : label}
+            accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
             onPress={onPress}
-            onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
-            style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.item,
+              { height: itemHeight },
+              pressed && Pressed.content,
+            ]}
           >
-            <View style={styles.pill}>
+            <View style={[styles.pill, focused && { backgroundColor: theme.brandSoft }]}>
               {options.tabBarIcon?.({ focused, color, size: 22 })}
               {badge !== undefined ? (
                 <View
+                  importantForAccessibility="no-hide-descendants"
                   style={[
                     styles.badge,
-                    { backgroundColor: theme.accent, borderColor: theme.background },
+                    { backgroundColor: theme.badge, borderColor: theme.tabBar },
                   ]}
                 >
-                  <ThemedText type="caption" style={[styles.badgeText, { color: theme.onAccent }]}>
-                    {badge}
+                  <ThemedText type="caption" style={[styles.badgeText, { color: theme.onBadge }]}>
+                    {typeof badge === 'number' && badge > 99 ? '99+' : badge}
                   </ThemedText>
                 </View>
               ) : null}
             </View>
-            <ThemedText
-              type="caption"
-              style={[styles.label, { color }]}
-              numberOfLines={1}
-              maxFontSizeMultiplier={1.3}
-            >
+            <ThemedText type="caption" style={[styles.label, { color }]} numberOfLines={1}>
               {label}
             </ThemedText>
           </Pressable>
@@ -73,30 +87,27 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
   );
 }
 
+const PILL_WIDTH = 56;
+const BADGE = 18;
+
 const styles = StyleSheet.create({
   bar: {
     position: 'absolute',
-    left: Spacing.three,
-    right: Spacing.three,
-    height: TAB_BAR_HEIGHT,
-    borderRadius: Radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderTopWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.two,
-    boxShadow: Shadow.md,
   },
   item: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.half,
-    height: '100%',
+    gap: Spacing.one,
   },
-  pressed: { opacity: 0.7 },
   pill: {
-    width: 52,
-    height: 30,
+    width: PILL_WIDTH,
+    height: Spacing.five,
     borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
@@ -104,12 +115,12 @@ const styles = StyleSheet.create({
   label: Typography.tabLabel,
   badge: {
     position: 'absolute',
-    top: -4,
-    right: 4,
-    minWidth: 18,
-    height: 18,
+    top: -Spacing.one,
+    right: Spacing.one,
+    minWidth: BADGE,
+    minHeight: BADGE,
     paddingHorizontal: Spacing.one,
-    borderRadius: 9,
+    borderRadius: Radius.pill,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',

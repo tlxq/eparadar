@@ -8,7 +8,7 @@ import { Avatar } from '@/components/avatar';
 import { IconButton } from '@/components/icon-button';
 import { ImageViewer } from '@/components/image-viewer';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { ReactionBar } from '@/features/feed/components/reaction-bar';
 import { useTheme } from '@/hooks/use-theme';
 import { type Post } from '@/features/feed/api';
@@ -56,7 +56,7 @@ export function PostItem({
           disabled={!post.author}
           onPress={() => post.author && openPerson(post.author.id)}
           hitSlop={4}
-          style={({ pressed }) => pressed && styles.pressed}
+          style={({ pressed }) => pressed && Pressed.content}
         >
           <Avatar name={authorName} avatarPath={post.author?.avatar_url} size={40} />
         </Pressable>
@@ -66,7 +66,7 @@ export function PostItem({
             importantForAccessibility="no"
             disabled={!post.author}
             onPress={() => post.author && openPerson(post.author.id)}
-            style={({ pressed }) => pressed && styles.pressed}
+            style={({ pressed }) => pressed && Pressed.content}
           >
             <ThemedText type="headline" numberOfLines={1}>
               {authorName}
@@ -80,7 +80,7 @@ export function PostItem({
                   accessibilityLabel={t('postItem.showVehicle', { car })}
                   onPress={() => post.car && openCar(post.car.id)}
                   hitSlop={{ top: 16, bottom: 16, left: 8, right: 8 }}
-                  style={({ pressed }) => [styles.car, pressed && styles.pressed]}
+                  style={({ pressed }) => [styles.car, pressed && Pressed.content]}
                 >
                   <Ionicons name="car-sport" size={13} color={theme.brandOnSurface} />
                   <ThemedText
@@ -135,7 +135,7 @@ export function PostItem({
           style={({ pressed }) => [
             styles.place,
             { backgroundColor: theme.backgroundElement },
-            pressed && styles.pressed,
+            pressed && Pressed.content,
           ]}
         >
           <Ionicons name="location" size={14} color={theme.accent} />
@@ -153,9 +153,8 @@ export function PostItem({
 }
 
 const styles = StyleSheet.create({
-  pressed: { opacity: 0.7 },
   post: {
-    gap: Spacing.two + Spacing.one,
+    gap: Spacing.twoHalf,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.three,
     borderBottomWidth: StyleSheet.hairlineWidth,
@@ -171,7 +170,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: Spacing.one,
-    paddingHorizontal: Spacing.two + Spacing.one,
+    paddingHorizontal: Spacing.twoHalf,
     paddingVertical: Spacing.one,
     borderRadius: Radius.pill,
   },

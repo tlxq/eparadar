@@ -9,6 +9,11 @@ import { Typography } from '@eparadar/theme/typography';
 
 export { Colors, Overlay, Radius, Shadow, Spacing, Typography };
 
+export const Pressed = {
+  control: { opacity: 0.85, transform: [{ scale: 0.96 }] },
+  content: { opacity: 0.8 },
+} as const;
+
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = {
