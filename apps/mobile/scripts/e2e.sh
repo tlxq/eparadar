@@ -22,7 +22,8 @@ A real phone is never touched. GitHub runs the same script in .github/workflows/
 
   --no-reset   keep the database as it is (otherwise: supabase db reset)
   --setup      create the emulator eparadar_play if it is missing
-  --pictures D save the flows' pictures in the folder D
+  --pictures D save the flows' pictures in the folder D, with the device clock held at one hour
+               (reads 12:00 in a fixed zone) and the demo data seeded relative to it, so two runs match
   --theme T    run the emulator in dark (default) or light mode
 EOF
 }
@@ -61,6 +62,20 @@ case "$theme" in
     ;;
 esac
 
+anchor=""
+clock_zone=""
+if [ -n "$pictures" ]; then
+  anchor="$(date -u -d "@$(($(date +%s) / 3600 * 3600))" +%Y-%m-%dT%H:%M:%SZ)"
+  offset=$((12 - 10#$(date -u -d "$anchor" +%H)))
+  if [ "$offset" -gt 0 ]; then
+    clock_zone="Etc/GMT-$offset"
+  elif [ "$offset" -lt 0 ]; then
+    clock_zone="Etc/GMT+$((-offset))"
+  else
+    clock_zone="Etc/GMT"
+  fi
+fi
+
 step() { printf '\n▸ %s\n' "$1"; }
 fail() {
   echo "$1" >&2
@@ -88,6 +103,15 @@ emulator_pid=""
 maestro_pid=""
 started_supabase=0
 device() { adb -s "$serial" "$@"; }
+set_device_clock() {
+  local epoch="$1" zone="$2" uptime
+  uptime="$(device shell cat /proc/uptime | cut -d' ' -f1 | tr -d '.\r')"
+  device shell cmd time_detector set_time_state_for_tests --elapsed_realtime "$((10#$uptime * 10))" --unix_epoch_time "$((epoch * 1000))" --user_should_confirm_time false >/dev/null
+  device shell cmd time_zone_detector set_time_zone_state_for_tests --zone_id "$zone" --user_should_confirm_id false >/dev/null
+}
+seed_anchor_db() {
+  docker exec "supabase_db_$(stack_project)" psql -U postgres -qc "$1" >/dev/null 2>&1 || true
+}
 demo() { device shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
 cleanup() {
   local code=$?
@@ -104,6 +128,12 @@ cleanup() {
     timeout 30 adb -s "$serial" logcat -d -t 4000 >"$LOG_DIR/logcat.txt" 2>/dev/null || true
   fi
   [ -z "$maestro_pid" ] || kill "$maestro_pid" 2>/dev/null || true
+  if [ -n "$anchor" ]; then
+    seed_anchor_db "alter role postgres reset app.seed_anchor"
+    if [ -n "$serial" ] && [ -z "$emulator_pid" ]; then
+      set_device_clock "$(date +%s)" "$(timedatectl show -p Timezone --value 2>/dev/null || echo UTC)" || true
+    fi
+  fi
   [ -z "$metro_pid" ] || kill -- "-$metro_pid" 2>/dev/null || true
   [ -z "$gps_pid" ] || kill "$gps_pid" 2>/dev/null || true
   if [ -n "$emulator_pid" ]; then
@@ -133,6 +163,9 @@ else
     start_supabase >"$LOG_DIR/supabase.log" 2>&1 ||
       fail "Supabase did not restart. See $LOG_DIR/supabase.log"
   fi
+fi
+if [ -n "$anchor" ]; then
+  seed_anchor_db "alter role postgres set app.seed_anchor = '$anchor'"
 fi
 if [ "$reset" = 1 ]; then
   supabase db reset --local >"$LOG_DIR/reset.log" 2>&1 || fail "The demo data could not be reset. See $LOG_DIR/reset.log"
@@ -277,8 +310,9 @@ for flow in "${flows[@]}"; do
     start_metro
     restarted=1
   fi
+  [ -z "$anchor" ] || set_device_clock "$(date -u -d "$anchor" +%s)" "$clock_zone"
   output=()
-  [ -z "$pictures" ] || output=(--test-output-dir "$pictures/$name")
+  [ -z "$pictures" ] || output=(--test-output-dir "$pictures/$name" -e PICTURE_STAMP=bild)
   for attempt in $(seq "$attempts"); do
     maestro --device "$serial" test --format junit --output "$LOG_DIR/report-$name.xml" --debug-output "$LOG_DIR/maestro-$name" "${output[@]}" "$flow" &
     maestro_pid=$!

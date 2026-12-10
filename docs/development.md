@@ -100,6 +100,12 @@ checked against `supabase/seed.sql`.
 There is no staging project, a deliberate choice: every PR applies all migrations to a fresh
 database in `check` instead. `mise run e2e` and `mise run pictures` always run local.
 
+Picture runs hold the clock so two runs of one commit give the same pictures: `e2e.sh --pictures` sets the
+emulator to 12:00 (a fixed-offset zone) at the start of the current UTC hour before each flow, seeds the
+database relative to that hour (`app.seed_anchor`, read by `pg_temp.seed_now()` in `supabase/seed.sql`), and
+uses a fixed sign-up address (`PICTURE_STAMP`) and a fixed friend code for the demo user. Plain `e2e` keeps the
+real clock. What still differs between runs is timing: the map tiles, the keyboard and the status bar icons.
+
 Captcha: the Turnstile site key is public, but it lives in one place for the app: the EAS environment
 `production`, read by store builds and `release:update`. The website uses it on Vercel Production. Vercel Preview and local runs use Cloudflare's
 always-pass test key, because the real key only works on eparadar.se. Development EAS builds have no key and
