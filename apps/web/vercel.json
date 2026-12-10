@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "[ \"$VERCEL_ENV\" = production ] && exit 1; npx --yes turbo-ignore@2.11.13 web",
   "git": { "deploymentEnabled": { "master": false } },
   "headers": [
     {
