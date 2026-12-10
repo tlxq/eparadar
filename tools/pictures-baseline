@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+usage() {
+  cat <<'EOF'
+Usage: tools/pictures-baseline [REF]
+
+Prints the id and commit of the newest green e2e run that has pictures and whose commit is in the
+history of where this branch meets REF (default master): the pictures this run is compared with.
+REF can be a branch, for example this one to compare two runs of one commit, or a release tag.
+The e2e workflow runs it; E2E_REPO and GITHUB_RUN_ID come from there.
+EOF
+}
+
+case "${1:-}" in
+  -h | --help)
+    usage
+    exit 0
+    ;;
+esac
+
+repo=${E2E_REPO:-tlxq/eparadar}
+against=${1:-master}
+ref=""
+for candidate in "origin/$against" "$against"; do
+  if git rev-parse -q --verify "$candidate^{commit}" >/dev/null; then
+    ref="$candidate"
+    break
+  fi
+done
+[ -n "$ref" ] || {
+  echo "pictures-baseline: $against is not a branch, tag or commit here." >&2
+  exit 1
+}
+point=$(git merge-base HEAD "$ref")
+
+runs=$(gh run list --repo "$repo" --workflow e2e.yml --status success --limit 50 \
+  --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"')
+
+while read -r id sha; do
+  [ -n "$id" ] || continue
+  [ "$id" != "${GITHUB_RUN_ID:-}" ] || continue
+  git cat-file -e "$sha^{commit}" 2>/dev/null || continue
+  git merge-base --is-ancestor "$sha" "$point" || continue
+  found=$(gh api "repos/$repo/actions/runs/$id/artifacts" \
+    --jq '[.artifacts[] | select(.expired | not) | .name] | map(select(. == "pictures-dark" or . == "pictures-light")) | length')
+  if [ "$found" = 2 ]; then
+    echo "$id $sha"
+    exit 0
+  fi
+done <<<"$runs"
+
+echo "pictures-baseline: no green e2e with pictures at or before ${point:0:7} ($against)." >&2
+exit 1

@@ -4,13 +4,17 @@ on:
   schedule:
     - cron: '0 3 * * *'
   workflow_dispatch:
+    inputs:
+      against:
+        description: Compare the pictures with the newest green run at or before this branch, tag or commit
+        default: master
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: e2e-master
+  group: e2e-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -40,6 +44,10 @@ jobs:
     if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [dark, light]
     env:
       MISE_ENV: e2e
       E2E_LOG_DIR: /tmp/e2e-logs
@@ -77,8 +85,10 @@ jobs:
             echo "$ANDROID_HOME/platform-tools"
             echo "$ANDROID_HOME/emulator"
           } >> "$GITHUB_PATH"
-      - name: Maestro flows on the emulator
-        run: mise exec -- bash apps/mobile/scripts/e2e.sh --setup
+      - name: Maestro flows on the emulator, with pictures
+        env:
+          THEME: ${{ matrix.theme }}
+        run: mise exec -- bash apps/mobile/scripts/pictures.sh --out /tmp/pictures --theme "$THEME" --setup
       - name: Save the Gradle cache
         if: always() && steps.gradle-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -91,6 +101,62 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-logs
+          name: e2e-logs-${{ matrix.theme }}
           path: /tmp/e2e-logs
           if-no-files-found: ignore
+      - name: pictures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures-${{ matrix.theme }}
+          path: /tmp/pictures
+          retention-days: 90
+          if-no-files-found: ignore
+
+  compare:
+    needs: e2e
+    if: always() && needs.e2e.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: pictures-*
+          path: /tmp/after
+          merge-multiple: true
+      - name: before/after page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          E2E_REPO: ${{ github.repository }}
+          AGAINST: ${{ inputs.against || 'master' }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null
+          mkdir -p /tmp/before
+          label="$REF_NAME ${GITHUB_SHA:0:7}"
+          if baseline=$(tools/pictures-baseline "$AGAINST"); then
+            read -r id sha <<<"$baseline"
+            gh run download "$id" --repo "$E2E_REPO" -n pictures-dark -n pictures-light -D /tmp/before-runs
+            find /tmp/before-runs -name '*.png' -exec cp {} /tmp/before/ \;
+            against="$AGAINST ${sha:0:7}"
+          else
+            against="no baseline"
+          fi
+          bash apps/mobile/scripts/pictures.sh --compare /tmp/before /tmp/after --before-label "$against" --after-label "$label" | tee /tmp/compare.txt
+          {
+            echo "### Picture check"
+            head -n 1 /tmp/compare.txt
+            echo
+            echo "The page: \`gh run download $GITHUB_RUN_ID -n picture-page -D ~/.local/share/eparadar/pictures/ci-$GITHUB_RUN_ID\`, then open index.html."
+          } >>"$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: picture-page
+          path: |
+            /tmp/after/index.html
+            /tmp/after/*.jpg
+          retention-days: 90
