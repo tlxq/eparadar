@@ -112,3 +112,5 @@ The app talks like the big apps do in Swedish: short, plain, spoken.
 | profilbild in Profil, bild on the map  | avatar           |
 | telefonen                              | mobilen, enheten |
 | Testa igen                             | Försök igen      |
+| EPA in labels, ride in chatty text     | kärran           |
+| spot (the thing placed on the map)     | ställe, pin      |
