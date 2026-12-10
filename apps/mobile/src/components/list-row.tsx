@@ -16,6 +16,7 @@ type ListRowProps = {
   accessibilityHint?: string;
   emphasized?: boolean;
   subtitleColor?: ThemeColor;
+  extra?: ReactNode;
 };
 
 export function ListRow({
@@ -29,6 +30,7 @@ export function ListRow({
   accessibilityHint,
   emphasized,
   subtitleColor,
+  extra,
 }: ListRowProps) {
   const theme = useTheme();
 
@@ -48,6 +50,7 @@ export function ListRow({
             {subtitle}
           </ThemedText>
         ) : null}
+        {extra}
       </View>
       {trailing}
     </>

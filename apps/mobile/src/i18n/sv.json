@@ -682,6 +682,7 @@
     "sendTo": "Skicka till {{title}}"
   },
   "friends": {
+    "onMap": "På kartan",
     "loadFailed": "Kunde inte ladda dina kompisar.",
     "requests": "Förfrågningar · {{n}}",
     "outgoing": "Skickade",
