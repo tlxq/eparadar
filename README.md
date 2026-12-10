@@ -40,7 +40,7 @@ taken apart, so the rules live in the database instead.
 
 ## How it fits together
 
-<p align="center"><img src="docs/assets/architecture.svg" alt="The app and the website talk to Supabase. Postgres checks every read and pg_cron clears old places. Edge Functions send push notifications and report emails and delete accounts. The website sends waitlist emails through Resend." width="100%"></p>
+<p align="center"><img src="docs/assets/architecture.svg" alt="The app, on the phone and the web, talks to Supabase. Postgres checks every read and pg_cron clears old places. Edge Functions send push notifications and report emails and delete accounts. Supabase Auth sends sign-up codes through Resend. The website is static and links to the app." width="100%"></p>
 
 ## Stack
 

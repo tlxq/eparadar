@@ -5,8 +5,6 @@ import { Linking, Platform, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { ScreenBackground } from '@/components/screen-background';
-import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
 import { t } from '@/i18n';
 import { GET_APP_URL } from '@/lib/app-version';
 import { onWeb, type WebNavigator } from '@/lib/web-routes';
@@ -39,24 +37,6 @@ function AppOnly() {
   );
 }
 
-export function NoAccountYet() {
-  if (Platform.OS !== 'web') return null;
-  return (
-    <ThemedText
-      type="small"
-      themeColor="textSecondary"
-      style={styles.noAccount}
-      accessibilityRole="link"
-      onPress={openStore}
-    >
-      {t('web.noAccount')}{' '}
-      <ThemedText type="smallBold" themeColor="brandOnSurface">
-        {t('web.getApp')}
-      </ThemedText>
-    </ThemedText>
-  );
-}
-
 type ScreenLayout = (props: { route: { name: string }; children: ReactElement }) => ReactElement;
 
 export function webScreenLayout(navigator: WebNavigator): ScreenLayout | undefined {
@@ -69,5 +49,4 @@ export function webScreenLayout(navigator: WebNavigator): ScreenLayout | undefin
 const styles = StyleSheet.create({
   container: { justifyContent: 'center' },
   back: { alignItems: 'center' },
-  noAccount: { alignSelf: 'center', textAlign: 'center', paddingVertical: Spacing.twoHalf },
 });

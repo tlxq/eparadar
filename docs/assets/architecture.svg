@@ -16,10 +16,10 @@
     <text x="1024" y="370">Resend</text>
   </g>
   <g fill="#f2f0ea" fill-opacity=".7" font-size="20">
-    <text x="84" y="204">React Native, Expo</text>
+    <text x="84" y="204">React Native, Expo, web</text>
     <text x="84" y="404">Astro on Vercel</text>
     <text x="1024" y="204">notifications</text>
-    <text x="1024" y="404">reports, waitlist</text>
+    <text x="1024" y="404">codes, reports</text>
   </g>
   <g font-size="21" fill="#f2f0ea">
     <rect x="468" y="132" width="398" height="150" rx="10" fill="#f2f0ea" fill-opacity=".06"/>
@@ -34,14 +34,10 @@
   </g>
   <g stroke="#8fb0ff" stroke-width="2.5" fill="none">
     <path d="M320 180H436" marker-end="url(#a)" marker-start="url(#a)"/>
-    <path d="M320 380H436" marker-end="url(#a)"/>
     <path d="M884 180H996" marker-end="url(#a)"/>
     <path d="M884 380H996" marker-end="url(#a)"/>
-    <path d="M190 440V548H1110V444" marker-end="url(#a)"/>
   </g>
   <g font-size="17" fill="#f2f0ea" fill-opacity=".6">
     <text x="330" y="168">signed in</text>
-    <text x="330" y="368">waitlist</text>
-    <text x="560" y="538">waitlist email</text>
   </g>
 </svg>

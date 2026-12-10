@@ -2,9 +2,10 @@
 
 **Chosen:** the app's own screens run on the web through Expo web, on their own Vercel project at
 app.eparadar.se. Only the account screens are open there (Profil, Inställningar, the cars, delete
-account, the legal texts, sign-in), in one column up to 600 px with a slim top bar; any other route
+account, the legal texts, sign-in and sign-up), in one column up to 600 px with a slim top bar; any other route
 says "Finns i appen". The allowlist is `apps/mobile/src/lib/web-routes.ts`. The site at eparadar.se
-stays Astro.
+stays Astro, and its "Skapa konto" buttons lead to sign-up here. Sign-up replaced the waitlist:
+an account made before the app is out gets one mail when it is.
 
 **Why:** the big apps put account settings on the web so people can export or delete their data
 without the phone, and both stores want account deletion reachable from the web. Expo web reuses the

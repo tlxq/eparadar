@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -29,6 +30,9 @@ export function WheelPicker({ label, items, index, onChange, testID, flex = 1 }:
   const theme = useTheme();
   const scrollRef = useRef<ScrollView>(null);
   const shownIndex = useRef(index);
+  const webSettle = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(webSettle.current), []);
 
   useEffect(() => {
     if (shownIndex.current === index) return;
@@ -36,13 +40,25 @@ export function WheelPicker({ label, items, index, onChange, testID, flex = 1 }:
     scrollRef.current?.scrollTo({ y: index * ITEM_HEIGHT, animated: true });
   }, [index]);
 
-  function settle(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    const next = Math.min(
-      items.length - 1,
-      Math.max(0, Math.round(event.nativeEvent.contentOffset.y / ITEM_HEIGHT)),
-    );
+  function settleAt(offset: number) {
+    const next = Math.min(items.length - 1, Math.max(0, Math.round(offset / ITEM_HEIGHT)));
     shownIndex.current = next;
     if (next !== index) onChange(next);
+    return next;
+  }
+
+  function settle(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    settleAt(event.nativeEvent.contentOffset.y);
+  }
+
+  function settleOnWeb(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    const offset = event.nativeEvent.contentOffset.y;
+    clearTimeout(webSettle.current);
+    webSettle.current = setTimeout(() => {
+      const next = settleAt(offset);
+      if (offset !== next * ITEM_HEIGHT)
+        scrollRef.current?.scrollTo({ y: next * ITEM_HEIGHT, animated: true });
+    }, 150);
   }
 
   function pick(next: number) {
@@ -75,6 +91,11 @@ export function WheelPicker({ label, items, index, onChange, testID, flex = 1 }:
           nestedScrollEnabled
           contentOffset={{ x: 0, y: index * ITEM_HEIGHT }}
           contentContainerStyle={styles.content}
+          onLayout={() =>
+            scrollRef.current?.scrollTo({ y: shownIndex.current * ITEM_HEIGHT, animated: false })
+          }
+          scrollEventThrottle={50}
+          onScroll={Platform.OS === 'web' ? settleOnWeb : undefined}
           onMomentumScrollEnd={settle}
           onScrollEndDrag={(event) => {
             if (!event.nativeEvent.velocity?.y) settle(event);

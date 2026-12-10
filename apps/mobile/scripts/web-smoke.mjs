@@ -6,9 +6,9 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
 
-const [dist, supabaseUrl, serviceKey] = process.argv.slice(2);
-if (!dist || !supabaseUrl || !serviceKey) {
-  console.error('Usage: web-smoke.mjs <dist> <supabase url> <service role key>');
+const [dist, supabaseUrl, serviceKey, mailpitUrl] = process.argv.slice(2);
+if (!dist || !supabaseUrl || !serviceKey || !mailpitUrl) {
+  console.error('Usage: web-smoke.mjs <dist> <supabase url> <service role key> <mailpit url>');
   process.exit(2);
 }
 
@@ -88,6 +88,23 @@ const admin = async (method, route, body) => {
   return res.json();
 };
 
+const mailedCode = async (email) => {
+  for (let tries = 0; tries < 20; tries += 1) {
+    const found = await fetch(
+      `${mailpitUrl}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`,
+    ).then((r) => r.json());
+    if (found.messages?.length) {
+      const message = await fetch(`${mailpitUrl}/api/v1/message/${found.messages[0].ID}`).then(
+        (r) => r.json(),
+      );
+      const code = /\b(\d{6}|\d{8})\b/.exec(message.Text);
+      if (code) return code[1];
+    }
+    await new Promise((done) => setTimeout(done, 500));
+  }
+  throw new Error(`no code mailed to ${email}`);
+};
+
 const checks = [];
 let step = 'start';
 const check = async (name, run) => {
@@ -131,6 +148,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch();
 const problems = [];
 const throwawayEmail = `webbtest-${Date.now()}@test.se`;
+const signUpEmail = `webbny-${Date.now()}@test.se`;
 let throwawayId;
 
 try {
@@ -218,6 +236,37 @@ try {
     throwawayId = undefined;
   });
   await second.close();
+
+  const third = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const fresh = await third.newPage();
+  await watch(fresh);
+  await check('a new account can sign up on the web', async () => {
+    await fresh.goto(`${base}/start`);
+    await fresh.getByRole('button', { name: 'Skapa konto' }).click();
+    await fresh.getByText('Födelsedatum').first().waitFor();
+    const wheel = await fresh.getByTestId('birth-year').boundingBox();
+    const shown = await fresh
+      .getByRole('button', { name: `År ${new Date().getFullYear() - 15}` })
+      .boundingBox();
+    if (Math.abs(shown.y + shown.height / 2 - (wheel.y + wheel.height / 2)) > 4)
+      throw new Error('the year wheel does not start on the default year');
+    await fresh.getByRole('button', { name: 'År 2009' }).click();
+    await fresh.getByText(/^\d+ år$/).waitFor();
+    await fresh.getByRole('button', { name: 'Nästa' }).click();
+    await fresh.getByLabel('Visningsnamn', { exact: true }).fill('Kim Webb');
+    await fresh.getByRole('button', { name: 'Nästa' }).click();
+    await fresh.getByLabel('Användarnamn', { exact: true }).fill(`webbny${Date.now() % 100000}`);
+    await fresh.getByRole('button', { name: 'Nästa' }).click();
+    await fresh.getByLabel('E-post', { exact: true }).fill(signUpEmail);
+    await fresh.getByRole('button', { name: 'Nästa' }).click();
+    await fresh.getByLabel('Lösenord', { exact: true }).fill('hemligt123');
+    await fresh.getByRole('button', { name: 'Skapa konto' }).click();
+    await fresh.getByText('Kolla mejlen').first().waitFor();
+    await fresh.getByTestId('sign-up-code').fill(await mailedCode(signUpEmail));
+    await fresh.getByRole('button', { name: 'Bekräfta' }).click();
+    await landsOnProfil(fresh);
+  });
+  await third.close();
 } catch (err) {
   problems.push(`failed after "${checks.at(-1) ?? 'start'}": ${err.message.split('\n')[0]}`);
   if (process.env.SMOKE_SHOTS)
@@ -228,6 +277,9 @@ try {
       await open.screenshot({ path: path.join(process.env.SMOKE_SHOTS, `fail-${i}.png`) });
 } finally {
   if (throwawayId) await admin('DELETE', `users/${throwawayId}`).catch(() => {});
+  const signedUp = await admin('GET', 'users?per_page=1000').catch(() => ({ users: [] }));
+  for (const user of signedUp.users.filter((u) => u.email === signUpEmail))
+    await admin('DELETE', `users/${user.id}`).catch(() => {});
   await browser.close();
   server.close();
 }
