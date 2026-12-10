@@ -10,7 +10,7 @@ export const privacyPolicy: LegalDocument = {
     {
       heading: 'Vem som ansvarar',
       blocks: [
-        `epaRadar är ett skolprojekt (examensarbete) som ännu inte drivs som ett registrerat bolag. Personuppgiftsansvarig är den som utvecklar epaRadar. Du når oss på ${CONTACT_EMAIL}.`,
+        `epaRadar drivs av Tom Larsson, en privatperson i Sverige. Han är personuppgiftsansvarig för dina uppgifter. Du når oss på ${CONTACT_EMAIL}.`,
       ],
     },
     {
