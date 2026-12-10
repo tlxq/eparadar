@@ -8,6 +8,9 @@ const TURNSTILE_SITE_KEY =
 
 export const SITE = {
   url: 'https://www.eparadar.se',
+  app: {
+    deleteAccount: 'https://app.eparadar.se/delete-account',
+  },
   contactEmail: CONTACT_EMAIL,
   routes: {
     home: '/',

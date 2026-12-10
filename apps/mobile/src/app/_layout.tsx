@@ -33,6 +33,7 @@ import { trackEvent } from '@/lib/analytics';
 import { useStoreLinkIfTooOld } from '@/lib/app-version';
 import { queryClient } from '@/lib/queryClient';
 import { applySession } from '@/lib/session-change';
+import { clearWebReturn } from '@/lib/web-return';
 import {
   setNotificationNavigationReady,
   setupNotificationResponseListener,
@@ -68,6 +69,7 @@ function RootLayout() {
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       applySession(data.session);
+      if (data.session) clearWebReturn();
       useAuthStore.getState().setInitializing(false);
       trackEvent('app_opened');
       if (data.session) syncPushTokenIfGranted(data.session.user.id);
