@@ -269,6 +269,7 @@ flows don't need (Android SDK, eas-cli, release-please).
 
 ```sh
 mise run release:pr        # tag a merged release PR, then open or update the next one
+mise run release:tag       # tag a merged release PR and make its GitHub release (no new PR)
 mise run release:build     # production bundle for the Play Store (EAS cloud build)
 mise run release:submit    # latest production build to the Play closed test track (alpha)
 mise run release:pictures [tag]  # the release's e2e pictures framed for the Play listing (docs/assets/store/)
@@ -277,6 +278,24 @@ mise run db:diff           # migrations the live project is missing (read-only, 
 mise run db:approve        # approve the waiting migrations run (Claude Code asks Tom first)
 mise run fn:deploy [name]  # deploy Edge Functions by hand (fallback): asks for the project ref
 ```
+
+Releases run on GitHub (`.github/workflows/release.yml`, `.github/workflows/ota.yml`); the commands above are the
+fallback when Actions is down or a step must be redone by hand.
+
+- Merging the release PR into master starts the release workflow. It runs only when the merged PR came from
+  release-please's branch. It checks that a green e2e covers the commit before the release (the release commit only
+  bumps versions, so `tools/e2e-green` looks at its parent), tags `vX.Y.Z` with the GitHub release
+  (`release:tag`), runs the EAS production build (`release:build-eas`) and submits it to the Play alpha track
+  (`release:submit`). A person looks at the screens page and merges; nothing else is typed.
+- The over-the-air update is the `ota` workflow, started by hand from the Actions tab (**Run workflow**, pick the
+  channel). It runs `release:update`, so it refuses when no green e2e covers the commit or no finished build on the
+  channel has the same runtime, like the desk command.
+- The GitHub secrets, pasted by Tom: `EXPO_TOKEN` (an Expo access token for the account that owns the EAS project;
+  both workflows) and `GOOGLE_SERVICES_JSON` (the contents of `apps/mobile/google-services.json`; the `ota`
+  workflow, since the update's runtime fingerprint hashes that file). The Play service account key stays in EAS
+  (see `release:submit` below), so Play needs no secret on GitHub. The tag and the e2e lookup use the workflow's own token.
+- `release:pr` still runs on the desk: it opens the next release PR and signs its commit, which an Actions token
+  can't do (a PR opened by it never starts `check`).
 
 A release starts with `mise run release:pr`. release-please reads the Conventional Commits since
 the last release (`apps/web` left out) and keeps one release PR open. It bumps the version in

@@ -1,0 +1,2 @@
+[settings]
+disable_tools = ["java", "android-sdk", "maestro", "aqua:supabase/cli", "lefthook", "aqua:google/osv-scanner", "shellcheck"]
