@@ -1,17 +1,21 @@
 ---
-import { Image } from 'astro:assets';
+import { Font, Image, getImage } from 'astro:assets';
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Phone from './Phone.astro';
 import './landing.css';
 import { SITE } from '../../config/site';
 import { LANDING, type Lang } from '../../content/landing';
 
-import mapScreen from '../../../../../docs/assets/screenshots/karta.png';
+import heroWide from '../../assets/look/hero.webp';
+import heroTall from '../../assets/look/hero-tall.webp';
+import rastplats from '../../assets/look/rastplats.webp';
+import mack from '../../assets/look/mack.webp';
+import hero2 from '../../assets/look/hero2.webp';
+import mobil from '../../assets/look/mobil.webp';
+import endPhoto from '../../assets/look/end.webp';
 import friendsScreen from '../../../../../docs/assets/screenshots/kompisar.png';
 import meetupScreen from '../../../../../docs/assets/screenshots/traff.jpg';
 import feedScreen from '../../../../../docs/assets/screenshots/flode.png';
-import bandPhoto from '../../../../../supabase/seed/assets/car-photos/00000000-0000-4000-a000-000000000007/car.jpg';
 
 interface Props {
   lang: Lang;
@@ -20,34 +24,11 @@ interface Props {
 const { lang } = Astro.props;
 const t = LANDING[lang];
 const path = lang === 'en' ? SITE.routes.homeEn : SITE.routes.home;
+const ids = ['karta', 'hang', 'flode', 'sakerhet'];
+const wide = [960, 1344, 1920, 2688];
 
-const roads = {
-  a: 'M -40 430 C 200 380, 340 480, 520 400 S 820 250, 1000 300',
-  b: 'M 300 -40 C 320 150, 420 270, 520 400 S 600 560, 650 680',
-  c: 'M 1000 520 C 860 500, 700 470, 520 400',
-  d: 'M -40 150 C 150 190, 250 110, 400 200 S 480 330, 520 400',
-};
-const minorRoads = [
-  'M 520 400 L 470 470 L 400 520',
-  'M 560 360 L 640 400 L 700 360',
-  'M 480 350 L 430 300',
-  'M 600 450 L 560 520 L 620 600',
-  'M 700 120 C 760 200, 820 230, 900 210',
-  'M 150 300 C 220 320, 260 380, 240 470',
-  'M 820 250 L 860 120 L 940 60',
-];
-const friends = [
-  { letter: 'E', road: roads.a, time: 34, delay: -4 },
-  { letter: 'L', road: roads.b, time: 28, delay: -9 },
-  { letter: 'S', road: roads.c, time: 22, delay: -14 },
-  { letter: 'N', road: roads.d, time: 30, delay: -20 },
-  { letter: 'M', road: roads.a, time: 40, delay: -26 },
-];
-const sections = [
-  { id: 'sa-funkar-det', screen: friendsScreen, ...t.sections.friends },
-  { id: 'traffar', screen: meetupScreen, ...t.sections.meetups },
-  { id: 'flodet', screen: feedScreen, ...t.sections.feed },
-];
+const heroBig = await getImage({ src: heroWide, widths: wide, format: 'webp' });
+const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'webp' });
 ---
 
 <BaseLayout
@@ -66,124 +47,168 @@ const sections = [
   }}
   bodyClass="lp"
 >
-  <script is:inline slot="head">
-    (() => {
-      const root = document.documentElement;
-      root.classList.add('js');
-      setTimeout(() => root.classList.contains('js-ready') || root.classList.remove('js'), 3000);
-    })();
-  </script>
+  <Fragment slot="head">
+    <Font cssVariable="--font-barlow" preload={[{ weight: 700 }]} />
+  </Fragment>
 
-  <a class="skip" href="#innehall">{t.skip}</a>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="atmo" aria-hidden="true">
+    <i class="fog1"></i><i class="fog2"></i><i class="lamp l1"></i><i class="lamp l2"></i><i class="lamp l3"></i><i
+      class="lamp l4"></i><i class="lamp l5"></i>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
 
-  <header class="nav">
-    <a class="logo" href={path}><img src={SITE.wordmark} alt="epaRadar" width="176" height="22" /></a>
-    <nav class="links" aria-label={t.navLabel}>
-      <a class="hide-s" href="#sa-funkar-det">{t.navHow}</a>
-      <a class="hide-s" href="#trygghet">{t.navSafety}</a>
-      <a href={t.other.href} hreflang={t.other.label.toLowerCase()} aria-label={t.other.aria}>{t.other.label}</a>
-      <a class="cta" href={SITE.app.signUp}>{t.cta}</a>
-    </nav>
-  </header>
+  <a class="skip" href="#karta">{t.skip}</a>
 
-  <main id="innehall">
-    <section class="hero">
-      <div class="map" aria-hidden="true">
-        <div class="world">
-          <svg viewBox="0 0 952 640" width="952" height="640">
-            <path class="land" d="M 60 520 C 120 470, 260 490, 300 560 S 200 660, 80 640 Z" />
-            <path class="land" d="M 760 420 C 830 380, 920 400, 940 470 S 860 560, 780 520 Z" />
-            <path class="land alt" d="M 620 40 C 700 20, 800 60, 780 140 S 640 160, 610 100 Z" />
-            <path class="land alt" d="M 80 40 C 160 20, 230 60, 200 110 S 70 120, 60 80 Z" />
-            {minorRoads.map((d) => <path class="road" d={d} />)}
-            {Object.values(roads).map((d) => <path class="road major" d={d} />)}
-          </svg>
-          <div class="sweep"></div>
-          <div class="ring"></div>
-          <div class="ring inner"></div>
-          {
-            friends.map((f) => (
-              <span
-                class="mv"
-                style={`offset-path: path('${f.road}'); animation-duration: ${f.time}s; animation-delay: ${f.delay}s`}
-              >
-                {f.letter}
-              </span>
-            ))
-          }
-          <span class="pulse"></span>
-          <span class="dot"></span>
-          <span class="tag">{t.meetup}</span>
-        </div>
-      </div>
-      <div class="copy">
-        <p class="kicker">{t.kicker}</p>
-        <h1>{t.h1[0]} <span class="dim">{t.h1[1]}</span></h1>
-        <p class="lead">{t.lead}</p>
-        <a class="button" href={SITE.app.signUp}>{t.cta}</a>
-        <p class="note">{t.note}</p>
-      </div>
-      <div class="hero-phone">
-        <Phone src={mapScreen} alt={t.mapAlt} eager />
-      </div>
-    </section>
-
-    {
-      sections.map((s, i) => (
-        <>
-          <section class={i === 1 ? "row flip fade" : "row fade"} id={s.id}>
-            <div>
-              <p class="eyebrow">{s.eyebrow}</p>
-              <h2>
-                {s.h[0]} <span class="dim">{s.h[1]}</span>
-              </h2>
-              <p class="body">{s.p}</p>
-            </div>
-            <Phone src={s.screen} alt={s.alt} />
-          </section>
-          {i === 1 && (
-            <figure class="band">
-              <Image src={bandPhoto} alt={t.band.alt} widths={[640, 1280, 1920]} sizes="100vw" />
-              <figcaption>{t.band.credit}</figcaption>
-            </figure>
-          )}
-        </>
-      ))
-    }
-
-    <section class="safety fade" id="trygghet">
-      <h2>{t.safety.h[0]} <span class="dim">{t.safety.h[1]}</span></h2>
-      <ul>
+  <header class="top">
+    <a class="home" href="#top" aria-label={t.homeAria}>
+      <img src={SITE.wordmark} alt="" width="141" height="18" />
+      <svg class="mk" viewBox="0 0 24 22" aria-hidden="true">
+        <path d="M12 3L21.5 19.5H2.5Z" fill="none" stroke="var(--brand)" stroke-width="3" stroke-linejoin="round"
+        ></path>
+      </svg>
+    </a>
+    <div class="sec">
+      <button class="chip" type="button" aria-expanded="false" aria-controls="sidnav" data-explore={t.explore}>
+        <span class="cur">{t.explore}</span><span class="n" aria-hidden="true"></span>
+        <svg viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"></path>
+        </svg>
+      </button>
+      <nav id="sidnav" aria-label={t.navLabel}>
         {
-          t.safety.items.map(([title, text]) => (
-            <li>
-              <strong>{title}</strong>
-              <span>{text}</span>
-            </li>
+          t.nav.map((label, i) => (
+            <a href={`#${ids[i]}`} tabindex="-1">
+              <i aria-hidden="true">{i + 1}</i>
+              {label}
+            </a>
           ))
         }
-      </ul>
-      <a class="more" href={SITE.routes.safety}>{t.safety.more}</a>
+      </nav>
+    </div>
+    <a class="btn sm" href={SITE.app.signUp} tabindex="-1">{t.cta}</a>
+  </header>
+
+  <main>
+    <section class="hero" id="top" data-sky="#04060a">
+      <div class="ph">
+        <picture>
+          <source media="(max-width: 860px)" srcset={heroSmall.srcSet.attribute} sizes="100vw" />
+          <img
+            src={heroBig.src}
+            srcset={heroBig.srcSet.attribute}
+            sizes="118vw"
+            width={heroWide.width}
+            height={heroWide.height}
+            alt={t.alts.hero}
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
+      </div>
+      <div class="wrap copy">
+        <p class="kicker">{t.kicker}</p>
+        <h1>{t.h1[0]}<span>{t.h1[1]}</span></h1>
+        <p class="lead">{t.lead}</p>
+        <div class="row">
+          <a class="btn" id="hero-cta" href={SITE.app.signUp}>{t.cta}</a>
+          <small>{t.note}</small>
+        </div>
+      </div>
     </section>
 
-    <section class="end fade">
-      <div>
-        <h2>{t.end.h[0]} <span class="dim">{t.end.h[1]}</span></h2>
-        <p class="body">{t.end.p}</p>
+    <section class="pin" id="karta" data-sky="#08101f">
+      <div class="pin-bg">
+        <Image src={rastplats} widths={wide} sizes="100vw" alt={t.alts.rastplats} />
       </div>
-      <div>
-        <a class="button" href={SITE.app.signUp}>{t.cta}</a>
+      <div class="pin-cards wrap">
+        <div class="pin-step">
+          <div class="say rv">
+            <h2>{t.sections.map.h}</h2>
+            <p>{t.sections.map.p}</p>
+          </div>
+        </div>
+        <div class="pin-step shot">
+          <Image class="screen rv" src={friendsScreen} widths={[300, 540]} sizes="300px" alt={t.sections.map.alt} />
+        </div>
+      </div>
+    </section>
+
+    <section class="wide" id="hang" data-sky="#1e1209">
+      <div class="stage">
+        <div class="bleed">
+          <Image class="lit" src={mack} widths={wide} sizes="100vw" alt={t.alts.mack} />
+        </div>
+        <div class="over wrap"><h2 class="rv">{t.sections.hang.h}</h2></div>
+      </div>
+      <div class="under wrap">
+        <div class="t rv"><p>{t.sections.hang.p}</p></div>
+        <Image class="screen rv" src={meetupScreen} widths={[300, 360]} sizes="300px" alt={t.sections.hang.alt} />
+      </div>
+    </section>
+
+    <section class="split" id="flode" data-sky="#140c07">
+      <div class="wrap">
+        <h2 class="rv">{t.sections.feed.h[0]}<span>{t.sections.feed.h[1]}</span></h2>
+        <p class="rv">{t.sections.feed.p}</p>
+        <Image class="screen rv" src={feedScreen} widths={[320, 540]} sizes="320px" alt={t.sections.feed.alt} />
+      </div>
+      <div class="band">
+        <Image src={hero2} widths={wide} sizes="100vw" alt={t.alts.hero2} />
+      </div>
+    </section>
+
+    <section class="safety" id="sakerhet" data-sky="#0b0f18">
+      <div class="wrap">
+        <h2 class="rv">{t.safety.h}</h2>
+        <div class="side">
+          <Image
+            class="lit"
+            src={mobil}
+            widths={[640, 832, 1664]}
+            sizes="(max-width: 860px) 100vw, 40vw"
+            alt={t.alts.mobil}
+          />
+        </div>
+        <div class="list">
+          <ul>
+            {
+              t.safety.items.map(([title, text]) => (
+                <li class="rv">
+                  <b>{title}</b>
+                  <span>{text}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="more" href={SITE.routes.safety}>{t.safety.more}</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="end" id="end" data-sky="#1f2c42">
+      <Image src={endPhoto} widths={wide} sizes="100vw" alt="" />
+      <div class="wrap">
+        <h2 class="rv">{t.end.h}</h2>
+        <p>{t.end.p}</p>
+        <a class="btn" href={SITE.app.signUp}>{t.cta}</a>
       </div>
     </section>
   </main>
 
   <footer class="foot">
-    <a class="logo" href={path}><img src={SITE.wordmark} alt="epaRadar" width="141" height="18" /></a>
-    <span class="grow">{t.madeIn}</span>
-    <nav aria-label={t.legalNav}>
-      {SITE.legal.map((link, i) => <a href={link.href}>{t.legal[i]}</a>)}
-      <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
-    </nav>
+    <div class="wrap">
+      <div class="brand">
+        <a class="home" href={path}><img src={SITE.wordmark} alt="epaRadar" width="141" height="18" /></a>
+        <span>{t.madeIn}</span>
+        <a href={t.other.href} hreflang={t.other.label.toLowerCase()} aria-label={t.other.aria}>{t.other.label}</a>
+      </div>
+      <nav aria-label={t.legalNav}>
+        {SITE.legal.map((link, i) => <a href={link.href}>{t.legal[i]}</a>)}
+        <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
+      </nav>
+    </div>
   </footer>
 </BaseLayout>
 
