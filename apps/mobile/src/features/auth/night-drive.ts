@@ -2,6 +2,7 @@ export const NIGHT_DRIVE = {
   width: 540,
   height: 960,
   seconds: 8,
+  clipSeconds: 83 / 24,
   step: 0.25,
   lampGap: 0.348,
   lampRadius: 0.04,
@@ -23,33 +24,33 @@ const LEFT_LAMP: readonly (readonly [number, number])[] = [
   [0.389, 0.435],
   [0.389, 0.438],
   [0.389, 0.441],
-  [0.387, 0.442],
-  [0.387, 0.444],
-  [0.387, 0.446],
-  [0.385, 0.447],
-  [0.383, 0.448],
-  [0.383, 0.449],
-  [0.381, 0.45],
-  [0.381, 0.45],
-  [0.38, 0.451],
-  [0.38, 0.451],
-  [0.38, 0.451],
-  [0.378, 0.451],
-  [0.374, 0.451],
-  [0.37, 0.45],
-  [0.367, 0.448],
-  [0.361, 0.446],
-  [0.357, 0.444],
 ];
 
 export type Point = { x: number; y: number };
 
-export function headlightsAt(seconds: number): [Point, Point] {
+const EASE = NIGHT_DRIVE.seconds / 2 - NIGHT_DRIVE.clipSeconds;
+
+function easeIn(time: number): number {
+  return time / 2 - (EASE / (2 * Math.PI)) * Math.sin((Math.PI * time) / EASE);
+}
+
+function forward(time: number): number {
+  const half = NIGHT_DRIVE.seconds / 2;
+  if (time < EASE) return easeIn(time);
+  if (time > half - EASE) return NIGHT_DRIVE.clipSeconds - easeIn(half - time);
+  return EASE / 2 + time - EASE;
+}
+
+export function clipTime(seconds: number): number {
   const time = ((seconds % NIGHT_DRIVE.seconds) + NIGHT_DRIVE.seconds) % NIGHT_DRIVE.seconds;
-  const position = time / NIGHT_DRIVE.step;
-  const index = Math.floor(position);
-  const [x0, y0] = LEFT_LAMP[index % LEFT_LAMP.length];
-  const [x1, y1] = LEFT_LAMP[(index + 1) % LEFT_LAMP.length];
+  return time <= NIGHT_DRIVE.seconds / 2 ? forward(time) : forward(NIGHT_DRIVE.seconds - time);
+}
+
+export function headlightsAt(seconds: number): [Point, Point] {
+  const position = clipTime(seconds) / NIGHT_DRIVE.step;
+  const index = Math.min(Math.floor(position), LEFT_LAMP.length - 2);
+  const [x0, y0] = LEFT_LAMP[index];
+  const [x1, y1] = LEFT_LAMP[index + 1];
   const mix = position - index;
   const left = { x: x0 + (x1 - x0) * mix, y: y0 + (y1 - y0) * mix };
   return [left, { x: left.x + NIGHT_DRIVE.lampGap, y: left.y }];
