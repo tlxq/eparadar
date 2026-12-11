@@ -513,7 +513,7 @@
     "title": "Kartan som lista",
     "approximate": "Ungefärlig plats",
     "emptyTitle": "Inget på kartan",
-    "emptyMessage": "Polare, häng, träffar, varningar och inlägg dyker upp här när de finns på kartan."
+    "emptyMessage": "Dolda lager listas inte här. Polare, häng, träffar, varningar och inlägg dyker upp när de finns på kartan."
   },
   "mapFilters": {
     "meets": "Träffar",

@@ -39,6 +39,7 @@ import { useOnceHint } from '@/features/map/use-once-hint';
 import { useMapLoadTimeout } from '@/features/map/use-map-load-timeout';
 import { hiddenFriendCount, useMapFilters, visibleLayers } from '@/features/map/use-map-filters';
 import { useMapLayers } from '@/features/map/use-map-layers';
+import { useAfterClose } from '@/features/map/use-after-close';
 import { useNearbyWarning } from '@/features/map/use-nearby-warning';
 import { useFriends } from '@/features/friends/hooks';
 import { updateMeetup } from '@/features/meetups/api';
@@ -115,6 +116,7 @@ export default function MapScreen() {
   const [composer, setComposer] = useState<{ at: LatLng; kind: SpotKind } | null>(null);
   const [selectedSpotId, setSelectedSpotId] = useState<string | null>(null);
   const [listOpenedAt, setListOpenedAt] = useState<number | null>(null);
+  const afterListClose = useAfterClose();
   const [placing, setPlacing] = useState<Placing | null>(null);
   const [placingVibe, setPlacingVibe] = useState<MeetupVibe | null>(null);
   const [kindPoint, setKindPoint] = useState<LatLng | null>(null);
@@ -545,19 +547,19 @@ export default function MapScreen() {
           onClose={() => setListOpenedAt(null)}
           onOpenFriend={(id) => {
             setListOpenedAt(null);
-            openPerson(id, { fromMap: true });
+            afterListClose(() => openPerson(id, { fromMap: true }));
           }}
           onOpenSpot={(id) => {
             setListOpenedAt(null);
-            setSelectedSpotId(id);
+            afterListClose(() => setSelectedSpotId(id));
           }}
           onOpenMeetup={(id) => {
             setListOpenedAt(null);
-            router.push(`/meetups/${id}`);
+            afterListClose(() => router.push(`/meetups/${id}`));
           }}
           onOpenPost={(id) => {
             setListOpenedAt(null);
-            router.push(`/post/${id}`);
+            afterListClose(() => router.push(`/post/${id}`));
           }}
         />
         <ActionSheet

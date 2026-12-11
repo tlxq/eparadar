@@ -127,6 +127,15 @@ describe('MapList', () => {
       layers: { friends: [], spots: [], meetups: [], posts: [] },
     });
     expect(ui.getByText('Inget på kartan')).toBeTruthy();
+    expect(ui.getByText(/Dolda lager listas inte/)).toBeTruthy();
+  });
+
+  it('closes from the action in the empty state', async () => {
+    const { view: ui, handlers } = await renderList({
+      layers: { friends: [], spots: [], meetups: [], posts: [] },
+    });
+    await fireEvent.press(ui.getByText('Stäng'));
+    expect(handlers.onClose).toHaveBeenCalled();
   });
 });
 

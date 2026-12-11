@@ -121,6 +121,7 @@ export function MapList({
               icon="map-outline"
               title={t('mapList.emptyTitle')}
               message={t('mapList.emptyMessage')}
+              action={{ label: t('common.close'), onPress: onClose }}
             />
           ) : (
             <ScrollView contentContainerStyle={styles.content}>
