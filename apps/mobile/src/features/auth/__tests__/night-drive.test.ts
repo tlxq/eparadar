@@ -1,6 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { coverPoint, headlightsAt, lampRadius, NIGHT_DRIVE } from '@/features/auth/night-drive';
+import {
+  clipTime,
+  coverPoint,
+  headlightsAt,
+  lampRadius,
+  NIGHT_DRIVE,
+} from '@/features/auth/night-drive';
 
 describe('headlightsAt', () => {
   it('keeps the right lamp one lamp gap from the left', () => {
@@ -14,11 +20,36 @@ describe('headlightsAt', () => {
     expect(headlightsAt(-0.5)).toEqual(headlightsAt(NIGHT_DRIVE.seconds - 0.5));
   });
 
-  it('moves smoothly between tracked frames', () => {
-    const [start] = headlightsAt(0);
-    const [middle] = headlightsAt(NIGHT_DRIVE.step / 2);
-    const [next] = headlightsAt(NIGHT_DRIVE.step);
-    expect(middle.x).toBeCloseTo((start.x + next.x) / 2);
+  it('plays back the way it came', () => {
+    expect(headlightsAt(NIGHT_DRIVE.seconds / 2 + 1.2)).toEqual(
+      headlightsAt(NIGHT_DRIVE.seconds / 2 - 1.2),
+    );
+  });
+});
+
+describe('clipTime', () => {
+  const half = NIGHT_DRIVE.seconds / 2;
+  const ease = half - NIGHT_DRIVE.clipSeconds;
+
+  it('runs the clip forward, then back to the start', () => {
+    expect(clipTime(0)).toBe(0);
+    expect(clipTime(half)).toBeCloseTo(NIGHT_DRIVE.clipSeconds);
+    expect(clipTime(NIGHT_DRIVE.seconds)).toBe(0);
+  });
+
+  it('slows to a stop at each turn', () => {
+    const tick = 1 / 240;
+    expect(clipTime(tick) - clipTime(0)).toBeLessThan(tick / 100);
+    expect(clipTime(half) - clipTime(half - tick)).toBeLessThan(tick / 100);
+  });
+
+  it('plays at normal speed between the turns', () => {
+    expect(clipTime(2) - clipTime(1.5)).toBeCloseTo(0.5);
+  });
+
+  it('has no jump where the ease meets normal speed', () => {
+    expect(clipTime(ease + 1e-6) - clipTime(ease - 1e-6)).toBeLessThan(1e-5);
+    expect(clipTime(half - ease + 1e-6) - clipTime(half - ease - 1e-6)).toBeLessThan(1e-5);
   });
 });
 
