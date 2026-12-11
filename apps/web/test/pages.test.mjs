@@ -44,6 +44,17 @@ test('the build has every page, the 404 page among them', () => {
     assert.ok(names.includes(`${path.slice(1)}/index.html`), `${path} is missing`);
 });
 
+test('/bekrafta moves focus to the heading of the section it switches to', () => {
+  const html = pages.find((page) => page.name === 'bekrafta/index.html').html;
+  for (const state of ['ready', 'done', 'broken'])
+    assert.match(
+      html,
+      new RegExp(`id="h-${state}"[^>]*tabindex="-1"`),
+      `h-${state} is not focusable`,
+    );
+  assert.match(html, /\.focus\(\)/, 'the script never calls focus()');
+});
+
 test('the icons a browser asks for by default exist', () => {
   for (const file of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png']) {
     assert.ok(existsSync(join(dist, file)), `${file} is missing`);

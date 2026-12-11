@@ -19,18 +19,18 @@ import { SITE } from '../config/site';
     data-key={SITE.api.publishableKey}
   >
     <section data-show="ready" aria-labelledby="h-ready">
-      <h1 id="h-ready">Bekräfta din e-post</h1>
+      <h1 id="h-ready" tabindex="-1">Bekräfta din e-post</h1>
       <p>Tryck på knappen så är ditt epaRadar-konto klart.</p>
       <button class="pill" id="confirm-button" type="button">Bekräfta e-post</button>
       <p class="error" id="confirm-error" role="alert"></p>
     </section>
     <section data-show="done" aria-labelledby="h-done">
-      <h1 id="h-done">Klart!</h1>
+      <h1 id="h-done" tabindex="-1">Klart!</h1>
       <p>Din e-post är bekräftad. Öppna appen på din telefon och logga in med din e-post och ditt lösenord.</p>
       <a class="pill" id="open-app" href="eparadar://login">Öppna appen</a>
     </section>
     <section data-show="broken" aria-labelledby="h-broken">
-      <h1 id="h-broken">Länken funkar inte</h1>
+      <h1 id="h-broken" tabindex="-1">Länken funkar inte</h1>
       <p>
         Den har gått ut eller redan använts. Skriv koden från mejlet i appen, eller be om en ny kod
         där.
@@ -55,6 +55,11 @@ import { SITE } from '../config/site';
   if (!matchMedia('(pointer: coarse)').matches) openApp.hidden = true;
   if (!tokenHash) root.dataset.state = 'broken';
 
+  const show = (state: string) => {
+    root.dataset.state = state;
+    document.getElementById(`h-${state}`)?.focus();
+  };
+
   button.addEventListener('click', async () => {
     button.disabled = true;
     button.textContent = 'Bekräftar…';
@@ -66,9 +71,9 @@ import { SITE } from '../config/site';
         body: JSON.stringify({ token_hash: tokenHash, type }),
       });
       if (response.ok) {
-        root.dataset.state = 'done';
+        show('done');
       } else if (response.status >= 400 && response.status < 500) {
-        root.dataset.state = 'broken';
+        show('broken');
       } else {
         throw new Error(String(response.status));
       }
@@ -94,6 +99,9 @@ import { SITE } from '../config/site';
   main[data-state='done'] [data-show='done'],
   main[data-state='broken'] [data-show='broken'] {
     display: block;
+  }
+  h1:focus {
+    outline: none;
   }
   h1 {
     font-size: clamp(1.8rem, 4vw, 2.4rem);
