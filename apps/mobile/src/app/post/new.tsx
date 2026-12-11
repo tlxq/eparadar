@@ -30,6 +30,7 @@ import { confirmDestructive } from '@/lib/confirm';
 import { Switch } from '@/components/switch';
 
 const MAX_LENGTH = 500;
+const SHOW_COUNT_FROM = 450;
 
 export default function NewPostScreen() {
   const theme = useTheme();
@@ -147,7 +148,7 @@ export default function NewPostScreen() {
               onPress={() => handlePickImage('library')}
             />
             <ThemedText type="caption" themeColor="textSecondary" style={styles.counter}>
-              {body.length}/{MAX_LENGTH}
+              {body.length >= SHOW_COUNT_FROM ? `${body.length}/${MAX_LENGTH}` : ''}
             </ThemedText>
             <Button
               label={t('words.publishPost')}
@@ -198,7 +199,7 @@ export default function NewPostScreen() {
         </View>
       ) : null}
 
-      <View style={[styles.drop, { backgroundColor: theme.backgroundElement }]}>
+      <View style={[styles.drop, { borderColor: theme.separator }]}>
         <Ionicons
           name="location-outline"
           size={22}
@@ -255,7 +256,7 @@ const styles = StyleSheet.create({
   composer: { flexDirection: 'row', gap: Spacing.three },
   composerBody: { flex: 1, gap: Spacing.one },
   input: {
-    minHeight: 120,
+    minHeight: 72,
     ...Typography.lead,
     textAlignVertical: 'top',
     padding: 0,
@@ -267,8 +268,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
-    padding: Spacing.three,
-    borderRadius: Radius.lg,
+    paddingVertical: Spacing.three,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   dropText: { flex: 1, gap: Spacing.half },
   chips: { gap: Spacing.two },

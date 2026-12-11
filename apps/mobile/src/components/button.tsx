@@ -33,13 +33,17 @@ export function Button({
     tone === 'success' ? theme.success : tone === 'danger' ? theme.danger : theme.brand;
   const onSurfaceColor =
     tone === 'success' ? theme.success : tone === 'danger' ? theme.danger : theme.brandOnSurface;
-  const contentColor = variant === 'primary' ? theme.brandText : onSurfaceColor;
+  const contentColor = disabled
+    ? theme.textSecondary
+    : variant === 'primary'
+      ? theme.brandText
+      : onSurfaceColor;
   const backgroundColor =
-    variant === 'primary'
-      ? solidColor
-      : variant === 'secondary'
+    variant === 'ghost'
+      ? 'transparent'
+      : variant === 'secondary' || disabled
         ? theme.backgroundElement
-        : 'transparent';
+        : solidColor;
   const small = size === 'sm';
 
   return (
@@ -53,7 +57,6 @@ export function Button({
         small ? styles.small : styles.medium,
         { backgroundColor },
         pressed && Pressed.control,
-        disabled && styles.disabled,
       ]}
       onPress={onPress}
       disabled={disabled || loading}
@@ -85,9 +88,6 @@ const styles = StyleSheet.create({
   small: {
     minHeight: 36,
     paddingHorizontal: Spacing.three,
-  },
-  disabled: {
-    opacity: 0.4,
   },
   content: {
     flexDirection: 'row',

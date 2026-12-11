@@ -26,7 +26,6 @@ import { useQueryErrorToast } from '@/hooks/use-query-error-toast';
 import { PostItem } from '@/features/feed/components/post-item';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { OnMapRow } from '@/features/feed/components/on-map-row';
-import { EveningCard } from '@/features/feed/components/evening-card';
 import { useFriends } from '@/features/friends/hooks';
 import { usePostPages } from '@/hooks/use-post-pages';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
@@ -89,9 +88,7 @@ export default function FeedScreen() {
           }
           onEndReachedThreshold={0.5}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <PostItem post={item} openable onMore={() => setSelected(item)} />
-          )}
+          renderItem={({ item }) => <PostItem post={item} onMore={() => setSelected(item)} />}
           contentContainerStyle={contentStyle}
           refreshControl={
             <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
@@ -100,8 +97,7 @@ export default function FeedScreen() {
             <>
               <ScreenHeader root title={t('feed.title')} />
               <View style={styles.headerBlock}>
-                {onMap.length > 0 ? <OnMapRow friends={onMap} /> : null}
-                {hasFriends && !ON_WEB ? <EveningCard friendsOut={onMap} /> : null}
+                <OnMapRow friends={onMap} evening={hasFriends && !ON_WEB} />
               </View>
             </>
           }
