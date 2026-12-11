@@ -12,7 +12,9 @@ name: Blockera finns på varje polare
 - assertVisible: Ta bort polare
 - takeScreenshot: kompis-meny
 - back
+- tapOn: Ines Kvist
 - tapOn: Fler val för Ines Kvist
 - assertVisible: Rapportera
 - assertVisible: Blockera
+- back
 - back
