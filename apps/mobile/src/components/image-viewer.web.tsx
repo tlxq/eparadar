@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Image, Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,10 +11,12 @@ export function ImageViewer({
   uri,
   label = 'Bild',
   onClose,
+  actions,
 }: {
   uri: string | null;
   label?: string;
   onClose: () => void;
+  actions?: ReactNode;
 }) {
   const theme = useTheme();
 
@@ -29,7 +32,14 @@ export function ImageViewer({
           />
         ) : null}
         <SafeAreaView style={styles.close} edges={['top']} pointerEvents="box-none">
-          <IconButton icon="close" accessibilityLabel={t('imageViewer.close')} onPress={onClose} />
+          <View style={styles.buttons}>
+            {actions}
+            <IconButton
+              icon="close"
+              accessibilityLabel={t('imageViewer.close')}
+              onPress={onClose}
+            />
+          </View>
         </SafeAreaView>
       </View>
     </Modal>
@@ -40,4 +50,5 @@ const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'center' },
   image: { width: '100%', height: '100%' },
   close: { position: 'absolute', top: 0, right: Spacing.three },
+  buttons: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
 });

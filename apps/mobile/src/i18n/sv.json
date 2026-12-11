@@ -258,7 +258,7 @@
     "hide": "Dölj lösenordet"
   },
   "imageViewer": {
-    "close": "Stäng bilden",
+    "close": "Stäng",
     "hint": "Nyp för att zooma. Dra nedåt för att stänga."
   },
   "photo": {
@@ -507,6 +507,13 @@
     "sharingUntil": "Delar till {{time}}",
     "sharing": "Delar din plats",
     "meWithStatus": "Du, {{status}}. Öppna din plats och status"
+  },
+  "mapList": {
+    "open": "Visa som lista",
+    "title": "Kartan som lista",
+    "approximate": "Ungefärlig plats",
+    "emptyTitle": "Inget på kartan",
+    "emptyMessage": "Polare, häng, träffar, varningar och inlägg dyker upp här när de finns på kartan."
   },
   "mapFilters": {
     "meets": "Träffar",
@@ -836,7 +843,6 @@
     "photo": "Bild",
     "photoInChat": "Bild i chatten",
     "photoMore": "Fler val för bilden",
-    "closePhoto": "Stäng bilden",
     "group": "Grupp",
     "more": "Fler val",
     "toChats": "Till chattar",

@@ -1,4 +1,5 @@
-import { Modal, StyleSheet } from 'react-native';
+import type { ReactNode } from 'react';
+import { Modal, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
@@ -111,10 +112,12 @@ export function ImageViewer({
   uri,
   label = 'Bild',
   onClose,
+  actions,
 }: {
   uri: string | null;
   label?: string;
   onClose: () => void;
+  actions?: ReactNode;
 }) {
   const theme = useTheme();
 
@@ -123,7 +126,14 @@ export function ImageViewer({
       <GestureHandlerRootView style={[styles.root, { backgroundColor: theme.scrim }]}>
         {uri ? <ZoomableImage uri={uri} label={label} onClose={onClose} /> : null}
         <SafeAreaView style={styles.close} edges={['top']} pointerEvents="box-none">
-          <IconButton icon="close" accessibilityLabel={t('imageViewer.close')} onPress={onClose} />
+          <View style={styles.buttons}>
+            {actions}
+            <IconButton
+              icon="close"
+              accessibilityLabel={t('imageViewer.close')}
+              onPress={onClose}
+            />
+          </View>
         </SafeAreaView>
       </GestureHandlerRootView>
     </Modal>
@@ -134,4 +144,5 @@ const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'center', overflow: 'hidden' },
   image: { width: '100%', height: '100%' },
   close: { position: 'absolute', top: 0, right: Spacing.three },
+  buttons: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
 });
