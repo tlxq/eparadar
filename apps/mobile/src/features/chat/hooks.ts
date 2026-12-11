@@ -1,7 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useUserId } from '@/hooks/use-user-id';
-import { fetchConversation, fetchConversations } from '@/features/chat/api';
+import { fetchConversation, fetchConversations, type Message } from '@/features/chat/api';
 import { isMuted } from '@/lib/chat-state';
 import { queryKeys } from '@/lib/query-keys';
 
@@ -26,4 +26,24 @@ export function useIsMuted(conversationId: string | undefined) {
   const { data } = useConversations();
   const conversation = data?.find((item) => item.id === conversationId);
   return conversation ? isMuted(conversation) : false;
+}
+
+export function useFailedDrafts(conversationId: string | undefined) {
+  const queryClient = useQueryClient();
+  const queryKey = queryKeys.failedMessages(conversationId);
+  const { data } = useQuery<Message[]>({
+    queryKey,
+    queryFn: skipToken,
+    initialData: [],
+    staleTime: Infinity,
+    gcTime: Infinity,
+  });
+  const update = (change: (current: Message[]) => Message[]) =>
+    queryClient.setQueryData<Message[]>(queryKey, (current) => change(current ?? []));
+  return {
+    failed: data ?? [],
+    add: (draft: Message) =>
+      update((current) => [...current, { ...draft, pending: false, failed: true }]),
+    remove: (draftId: string) => update((current) => current.filter((item) => item.id !== draftId)),
+  };
 }

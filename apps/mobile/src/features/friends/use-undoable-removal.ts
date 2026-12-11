@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { usePendingRemovals } from '@/store/pending-removals';
 import { showToast, showUndoToast } from '@/store/toast';
 
-export function useUndoableRemoval(queryKey: readonly unknown[]) {
+export function useUndoableRemoval(queryKey?: readonly unknown[]) {
   const queryClient = useQueryClient();
 
   return function removeWithUndo({
@@ -25,7 +25,7 @@ export function useUndoableRemoval(queryKey: readonly unknown[]) {
       onCommit: async () => {
         try {
           await commit();
-          await queryClient.invalidateQueries({ queryKey });
+          await queryClient.invalidateQueries(queryKey ? { queryKey } : undefined);
         } catch {
           showToast({ tone: 'error', message: errorMessage });
         } finally {

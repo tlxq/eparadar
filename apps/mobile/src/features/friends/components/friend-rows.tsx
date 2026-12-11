@@ -111,7 +111,7 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
   const friend = friendProfile(friendship, myUserId);
   const moderationItems = useModerationItems();
   const { startChat, busy } = useStartChat();
-  const removeWithUndo = useUndoableRemoval(queryKeys.friends(myUserId));
+  const removeWithUndo = useUndoableRemoval();
   const theme = useTheme();
   const { data: locations } = useFriendLocations();
   const onMap = !!locations?.some((l) => l.user_id === friend.id);
