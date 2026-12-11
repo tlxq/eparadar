@@ -7,6 +7,8 @@
   --h-m: 26px;
   --screen: var(--radius-xxl);
   --edge: calc(max(0px, (100vw - 1240px) / 2) + max(5vw, 16px));
+  --bar: 64px;
+  --hero-top: calc(var(--bar) + 16px);
   background: #05070b;
 }
 
@@ -392,7 +394,9 @@
   position: relative;
   display: grid;
   align-items: end;
+  box-sizing: border-box;
   min-height: min(100svh, 920px);
+  padding-top: var(--hero-top);
   overflow: hidden;
 }
 
@@ -526,6 +530,10 @@
   line-height: 0.98;
 }
 
+.lp .hero h1:lang(en) {
+  max-width: 18ch;
+}
+
 .lp .hero .lead {
   max-width: 34ch;
   margin: 24px 0 32px;
@@ -608,6 +616,8 @@
 }
 
 .lp .wide {
+  --over-b: clamp(32px, 5vw, 72px);
+
   position: relative;
   padding: clamp(32px, 4vw, 64px) 0;
 }
@@ -634,13 +644,13 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: clamp(32px, 5vw, 72px);
+  bottom: var(--over-b);
 }
 
 .lp .wide .over::before {
   content: '';
   position: absolute;
-  inset: -64px 0 -32px;
+  inset: -64px calc(50% - 50vw) -32px;
   z-index: -1;
   background: linear-gradient(
     180deg,
@@ -673,7 +683,7 @@
 
 .lp .wide .under .t {
   grid-column: 1 / 7;
-  padding-top: 224px;
+  padding-top: calc(224px - var(--over-b));
 }
 
 .lp .wide .under p,
@@ -902,11 +912,15 @@
 
 @media (max-width: 860px) {
   .lp .hero {
+    grid-template-rows: minmax(240px, 1fr) auto;
     min-height: 88svh;
   }
 
   .lp .hero .ph {
-    bottom: 32%;
+    position: relative;
+    inset: auto;
+    align-self: stretch;
+    margin-top: calc(-1 * var(--hero-top));
   }
 
   .lp .hero .ph img {
