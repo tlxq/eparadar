@@ -16,7 +16,7 @@ const isList = (block: LegalBlock): block is string[] => Array.isArray(block);
 ---
 
 <BaseLayout title={`${doc.title} — epaRadar`} description={description} canonicalPath={path}>
-  <Header narrow>
+  <Header>
     <a class="back-link" href={SITE.routes.home}>← Tillbaka</a>
   </Header>
   <main>
@@ -75,7 +75,8 @@ const isList = (block: LegalBlock): block is string[] => Array.isArray(block);
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font-size: 0.85rem;
+    font-size: 15px;
+    font-weight: 500;
     color: var(--text-secondary);
     text-decoration: none;
   }
@@ -88,26 +89,25 @@ const isList = (block: LegalBlock): block is string[] => Array.isArray(block);
     padding: 16px 24px 64px;
     line-height: 1.65;
   }
-  main :global(a) {
+  main :global(a:not(.btn)) {
     color: var(--brand-on-surface);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
   h1 {
-    font-size: clamp(1.8rem, 4vw, 2.4rem);
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    margin: 8px 0 4px;
+    font-size: var(--h-l);
+    line-height: 1.05;
+    margin: 8px 0 8px;
   }
   .updated {
-    font-size: 0.85rem;
+    font-size: 15px;
     color: var(--text-secondary);
     margin: 0 0 32px;
   }
   main :global(h2) {
-    font-size: 1.15rem;
-    font-weight: 700;
-    margin: 36px 0 10px;
+    font-size: var(--h-m);
+    line-height: 1.15;
+    margin: 40px 0 10px;
   }
   main :global(p),
   main :global(li) {
@@ -121,11 +121,10 @@ const isList = (block: LegalBlock): block is string[] => Array.isArray(block);
     margin: 24px 0 8px;
     padding: 4px 24px 12px;
     background: var(--bg-element);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
   }
   .contents h2 {
-    font-size: 0.85rem;
-    font-weight: 700;
+    font-size: 15px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-secondary);

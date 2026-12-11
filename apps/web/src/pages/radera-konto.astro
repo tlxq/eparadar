@@ -36,7 +36,7 @@ const doc: LegalDocument = {
   <section aria-labelledby="radera-pa-webben">
     <h2 id="radera-pa-webben">På webben</h2>
     <p>Logga in på epaRadar i webbläsaren och radera kontot där. Du behöver ditt lösenord.</p>
-    <a class="action" href={SITE.app.deleteAccount}>Logga in och radera</a>
+    <a class="btn" href={SITE.app.deleteAccount}>Logga in och radera</a>
   </section>
   <section aria-labelledby="radera-utan-appen">
     <h2 id="radera-utan-appen">Utan appen</h2>
@@ -46,20 +46,3 @@ const doc: LegalDocument = {
     </p>
   </section>
 </LegalPage>
-
-<style>
-  .action {
-    display: inline-flex;
-    align-items: center;
-    min-height: 48px;
-    padding: 0 22px;
-    border-radius: 10px;
-    background: var(--brand);
-    color: var(--brand-text);
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .action:hover {
-    filter: brightness(1.1);
-  }
-</style>
