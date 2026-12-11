@@ -112,6 +112,11 @@ user. Plain `e2e` keeps the real clock. Every e2e run turns the emulator's anima
 map read as reduced motion (the radar and the map pulses stand still), hides the wifi icon, and
 `settle-map.yaml` waits until the map reports it is idle (testID `map-idle`) instead of a fixed pause.
 
+After hours of emulator uptime the Maestro driver stops starting. When a flow fails with a driver start or
+connection error (`maestro_driver_failed` in `tools/lib/stack.sh`), `e2e.sh` restarts the emulator it started
+(on CI too), sets it up again and runs that flow once more, once per flow, whatever the retry count. On an
+emulator it did not start (the desk) it restarts adb, force-stops the driver and the app instead.
+
 The e2e workflow runs the flows as picture runs, once per mode (dark and light), and keeps the pictures as
 the artifacts `pictures-dark` and `pictures-light` for 90 days. Its `compare` job finds the baseline with
 `tools/pictures-baseline`: the newest green e2e with pictures whose commit is in the history of where the

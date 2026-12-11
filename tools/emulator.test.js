@@ -64,3 +64,22 @@ test('no display with -no-window: starts anyway', () => {
   assert.strictEqual(r.status, 1);
   assert.match(r.stderr, /stopped while starting/);
 });
+
+const driverFailed = (text) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'driver-'));
+  made.push(dir);
+  const log = path.join(dir, 'out');
+  fs.writeFileSync(log, text);
+  return (
+    spawnSync('bash', ['-c', `source "${script}"; maestro_driver_failed "$1"`, 'x', log]).status ===
+    0
+  );
+};
+
+test('the Maestro driver failures that a restart fixes are told from other failures', () => {
+  assert.ok(driverFailed('Maestro Android driver did not start up in time'));
+  assert.ok(driverFailed('io.grpc.StatusRuntimeException: UNAVAILABLE: io exception'));
+  assert.ok(driverFailed('Failed to connect to /127.0.0.1:7001'));
+  assert.ok(!driverFailed('Assertion is false: "Hej" is visible'));
+  assert.ok(!driverFailed(''));
+});

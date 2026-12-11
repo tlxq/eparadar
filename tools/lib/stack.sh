@@ -72,6 +72,10 @@ set_demo_location() {
   adb -s "$1" emu geo fix "$DEMO_LON" "$DEMO_LAT" >/dev/null 2>&1 || true
 }
 
+maestro_driver_failed() {
+  grep -Eqi 'driver did not start up in time|UNAVAILABLE: io exception|Failed to connect to /127\.0\.0\.1:7001|DEADLINE_EXCEEDED' "$1" 2>/dev/null
+}
+
 emulator_alive() {
   kill -0 "$emulator_pid" 2>/dev/null && return 0
   echo "The emulator stopped while starting. Last lines of $LOG_DIR/emulator.log:" >&2

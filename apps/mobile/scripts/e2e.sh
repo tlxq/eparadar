@@ -211,15 +211,18 @@ for permission in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS
   device shell pm grant "$PACKAGE" "android.permission.$permission" 2>/dev/null || true
 done
 
-(
-  while true; do
-    set_demo_location "$serial"
-    device reverse "tcp:$METRO_PORT" "tcp:$METRO_PORT" >/dev/null 2>&1 || true
-    device reverse "tcp:$SUPABASE_PORT" "tcp:$SUPABASE_PORT" >/dev/null 2>&1 || true
-    sleep 3
-  done
-) &
-gps_pid=$!
+start_gps_loop() {
+  (
+    while true; do
+      set_demo_location "$serial"
+      device reverse "tcp:$METRO_PORT" "tcp:$METRO_PORT" >/dev/null 2>&1 || true
+      device reverse "tcp:$SUPABASE_PORT" "tcp:$SUPABASE_PORT" >/dev/null 2>&1 || true
+      sleep 3
+    done
+  ) &
+  gps_pid=$!
+}
+start_gps_loop
 
 metro_running() { curl -fs "http://localhost:$METRO_PORT/status" 2>/dev/null | grep running >/dev/null; }
 
@@ -264,27 +267,58 @@ else
   echo "Metro is already running against local Supabase."
 fi
 
+prepare_device() {
+  mapfile -t mobilecli < <(device shell ps -A -o PID,ARGS | awk '/mobilecli\.DeviceServer/ {print $1}')
+  if [ "${#mobilecli[@]}" -gt 0 ]; then
+    device shell kill "${mobilecli[@]}"
+    echo "Stopped the mobile-mcp server on the emulator: it holds the screen and Maestro's driver cannot start."
+  fi
+  for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+    device shell settings put global "$scale" 0
+  done
+  if [ "$theme" = dark ]; then
+    device shell cmd uimode night yes >/dev/null
+  else
+    device shell cmd uimode night no >/dev/null
+  fi
+  device shell settings put global sysui_demo_allowed 1
+  demo enter
+  demo clock -e hhmm 1200
+  demo battery -e level 100 -e plugged false
+  demo network -e wifi hide
+  demo network -e mobile hide
+  demo notifications -e visible false
+}
+
 step "Maestro"
-mapfile -t mobilecli < <(device shell ps -A -o PID,ARGS | awk '/mobilecli\.DeviceServer/ {print $1}')
-if [ "${#mobilecli[@]}" -gt 0 ]; then
-  device shell kill "${mobilecli[@]}"
-  echo "Stopped the mobile-mcp server on the emulator: it holds the screen and Maestro's driver cannot start."
-fi
-for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
-  device shell settings put global "$scale" 0
-done
-if [ "$theme" = dark ]; then
-  device shell cmd uimode night yes >/dev/null
-else
-  device shell cmd uimode night no >/dev/null
-fi
-device shell settings put global sysui_demo_allowed 1
-demo enter
-demo clock -e hhmm 1200
-demo battery -e level 100 -e plugged false
-demo network -e wifi hide
-demo network -e mobile hide
-demo notifications -e visible false
+prepare_device
+recover_device() {
+  echo "The Maestro driver did not start. Restarting the device and trying the flow once more."
+  if [ -n "$emulator_pid" ]; then
+    device emu kill >/dev/null 2>&1 || true
+    kill "$emulator_pid" 2>/dev/null || true
+    deadline=$((SECONDS + 60))
+    while [ -n "$(emulator_serial)" ] && [ "$SECONDS" -lt "$deadline" ]; do
+      sleep 1
+    done
+    [ -z "$gps_pid" ] || kill "$gps_pid" 2>/dev/null || true
+    start_emulator "${emulator_args[@]}" || fail "The emulator did not come back. See $LOG_DIR/emulator.log"
+    device reverse "tcp:$METRO_PORT" "tcp:$METRO_PORT" >/dev/null
+    device reverse "tcp:$SUPABASE_PORT" "tcp:$SUPABASE_PORT" >/dev/null
+    for permission in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do
+      device shell pm grant "$PACKAGE" "android.permission.$permission" 2>/dev/null || true
+    done
+    start_gps_loop
+    prepare_device
+  else
+    adb kill-server >/dev/null 2>&1 || true
+    adb start-server >/dev/null 2>&1 || true
+    for driver in dev.mobile.maestro dev.mobile.maestro.test "$PACKAGE"; do
+      device shell am force-stop "$driver" >/dev/null 2>&1 || true
+    done
+  fi
+}
+
 if [ "${#flows[@]}" -eq 0 ]; then
   flows=(.maestro)
 fi
@@ -310,15 +344,25 @@ for flow in "${flows[@]}"; do
   fi
   output=()
   [ -z "$pictures" ] || output=(--test-output-dir "$pictures/$name" -e PICTURE_STAMP=bild)
-  for attempt in $(seq "$attempts"); do
+  attempt=0
+  recovered=0
+  while [ "$attempt" -lt "$attempts" ]; do
+    attempt=$((attempt + 1))
     [ -z "$anchor" ] || set_device_clock "$(date -u -d "$anchor" +%s)" "$clock_zone"
-    maestro --device "$serial" test --format junit --output "$LOG_DIR/report-$name.xml" --debug-output "$LOG_DIR/maestro-$name" "${output[@]}" "$flow" &
+    maestro --device "$serial" test --format junit --output "$LOG_DIR/report-$name.xml" --debug-output "$LOG_DIR/maestro-$name" "${output[@]}" "$flow" > >(tee "$LOG_DIR/maestro-$name.out") 2>&1 &
     maestro_pid=$!
     if wait "$maestro_pid"; then
       echo "PASS $name"
       break
     fi
+    sleep 1
     echo "FAIL $name (attempt $attempt)"
+    if [ "$recovered" = 0 ] && maestro_driver_failed "$LOG_DIR/maestro-$name.out"; then
+      recovered=1
+      attempt=$((attempt - 1))
+      recover_device
+      continue
+    fi
     [ "$attempt" != "$attempts" ] || failed=$((failed + 1))
   done
 done
