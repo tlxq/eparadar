@@ -413,6 +413,78 @@
   animation: lp-in 1.8s ease-out both;
 }
 
+.lp .hero .ph {
+  container-type: size;
+}
+
+.lp .glint {
+  --bw: 136cqw;
+  --iw: 2688;
+  --ih: 1536;
+  --tx: 1173;
+  --ty: 853;
+  --tw: 198;
+  --th: 176;
+  --s: max(calc(var(--bw) / var(--iw)), calc(100cqh / var(--ih)));
+
+  position: absolute;
+  top: calc((100cqh - var(--ih) * var(--s)) * 0.62 + var(--ty) * var(--s));
+  left: calc((var(--bw) - var(--iw) * var(--s)) * 0.5 + var(--tx) * var(--s));
+  width: calc(var(--tw) * var(--s));
+  height: calc(var(--th) * var(--s));
+  pointer-events: none;
+}
+
+.lp .glint::before,
+.lp .glint::after {
+  content: '';
+  position: absolute;
+  mix-blend-mode: plus-lighter;
+}
+
+.lp .glint::before {
+  inset: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+      105deg,
+      transparent 43%,
+      rgba(255, 248, 236, 0.95) 50%,
+      transparent 57%
+    )
+    0 0 / 300% 100% no-repeat;
+  animation: lp-sweep 1.3s cubic-bezier(0.4, 0, 0.2, 1) 2s both;
+}
+
+.lp .glint::after {
+  inset: -80%;
+  background: radial-gradient(closest-side, rgba(255, 196, 140, 0.6), transparent);
+  opacity: 0;
+  animation: lp-flare 1.3s ease-in-out 2s both;
+}
+
+@keyframes lp-sweep {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes lp-flare {
+  45% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  from,
+  to {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
 @keyframes lp-in {
   from {
     opacity: 0;
@@ -841,6 +913,12 @@
     width: 100%;
   }
 
+  .lp .glint {
+    --bw: 100cqw;
+    --iw: 864;
+    --tx: 331;
+  }
+
   .lp .hero .copy {
     padding-bottom: 32px;
   }
@@ -981,7 +1059,8 @@
     transform: none !important;
   }
 
-  .lp .glow {
+  .lp .glow,
+  .lp .glint {
     display: none;
   }
 
