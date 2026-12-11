@@ -1,31 +1,18 @@
-const { test, after } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const { spawnSync, execFileSync } = require('node:child_process');
+const { spawnSync } = require('node:child_process');
+
+const { tempDir: temp, tempRepo } = require('./lib/temp-repo');
 
 const { workspace } = require('./test-workspace');
 
 const tool = path.join(__dirname, 'db-approve');
 
-const made = [];
-after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
-
-const temp = (prefix) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
-  made.push(dir);
-  return dir;
-};
-
 const setup = (files, live, functions = []) => {
-  const origin = temp('db-approve-origin-');
-  execFileSync('git', ['init', '-q', '--bare', '-b', 'master', origin]);
-  const dir = temp('db-approve-');
-  const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim();
-  git('init', '-q', '-b', 'master');
-  git('config', 'user.email', 'test@example.com');
-  git('config', 'user.name', 'Test');
+  const { dir: origin } = tempRepo('db-approve-origin-', { bare: true });
+  const { dir, git } = tempRepo('db-approve-');
   git('remote', 'add', 'origin', origin);
   workspace(dir);
   fs.mkdirSync(path.join(dir, 'supabase/migrations'), { recursive: true });

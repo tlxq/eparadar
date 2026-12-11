@@ -1,28 +1,17 @@
-const { test, after } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const { spawnSync, execFileSync } = require('node:child_process');
+const { spawnSync } = require('node:child_process');
+
+const { tempDir: temp, tempRepo, withGitEnv } = require('./lib/temp-repo');
 
 const { workspace, write } = require('./test-workspace');
 
 const tool = path.join(__dirname, 'deploy-changes');
-const made = [];
-after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
-
-const temp = (prefix) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
-  made.push(dir);
-  return dir;
-};
 
 const repo = () => {
-  const dir = temp('deploy-changes-');
-  const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim();
-  git('init', '-q', '-b', 'master');
-  git('config', 'user.email', 'test@example.com');
-  git('config', 'user.name', 'Test');
+  const { dir, git } = tempRepo('deploy-changes-');
   workspace(dir);
   git('add', '.');
   git('commit', '-qm', 'start');
@@ -41,7 +30,7 @@ const run = (dir, base, head) => {
   const result = spawnSync(tool, [head], {
     cwd: dir,
     encoding: 'utf8',
-    env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    env: withGitEnv({ PATH: `${bin}:${process.env.PATH}` }),
   });
   assert.strictEqual(result.status, 0, result.stderr);
   return Object.fromEntries(

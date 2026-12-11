@@ -1,22 +1,15 @@
-const { test, after } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const { spawnSync, execFileSync } = require('node:child_process');
+const { spawnSync } = require('node:child_process');
+
+const { tempRepo, withGitEnv } = require('./lib/temp-repo');
 
 const tool = path.join(__dirname, 'migration-order');
 
-const made = [];
-after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
-
 const repo = () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'migration-order-'));
-  made.push(dir);
-  const git = (...args) => execFileSync('git', args, { cwd: dir });
-  git('init', '-q', '-b', 'master');
-  git('config', 'user.email', 'test@example.com');
-  git('config', 'user.name', 'Test');
+  const { dir, git } = tempRepo('migration-order-');
   const add = (name) => {
     fs.mkdirSync(path.join(dir, 'supabase/migrations'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'supabase/migrations', name), 'select 1;');
@@ -26,7 +19,7 @@ const repo = () => {
   return { dir, git, add };
 };
 
-const run = (dir) => spawnSync(tool, ['master'], { cwd: dir, encoding: 'utf8' });
+const run = (dir) => spawnSync(tool, ['master'], { cwd: dir, encoding: 'utf8', env: withGitEnv() });
 
 test('passes a new migration newer than the base', () => {
   const { dir, git, add } = repo();
@@ -53,6 +46,6 @@ test('fails a new migration older than the newest on the base', () => {
 test('skips when the base ref is missing', () => {
   const { dir, add } = repo();
   add('20261208100000_a.sql');
-  const result = spawnSync(tool, ['nope'], { cwd: dir, encoding: 'utf8' });
+  const result = spawnSync(tool, ['nope'], { cwd: dir, encoding: 'utf8', env: withGitEnv() });
   assert.strictEqual(result.status, 0);
 });
