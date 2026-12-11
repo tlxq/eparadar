@@ -7,7 +7,9 @@ jest.mock('@/hooks/use-color-scheme', () => ({
   useColorScheme: () => 'light',
 }));
 
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
+  router: { push: (...args: unknown[]) => mockPush(...args) },
   useFocusEffect: (effect: () => void) => {
     require('react').useEffect(() => {
       effect();
@@ -121,14 +123,28 @@ beforeEach(() => {
 });
 
 describe('SettingsScreen privacy section', () => {
-  it('puts the data download in its own card, apart from the blocked list', async () => {
+  it('opens the blocked list as its own screen and keeps the data download apart', async () => {
     mockFetchMyLocation.mockResolvedValue(null as never);
     const { client, screen } = await renderSettings();
-    const blocked = await screen.findByText('Du har inte blockerat någon.');
-    const download = screen.getByText('Ladda ner mina uppgifter');
-    const downloadCard = cardOf(download);
-    expect(downloadCard).not.toBeNull();
-    expect(downloadCard).not.toBe(cardOf(blocked));
+    const blocked = await screen.findByTestId('blocked-link');
+    await act(async () => {
+      fireEvent.press(blocked);
+    });
+    expect(mockPush).toHaveBeenCalledWith('/blocked');
+    expect(
+      screen.queryByText('Du har inte blockerat någon. Blockera från någons profil.'),
+    ).toBeNull();
+    expect(cardOf(screen.getByText('Ladda ner mina uppgifter'))).toBe(cardOf(blocked));
+    await screen.unmount();
+    client.clear();
+  });
+
+  it('keeps Logga ut plain and Radera konto in a card of its own', async () => {
+    mockFetchMyLocation.mockResolvedValue(null as never);
+    const { client, screen } = await renderSettings();
+    const logOut = await screen.findByText('Logga ut');
+    const remove = screen.getByText('Radera konto');
+    expect(cardOf(logOut)).not.toBe(cardOf(remove));
     await screen.unmount();
     client.clear();
   });
@@ -281,12 +297,26 @@ describe('SettingsScreen notifications and blocked', () => {
     client.clear();
   });
 
-  it('points to the map to leave ghost mode while sharing is off', async () => {
-    mockFetchMyLocation.mockResolvedValue(null as never);
+  it('turns sharing off from the one sharing switch', async () => {
+    mockFetchMyLocation.mockResolvedValue({
+      user_id: 'user-1',
+      lat: 59.3,
+      lng: 18.1,
+      sharing_enabled: true,
+      updated_at: new Date().toISOString(),
+    } as never);
+    mockSetLocationSharing.mockResolvedValue(undefined as never);
 
     const { client, screen } = await renderSettings();
-    const { findByText, unmount } = screen;
-    await findByText('Gäller när du delar din plats. Gömd slår du av via din bild på kartan.');
+    const { findByTestId, unmount } = screen;
+    const share = await findByTestId('sharing-toggle');
+    await waitFor(() => expect(share.props.value).toBe(true));
+
+    await act(async () => {
+      fireEvent(share, 'valueChange', false);
+    });
+
+    await waitFor(() => expect(mockSetLocationSharing).toHaveBeenCalledWith('user-1', false));
     await unmount();
     client.clear();
   });
@@ -303,16 +333,6 @@ describe('SettingsScreen notifications and blocked', () => {
     const { client, screen } = await renderSettings();
     const { findByText, unmount } = screen;
     await findByText('Polarna ser bara ett område på ca 300 m, inte exakt var du är.');
-    await unmount();
-    client.clear();
-  });
-
-  it('shows the empty blocked text', async () => {
-    mockFetchMyLocation.mockResolvedValue(null as never);
-
-    const { client, screen } = await renderSettings();
-    const { findByText, unmount } = screen;
-    await findByText('Du har inte blockerat någon.');
     await unmount();
     client.clear();
   });

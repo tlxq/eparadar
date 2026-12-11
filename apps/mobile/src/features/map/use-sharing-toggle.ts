@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Linking } from 'react-native';
+import { AccessibilityInfo, Linking } from 'react-native';
 
 import { useUserId } from '@/hooks/use-user-id';
 import { setLocationSharing, setSharingUntil } from '@/features/map/api';
@@ -84,6 +84,15 @@ export function useSharingToggle() {
     }
   }
 
+  async function toggleSharing(value: boolean): Promise<void> {
+    const outcome = await setSharing(value);
+    if (outcome.failure || (value && !outcome.background)) {
+      showSharingOutcome(outcome, value);
+      return;
+    }
+    AccessibilityInfo.announceForAccessibility(value ? t('map.ghostOff') : t('map.ghostOn'));
+  }
+
   async function extendSharing(): Promise<void> {
     if (!userId) return;
     const until = await chooseSharingUntil();
@@ -121,5 +130,5 @@ export function useSharingToggle() {
     }
   }
 
-  return { setSharing, extendSharing, enableBackground, busy, pending };
+  return { setSharing, toggleSharing, extendSharing, enableBackground, busy, pending };
 }

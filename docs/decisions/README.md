@@ -18,3 +18,4 @@ why, and what would change it.
 - [The nearby radar is an exception to friends-only](nearby-radar.md)
 - [One set of design tokens for the app and the site, with an orange brand](shared-design.md)
 - [The start screen plays a stock night clip](start-screen-clip.md)
+- [Sharing is one switch in Inställningar and a pill on the map](location-toggle-in-settings.md)

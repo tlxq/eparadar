@@ -13,7 +13,7 @@ import { friendProfile } from '@/features/friends/api';
 import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
 
-export function BlockedSection() {
+export function BlockedList() {
   const userId = useUserId();
   const { data: blocked, isPending, isError, refetch } = useBlockedUsers();
   const unblock = useUnblockUser();
@@ -42,16 +42,7 @@ export function BlockedSection() {
         </View>
       );
     }
-    if (!blocked?.length) {
-      return (
-        <View style={styles.row}>
-          <ThemedText type="small" themeColor="textSecondary">
-            {t('blocked.none')}
-          </ThemedText>
-        </View>
-      );
-    }
-    return blocked.map((row) => {
+    return (blocked ?? []).map((row) => {
       const person = friendProfile(row, userId);
       return (
         <View key={row.id} style={styles.row}>
@@ -82,18 +73,24 @@ export function BlockedSection() {
     });
   }
 
+  const loaded = !isPending && !!userId && !(isError && !blocked);
+  if (loaded && !blocked?.length) {
+    return (
+      <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
+        {t('blocked.none')}
+      </ThemedText>
+    );
+  }
+
   return (
     <>
-      <SettingsGroup>
-        <View style={styles.header}>
-          <ThemedText type="headline">{t('blocked.title')}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {t('blocked.what')}
-          </ThemedText>
-        </View>
-        {body()}
-      </SettingsGroup>
-      {blocked?.length ? (
+      {loaded ? (
+        <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
+          {t('blocked.what')}
+        </ThemedText>
+      ) : null}
+      <SettingsGroup>{body()}</SettingsGroup>
+      {loaded ? (
         <ThemedText type="caption" themeColor="textSecondary" style={styles.note}>
           {t('blocked.note')}
         </ThemedText>
@@ -104,7 +101,6 @@ export function BlockedSection() {
 
 const styles = StyleSheet.create({
   note: { paddingHorizontal: Spacing.three },
-  header: { gap: Spacing.half, padding: Spacing.three },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

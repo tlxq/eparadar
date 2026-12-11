@@ -9,7 +9,6 @@ name: Bilen, ny och redigera
 - runFlow: ../subflows/settle.yaml
 - assertVisible: Tegelstenen
 - takeScreenshot: epa
-- tapOn: 'Fler val för.*'
 - tapOn: Redigera bil
 - runFlow: ../subflows/settle.yaml
 - assertVisible: Märke

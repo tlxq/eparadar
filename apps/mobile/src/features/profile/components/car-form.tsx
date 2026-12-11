@@ -56,7 +56,7 @@ export function CarForm({ car }: { car?: Car }) {
   const shownPhoto = photoUri ?? signedPhoto;
 
   async function handlePickPhoto(source: ImageSource) {
-    const uri = await pickImage({ aspect: [4, 3], source });
+    const uri = await pickImage({ aspect: [16, 9], source });
     if (!uri) return;
     setPhotoUri(uri);
   }
@@ -222,7 +222,7 @@ export function CarForm({ car }: { car?: Car }) {
 const styles = StyleSheet.create({
   photo: {
     width: '100%',
-    aspectRatio: 4 / 3,
+    aspectRatio: 16 / 9,
     borderRadius: Radius.lg,
     overflow: 'hidden',
     alignItems: 'center',

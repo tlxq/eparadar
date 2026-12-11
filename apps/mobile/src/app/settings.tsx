@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
-import { Platform, ScrollView, StyleSheet } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -22,7 +22,6 @@ import {
 } from '@/lib/location-task';
 import { queryKeys } from '@/lib/query-keys';
 import { useMyLocation } from '@/features/map/hooks';
-import { BlockedSection } from '@/features/friends/components/blocked-section';
 import { showSharingFailure, useSharingToggle } from '@/features/map/use-sharing-toggle';
 import { useUserId } from '@/hooks/use-user-id';
 import { shareMyData } from '@/features/profile/export';
@@ -41,14 +40,14 @@ import { t } from '@/i18n';
 const APP_VERSION = Constants.expoConfig?.version ?? '–';
 const ON_PHONE = Platform.OS !== 'web';
 
-const HELP_LINKS: {
+const POLICY_LINKS: {
   href: '/privacy' | '/terms' | '/community';
   label: string;
   icon: ComponentProps<typeof Ionicons>['name'];
 }[] = [
+  { href: '/privacy', label: t('settings.privacy'), icon: 'shield-checkmark-outline' },
   { href: '/community', label: t('settings.community'), icon: 'people-outline' },
   { href: '/terms', label: t('settings.terms'), icon: 'document-text-outline' },
-  { href: '/privacy', label: t('settings.privacy'), icon: 'shield-checkmark-outline' },
 ];
 
 async function startLocationSharingQuietly() {
@@ -62,12 +61,13 @@ async function startLocationSharingQuietly() {
 export default function SettingsScreen() {
   const userId = useUserId();
   const queryClient = useQueryClient();
-  const { enableBackground, busy } = useSharingToggle();
+  const { toggleSharing, enableBackground, busy, pending } = useSharingToggle();
   const { data: isAdmin } = useIsAdmin();
   const [error, setError] = useState<string | null>(null);
 
   const { data: location, refetch, isPending: locationLoading } = useMyLocation();
   const sharingEnabled = location?.sharing_enabled ?? false;
+  const sharingShown = pending ?? sharingEnabled;
   const approximateEnabled = location?.approximate_enabled ?? false;
   const [backgroundGranted, setBackgroundGranted] = useState<boolean | null>(null);
   const [approximateBusy, setApproximateBusy] = useState(false);
@@ -151,6 +151,15 @@ export default function SettingsScreen() {
                   />
                 ) : null}
                 <SwitchRow
+                  testID="sharing-toggle"
+                  title={t('settings.share')}
+                  hint={t('settings.shareHint')}
+                  loading={locationLoading}
+                  value={sharingShown}
+                  onValueChange={toggleSharing}
+                  disabled={busy}
+                />
+                <SwitchRow
                   testID="approximate-toggle"
                   title={t('settings.approximate')}
                   hint={
@@ -187,8 +196,14 @@ export default function SettingsScreen() {
           ) : null}
 
           <SectionLabel style={styles.sectionLabel}>{t('settings.privacySection')}</SectionLabel>
-          <BlockedSection />
           <SettingsGroup>
+            <LinkRow
+              testID="blocked-link"
+              icon="ban-outline"
+              label={t('blocked.title')}
+              chevron
+              onPress={() => router.push('/blocked')}
+            />
             <LinkRow
               role="button"
               icon="download-outline"
@@ -196,6 +211,15 @@ export default function SettingsScreen() {
               busy={exporting}
               onPress={handleExport}
             />
+            {POLICY_LINKS.map((link) => (
+              <LinkRow
+                key={link.href}
+                icon={link.icon}
+                label={link.label}
+                chevron
+                onPress={() => router.push(link.href)}
+              />
+            ))}
           </SettingsGroup>
 
           <SectionLabel style={styles.sectionLabel}>{t('settings.help')}</SectionLabel>
@@ -216,15 +240,6 @@ export default function SettingsScreen() {
                 onValueChange={setShakeEnabled}
               />
             ) : null}
-            {HELP_LINKS.map((link) => (
-              <LinkRow
-                key={link.href}
-                icon={link.icon}
-                label={link.label}
-                chevron
-                onPress={() => router.push(link.href)}
-              />
-            ))}
             <InfoRow
               icon="information-circle-outline"
               label={t('settings.version')}
@@ -252,17 +267,20 @@ export default function SettingsScreen() {
               role="button"
               icon="log-out-outline"
               label={t('auth.logOut')}
-              danger
               onPress={confirmSignOut}
             />
-            <LinkRow
-              icon="trash-outline"
-              label={t('deleteAccount.title')}
-              danger
-              chevron
-              onPress={() => router.push('/delete-account')}
-            />
           </SettingsGroup>
+          <View style={styles.dangerGroup}>
+            <SettingsGroup>
+              <LinkRow
+                icon="trash-outline"
+                label={t('deleteAccount.title')}
+                danger
+                chevron
+                onPress={() => router.push('/delete-account')}
+              />
+            </SettingsGroup>
+          </View>
         </ScrollView>
       </SafeAreaView>
     </ScreenBackground>
@@ -272,5 +290,6 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: Spacing.three, gap: Spacing.two, paddingBottom: Spacing.five },
+  dangerGroup: { marginTop: Spacing.four },
   sectionLabel: { paddingHorizontal: Spacing.three, paddingTop: Spacing.three },
 });
