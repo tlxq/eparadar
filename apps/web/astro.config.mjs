@@ -22,6 +22,15 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['system-ui', 'sans-serif'],
     },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Barlow Semi Condensed',
+      cssVariable: '--font-barlow',
+      weights: [700],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Inter', 'sans-serif'],
+    },
   ],
   vite: {
     server: {
