@@ -141,8 +141,6 @@
     "statusRemoved": "Statusen är borttagen.",
     "spotPlaced": "”{{name}}” ligger på kartan.",
     "warningPlaced": "Tack för varningen. Den syns i 2 timmar.",
-    "holdTipTitle": "Snabbare: håll in",
-    "holdTipMessage": "Nästa gång kan du hålla in på kartan där den ska ligga.",
     "noFriendsTitle": "Inga polare än",
     "noFriendsMessage": "Lägg till en polare så ser ni varandra på kartan."
   },
@@ -498,7 +496,6 @@
     "ghostFirst": "Slå av Gömd först",
     "statusHint": "Syns för polare i en timme",
     "changeSharing": "Ändra vad jag delar",
-    "myProfile": "Min profil",
     "howFriendsSeeYou": "Så ser polarna dig",
     "untilText": "Delar till {{time}}.",
     "extend": "Förläng",
@@ -523,6 +520,7 @@
   "placing": {
     "dragMeet": "Dra kartan dit träffen ska flyttas",
     "drag": "Dra kartan så nålen hamnar rätt",
+    "holdTip": "Snabbare nästa gång: håll in på kartan.",
     "moveHere": "Flytta hit",
     "placeHere": "Sätt ut här"
   },
@@ -532,7 +530,8 @@
     "preview": "Så ser du ut på kartan"
   },
   "spotComposer": {
-    "title": "Sätt ut pin",
+    "titleRagg": "Nytt häng",
+    "titleWarning": "Ny varning",
     "nameMissing": "Skriv ett namn, t.ex. Max-rondellen.",
     "raggaStays": "Ligger kvar i 24 timmar",
     "warningGone": "Försvinner efter 2 timmar",

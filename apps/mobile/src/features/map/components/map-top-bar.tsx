@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
@@ -51,16 +52,18 @@ export function MapTopBar({
         <View
           style={[
             styles.pill,
-            {
-              backgroundColor: ghost ? theme.brand : theme.backgroundElement,
-              borderColor: ghost ? theme.brand : theme.border,
-            },
+            { backgroundColor: theme.backgroundElement, borderColor: theme.border },
           ]}
         >
-          {ghost ? <GhostIcon size={16} color={theme.brandText} on /> : null}
-          <ThemedText type="smallBold" style={{ color: ghost ? theme.brandText : theme.text }}>
+          {ghost ? (
+            <GhostIcon size={16} color={theme.text} on />
+          ) : (
+            <View style={[styles.dot, { backgroundColor: theme.success }]} />
+          )}
+          <ThemedText type="smallBold" numberOfLines={1} style={styles.status}>
             {status}
           </ThemedText>
+          <Ionicons name="chevron-forward" size={16} color={theme.textSecondary} />
         </View>
       </Pressable>
       <MapLayersButton />
@@ -94,9 +97,12 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     minHeight: 32,
     paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
+    paddingLeft: Spacing.three,
+    paddingRight: Spacing.two,
     borderRadius: Radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
     boxShadow: Shadow.sm,
   },
+  dot: { width: 8, height: 8, borderRadius: Radius.pill },
+  status: { flexShrink: 1 },
 });

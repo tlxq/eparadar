@@ -74,11 +74,6 @@ export function MeSheet({ visible, profile, location, onClose, onStatus }: MeShe
       icon: 'options-outline',
       onPress: () => router.push('/settings'),
     },
-    {
-      label: t('meSheet.myProfile'),
-      icon: 'person-circle-outline',
-      onPress: () => router.push('/(tabs)/profile'),
-    },
   ];
 
   return (

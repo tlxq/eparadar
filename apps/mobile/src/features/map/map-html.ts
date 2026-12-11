@@ -36,6 +36,7 @@ export const MAP_HTML = `<!DOCTYPE html>
     .maplibregl-ctrl-attrib a, .maplibregl-ctrl-attrib-inner { color: ${NIGHT.textSecondary} !important; font-size: 9px; }
     .maplibregl-ctrl-attrib-button { filter: invert(1); }
     .maplibregl-ctrl-bottom-left { bottom: var(--inset-bottom, 0px); }
+    body.placing .maplibregl-ctrl-bottom-left { bottom: calc(var(--inset-bottom, 0px) + 56px); }
     .mk { display: flex; align-items: center; justify-content: center; pointer-events: auto; }
     .mk.spot, .mk.meet, .mk.drop { z-index: 2; }
     .mk.pin { z-index: 4; }
