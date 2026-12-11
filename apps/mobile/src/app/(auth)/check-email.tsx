@@ -4,14 +4,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
-import { TextField } from '@/components/text-field';
-import {
-  isWholeCode,
-  MAX_CODE_LENGTH,
-  resendConfirmation,
-  verifySignUpCode,
-} from '@/features/auth/api';
+import { isWholeCode, resendConfirmation, verifySignUpCode } from '@/features/auth/api';
 import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
+import { CodeField } from '@/features/auth/components/code-field';
 import { MailSentCard } from '@/features/auth/components/mail-sent-card';
 import { ResendButton } from '@/features/auth/components/resend-button';
 import { useResend } from '@/features/auth/use-resend';
@@ -33,7 +28,7 @@ export default function CheckEmailScreen() {
   }
 
   function changeCode(value: string) {
-    setCode(value.replace(/\D/g, '').slice(0, MAX_CODE_LENGTH));
+    setCode(value);
     setError(null);
   }
 
@@ -75,17 +70,11 @@ export default function CheckEmailScreen() {
       }
     >
       <MailSentCard email={email} action={t('checkEmail.hasCode')} />
-      <TextField
-        label={t('checkEmail.code')}
+      <CodeField
         value={code}
-        onChangeText={changeCode}
+        onChange={changeCode}
+        onSubmit={confirm}
         error={error}
-        keyboardType="number-pad"
-        autoComplete="one-time-code"
-        textContentType="oneTimeCode"
-        maxLength={MAX_CODE_LENGTH}
-        returnKeyType="done"
-        onSubmitEditing={confirm}
         testID="sign-up-code"
       />
     </AuthShell>

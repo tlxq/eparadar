@@ -9,8 +9,8 @@ const CODE_LENGTHS = [6, 8];
 export const MAX_CODE_LENGTH = Math.max(...CODE_LENGTHS);
 const WRONG_CODE = t('auth.wrongCode');
 
-function authRedirectUrl(path: '/' | '/reset-password') {
-  return Linking.createURL(path);
+function authRedirectUrl() {
+  return Linking.createURL('/');
 }
 
 type SignUpResult = { needsConfirmation: boolean };
@@ -55,7 +55,7 @@ export async function signUpWithProfile(input: {
     email: input.email,
     password: input.password,
     options: {
-      emailRedirectTo: authRedirectUrl('/'),
+      emailRedirectTo: authRedirectUrl(),
       data: {
         username: input.username,
         display_name: input.displayName,
@@ -71,7 +71,7 @@ export async function resendConfirmation(email: string): Promise<void> {
   const { error } = await supabase.auth.resend({
     type: 'signup',
     email,
-    options: { emailRedirectTo: authRedirectUrl('/') },
+    options: { emailRedirectTo: authRedirectUrl() },
   });
   if (error) throw error;
 }
@@ -87,15 +87,20 @@ export async function verifySignUpCode(email: string, code: string): Promise<voi
 }
 
 export async function sendPasswordReset(email: string): Promise<void> {
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: authRedirectUrl('/reset-password'),
-  });
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
   if (error) throw error;
 }
 
-export async function updatePassword(password: string): Promise<void> {
-  const { error } = await supabase.auth.updateUser({ password });
+export async function resetPasswordWithCode(
+  email: string,
+  code: string,
+  password: string,
+): Promise<boolean> {
+  const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'recovery' });
+  if (error?.code === 'otp_expired') throw new Error(WRONG_CODE);
   if (error) throw error;
+  const { error: saveError } = await supabase.auth.updateUser({ password });
+  return !saveError || saveError.code === 'same_password';
 }
 
 export function isUnconfirmedEmailError(err: unknown): boolean {
