@@ -16,6 +16,10 @@
 - The live auth mails (sign-up code, new password) use Resend SMTP, set in `supabase/config.toml`
   under `[remotes.production]`. The SMTP password is a send-only Resend key, read from
   `SUPABASE_AUTH_SMTP_PASS` at push time and never stored in the repo.
+- Sign-up with an email that already has a confirmed account: Supabase sends nothing and the app
+  shows Kolla mejlen as usual, so nothing tells whether the email is taken. `check-sign-up-age`
+  mails the owner a "Du har redan ett konto" note with Logga in and Glömt lösenordet? links,
+  at most once per address every 10 minutes (`claim_existing_account_mail`), sent after the reply. A failed send still uses up the 10 minutes; it needs `RESEND_API_KEY`, which the auth functions already share.
 - Change a live auth setting: edit `[remotes.production]`, run
   `supabase config diff --project-ref irdwhxbruxdbjfsmwcnp` (read-only), get Tom's OK on the diff,
   then `supabase config push --project-ref irdwhxbruxdbjfsmwcnp`. `config push` always writes;

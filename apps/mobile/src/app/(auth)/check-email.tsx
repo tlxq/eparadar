@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
+import { ThemedText } from '@/components/themed-text';
 import { isWholeCode, resendConfirmation, verifySignUpCode } from '@/features/auth/api';
 import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
 import { CodeField } from '@/features/auth/components/code-field';
@@ -13,7 +14,15 @@ import { useResend } from '@/features/auth/use-resend';
 import { getErrorMessage } from '@/lib/errors';
 
 export default function CheckEmailScreen() {
-  const { email = '', fresh } = useLocalSearchParams<{ email?: string; fresh?: string }>();
+  const {
+    email = '',
+    fresh,
+    signUp,
+  } = useLocalSearchParams<{
+    email?: string;
+    fresh?: string;
+    signUp?: string;
+  }>();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
@@ -77,6 +86,11 @@ export default function CheckEmailScreen() {
         error={error}
         testID="sign-up-code"
       />
+      {signUp === '1' ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('checkEmail.hadAccount')}
+        </ThemedText>
+      ) : null}
     </AuthShell>
   );
 }
