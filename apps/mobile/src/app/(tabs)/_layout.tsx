@@ -116,7 +116,11 @@ export default function TabsLayout() {
         options={{
           title: t('tabs.feed'),
           tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons name={focused ? 'home' : 'home-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'newspaper' : 'newspaper-outline'}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />

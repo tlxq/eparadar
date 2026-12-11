@@ -26,15 +26,7 @@ function showOnMap(place: NonNullable<Post['place']>) {
   });
 }
 
-export function PostItem({
-  post,
-  onMore,
-  openable,
-}: {
-  post: Post;
-  onMore?: () => void;
-  openable?: boolean;
-}) {
+export function PostItem({ post, onMore }: { post: Post; onMore?: () => void }) {
   const theme = useTheme();
   const [viewerOpen, setViewerOpen] = useState(false);
   const authorName = post.author?.display_name ?? t('words.unknownUser');
@@ -42,13 +34,7 @@ export function PostItem({
   const age = formatPostAge(post.created_at);
 
   return (
-    <Pressable
-      accessibilityRole={openable ? 'button' : undefined}
-      accessibilityLabel={openable ? t('postItem.open', { name: authorName }) : undefined}
-      disabled={!openable}
-      onPress={() => router.push(`/post/${post.id}`)}
-      style={[styles.post, { borderBottomColor: theme.separator }]}
-    >
+    <View style={[styles.post, { borderBottomColor: theme.separator }]}>
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
@@ -129,7 +115,6 @@ export function PostItem({
       {post.place && Platform.OS !== 'web' ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('postItem.showPlace')}
           onPress={() => showOnMap(post.place!)}
           hitSlop={{ top: 12, bottom: 12 }}
           style={({ pressed }) => [
@@ -139,7 +124,7 @@ export function PostItem({
           ]}
         >
           <Ionicons name="location" size={14} color={theme.brandOnSurface} />
-          <ThemedText type="caption">{`${t('words.placedOnMap')} · ${t('postItem.show')}`}</ThemedText>
+          <ThemedText type="caption">{t('postItem.showOnMap')}</ThemedText>
         </Pressable>
       ) : null}
       <ReactionBar post={post} />
@@ -148,7 +133,7 @@ export function PostItem({
         label={t('postItem.photo', { name: authorName })}
         onClose={() => setViewerOpen(false)}
       />
-    </Pressable>
+    </View>
   );
 }
 

@@ -99,7 +99,10 @@ export function ReactionBar({ post }: { post: Post }) {
           <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1}>
             {people.length === 1
               ? people[0][1].name.split(' ')[0]
-              : t('reactions.people', { count: people.length })}
+              : t('reactions.people', {
+                  name: people[0][1].name.split(' ')[0],
+                  count: people.length - 1,
+                })}
           </ThemedText>
         </Pressable>
       ) : null}

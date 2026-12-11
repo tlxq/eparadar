@@ -28,7 +28,6 @@
     "startRadar": "Starta radarn",
     "place": "Sätt ut",
     "placeOnMap": "Sätt ut på kartan",
-    "placedOnMap": "Utsatt på kartan",
     "placePostOnMap": "Sätt ut inlägget på kartan",
     "mapLoading": "Laddar kartan…",
     "ragga": "Häng",
@@ -616,6 +615,7 @@
     "emptyTitle": "Inga inlägg än",
     "emptyMessage": "Dina polare har inte delat något än. Visa upp bilen eller dela en bild från helgens tur.",
     "onMapNow": "På kartan nu",
+    "openMap": "På kartan nu. Öppna kartan.",
     "onMapWithStatus": "{{name}} är på kartan: {{status}}",
     "onMap": "{{name}} är på kartan"
   },
@@ -646,14 +646,12 @@
     "tagVehicle": "Tagga bil"
   },
   "postItem": {
-    "open": "Öppna inlägget från {{name}}",
     "showPerson": "Visa {{name}}",
     "showVehicle": "Visa bilen {{car}}",
     "more": "Fler val för inlägget",
     "photoLabel": "Bild från {{name}}, tryck för att förstora",
     "photo": "Bild från {{name}}",
-    "showPlace": "Visa platsen på kartan",
-    "show": "visa"
+    "showOnMap": "Visa på kartan"
   },
   "postActions": {
     "removeTitle": "Radera inlägget?",
@@ -675,7 +673,7 @@
     "reactWith": "Reagera med {{emoji}}",
     "react": "Reagera",
     "showWho": "Visa vem som reagerade",
-    "people": "{{count}} st",
+    "people": "{{name}} och {{count}} till",
     "title": "Reaktioner"
   },
   "sharedPost": {
