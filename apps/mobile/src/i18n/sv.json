@@ -417,24 +417,13 @@
   },
   "forgotPassword": {
     "title": "Glömt lösenordet?",
-    "subtitle": "Lugnt, det händer. Skriv din e-post så får du en länk där du väljer ett nytt.",
-    "send": "Skicka länk",
-    "sentSubtitle": "Finns det ett konto med den e-posten får du en länk för att välja ett nytt lösenord.",
-    "openHere": "Öppna länken på den här telefonen."
-  },
-  "resetPassword": {
-    "saved": "Nytt lösenord sparat. Du är inloggad.",
-    "opening": "Öppnar länken…",
-    "checking": "Kollar att den är giltig.",
-    "deadTitle": "Länken fungerar inte längre",
-    "deadSubtitle": "Den kan ha gått ut eller redan använts. Be om en ny länk.",
-    "askNew": "Be om en ny länk",
-    "title": "Välj ett nytt lösenord",
-    "forAccount": "Det gäller för {{email}}.",
-    "yourAccount": "ditt konto",
+    "subtitle": "Lugnt, det händer. Skriv din e-post så får du en kod för att välja ett nytt.",
+    "send": "Skicka kod",
+    "codeSubtitle": "Skriv koden från mejlet och välj ett nytt lösenord. Finns det inget konto med den e-posten kommer ingen kod.",
+    "newPassword": "Nytt lösenord",
     "save": "Spara lösenord",
-    "logOutInstead": "Logga ut i stället",
-    "newPassword": "Nytt lösenord"
+    "saved": "Nytt lösenord sparat. Du är inloggad.",
+    "notSaved": "Du är inloggad, men lösenordet sparades inte. Testa igen i Inställningar."
   },
   "ageRefused": {
     "title": "epaRadar är för dig som är {{age}} år eller äldre",

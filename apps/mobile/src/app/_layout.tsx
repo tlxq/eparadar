@@ -155,10 +155,6 @@ function RootLayout() {
               <Stack.Screen name="meetups/edit" options={{ presentation: 'modal' }} />
             </Stack.Protected>
             <Stack.Screen
-              name="reset-password"
-              options={{ gestureEnabled: false, animation: 'fade' }}
-            />
-            <Stack.Screen
               name="age-refused"
               options={{ gestureEnabled: false, animation: 'fade' }}
             />

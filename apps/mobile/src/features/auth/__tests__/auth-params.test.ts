@@ -6,9 +6,11 @@ import { authParams, isSignUpDatabaseError, isUnconfirmedEmailError } from '@/fe
 
 describe('authParams', () => {
   it('reads tokens from the fragment', () => {
-    expect(
-      authParams('eparadar://reset-password#access_token=a&refresh_token=b&type=recovery'),
-    ).toEqual({ access_token: 'a', refresh_token: 'b', type: 'recovery' });
+    expect(authParams('eparadar://#access_token=a&refresh_token=b&type=recovery')).toEqual({
+      access_token: 'a',
+      refresh_token: 'b',
+      type: 'recovery',
+    });
   });
 
   it('reads errors from both the query and the fragment', () => {

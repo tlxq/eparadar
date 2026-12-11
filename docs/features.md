@@ -8,14 +8,14 @@ screen. Screens are under `apps/mobile/src/app/`. Limits and expiry times are en
 
 ### 1. Getting started
 
-| Feature         | What the user can do                                                                                                                                                                                   | Screen                                             |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| Sign up         | Create an account in 5 steps: birth date (checked on the server, can't be changed; only the year is kept), display name, username (3–20 characters a–z 0–9 . \_, can't be changed), email and password | `(auth)/sign-up.tsx`                               |
-| Confirm email   | Open the link in the email; ask for a new link after a 60 s wait                                                                                                                                       | `(auth)/check-email.tsx`                           |
-| Log in          | Log in with email and password; "Skicka nytt bekräftelsemejl" for an account not yet confirmed                                                                                                         | `(auth)/login.tsx`                                 |
-| Forgot password | Get a reset link by email and set a new password; a screen says when the link has expired or was used                                                                                                  | `(auth)/forgot-password.tsx`, `reset-password.tsx` |
-| Age check       | Give a missing birth date (confirm step); under 15 is refused for good (device, and the confirmed e-mail when signed in) and ends on `age-refused.tsx`; can log out from here                          | `age.tsx`                                          |
-| Onboarding      | Welcome, then add friends (QR, scan, radar), then location (exact or about 300 m, ghost mode), then "Lägg till min EPA"                                                                                | `onboarding.tsx`                                   |
+| Feature         | What the user can do                                                                                                                                                                                   | Screen                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| Sign up         | Create an account in 5 steps: birth date (checked on the server, can't be changed; only the year is kept), display name, username (3–20 characters a–z 0–9 . \_, can't be changed), email and password | `(auth)/sign-up.tsx`         |
+| Confirm email   | Open the link in the email; ask for a new link after a 60 s wait                                                                                                                                       | `(auth)/check-email.tsx`     |
+| Log in          | Log in with email and password; "Skicka nytt bekräftelsemejl" for an account not yet confirmed                                                                                                         | `(auth)/login.tsx`           |
+| Forgot password | Get a code by email, type it with a new password and you are signed in                                                                                                                                 | `(auth)/forgot-password.tsx` |
+| Age check       | Give a missing birth date (confirm step); under 15 is refused for good (device, and the confirmed e-mail when signed in) and ends on `age-refused.tsx`; can log out from here                          | `age.tsx`                    |
+| Onboarding      | Welcome, then add friends (QR, scan, radar), then location (exact or about 300 m, ghost mode), then "Lägg till min EPA"                                                                                | `onboarding.tsx`             |
 
 ### 2. Map (Karta)
 

@@ -9,7 +9,6 @@ const ROOT = [
   'meetups/[id]',
   'settings',
   'delete-account',
-  'reset-password',
   'age',
   'age-refused',
   'privacy',
