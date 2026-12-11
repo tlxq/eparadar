@@ -90,7 +90,7 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
   </header>
 
   <main>
-    <section class="hero" id="top" data-sky="#04060a">
+    <section class="hero" id="top" aria-labelledby="h-top" data-sky="#04060a">
       <div class="ph">
         <picture>
           <source media="(max-width: 860px)" srcset={heroSmall.srcSet.attribute} sizes="100vw" />
@@ -109,7 +109,7 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
       </div>
       <div class="wrap copy">
         <p class="kicker">{t.kicker}</p>
-        <h1>{t.h1[0]}<span>{t.h1[1]}</span></h1>
+        <h1 id="h-top">{t.h1[0]}<span>{t.h1[1]}</span></h1>
         <p class="lead">{t.lead}</p>
         <div class="row">
           <a class="btn" id="hero-cta" href={SITE.app.signUp}>{t.cta}</a>
@@ -118,14 +118,14 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
       </div>
     </section>
 
-    <section class="pin" id="karta" data-sky="#08101f">
+    <section class="pin" id="karta" aria-labelledby="h-karta" data-sky="#08101f">
       <div class="pin-bg">
         <Image src={rastplats} widths={wide} sizes="100vw" alt={t.alts.rastplats} />
       </div>
       <div class="pin-cards wrap">
         <div class="pin-step">
           <div class="say rv">
-            <h2>{t.sections.map.h}</h2>
+            <h2 id="h-karta">{t.sections.map.h}</h2>
             <p>{t.sections.map.p}</p>
           </div>
         </div>
@@ -135,12 +135,12 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
       </div>
     </section>
 
-    <section class="wide" id="hang" data-sky="#1e1209">
+    <section class="wide" id="hang" aria-labelledby="h-hang" data-sky="#1e1209">
       <div class="stage">
         <div class="bleed">
           <Image class="lit" src={mack} widths={wide} sizes="100vw" alt={t.alts.mack} />
         </div>
-        <div class="over wrap"><h2 class="rv">{t.sections.hang.h}</h2></div>
+        <div class="over wrap"><h2 id="h-hang" class="rv">{t.sections.hang.h}</h2></div>
       </div>
       <div class="under wrap">
         <div class="t rv"><p>{t.sections.hang.p}</p></div>
@@ -148,17 +148,17 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
       </div>
     </section>
 
-    <section class="split" id="flode" data-sky="#140c07">
+    <section class="split" id="flode" aria-labelledby="h-flode" data-sky="#140c07">
       <div class="wrap">
-        <h2 class="rv">{t.sections.feed.h[0]}<span>{t.sections.feed.h[1]}</span></h2>
+        <h2 id="h-flode" class="rv">{t.sections.feed.h[0]}<span>{t.sections.feed.h[1]}</span></h2>
         <p class="rv">{t.sections.feed.p}</p>
         <Image class="screen rv" src={feedScreen} widths={[320, 540]} sizes="320px" alt={t.sections.feed.alt} />
       </div>
     </section>
 
-    <section class="safety" id="sakerhet" data-sky="#0b0f18">
+    <section class="safety" id="sakerhet" aria-labelledby="h-sakerhet" data-sky="#0b0f18">
       <div class="wrap">
-        <h2 class="rv">{t.safety.h}</h2>
+        <h2 id="h-sakerhet" class="rv">{t.safety.h}</h2>
         <div class="side">
           <Image
             class="lit"
@@ -183,10 +183,10 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
       </div>
     </section>
 
-    <section class="end" id="end" data-sky="#1f2c42">
+    <section class="end" id="end" aria-labelledby="h-end" data-sky="#1f2c42">
       <Image class="lit" src={endPhoto} widths={wide} sizes="100vw" alt="" />
       <div class="wrap">
-        <h2 class="rv">{t.end.h}</h2>
+        <h2 id="h-end" class="rv">{t.end.h}</h2>
         <p>{t.end.p}</p>
         <a class="btn" href={SITE.app.signUp}>{t.cta}</a>
       </div>

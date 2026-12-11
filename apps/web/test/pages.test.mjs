@@ -25,6 +25,16 @@ const pages = htmlFiles(dist).map((file) => ({
   html: readFileSync(file, 'utf8'),
 }));
 
+test('every section is labelled by a heading that exists', () => {
+  for (const page of pages) {
+    for (const [, attrs] of page.html.matchAll(/<section\b([^>]*)>/g)) {
+      const id = attrs.match(/aria-labelledby="([^"]+)"/)?.[1];
+      assert.ok(id, `${page.name}: a section has no aria-labelledby`);
+      assert.match(page.html, new RegExp(`id="${id}"`), `${page.name}: no element with id ${id}`);
+    }
+  }
+});
+
 test('the build has every page, the 404 page among them', () => {
   const names = pages.map((page) => page.name);
   for (const name of ['index.html', 'en/index.html', '404.html', 'bekrafta/index.html']) {

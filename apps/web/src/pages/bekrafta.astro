@@ -18,19 +18,19 @@ import { SITE } from '../config/site';
     data-endpoint={SITE.api.verify}
     data-key={SITE.api.publishableKey}
   >
-    <section data-show="ready">
-      <h1>Bekräfta din e-post</h1>
+    <section data-show="ready" aria-labelledby="h-ready">
+      <h1 id="h-ready">Bekräfta din e-post</h1>
       <p>Tryck på knappen så är ditt epaRadar-konto klart.</p>
       <button class="pill" id="confirm-button" type="button">Bekräfta e-post</button>
       <p class="error" id="confirm-error" role="alert"></p>
     </section>
-    <section data-show="done">
-      <h1>Klart!</h1>
+    <section data-show="done" aria-labelledby="h-done">
+      <h1 id="h-done">Klart!</h1>
       <p>Din e-post är bekräftad. Öppna appen på din telefon och logga in med din e-post och ditt lösenord.</p>
       <a class="pill" id="open-app" href="eparadar://login">Öppna appen</a>
     </section>
-    <section data-show="broken">
-      <h1>Länken funkar inte</h1>
+    <section data-show="broken" aria-labelledby="h-broken">
+      <h1 id="h-broken">Länken funkar inte</h1>
       <p>
         Den har gått ut eller redan använts. Skriv koden från mejlet i appen, eller be om en ny kod
         där.

@@ -8,10 +8,10 @@ interface Props {
 const { narrow = false } = Astro.props;
 ---
 
-<div class="topbar" class:list={{ narrow }}>
+<header class="topbar" class:list={{ narrow }}>
   <Logo />
   <slot />
-</div>
+</header>
 
 <style>
   .topbar {
