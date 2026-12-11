@@ -52,7 +52,7 @@ describe('MeetupForm', () => {
     const { getByRole, getByLabelText, onSubmit } = await renderForm();
     expect(getByRole('radio', { name: 'Cruising' })).toBeTruthy();
     await fireEvent.press(getByRole('radio', { name: 'Snack' }));
-    await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Fika');
+    await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Bilträff');
     await fireEvent.press(getByRole('button', { name: 'Skapa träff' }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ vibe: 'hang' }));
   });
@@ -67,9 +67,9 @@ describe('MeetupForm', () => {
 
   it('submits a trimmed name', async () => {
     const { getByRole, getByLabelText, onSubmit } = await renderForm();
-    await fireEvent.changeText(getByLabelText('Namn på träffen'), '  Fika  ');
+    await fireEvent.changeText(getByLabelText('Namn på träffen'), '  Bilträff  ');
     await fireEvent.press(getByRole('button', { name: 'Skapa träff' }));
-    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ title: 'Fika' }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ title: 'Bilträff' }));
   });
 
   describe('leaving', () => {
@@ -86,13 +86,13 @@ describe('MeetupForm', () => {
     it('does not guard an untouched form and guards a changed one', async () => {
       const { getByLabelText } = await renderForm();
       expect(lastPrevent()[0]).toBe(false);
-      await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Fika');
+      await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Bilträff');
       expect(lastPrevent()[0]).toBe(true);
     });
 
     it('asks before discarding and lets go on yes', async () => {
       const { getByLabelText } = await renderForm();
-      await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Fika');
+      await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Bilträff');
       const action = { type: 'GO_BACK' };
       await act(async () => {
         lastPrevent()[1]({ data: { action } });
@@ -107,7 +107,7 @@ describe('MeetupForm', () => {
 
     it('goes back without asking after a save', async () => {
       const { getByRole, getByLabelText } = await renderForm();
-      await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Fika');
+      await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Bilträff');
       await fireEvent.press(getByRole('button', { name: 'Skapa träff' }));
       expect(mockBack).toHaveBeenCalledTimes(1);
       const action = { type: 'GO_BACK' };
@@ -127,7 +127,7 @@ describe('MeetupForm', () => {
 
     it('saves first when moving with unsaved changes', async () => {
       const { getByRole, getByLabelText, onMove, onSubmit } = await renderForm();
-      await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Fika');
+      await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Bilträff');
       void fireEvent.press(getByRole('button', { name: 'Flytta på kartan' }));
       await waitFor(() => expect(useConfirmStore.getState().request).not.toBeNull());
       expect(onMove).not.toHaveBeenCalled();
@@ -135,14 +135,14 @@ describe('MeetupForm', () => {
       await act(async () => {
         useConfirmStore.getState().answer(true);
       });
-      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ title: 'Fika' }));
+      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ title: 'Bilträff' }));
       expect(onMove).toHaveBeenCalledTimes(1);
       expect(mockBack).not.toHaveBeenCalled();
     });
 
     it('stays on the form when the move question is cancelled', async () => {
       const { getByRole, getByLabelText, onMove, onSubmit } = await renderForm();
-      await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Fika');
+      await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Bilträff');
       void fireEvent.press(getByRole('button', { name: 'Flytta på kartan' }));
       await waitFor(() => expect(useConfirmStore.getState().request).not.toBeNull());
       await act(async () => {

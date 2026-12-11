@@ -7,7 +7,7 @@ import { MeetupRow } from '@/features/meetups/meetup-row';
 const meetup: Meetup = {
   id: 'm1',
   creator_id: 'u1',
-  title: 'Fika vid Tanto',
+  title: 'Bilträff vid Tanto',
   vibe: 'hang',
   lat: 59.3,
   lng: 18,
@@ -26,7 +26,7 @@ describe('MeetupRow', () => {
     const onPress = jest.fn();
     const screen = await render(<MeetupRow meetup={meetup} onPress={onPress} />);
     expect(screen.getByText('Vill med · 3')).toBeTruthy();
-    fireEvent.press(screen.getByText('Fika vid Tanto'));
+    fireEvent.press(screen.getByText('Bilträff vid Tanto'));
     expect(onPress).toHaveBeenCalled();
   });
 

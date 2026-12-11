@@ -85,7 +85,7 @@ values
   ('00000000-0000-4000-a000-000000000001', 59.3152, 18.0332, true, false, null, false, null, pg_temp.seed_now()),
   ('00000000-0000-4000-a000-000000000002', 59.3178, 18.0395, true, false, 80, true, 'På väg till macken', pg_temp.seed_now() - interval '1 minute'),
   ('00000000-0000-4000-a000-000000000003', 59.3121, 18.0468, true, false, 250, true, null, pg_temp.seed_now() - interval '2 minutes'),
-  ('00000000-0000-4000-a000-000000000004', 59.3109, 18.0581, true, false, null, false, 'Fika vid Tanto, kom!', pg_temp.seed_now() - interval '4 minutes'),
+  ('00000000-0000-4000-a000-000000000004', 59.3109, 18.0581, true, false, null, false, 'Står vid Tanto, kom!', pg_temp.seed_now() - interval '4 minutes'),
   ('00000000-0000-4000-a000-000000000005', 59.3196, 18.0702, true, false, 170, true, null, pg_temp.seed_now()),
   ('00000000-0000-4000-a000-000000000007', 59.3083, 18.0290, true, true, null, false, null, pg_temp.seed_now() - interval '9 minutes'),
   ('00000000-0000-4000-a000-000000000008', 59.3140, 18.0225, true, false, null, false, 'Byter tändstift', pg_temp.seed_now() - interval '6 minutes');
@@ -119,13 +119,13 @@ values
   ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-000000000002',
    'Cruising Södermalm', 'cruising', null, 59.3150, 18.0710, pg_temp.seed_now() - interval '1 day'),
   ('00000000-0000-4000-b000-000000000002', '00000000-0000-4000-a000-000000000004',
-   'Fika vid Tanto', 'hang', 'Vi står vid parkeringen. Ta med termos.', 59.3109, 18.0581, pg_temp.seed_now() + interval '40 minutes'),
+   'Bilträff vid Tanto', 'hang', 'Vi står på parkeringen. Ta med högtalaren.', 59.3109, 18.0581, pg_temp.seed_now() + interval '40 minutes'),
   ('00000000-0000-4000-b000-000000000003', '00000000-0000-4000-a000-000000000003',
    'Kvällsrunda', 'cruising', 'Lugn runda runt Söder, samling vid Hornstull.', 59.3157, 18.0339, pg_temp.seed_now() + interval '3 hours'),
   ('00000000-0000-4000-b000-000000000004', '00000000-0000-4000-a000-000000000008',
    'Mekkväll', 'hang', 'Byter tändstift och lagar bakljus. Alla får hjälpa till.', 59.3140, 18.0225, pg_temp.seed_now() + interval '1 day'),
   ('00000000-0000-4000-b000-000000000005', '00000000-0000-4000-a000-000000000001',
-   'Söndagsrunda', 'cruising', 'Lugn runda och fika på slutet.', 59.3152, 18.0332, pg_temp.seed_now() + interval '2 days');
+   'Söndagsrunda', 'cruising', 'Lugn runda, sen häng vid macken.', 59.3152, 18.0332, pg_temp.seed_now() + interval '2 days');
 
 insert into meetup_interests (meetup_id, user_id)
 values
