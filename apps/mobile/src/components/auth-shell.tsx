@@ -1,13 +1,25 @@
+import { NightColors } from '@eparadar/theme/colors';
 import { Image } from 'expo-image';
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar } from 'expo-status-bar';
+import { useState, type ReactNode } from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { ScreenBackground } from '@/components/screen-background';
 import { ThemedText } from '@/components/themed-text';
+import { Wordmark } from '@/components/wordmark';
 import { Radius, Spacing } from '@/constants/theme';
-import { t } from '@/i18n';
+import { NIGHT_POSTER, NightBackdrop } from '@/features/auth/components/night-backdrop';
+import { useWideAuth } from '@/features/auth/use-wide-auth';
+import { ThemeScheme, useTheme } from '@/hooks/use-theme';
 
 type AuthShellProps = {
   title: string;
@@ -17,31 +29,87 @@ type AuthShellProps = {
   top?: ReactNode;
 };
 
-function BrandMark() {
+const BAND_HEIGHT = 220;
+const FADE_HEIGHT = 32;
+const POSTER_BLUR = 12;
+
+function PhotoHeader({ top }: { top?: ReactNode }) {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
   return (
-    <Image
-      source={require('@/assets/images/icon.png')}
-      accessibilityRole="image"
-      accessibilityLabel={t('common.appName')}
-      style={styles.mark}
-    />
+    <View
+      style={[
+        styles.band,
+        { minHeight: BAND_HEIGHT + insets.top, paddingTop: insets.top + Spacing.two },
+      ]}
+    >
+      <Image
+        source={NIGHT_POSTER}
+        blurRadius={POSTER_BLUR}
+        contentFit="cover"
+        style={StyleSheet.absoluteFill}
+      />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: NightColors.veil }]} />
+      <LinearGradient colors={[`${theme.background}00`, theme.background]} style={styles.fade} />
+      <ThemeScheme value="dark">
+        <View style={styles.bandTop}>{top}</View>
+        <Wordmark width={200} />
+      </ThemeScheme>
+    </View>
   );
 }
 
-export function AuthShell({ title, subtitle, children, footer, top }: AuthShellProps) {
+function Titles({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <View style={styles.titles}>
+      <ThemedText type="title" accessibilityRole="header">
+        {title}
+      </ThemedText>
+      <ThemedText themeColor="textSecondary">{subtitle}</ThemedText>
+    </View>
+  );
+}
+
+function WideShell({ title, subtitle, children, footer, top }: AuthShellProps) {
+  return (
+    <View style={styles.wide}>
+      <NightBackdrop style={styles.panel} />
+      <ScrollView
+        style={styles.side}
+        contentContainerStyle={styles.sideContent}
+        keyboardShouldPersistTaps="handled"
+      >
+        {top}
+        <Titles title={title} subtitle={subtitle} />
+        <View style={styles.fields}>{children}</View>
+        <View style={styles.wideFooter}>{footer}</View>
+      </ScrollView>
+    </View>
+  );
+}
+
+export function AuthShell(props: AuthShellProps) {
+  return useWideAuth() ? <WideShell {...props} /> : <PhoneShell {...props} />;
+}
+
+function PhoneShell({ title, subtitle, children, footer, top }: AuthShellProps) {
+  const [pastBand, setPastBand] = useState(false);
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) =>
+    setPastBand(event.nativeEvent.contentOffset.y > BAND_HEIGHT);
   return (
     <ScreenBackground style={styles.container}>
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.container}>
         <KeyboardAvoider style={styles.container}>
-          <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-            <View style={styles.top}>
-              {top ?? <BrandMark />}
-              <View style={styles.titles}>
-                <ThemedText type="title" accessibilityRole="header">
-                  {title}
-                </ThemedText>
-                <ThemedText themeColor="textSecondary">{subtitle}</ThemedText>
-              </View>
+          <StatusBar style={pastBand ? 'auto' : 'light'} />
+          <ScrollView
+            contentContainerStyle={styles.scroll}
+            keyboardShouldPersistTaps="handled"
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+          >
+            <PhotoHeader top={top} />
+            <View style={styles.body}>
+              <Titles title={title} subtitle={subtitle} />
               <View style={styles.fields}>{children}</View>
             </View>
           </ScrollView>
@@ -54,16 +122,27 @@ export function AuthShell({ title, subtitle, children, footer, top }: AuthShellP
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scroll: {
-    flexGrow: 1,
+  scroll: { flexGrow: 1 },
+  band: {
+    justifyContent: 'space-between',
     paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.five,
-    paddingBottom: Spacing.three,
-    gap: Spacing.five,
+    paddingBottom: FADE_HEIGHT,
+    overflow: 'hidden',
   },
-  top: { gap: Spacing.four },
+  bandTop: { minHeight: 48 },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: FADE_HEIGHT },
+  body: {
+    gap: Spacing.four,
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.four,
+    paddingBottom: Spacing.three,
+  },
   titles: { gap: Spacing.one },
   fields: { gap: Spacing.three },
   footer: { gap: Spacing.two, paddingHorizontal: Spacing.four, paddingBottom: Spacing.three },
-  mark: { width: 56, height: 56, borderRadius: Radius.lg },
+  wide: { flex: 1, flexDirection: 'row', gap: Spacing.five, padding: Spacing.four },
+  panel: { flex: 1, borderRadius: Radius.lg },
+  side: { width: 420, flexGrow: 0 },
+  sideContent: { flexGrow: 1, justifyContent: 'center', gap: Spacing.four },
+  wideFooter: { gap: Spacing.two },
 });

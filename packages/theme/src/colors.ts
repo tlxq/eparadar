@@ -100,3 +100,14 @@ export const AvatarPalette = [
   '#B45309',
   '#15803D',
 ] as const;
+
+export const NightColors = {
+  shadeTop: 'rgba(11, 14, 20, 0.55)',
+  shadeHigh: 'rgba(11, 14, 20, 0.15)',
+  shadeMid: 'rgba(11, 14, 20, 0.35)',
+  shadeBottom: '#0B0E14',
+  veil: 'rgba(11, 14, 20, 0.5)',
+  lampCore: '#FFF6D6',
+  lampEdge: '#FFB45E',
+  warm: 'rgba(255, 196, 128, 0.12)',
+} as const;
