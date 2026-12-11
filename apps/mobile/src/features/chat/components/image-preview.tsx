@@ -7,6 +7,7 @@ import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { t } from '@/i18n';
 import { Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { PICTURE_RUN } from '@/lib/picture-run';
 
 type ImagePreviewProps = {
   uri: string | null;
@@ -38,6 +39,7 @@ export function ImagePreview({ uri, onCancel, onSend }: ImagePreviewProps) {
             </View>
             <View style={[styles.composer, { backgroundColor: theme.background }]}>
               <TextInput
+                caretHidden={PICTURE_RUN}
                 value={caption}
                 onChangeText={setCaption}
                 placeholder={t('imagePreview.placeholder')}

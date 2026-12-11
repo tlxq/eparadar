@@ -105,10 +105,10 @@ database in `check` instead. `mise run e2e` and `mise run pictures` always run l
 workflow runs it too.
 
 Picture runs hold the clock so two runs of one commit give the same pictures: `e2e.sh --pictures` sets the
-emulator to 12:00 (a fixed-offset zone) at the start of the current UTC hour before each flow, seeds the
+emulator to 12:00 (a fixed-offset zone) at the start of the current UTC hour and sets it again as soon as it moves, so relative times read the same in every picture, seeds the
 database relative to that hour (the reset's seed file sets `app.seed_anchor` first, read by `pg_temp.seed_now()`
 in `supabase/seed.sql`), and uses a fixed sign-up address (`PICTURE_STAMP`) and a fixed friend code for the demo
-user. Plain `e2e` keeps the real clock. Every e2e run turns the emulator's animations off, which the app and the
+user. Metro gets `EXPO_PUBLIC_PICTURE_RUN=1`, which hides the text caret (`src/lib/picture-run.ts`). Plain `e2e` keeps the real clock and the caret. Every e2e run turns the emulator's animations off, which the app and the
 map read as reduced motion (the radar and the map pulses stand still), hides the wifi icon, and
 `settle-map.yaml` waits until the map reports it is idle (testID `map-idle`) instead of a fixed pause.
 

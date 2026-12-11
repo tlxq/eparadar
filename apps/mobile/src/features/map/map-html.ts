@@ -118,6 +118,7 @@ export const MAP_HTML = `<!DOCTYPE html>
       content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--ring);
       animation: pulse 2.4s ease-out infinite;
     }
+    @media (prefers-reduced-motion: reduce) { .me .bubble::after { animation: none; display: none; } }
     .me .initials { font-size: 18px; }
     .z-town .me .initials, .z-region .me .initials { font-size: 13px; }
     .me.is-ghost .ring { border-style: dashed; opacity: 0.6; box-shadow: 0 0 0 2px ${MAP_BG}; }

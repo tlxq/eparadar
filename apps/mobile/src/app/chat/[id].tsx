@@ -54,6 +54,7 @@ import { ImagePreview } from '@/features/chat/components/image-preview';
 import { ReactorsSheet } from '@/features/chat/components/reactors-sheet';
 import { loadError, t } from '@/i18n';
 import { confirmDestructive } from '@/lib/confirm';
+import { PICTURE_RUN } from '@/lib/picture-run';
 import { openReport } from '@/store/report-sheet';
 import {
   messageReportTarget,
@@ -521,6 +522,7 @@ export default function ConversationScreen() {
               onPress={() => handlePickImage('library')}
             />
             <TextInput
+              caretHidden={PICTURE_RUN}
               value={body}
               onChangeText={handleChangeText}
               placeholder={t('chat.placeholder')}

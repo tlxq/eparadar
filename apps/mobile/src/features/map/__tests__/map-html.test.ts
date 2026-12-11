@@ -23,4 +23,10 @@ describe('MAP_HTML', () => {
     expect(scripts).toHaveLength(2);
     scripts.forEach((code) => expect(() => new Function(code)).not.toThrow());
   });
+
+  it('stops the pulse around the own marker when the device asks for reduced motion', () => {
+    expect(MAP_HTML).toMatch(
+      /@media \(prefers-reduced-motion: reduce\) \{ \.me \.bubble::after \{ animation: none; display: none; \} \}/,
+    );
+  });
 });

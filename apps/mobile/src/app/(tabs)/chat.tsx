@@ -33,6 +33,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 import { confirmLeaveGroup, muteChoices, muteConversation } from '@/features/chat/actions';
 import { formatChatTimestamp } from '@/lib/time';
+import { PICTURE_RUN } from '@/lib/picture-run';
 import { activeTypists, typingLabel, useTypingStore } from '@/store/typing';
 import { useConversations } from '@/features/chat/hooks';
 import { useUserId } from '@/hooks/use-user-id';
@@ -264,6 +265,7 @@ export default function ChatListScreen() {
                   <View style={[styles.search, { backgroundColor: theme.backgroundElement }]}>
                     <Ionicons name="search" size={18} color={theme.textSecondary} />
                     <TextInput
+                      caretHidden={PICTURE_RUN}
                       value={query}
                       onChangeText={setQuery}
                       placeholder={t('chatList.search')}

@@ -27,6 +27,7 @@ import { PhotoSource } from '@/components/photo-source-sheet';
 import { Chip } from '@/components/chip';
 import { successHaptic } from '@/lib/haptics';
 import { confirmDestructive } from '@/lib/confirm';
+import { PICTURE_RUN } from '@/lib/picture-run';
 import { Switch } from '@/components/switch';
 
 const MAX_LENGTH = 500;
@@ -165,6 +166,7 @@ export default function NewPostScreen() {
         <View style={styles.composerBody}>
           <ThemedText type="headline">{name}</ThemedText>
           <TextInput
+            caretHidden={PICTURE_RUN}
             value={body}
             onChangeText={setBody}
             placeholder={

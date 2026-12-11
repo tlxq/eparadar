@@ -5,6 +5,7 @@ import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { PICTURE_RUN } from '@/lib/picture-run';
 
 type TextFieldProps = TextInputProps & {
   label?: string;
@@ -34,6 +35,7 @@ export function TextField({
   const input = (
     <TextInput
       placeholderTextColor={theme.textSecondary}
+      caretHidden={PICTURE_RUN}
       accessibilityLabel={label ?? props.accessibilityLabel ?? props.placeholder}
       onFocus={(event) => {
         setFocused(true);

@@ -27,7 +27,12 @@ export function RadarHero({ size = 176, blipCount = 0 }: RadarHeroProps) {
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (reducedMotion) return;
+    if (reducedMotion) {
+      sweep.setValue(0);
+      ringA.setValue(0);
+      ringB.setValue(1);
+      return;
+    }
     const sweepLoop = Animated.loop(
       Animated.timing(sweep, {
         toValue: 1,
