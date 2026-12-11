@@ -129,6 +129,8 @@ const landsOnProfil = (page) =>
     .first()
     .waitFor();
 
+const PLAY_INTERRUPTED = 'The play() request was interrupted by a call to pause()';
+
 const watch = async (page, gone = () => false) => {
   const note = (text) => problems.push(`${text} (during "${step}")`);
   page.on('console', (msg) => {
@@ -139,7 +141,9 @@ const watch = async (page, gone = () => false) => {
     if (res.status() >= 400 && !(gone() && [401, 403].includes(res.status())))
       note(`${res.status()} ${res.request().method()} ${res.url().split('?')[0]}`);
   });
-  page.on('pageerror', (err) => note(`page: ${err.message}`));
+  page.on('pageerror', (err) => {
+    if (!err.message.startsWith(PLAY_INTERRUPTED)) note(`page: ${err.message}`);
+  });
   await page.addInitScript(() => {
     document.addEventListener('securitypolicyviolation', (e) =>
       console.error(`CSP blocked ${e.blockedURI} (${e.violatedDirective})`),
