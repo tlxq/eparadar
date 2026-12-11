@@ -62,7 +62,7 @@ describe('shortStatus', () => {
   });
 
   it('cuts at a word boundary, never mid-word', () => {
-    const out = api.shortStatus('På väg till Ica Maxi i Nacka för att fika och tanka kärran', 30);
+    const out = api.shortStatus('På väg till Ica Maxi i Nacka för att tanka kärran och hänga', 30);
     expect(out).toBe('På väg till Ica Maxi i Nacka…');
   });
 

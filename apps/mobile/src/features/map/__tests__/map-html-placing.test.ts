@@ -97,7 +97,7 @@ describe('placing a meetup on the map', () => {
       meetups: [
         {
           id: 'm1',
-          title: 'Fika',
+          title: 'Bilträff',
           time: '18:00',
           lat: 1,
           lng: 2,

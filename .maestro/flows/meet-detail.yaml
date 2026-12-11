@@ -4,7 +4,7 @@ name: En träff visar vem, när och vilka som kommer
 - runFlow: ../subflows/open-app.yaml
 - openLink: eparadar://meetups/00000000-0000-4000-b000-000000000002
 - extendedWaitUntil:
-    visible: Fika vid Tanto
+    visible: Bilträff vid Tanto
     timeout: 20000
 - runFlow: ../subflows/settle.yaml
 - assertVisible: Jag vill med

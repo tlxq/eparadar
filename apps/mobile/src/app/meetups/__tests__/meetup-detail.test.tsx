@@ -35,7 +35,7 @@ jest.mock('@/features/meetups/hooks', () => ({
     refetch: jest.fn(),
     data: {
       id: 'm1',
-      title: 'Fika vid macken',
+      title: 'Häng vid macken',
       vibe: 'cruising',
       description: null,
       starts_at: mockStartsAt,

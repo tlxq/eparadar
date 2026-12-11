@@ -15,7 +15,7 @@ name: Skapa en träff på kartan
     visible: Ny träff
     timeout: 15000
 - tapOn: Namn på träffen
-- inputText: Fika vid macken
+- inputText: Häng vid macken
 - hideKeyboard
 - takeScreenshot: ny-traff
 - tapOn:
