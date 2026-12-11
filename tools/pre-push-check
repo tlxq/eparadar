@@ -9,5 +9,9 @@ if [ -n "$in" ] && printf '%s\n' "$in" | awk '$2 !~ /^0+$/ {f=1} END {exit f}'; 
   exit 0
 fi
 log=$(git rev-parse --git-dir)/check.log
+# git runs hooks with GIT_DIR, GIT_INDEX_FILE and friends set. A test that makes a throwaway repo and doesn't drop them
+# writes into this repo instead: a test that made a throwaway repo wrote core.bare = true into the real repo. The check
+# runs from the repo's own folder, so git needs none of them.
+while IFS= read -r v; do unset "$v"; done < <(compgen -e | grep '^GIT_')
 set -o pipefail
 mise run check 2>&1 | tee "$log" || { echo "check failed; the whole output: $log"; exit 1; }
