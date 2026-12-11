@@ -115,15 +115,15 @@ if [ "$app_env" = local ]; then
     adb reverse "tcp:$SUPABASE_PORT" "tcp:$SUPABASE_PORT" >/dev/null
     supabase_host="127.0.0.1"
   fi
-  EXPO_PUBLIC_SUPABASE_ANON_KEY="$(supabase_key)"
-  if [ -z "$EXPO_PUBLIC_SUPABASE_ANON_KEY" ]; then
+  EXPO_PUBLIC_SUPABASE_KEY="$(supabase_key)"
+  if [ -z "$EXPO_PUBLIC_SUPABASE_KEY" ]; then
     echo "No publishable key in supabase status." >&2
     exit 1
   fi
   export EXPO_PUBLIC_SUPABASE_URL="http://$supabase_host:$SUPABASE_PORT"
-  export EXPO_PUBLIC_SUPABASE_ANON_KEY
+  export EXPO_PUBLIC_SUPABASE_KEY
 else
-  export EXPO_PUBLIC_SUPABASE_URL="" EXPO_PUBLIC_SUPABASE_ANON_KEY=""
+  export EXPO_PUBLIC_SUPABASE_URL="" EXPO_PUBLIC_SUPABASE_KEY=""
 fi
 
 metro_running() {

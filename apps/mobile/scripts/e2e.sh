@@ -227,11 +227,11 @@ start_gps_loop
 metro_running() { curl -fs "http://localhost:$METRO_PORT/status" 2>/dev/null | grep running >/dev/null; }
 
 start_metro() {
-  anon_key="$(supabase_key)"
-  [ -n "$anon_key" ] || fail "No publishable key found in supabase status."
+  publishable_key="$(supabase_key)"
+  [ -n "$publishable_key" ] || fail "No publishable key found in supabase status."
   (
     cd apps/mobile
-    EXPO_PUBLIC_APP_ENV=local EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_ANON_KEY="$anon_key" \
+    EXPO_PUBLIC_APP_ENV=local EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_KEY="$publishable_key" \
       exec setsid npx expo start --dev-client --port "$METRO_PORT"
   ) >>"$LOG_DIR/metro.log" 2>&1 &
   metro_pid=$!

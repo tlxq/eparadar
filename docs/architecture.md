@@ -5,7 +5,7 @@
 ## Parts
 
 - **The app** (`apps/mobile`): React Native with Expo and Expo Router. It talks to Supabase
-  directly with the anon key and the user's session. The map is MapLibre in a WebView
+  directly with the publishable key and the user's session. The map is MapLibre in a WebView
   ([why](decisions/map-in-webview.md)). Background location runs as an `expo-task-manager` task with
   an Android foreground-service notice.
 - **The website** (`apps/web`): Astro on Vercel. Static pages (start, privacy policy, terms,
