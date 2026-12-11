@@ -211,6 +211,7 @@
   },
   "errors": {
     "fallback": "Kunde inte göra det. Testa igen.",
+    "accountGone": "Ditt konto finns inte längre. Du har loggats ut.",
     "network": "Kunde inte nå servern. Kolla nätet och testa igen.",
     "auth": {
       "invalid_credentials": "Fel e-post eller lösenord. Testa igen.",
@@ -223,7 +224,24 @@
       "over_request_rate_limit": "För många försök. Vänta en stund och testa igen.",
       "same_password": "Det nya lösenordet måste skilja sig från det gamla.",
       "session_not_found": "Du har loggats ut. Logga in igen.",
-      "user_not_found": "Kontot hittades inte.",
+      "user_not_found": "Kontot finns inte längre. Skapa ett nytt konto eller logga in med ett annat.",
+      "access_denied": "Du har inte åtkomst. Logga in igen.",
+      "flow_state_expired": "Inloggningen tog för lång tid. Börja om.",
+      "flow_state_not_found": "Inloggningen gick inte att slutföra. Börja om.",
+      "insufficient_aal": "Du behöver bekräfta din identitet först. Logga in igen.",
+      "reauthentication_needed": "Logga in igen för att göra den här ändringen.",
+      "reauthentication_not_valid": "Koden stämmer inte eller har gått ut. Be om en ny.",
+      "email_address_not_authorized": "Det går inte att skicka mejl till den e-postadressen.",
+      "email_conflict_identity_not_deletable": "Den e-postadressen används redan av ett annat konto.",
+      "identity_already_exists": "Det kontot är redan kopplat till en annan person.",
+      "user_banned": "Kontot är avstängt. Kontakta oss om du tror att det är ett misstag.",
+      "bad_jwt": "Du har loggats ut. Logga in igen.",
+      "bad_code_verifier": "Inloggningen gick inte att slutföra. Börja om.",
+      "no_authorization": "Du har loggats ut. Logga in igen.",
+      "refresh_token_already_used": "Du har loggats ut. Logga in igen.",
+      "over_sms_send_rate_limit": "För många försök. Vänta en stund och testa igen.",
+      "request_timeout": "Det tog för lång tid. Kolla nätet och testa igen.",
+      "unexpected_failure": "Kunde inte logga in just nu. Testa igen om en stund.",
       "signup_disabled": "Kunde inte skapa kontot. Testa igen senare.",
       "otp_expired": "Länken har gått ut. Be om en ny."
     },
@@ -254,6 +272,12 @@
     "remove": "Ta bort bild",
     "cameraAccess": "epaRadar behöver tillgång till kameran.",
     "libraryAccess": "epaRadar behöver tillgång till dina bilder."
+  },
+  "ageCheck": {
+    "invalid_email": "Den e-postadressen fungerar inte. Kolla den och testa igen.",
+    "invalid_birth_date": "Det födelsedatumet fungerar inte. Välj det igen.",
+    "rate_limited": "För många försök. Vänta en stund och testa igen.",
+    "check_failed": "Kunde inte kontrollera åldern just nu. Testa igen om en stund."
   },
   "birthDate": {
     "day": "Dag",

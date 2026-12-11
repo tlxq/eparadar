@@ -10,7 +10,12 @@ import { Button } from '@/components/button';
 import { PasswordField } from '@/components/password-field';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { checkSignUpAge, isSignUpDatabaseError, signUpWithProfile } from '@/features/auth/api';
+import {
+  AgeCheckError,
+  checkSignUpAge,
+  isSignUpDatabaseError,
+  signUpWithProfile,
+} from '@/features/auth/api';
 import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
 import {
   MIN_PASSWORD_LENGTH,
@@ -139,7 +144,10 @@ export default function SignUpScreen() {
     } catch (err) {
       if (isCaptchaCancelled(err)) return;
       const code = (err as { code?: unknown } | null)?.code;
-      if (isSignUpDatabaseError(err)) {
+      if (err instanceof AgeCheckError) {
+        const target = { invalid_birth_date: 'birthDate', invalid_email: 'email' } as const;
+        showError(target[err.reason as keyof typeof target] ?? 'password', err.message);
+      } else if (isSignUpDatabaseError(err)) {
         showError('username', t('signUp.usernameTaken'));
       } else if (code === 'user_already_exists' || code === 'email_exists') {
         showError('email', getErrorMessage(err));
