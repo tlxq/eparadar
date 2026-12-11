@@ -1,5 +1,5 @@
 appId: com.tlxq.eparadar.dev
-name: Polarens profil visar EPA:n
+name: Polarens profil visar bilen
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn:
@@ -8,6 +8,6 @@ name: Polarens profil visar EPA:n
 - tapOn: Liam Berg
 - tapOn: Visa profil
 - scrollUntilVisible:
-    element: EPA:or
+    element: Bilar
 - runFlow: ../subflows/settle.yaml
 - takeScreenshot: kompis-profil

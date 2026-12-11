@@ -35,9 +35,9 @@
     "meet": "Träff",
     "talk": "Snack",
     "warning": "Varning",
-    "vehicle": "EPA",
-    "vehicles": "EPA:or",
-    "addVehicle": "Lägg till EPA",
+    "vehicle": "Bil",
+    "vehicles": "Bilar",
+    "addVehicle": "Lägg till bil",
     "newPost": "Nytt inlägg",
     "postSomething": "Dela något",
     "creatorOfThis": "Du skapade den här",
@@ -77,8 +77,8 @@
     "yesterday": "i går"
   },
   "counts": {
-    "vehicles_one": "EPA",
-    "vehicles_other": "EPA:or",
+    "vehicles_one": "bil",
+    "vehicles_other": "bilar",
     "friends_one": "polare",
     "friends_other": "polare",
     "posts_one": "inlägg",
@@ -95,8 +95,8 @@
     "feed": "flödet",
     "profile": "profilen",
     "chats": "chattarna",
-    "vehicle": "EPA:n",
-    "vehicles": "EPA:orna",
+    "vehicle": "bilen",
+    "vehicles": "bilarna",
     "posts": "inläggen",
     "messages": "meddelandena",
     "post": "inlägget",
@@ -438,7 +438,7 @@
   "deleteAccount": {
     "title": "Radera konto",
     "whatGoes": [
-      "Din profil, profilbild och dina EPA:or",
+      "Din profil, profilbild och dina bilar",
       "Alla dina inlägg och bilder",
       "Dina polare och din plats på kartan",
       "Dina chattar med en polare, och du lämnar alla gruppchattar",
@@ -482,7 +482,7 @@
     "later": "Gör det sen",
     "share": "Dela med polare",
     "toFeed": "Till flödet",
-    "addVehicle": "Lägg till min EPA"
+    "addVehicle": "Lägg till min bil"
   },
   "tabs": {
     "feed": "Flöde",
@@ -653,12 +653,12 @@
     "removePhoto": "Ta bort bild",
     "placeOnHint": "Polare ser inlägget där du är nu, i 24 timmar. Slå av här om du ångrar dig.",
     "placeOffHint": "Bara polare ser det, och det försvinner från kartan efter 24 timmar.",
-    "tagVehicle": "Tagga EPA"
+    "tagVehicle": "Tagga bil"
   },
   "postItem": {
     "open": "Öppna inlägget från {{name}}",
     "showPerson": "Visa {{name}}",
-    "showVehicle": "Visa EPA {{car}}",
+    "showVehicle": "Visa bilen {{car}}",
     "more": "Fler val för inlägget",
     "photoLabel": "Bild från {{name}}, tryck för att förstora",
     "photo": "Bild från {{name}}",
@@ -794,15 +794,15 @@
   "person": {
     "missingTitle": "Profilen finns inte",
     "missingMessage": "Kontot kan ha tagits bort.",
-    "showingVehicles": "Visar {{vehicles}}",
+    "showingVehicles": "Visar bilar",
     "showingMutual": "Visar gemensamma polare",
     "showingPosts": "Visar inläggen",
     "noMutual": "Inga gemensamma polare än.",
     "posts": "Inlägg",
     "showMore": "Visa fler",
     "notFriendsTitle": "Ni är inte polare än",
-    "notFriendsMessage": "EPA:or, inlägg, bio och polare syns när du och {{name}} är polare.",
-    "noCars": "{{name}} har inga {{vehicles}} än.",
+    "notFriendsMessage": "Bilar, inlägg, bio och polare syns när du och {{name}} är polare.",
+    "noCars": "{{name}} har inga bilar än.",
     "they": "Hen"
   },
   "personSheet": {
@@ -1011,11 +1011,11 @@
   "car": {
     "standardColor": "Standard",
     "deleteTitle": "Radera {{name}}?",
-    "deleteMessage": "EPA:n och dess bild raderas. Inlägg där den är taggad finns kvar, utan taggen.",
-    "deleted": "EPA:n är raderad.",
-    "edit": "Redigera EPA",
-    "delete": "Radera EPA",
-    "goneTitle": "EPA:n finns inte längre",
+    "deleteMessage": "Bilen och dess bild raderas. Inlägg där den är taggad finns kvar, utan taggen.",
+    "deleted": "Bilen är raderad.",
+    "edit": "Redigera bil",
+    "delete": "Radera bil",
+    "goneTitle": "Bilen finns inte längre",
     "goneMessage": "Den kan ha tagits bort av ägaren.",
     "photoOf": "Bild på {{name}}",
     "make": "Märke",
@@ -1028,9 +1028,9 @@
     "theOwner": "ägaren",
     "noPostsMine": "Inga inlägg om {{name}} än. Tagga den när du delar så hamnar de här.",
     "noPosts": "Inga inlägg om {{name}} än.",
-    "missingTitle": "EPA:n finns inte",
+    "missingTitle": "Bilen finns inte",
     "missingMessage": "Den kan ha tagits bort, eller så är den inte din.",
-    "saveNotOwn": "Kunde inte spara. Du kan bara ändra din egen EPA."
+    "saveNotOwn": "Kunde inte spara. Du kan bara ändra din egen bil."
   },
   "carForm": {
     "yearDigits": "Skriv året med fyra siffror, t.ex. 1988.",
@@ -1040,12 +1040,12 @@
     "makeMissing": "Skriv vilket märke det är.",
     "modelMissing": "Skriv vilken modell det är.",
     "saveChanges": "Spara ändringar",
-    "save": "Spara {{vehicle}}",
+    "save": "Spara bil",
     "changePhoto": "Byt bild",
     "addPhoto": "Lägg till bild",
     "photoHint": "Helst från sidan, i dagsljus",
     "nickname": "Smeknamn (valfritt)",
-    "photoTitle": "Bild på {{vehicle}}:n"
+    "photoTitle": "Bild på bilen"
   },
   "settings": {
     "community": "Communityregler",
@@ -1095,16 +1095,16 @@
     "avatarRemoved": "Profilbilden är borttagen.",
     "title": "Profil",
     "changeAvatar": "Byt profilbild",
-    "showsCars": "Visar dina EPA:or",
+    "showsCars": "Visar dina bilar",
     "opensFriends": "Öppnar Polare",
     "showsPosts": "Visar dina inlägg",
     "edit": "Redigera profil",
     "add": "Lägg till",
-    "firstCar": "Lägg till din första EPA",
+    "firstCar": "Lägg till din första bil",
     "firstCarHint": "Den visas på din profil och kan taggas i inlägg.",
     "noPosts": "Du har inte delat något än. Dina inlägg syns här och i dina polares flöde.",
     "avatar": "Profilbild",
-    "showCar": "Visa EPA"
+    "showCar": "Visa bil"
   },
   "report": {
     "reasons": {

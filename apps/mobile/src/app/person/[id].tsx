@@ -213,7 +213,7 @@ function PersonProfile({ personId }: { personId: string }) {
               <Stat
                 value={cars?.length}
                 label={(count: number) => t('counts.vehicles', { count })}
-                hint={t('person.showingVehicles', { vehicles: t('words.vehicles') })}
+                hint={t('person.showingVehicles')}
                 onPress={() => scrollTo('cars')}
               />
               <Stat
@@ -259,7 +259,6 @@ function PersonProfile({ personId }: { personId: string }) {
               <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
                 {t('person.noCars', {
                   name: name || t('person.they'),
-                  vehicles: t('words.vehicles'),
                 })}
               </ThemedText>
             ) : carsQuery.isError ? (
