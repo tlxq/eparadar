@@ -1,7 +1,10 @@
+import { PICTURE_NOW } from '@/lib/picture-run';
 import { AGO_JUST_NOW, AGO_STEPS, MINUTE_MS } from '@/lib/time';
 import { t } from '@/i18n';
 
 export const MAP_LABEL_SCRIPT = `
+var PICTURE_NOW = ${JSON.stringify(PICTURE_NOW)};
+function nowMs() { return PICTURE_NOW === null ? Date.now() : PICTURE_NOW; }
 var AGO_STEPS = ${JSON.stringify(AGO_STEPS)};
 function agoText(ms) {
   if (ms < ${MINUTE_MS}) return ${JSON.stringify(AGO_JUST_NOW)};

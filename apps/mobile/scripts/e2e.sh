@@ -23,8 +23,8 @@ A real phone is never touched. GitHub runs the same script in .github/workflows/
   --no-reset   keep the database as it is (otherwise: supabase db reset)
   --setup      create the emulator eparadar_play if it is missing
   --pictures D save the flows' pictures in the folder D, with the device clock held at one hour
-               (reads 12:00 in a fixed zone, set again as soon as it moves) and the demo data seeded relative to it (needs the reset),
-               and the app hides the text caret, so two runs match
+               (reads 12:00 in a fixed zone) and the demo data seeded relative to it (needs the reset); the app
+               hides the text caret and reads relative times from that hour, so two runs match
   --theme T    run the emulator in dark (default) or light mode
 EOF
 }
@@ -99,7 +99,6 @@ fi
 
 serial=""
 gps_pid=""
-clock_pid=""
 metro_pid=""
 emulator_pid=""
 maestro_pid=""
@@ -127,7 +126,6 @@ cleanup() {
     timeout 30 adb -s "$serial" logcat -d -t 4000 >"$LOG_DIR/logcat.txt" 2>/dev/null || true
   fi
   [ -z "$maestro_pid" ] || kill "$maestro_pid" 2>/dev/null || true
-  [ -z "$clock_pid" ] || kill "$clock_pid" 2>/dev/null || true
   if [ -n "$anchor" ] && [ -n "$serial" ] && [ -z "$emulator_pid" ]; then
     set_device_clock "$(date +%s)" "$(timedatectl show -p Timezone --value 2>/dev/null || echo UTC)" || true
   fi
@@ -244,7 +242,7 @@ start_metro() {
   (
     cd apps/mobile
     EXPO_PUBLIC_APP_ENV=local EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_ANON_KEY="$anon_key" \
-      EXPO_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA EXPO_PUBLIC_PICTURE_RUN="${anchor:+1}" \
+      EXPO_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA EXPO_PUBLIC_PICTURE_RUN="${anchor:+1}" EXPO_PUBLIC_PICTURE_NOW="${anchor:+$(date -u -d "$anchor" +%s)000}" \
       exec setsid npx expo start --dev-client --port "$METRO_PORT"
   ) >>"$LOG_DIR/metro.log" 2>&1 &
   metro_pid=$!
@@ -331,18 +329,6 @@ recover_device() {
   fi
 }
 
-start_clock_pin() {
-  [ -n "$anchor" ] || return 0
-  set_device_clock "$(date -u -d "$anchor" +%s)" "$clock_zone"
-  (
-    while true; do
-      set_device_clock "$(date -u -d "$anchor" +%s)" "$clock_zone" >/dev/null 2>&1 || true
-    done
-  ) &
-  clock_pid=$!
-}
-start_clock_pin
-
 if [ "${#flows[@]}" -eq 0 ]; then
   flows=(.maestro)
 fi
@@ -372,6 +358,7 @@ for flow in "${flows[@]}"; do
   recovered=0
   while [ "$attempt" -lt "$attempts" ]; do
     attempt=$((attempt + 1))
+    [ -z "$anchor" ] || set_device_clock "$(date -u -d "$anchor" +%s)" "$clock_zone"
     maestro --device "$serial" test --format junit --output "$LOG_DIR/report-$name.xml" --debug-output "$LOG_DIR/maestro-$name" "${output[@]}" "$flow" > >(tee "$LOG_DIR/maestro-$name.out") 2>&1 &
     maestro_pid=$!
     if wait "$maestro_pid"; then

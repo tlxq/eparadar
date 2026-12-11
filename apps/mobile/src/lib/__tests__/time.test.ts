@@ -12,6 +12,7 @@ import {
   formatPostAge,
   HOUR_MS,
   MINUTE_MS,
+  nowMs,
   pad2,
   startOfDay,
   timeAgo,
@@ -118,5 +119,12 @@ describe('timeAgo', () => {
 
   it('ends with an open step', () => {
     expect(AGO_STEPS.at(-1)?.below).toBeNull();
+  });
+});
+
+describe('nowMs', () => {
+  it('is the clock outside a picture run', () => {
+    const before = Date.now();
+    expect(nowMs()).toBeGreaterThanOrEqual(before);
   });
 });

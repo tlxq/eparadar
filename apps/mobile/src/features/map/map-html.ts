@@ -379,14 +379,14 @@ export const MAP_HTML = `<!DOCTYPE html>
         : '<span class="initials">' + initials(p.label) + '</span>';
     }
     function isDriving(p) {
-      const fresh = !p.updatedAt || Date.now() - p.updatedAt < ${MOVING_FRESH_MS};
+      const fresh = !p.updatedAt || nowMs() - p.updatedAt < ${MOVING_FRESH_MS};
       return !!p.moving && fresh && !p.approximate && !p.ghost;
     }
     function isStale(p) {
-      return !!p.updatedAt && Date.now() - p.updatedAt >= ${STALE_MS};
+      return !!p.updatedAt && nowMs() - p.updatedAt >= ${STALE_MS};
     }
     function statusHtml(p) {
-      if (step !== 'street' || !p.status || !p.statusExpiresAt || p.statusExpiresAt <= Date.now()) return '';
+      if (step !== 'street' || !p.status || !p.statusExpiresAt || p.statusExpiresAt <= nowMs()) return '';
       return '<span class="status-bubble">' + escapeHtml(shortStatus(p.status, ${STATUS_MAX_CHARS})) + '</span>';
     }
     function personHtml(p, below, isMe) {
@@ -489,7 +489,7 @@ export const MAP_HTML = `<!DOCTYPE html>
 
     function friendLabel(f) {
       if (step !== 'street') return '';
-      const parts = labelParts(f.label, Date.now() - f.updatedAt, isStale(f), isDriving(f));
+      const parts = labelParts(f.label, nowMs() - f.updatedAt, isStale(f), isDriving(f));
       const extra = parts.extra ? ' <span class="ago">· ' + escapeHtml(parts.extra) + '</span>' : '';
       return '<span class="below label" data-name="' + escapeHtml(parts.name) + '">' + escapeHtml(parts.name) + extra + '</span>';
     }

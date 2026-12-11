@@ -1,4 +1,5 @@
 import { sentenceStart, t } from '@/i18n';
+import { PICTURE_NOW } from '@/lib/picture-run';
 
 export const MINUTE_MS = 60 * 1000;
 export const HOUR_MS = 60 * MINUTE_MS;
@@ -15,6 +16,10 @@ export const AGO_STEPS: { below: number | null; unit: number; one: string; many:
   { below: 35 * DAY_MS, unit: 7 * DAY_MS, one: t('time.units.week'), many: t('time.units.weeks') },
   { below: null, unit: 30 * DAY_MS, one: t('time.units.month'), many: t('time.units.months') },
 ];
+
+export function nowMs(): number {
+  return PICTURE_NOW ?? Date.now();
+}
 
 export function startOfDay(date: Date): Date {
   const copy = new Date(date);
@@ -54,7 +59,7 @@ export function timeAgo(ms: number): string {
   return t('time.ago', { count, unit: count === 1 ? step.one : step.many });
 }
 
-export function formatPostAge(iso: string, now = new Date()): string {
+export function formatPostAge(iso: string, now = new Date(nowMs())): string {
   const date = new Date(iso);
   const minutes = Math.floor((now.getTime() - date.getTime()) / MINUTE_MS);
   if (minutes < 1) return t('time.now');
@@ -66,7 +71,7 @@ export function formatPostAge(iso: string, now = new Date()): string {
   return shortDate(date, now);
 }
 
-export function formatChatTimestamp(iso: string, now = new Date()): string {
+export function formatChatTimestamp(iso: string, now = new Date(nowMs())): string {
   const date = new Date(iso);
   const days = daysBetween(date, now);
   if (days === 0) return clockText(date);
@@ -75,7 +80,7 @@ export function formatChatTimestamp(iso: string, now = new Date()): string {
   return shortDate(date, now);
 }
 
-export function formatDayDivider(iso: string, now = new Date()): string {
+export function formatDayDivider(iso: string, now = new Date(nowMs())): string {
   const date = new Date(iso);
   const days = daysBetween(date, now);
   const time = clockText(date);
@@ -85,7 +90,7 @@ export function formatDayDivider(iso: string, now = new Date()): string {
   return `${shortDate(date, now)} ${time}`;
 }
 
-export function formatDisappearsAt(iso: string, now = new Date()): string {
+export function formatDisappearsAt(iso: string, now = new Date(nowMs())): string {
   const date = new Date(iso);
   const time = clockText(date);
   const days = daysBetween(now, date);
