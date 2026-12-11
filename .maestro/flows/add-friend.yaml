@@ -5,8 +5,8 @@ name: Lägg till en polare
 - tapOn:
     id: tab-friends
 - tapOn: Lägg till polare
-- assertVisible: 'Skanna.*'
-- assertVisible: 'Min kod.*'
-- assertVisible: 'Radar.*'
+- assertVisible: 'Giltig i.*'
+- assertVisible: Skanna kod
+- assertVisible: '.*Radarn'
 - takeScreenshot: lagg-till-kompis
 - back

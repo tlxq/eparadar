@@ -25,7 +25,6 @@
     "friends": "Polare",
     "addFriend": "Lägg till polare",
     "radar": "Radarn",
-    "startRadar": "Starta radarn",
     "place": "Sätt ut",
     "placeOnMap": "Sätt ut på kartan",
     "placePostOnMap": "Sätt ut inlägget på kartan",
@@ -39,7 +38,6 @@
     "addVehicle": "Lägg till bil",
     "newPost": "Nytt inlägg",
     "postSomething": "Dela något",
-    "creatorOfThis": "Du skapade den här",
     "you": "Du",
     "publishPost": "Dela",
     "myPosts": "Dina inlägg",
@@ -54,7 +52,6 @@
     "sent": "Skickad",
     "requestSent": "Förfrågan skickad",
     "scanCode": "Skanna kod",
-    "myCode": "Min kod",
     "mutualFriends": "Gemensamma polare",
     "send": "Skicka",
     "members": "{{n}} medlemmar",
@@ -455,7 +452,6 @@
     "failed": "Kunde inte radera kontot. Testa igen."
   },
   "onboarding": {
-    "scanCode": "Skanna en kod",
     "locationFacts": ["Bara dina polare ser dig, aldrig någon annan"],
     "mapOff": "Kartan är av. Du slår på den i Inställningar.",
     "skip": "Hoppa över",
@@ -691,14 +687,13 @@
     "onMap": "På kartan",
     "loadFailed": "Kunde inte ladda dina polare.",
     "requests": "Förfrågningar · {{n}}",
-    "outgoing": "Skickade",
+    "outgoing": "Väntar på svar",
     "yours": "Dina polare · {{n}}",
     "emptyTitle": "Inga polare än",
     "emptyMessage": "Lägg till folk du mött på en träff eller som dina polare redan känner.",
     "declineName": "Neka {{name}}",
     "requestRemoved": "Förfrågan till {{name}} är borttagen.",
     "cancelFailed": "Kunde inte avbryta förfrågan. Testa igen.",
-    "waiting": "@{{username}} · väntar på svar",
     "cancelRequestTo": "Avbryt förfrågan till {{name}}",
     "removed": "{{name}} är inte längre din polare.",
     "removeFailed": "Kunde inte ta bort polaren. Testa igen.",
@@ -709,13 +704,6 @@
     "respondFailed": "Kunde inte svara på förfrågan. Testa igen.",
     "declined": "Du nekade {{name}}.",
     "declineFailed": "Kunde inte neka förfrågan. Testa igen."
-  },
-  "addFriends": {
-    "radarHint": "Hitta folk inom 100 m",
-    "scan": "Skanna",
-    "scanHint": "Läs polarens QR",
-    "myCodeHint": "Låt polaren skanna",
-    "onlyMet": "Lägg bara till folk du faktiskt träffat."
   },
   "blocked": {
     "loadFailed": "Kunde inte ladda listan över blockerade.",

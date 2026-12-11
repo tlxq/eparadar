@@ -16,12 +16,13 @@ import { useTheme } from '@/hooks/use-theme';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { friendProfile, removeFriend, type Friendship } from '@/features/friends/api';
 import { queryKeys } from '@/lib/query-keys';
-import { openPerson } from '@/store/person-sheet';
+import { openProfile } from '@/store/person-sheet';
 import { t } from '@/i18n';
 
-export function RequestRow({ request, myUserId }: { request: Friendship; myUserId: string }) {
+const AVATAR_SIZE = 52;
+
+export function RequestRow({ request }: { request: Friendship }) {
   const requester = request.requester;
-  const moderationItems = useModerationItems();
   const accept = useAcceptFriendRequest();
   const declineRequest = useDeclineFriendRequest();
 
@@ -33,10 +34,16 @@ export function RequestRow({ request, myUserId }: { request: Friendship; myUserI
     <ListRow
       title={requester.display_name}
       subtitle={`@${requester.username}`}
-      onPress={() => openPerson(requester.id)}
-      leading={<Avatar name={requester.display_name} avatarPath={requester.avatar_url} size={52} />}
-      trailing={
-        <View style={styles.actions}>
+      onPress={() => openProfile(requester.id)}
+      leading={
+        <Avatar
+          name={requester.display_name}
+          avatarPath={requester.avatar_url}
+          size={AVATAR_SIZE}
+        />
+      }
+      extra={
+        <View style={styles.requestActions}>
           <Button
             label={t('words.accept')}
             size="sm"
@@ -50,22 +57,6 @@ export function RequestRow({ request, myUserId }: { request: Friendship; myUserI
             disabled={accept.isPending}
             accessibilityLabel={t('friends.declineName', { name: requester.display_name })}
             onPress={decline}
-          />
-          <DropdownButton
-            variant="plain"
-            size={36}
-            accessibilityLabel={t('common.moreFor', { name: requester.display_name })}
-            disabled={accept.isPending}
-            items={[
-              ...moderationItems({
-                report: {
-                  type: 'profile',
-                  id: requester.id,
-                  userId: requester.id,
-                  name: requester.display_name,
-                },
-              }),
-            ]}
           />
         </View>
       }
@@ -95,8 +86,14 @@ export function OutgoingRequestRow({
   return (
     <ListRow
       title={addressee.display_name}
-      subtitle={t('friends.waiting', { username: addressee.username })}
-      leading={<Avatar name={addressee.display_name} avatarPath={addressee.avatar_url} size={52} />}
+      subtitle={`@${addressee.username}`}
+      leading={
+        <Avatar
+          name={addressee.display_name}
+          avatarPath={addressee.avatar_url}
+          size={AVATAR_SIZE}
+        />
+      }
       trailing={
         <Button
           label={t('common.cancel')}
@@ -132,7 +129,7 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
     <ListRow
       title={friend.display_name}
       subtitle={`@${friend.username}`}
-      onPress={() => openPerson(friend.id)}
+      onPress={() => openProfile(friend.id)}
       accessibilityLabel={
         onMap ? `${friend.display_name}, ${t('friends.onMap')}` : friend.display_name
       }
@@ -140,13 +137,15 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
         onMap ? (
           <View style={styles.onMap}>
             <Ionicons name="location" size={12} color={theme.brandOnSurface} />
-            <ThemedText type="caption" style={{ color: theme.brandOnSurface }}>
+            <ThemedText type="caption" themeColor="brandOnSurface">
               {t('friends.onMap')}
             </ThemedText>
           </View>
         ) : null
       }
-      leading={<Avatar name={friend.display_name} avatarPath={friend.avatar_url} size={52} />}
+      leading={
+        <Avatar name={friend.display_name} avatarPath={friend.avatar_url} size={AVATAR_SIZE} />
+      }
       trailing={
         <View style={styles.actions}>
           <IconButton
@@ -186,7 +185,7 @@ export function FriendsSkeleton() {
     <View style={styles.skeleton}>
       {[0, 1, 2].map((key) => (
         <View key={key} style={styles.skeletonRow}>
-          <Skeleton width={52} height={52} radius={26} />
+          <Skeleton width={AVATAR_SIZE} height={AVATAR_SIZE} radius={AVATAR_SIZE / 2} />
           <View style={styles.skeletonLines}>
             <Skeleton width="45%" />
             <Skeleton width="30%" />
@@ -200,6 +199,7 @@ export function FriendsSkeleton() {
 const styles = StyleSheet.create({
   onMap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   actions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
+  requestActions: { flexDirection: 'row', gap: Spacing.two, marginTop: Spacing.two },
   skeleton: { paddingHorizontal: Spacing.three, gap: Spacing.four, paddingTop: Spacing.two },
   skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   skeletonLines: { flex: 1, gap: Spacing.two },

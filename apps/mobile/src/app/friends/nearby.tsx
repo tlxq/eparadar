@@ -261,7 +261,7 @@ export default function NearbyRadarScreen() {
             label={t('nearby.showCodeInstead')}
             icon="qr-code-outline"
             variant="secondary"
-            onPress={() => router.replace('/friends/code')}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/friends/add'))}
           />
         </View>
       </SafeAreaView>

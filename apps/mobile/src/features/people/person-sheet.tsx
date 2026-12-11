@@ -1,11 +1,12 @@
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { Avatar } from '@/components/avatar';
+import { Chip } from '@/components/chip';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import {
   useAcceptFriendRequest,
   useDeclineFriendRequest,
@@ -207,28 +208,16 @@ function PersonSheet({
 }
 
 function CarTag({ car, onPress, onClose }: { car: Car; onPress: () => void; onClose: () => void }) {
-  const theme = useTheme();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('detail.showPerson', {
-        name: car.nickname ?? `${car.make} ${car.model}`,
-      })}
+    <Chip
+      label={car.nickname ?? `${car.make} ${car.model}`}
+      selected={false}
+      leading={<View style={[styles.carDot, { backgroundColor: carColorHex(car.color) }]} />}
       onPress={() => {
         onClose();
         onPress();
       }}
-      style={({ pressed }) => [
-        styles.car,
-        { backgroundColor: theme.background },
-        pressed && Pressed.content,
-      ]}
-    >
-      <View style={[styles.carDot, { backgroundColor: carColorHex(car.color) }]} />
-      <ThemedText type="caption" numberOfLines={1}>
-        {car.nickname ?? `${car.make} ${car.model}`}
-      </ThemedText>
-    </Pressable>
+    />
   );
 }
 
@@ -250,13 +239,5 @@ const styles = StyleSheet.create({
   identity: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   identityText: { flex: 1, gap: Spacing.half },
   cars: { gap: Spacing.two },
-  car: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
-    borderRadius: Radius.pill,
-  },
   carDot: { width: 10, height: 10, borderRadius: Radius.pill },
 });
