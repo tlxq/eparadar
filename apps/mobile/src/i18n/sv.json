@@ -142,7 +142,9 @@
     "spotPlaced": "”{{name}}” ligger på kartan.",
     "warningPlaced": "Tack för varningen. Den syns i 2 timmar.",
     "holdTipTitle": "Snabbare: håll in",
-    "holdTipMessage": "Nästa gång kan du hålla in på kartan där den ska ligga."
+    "holdTipMessage": "Nästa gång kan du hålla in på kartan där den ska ligga.",
+    "noFriendsTitle": "Inga polare än",
+    "noFriendsMessage": "Lägg till en polare så ser ni varandra på kartan."
   },
   "evening": {
     "friendsOut_one": "{{count}} polare ute",
@@ -455,34 +457,22 @@
     "failed": "Kunde inte radera kontot. Testa igen."
   },
   "onboarding": {
-    "showCode": "Visa min kod",
-    "showCodeDetail": "Låt en polare skanna. Koden byts ut efter 5 minuter.",
     "scanCode": "Skanna en kod",
-    "scanCodeDetail": "Stå bredvid varandra och skanna",
-    "radarDetail": "Se vilka som har radarn öppen inom 100 m",
-    "locationFacts": [
-      "Bara dina polare ser dig, aldrig någon annan",
-      "Välj ungefärlig plats, ca 300 m, i stället för exakt",
-      "Gömd slår du på via din bild på kartan"
-    ],
-    "mapOff": "Okej, kartan är av. Du kan slå på den i Inställningar senare.",
+    "locationFacts": ["Bara dina polare ser dig, aldrig någon annan"],
+    "mapOff": "Kartan är av. Du slår på den i Inställningar.",
     "skip": "Hoppa över",
-    "welcomeName": "Välkommen till epaRadar, {{name}}",
-    "welcome": "Välkommen till epaRadar",
-    "welcomeText": "Två snabba grejer så hittar du dina polare och ser vilka som är ute och rullar.",
     "friendsTitle": "Vem kör du med?",
-    "friendsText": "I epaRadar lägger du bara till folk du faktiskt träffar. Ingen kan söka upp dig.",
-    "added": "Klart",
-    "offByDefault": "Av som standard",
+    "friendsText": "Låt en polare skanna din kod, eller skanna deras. Ingen kan söka upp dig.",
     "locationTitle": "Synas på kartan?",
     "locationText": "Polarna ser var du är på kartan medan du kör. Ingen annan ser dig. Du slår av det i Inställningar.",
-    "doneTitle": "Klart, nu rullar vi",
-    "doneText": "Lägg till din bil på profilen så kan polarna se den.",
-    "go": "Kör igång",
-    "later": "Gör det sen",
     "share": "Dela med polare",
-    "toFeed": "Till flödet",
-    "addVehicle": "Lägg till min bil"
+    "friendsTitleName": "Välkommen, {{name}}. Vem kör du med?",
+    "openRadar": "Hitta polare med Radarn",
+    "precisionLabel": "Vad ser polarna?",
+    "approximate": "Ungefärlig plats",
+    "exact": "Exakt plats",
+    "approximateHint": "Polarna ser bara ett område på ca 300 m, inte exakt var du är.",
+    "exactHint": "Polarna ser exakt var du är medan du delar."
   },
   "tabs": {
     "feed": "Flöde",

@@ -7,7 +7,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type AuthTopBarProps = {
-  onBack: () => void;
+  onBack?: () => void;
   step?: number;
   total?: number;
 };
@@ -19,7 +19,9 @@ export function AuthTopBar({ onBack, step, total }: AuthTopBarProps) {
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
-        <IconButton icon="arrow-back" accessibilityLabel={t('common.back')} onPress={onBack} />
+        {onBack ? (
+          <IconButton icon="arrow-back" accessibilityLabel={t('common.back')} onPress={onBack} />
+        ) : null}
         {showSteps ? (
           <ThemedText type="smallBold" themeColor="textSecondary">
             {t('common.stepOf', { step, total })}
@@ -52,7 +54,7 @@ export function AuthTopBar({ onBack, step, total }: AuthTopBarProps) {
 
 const styles = StyleSheet.create({
   wrap: { gap: Spacing.three },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: 40 },
   bar: { flexDirection: 'row', gap: Spacing.one },
   segment: { flex: 1, height: 4, borderRadius: Radius.pill },
 });

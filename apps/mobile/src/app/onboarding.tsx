@@ -1,158 +1,133 @@
-import { useCallback, useRef, useState, type ComponentProps } from 'react';
+import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { router, useFocusEffect } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 
+import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
-import { ScreenBackground } from '@/components/screen-background';
-import { ThemedText } from '@/components/themed-text';
+import { Chip } from '@/components/chip';
 import { SectionLabel } from '@/components/section-label';
-import { t } from '@/i18n';
-import { Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
+import { FriendCodeCard, useFriendCode } from '@/features/friends/components/friend-code-card';
 import { completeOnboarding } from '@/features/profile/api';
+import { useProfile } from '@/features/profile/hooks';
+import { useTheme } from '@/hooks/use-theme';
+import { useUserId } from '@/hooks/use-user-id';
+import { t } from '@/i18n';
 import { getErrorMessage } from '@/lib/errors';
 import { enableLocationSharing, sharingStartedMessage } from '@/lib/location-sharing';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
-import { useFriends, useOutgoingRequests } from '@/features/friends/hooks';
-import { useProfile } from '@/features/profile/hooks';
-import { useUserId } from '@/hooks/use-user-id';
 
-type Step = 'welcome' | 'friends' | 'location' | 'done';
+type Step = 'friends' | 'location';
 
-const PROGRESS_STEPS: Step[] = ['welcome', 'friends', 'location'];
-
-const FRIEND_WAYS: {
-  icon: ComponentProps<typeof Ionicons>['name'];
-  title: string;
-  detail: string;
-  href: '/friends/code' | '/friends/scan' | '/friends/nearby';
-}[] = [
-  {
-    icon: 'qr-code-outline',
-    title: t('onboarding.showCode'),
-    detail: t('onboarding.showCodeDetail'),
-    href: '/friends/code',
-  },
-  {
-    icon: 'scan-outline',
-    title: t('onboarding.scanCode'),
-    detail: t('onboarding.scanCodeDetail'),
-    href: '/friends/scan',
-  },
-  {
-    icon: 'radio-outline',
-    title: t('words.radar'),
-    detail: t('onboarding.radarDetail'),
-    href: '/friends/nearby',
-  },
-];
-
+const STEPS: Step[] = ['friends', 'location'];
 const LOCATION_FACTS = t('onboarding.locationFacts', { returnObjects: true });
+const QR_SIZE = 160;
 
-function ProgressDots({ step }: { step: Step }) {
-  const theme = useTheme();
-  const current = PROGRESS_STEPS.indexOf(step);
+function FriendsStep() {
+  const friendCode = useFriendCode();
   return (
-    <View
-      style={styles.dots}
-      accessibilityRole="progressbar"
-      accessibilityLabel={t('common.stepOf', { step: current + 1, total: PROGRESS_STEPS.length })}
-    >
-      {PROGRESS_STEPS.map((key, index) => (
-        <View
-          key={key}
-          style={[
-            styles.dot,
-            index === current
-              ? [styles.dotActive, { backgroundColor: theme.brand }]
-              : { backgroundColor: theme.backgroundSelected },
-          ]}
-        />
-      ))}
-    </View>
+    <>
+      <FriendCodeCard state={friendCode} qrSize={QR_SIZE} />
+      {friendCode.isError ? (
+        <Button label={t('common.retry')} variant="secondary" onPress={friendCode.renew} />
+      ) : null}
+      <Button
+        label={t('onboarding.scanCode')}
+        icon="scan-outline"
+        variant="secondary"
+        onPress={() => router.push('/friends/scan')}
+      />
+      <Button
+        label={t('onboarding.openRadar')}
+        icon="radio-outline"
+        variant="ghost"
+        size="sm"
+        onPress={() => router.push('/friends/nearby')}
+      />
+    </>
   );
 }
 
-function Badge({
-  size,
-  icon,
-  color,
+function LocationStep({
+  approximate,
+  onChange,
 }: {
-  size: number;
-  icon: ComponentProps<typeof Ionicons>['name'];
-  color: string;
+  approximate: boolean;
+  onChange: (approximate: boolean) => void;
 }) {
   const theme = useTheme();
   return (
-    <View
-      style={[
-        styles.badgeOuter,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: `${color}29` },
-      ]}
-    >
-      <View
-        style={{
-          width: size * 0.66,
-          height: size * 0.66,
-          borderRadius: size * 0.33,
-          backgroundColor: color,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Ionicons name={icon} size={size * 0.34} color={theme.brandText} />
+    <>
+      <View style={styles.choice}>
+        <SectionLabel>{t('onboarding.precisionLabel')}</SectionLabel>
+        <View
+          style={styles.chips}
+          accessibilityRole="radiogroup"
+          accessibilityLabel={t('onboarding.precisionLabel')}
+        >
+          <Chip
+            role="radio"
+            label={t('onboarding.approximate')}
+            selected={approximate}
+            onPress={() => onChange(true)}
+          />
+          <Chip
+            role="radio"
+            label={t('onboarding.exact')}
+            selected={!approximate}
+            onPress={() => onChange(false)}
+          />
+        </View>
+        <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
+          {approximate ? t('onboarding.approximateHint') : t('onboarding.exactHint')}
+        </ThemedText>
       </View>
-    </View>
+      <View style={styles.facts}>
+        {LOCATION_FACTS.map((fact) => (
+          <View key={fact} style={styles.fact}>
+            <Ionicons name="checkmark-circle" size={20} color={theme.success} />
+            <ThemedText style={styles.flex}>{fact}</ThemedText>
+          </View>
+        ))}
+      </View>
+    </>
   );
 }
 
 export default function OnboardingScreen() {
-  const theme = useTheme();
   const userId = useUserId();
   const queryClient = useQueryClient();
-  const [step, setStep] = useState<Step>('welcome');
-  const [locationBusy, setLocationBusy] = useState(false);
-  const [locationNote, setLocationNote] = useState<string | null>(null);
-  const [finishing, setFinishing] = useState(false);
-
   const { data: profile } = useProfile();
-  const { data: friends, refetch: refetchFriends } = useFriends();
-  const { data: outgoing, refetch: refetchOutgoing } = useOutgoingRequests();
-  const visiting = useRef<{ href: string; before: number } | null>(null);
-  const [addedVia, setAddedVia] = useState<Set<string>>(new Set());
-  const connections = (friends?.length ?? 0) + (outgoing?.length ?? 0);
-  const addedSomeone = addedVia.size > 0;
+  const [step, setStep] = useState<Step>('friends');
+  const [approximate, setApproximate] = useState(true);
+  const [sharing, setSharing] = useState(false);
+  const [finishing, setFinishing] = useState(false);
+  const [shared, setShared] = useState(false);
 
-  useFocusEffect(
-    useCallback(() => {
-      const visit = visiting.current;
-      if (!visit) return;
-      visiting.current = null;
-      Promise.all([refetchFriends(), refetchOutgoing()]).then(([f, o]) => {
-        const after = (f.data?.length ?? 0) + (o.data?.length ?? 0);
-        if (after > visit.before) setAddedVia((current) => new Set(current).add(visit.href));
-      });
-    }, [refetchFriends, refetchOutgoing]),
-  );
-
-  function openFriendWay(href: (typeof FRIEND_WAYS)[number]['href']) {
-    visiting.current = { href, before: connections };
-    router.push(href);
-  }
   const firstName = profile?.display_name.trim().split(' ')[0];
+  const busy = sharing || finishing;
 
-  async function finish(next?: '/cars/new') {
+  useEffect(() => {
+    if (step !== 'location') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!busy) setStep('friends');
+      return true;
+    });
+    return () => sub.remove();
+  }, [step, busy]);
+
+  async function finish() {
     if (!userId || finishing) return;
     setFinishing(true);
     try {
       await completeOnboarding(userId);
       await queryClient.invalidateQueries({ queryKey: queryKeys.profile(userId) });
-      router.replace('/feed');
-      if (next) router.push(next);
+      router.replace('/karta');
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });
       setFinishing(false);
@@ -160,249 +135,92 @@ export default function OnboardingScreen() {
   }
 
   async function shareLocation() {
-    if (!userId) return;
-    setLocationBusy(true);
-    setLocationNote(null);
+    if (!userId || busy) return;
+    if (shared) {
+      await finish();
+      return;
+    }
+    setSharing(true);
     try {
-      const result = await enableLocationSharing(userId, { explained: true });
+      const result = await enableLocationSharing(userId, { explained: true, approximate });
       if (result.ok) {
+        setShared(true);
         queryClient.invalidateQueries({ queryKey: queryKeys.myLocation(userId) });
         showToast({
           tone: result.background ? 'success' : 'info',
           message: sharingStartedMessage(result.background),
         });
+      } else if (result.cancelled) {
+        setSharing(false);
+        return;
       } else {
-        setLocationNote(t('onboarding.mapOff'));
+        showToast({ tone: 'info', message: t('onboarding.mapOff') });
       }
     } catch {
-      setLocationNote(t('onboarding.mapOff'));
-    } finally {
-      setLocationBusy(false);
-      setStep('done');
+      showToast({ tone: 'info', message: t('onboarding.mapOff') });
     }
+    setSharing(false);
+    await finish();
+  }
+
+  const top = (
+    <AuthTopBar
+      onBack={step === 'location' && !busy ? () => setStep('friends') : undefined}
+      step={STEPS.indexOf(step) + 1}
+      total={STEPS.length}
+    />
+  );
+
+  if (step === 'friends') {
+    return (
+      <AuthShell
+        top={top}
+        title={
+          firstName
+            ? t('onboarding.friendsTitleName', { name: firstName })
+            : t('onboarding.friendsTitle')
+        }
+        subtitle={t('onboarding.friendsText')}
+        footer={<Button label={t('common.next')} onPress={() => setStep('location')} />}
+      >
+        <FriendsStep />
+      </AuthShell>
+    );
   }
 
   return (
-    <ScreenBackground style={styles.container}>
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <View style={styles.topBar}>
-          {step !== 'done' ? <ProgressDots step={step} /> : <View />}
-          {step !== 'done' ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => finish()}
-              disabled={finishing}
-              hitSlop={14}
-            >
-              <ThemedText type="smallBold" themeColor="brandOnSurface">
-                {t('onboarding.skip')}
-              </ThemedText>
-            </Pressable>
-          ) : null}
-        </View>
-
-        <ScrollView contentContainerStyle={styles.content} bounces={false}>
-          {step === 'welcome' ? (
-            <>
-              <View style={styles.art}>
-                <Badge size={132} icon="radio-outline" color={theme.brand} />
-              </View>
-              <ThemedText type="title" accessibilityRole="header">
-                {firstName
-                  ? t('onboarding.welcomeName', { name: firstName })
-                  : t('onboarding.welcome')}
-              </ThemedText>
-              <ThemedText themeColor="textSecondary">{t('onboarding.welcomeText')}</ThemedText>
-            </>
-          ) : null}
-
-          {step === 'friends' ? (
-            <>
-              <ThemedText type="title" accessibilityRole="header">
-                {t('onboarding.friendsTitle')}
-              </ThemedText>
-              <ThemedText themeColor="textSecondary">{t('onboarding.friendsText')}</ThemedText>
-              <View style={styles.cards}>
-                {FRIEND_WAYS.map((way) => {
-                  const done = addedVia.has(way.href);
-                  return (
-                    <Pressable
-                      key={way.href}
-                      accessibilityRole="button"
-                      accessibilityLabel={way.title}
-                      accessibilityHint={way.detail}
-                      accessibilityState={{ checked: done }}
-                      onPress={() => openFriendWay(way.href)}
-                      style={({ pressed }) => [
-                        styles.card,
-                        {
-                          backgroundColor: pressed
-                            ? theme.backgroundSelected
-                            : theme.backgroundElement,
-                        },
-                      ]}
-                    >
-                      <View style={[styles.cardIcon, { backgroundColor: `${theme.brand}2E` }]}>
-                        <Ionicons name={way.icon} size={22} color={theme.brandOnSurface} />
-                      </View>
-                      <View style={styles.flex}>
-                        <ThemedText type="headline">{way.title}</ThemedText>
-                        <ThemedText type="small" themeColor="textSecondary">
-                          {way.detail}
-                        </ThemedText>
-                      </View>
-                      {done ? (
-                        <Ionicons
-                          name="checkmark-circle"
-                          size={24}
-                          color={theme.success}
-                          accessibilityLabel={t('onboarding.added')}
-                        />
-                      ) : (
-                        <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
-                      )}
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </>
-          ) : null}
-
-          {step === 'location' ? (
-            <>
-              <View style={[styles.offPill, { backgroundColor: theme.backgroundElement }]}>
-                <SectionLabel>{t('onboarding.offByDefault')}</SectionLabel>
-              </View>
-              <ThemedText type="title" accessibilityRole="header">
-                {t('onboarding.locationTitle')}
-              </ThemedText>
-              <ThemedText themeColor="textSecondary">{t('onboarding.locationText')}</ThemedText>
-              <View style={styles.facts}>
-                {LOCATION_FACTS.map((fact) => (
-                  <View key={fact} style={styles.fact}>
-                    <Ionicons name="checkmark-circle" size={20} color={theme.success} />
-                    <ThemedText style={styles.flex}>{fact}</ThemedText>
-                  </View>
-                ))}
-              </View>
-            </>
-          ) : null}
-
-          {step === 'done' ? (
-            <>
-              <View style={styles.art}>
-                <Badge size={112} icon="checkmark" color={theme.success} />
-              </View>
-              <ThemedText type="title" accessibilityRole="header">
-                {t('onboarding.doneTitle')}
-              </ThemedText>
-              <ThemedText themeColor="textSecondary">{t('onboarding.doneText')}</ThemedText>
-              {locationNote ? (
-                <View style={[styles.note, { backgroundColor: theme.backgroundElement }]}>
-                  <Ionicons name="eye-off-outline" size={18} color={theme.textSecondary} />
-                  <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
-                    {locationNote}
-                  </ThemedText>
-                </View>
-              ) : null}
-            </>
-          ) : null}
-        </ScrollView>
-
-        <View style={styles.actions}>
-          {step === 'welcome' ? (
-            <Button label={t('onboarding.go')} onPress={() => setStep('friends')} />
-          ) : null}
-          {step === 'friends' ? (
-            <Button
-              label={addedSomeone ? t('common.next') : t('onboarding.later')}
-              variant={addedSomeone ? 'primary' : 'secondary'}
-              onPress={() => setStep('location')}
-            />
-          ) : null}
-          {step === 'location' ? (
-            <>
-              <Button
-                label={t('onboarding.share')}
-                icon="location-outline"
-                loading={locationBusy}
-                onPress={shareLocation}
-              />
-              <Button
-                label={t('common.notNow')}
-                variant="ghost"
-                disabled={locationBusy}
-                onPress={() => setStep('done')}
-              />
-            </>
-          ) : null}
-          {step === 'done' ? (
-            <>
-              <Button label={t('onboarding.toFeed')} loading={finishing} onPress={() => finish()} />
-              <Button
-                label={t('onboarding.addVehicle')}
-                variant="ghost"
-                disabled={finishing}
-                onPress={() => finish('/cars/new')}
-              />
-            </>
-          ) : null}
-        </View>
-      </SafeAreaView>
-    </ScreenBackground>
+    <AuthShell
+      top={top}
+      title={t('onboarding.locationTitle')}
+      subtitle={t('onboarding.locationText')}
+      footer={
+        <>
+          <Button
+            label={t('onboarding.share')}
+            icon="location-outline"
+            loading={sharing}
+            disabled={finishing}
+            onPress={shareLocation}
+          />
+          <Button
+            label={t('onboarding.skip')}
+            variant="ghost"
+            loading={finishing && !sharing}
+            disabled={sharing}
+            onPress={finish}
+          />
+        </>
+      }
+    >
+      <LocationStep approximate={approximate} onChange={setApproximate} />
+    </AuthShell>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
   flex: { flex: 1 },
-  topBar: {
-    height: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.four,
-  },
-  dots: { flexDirection: 'row', gap: Spacing.two },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  dotActive: { width: 24 },
-  content: {
-    flexGrow: 1,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.four,
-    gap: Spacing.three,
-  },
-  art: { alignItems: 'center', paddingVertical: Spacing.four },
-  badgeOuter: { alignItems: 'center', justifyContent: 'center' },
-  cards: { gap: Spacing.two, paddingTop: Spacing.two },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    padding: Spacing.three,
-    borderRadius: Radius.lg,
-  },
-  cardIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: Radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  offPill: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.one,
-    borderRadius: Radius.pill,
-  },
-  facts: { gap: Spacing.three, paddingTop: Spacing.two },
+  choice: { gap: Spacing.two },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  facts: { gap: Spacing.three },
   fact: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
-  note: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    padding: Spacing.three,
-    borderRadius: Radius.lg,
-  },
-  actions: { gap: Spacing.two, paddingHorizontal: Spacing.four, paddingBottom: Spacing.two },
 });
