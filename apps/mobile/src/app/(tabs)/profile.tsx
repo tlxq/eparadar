@@ -246,6 +246,8 @@ export default function ProfileScreen() {
               <Stat
                 value={friends?.length}
                 label={(count: number) => t('counts.friends', { count })}
+                hint={t('profile.opensFriends')}
+                onPress={() => router.navigate('/friends')}
               />
               <Stat
                 value={postCount}

@@ -11,6 +11,11 @@ jest.mock('@/hooks/use-color-scheme', () => ({
 jest.mock('expo-router', () => ({
   router: { back: jest.fn() },
   useLocalSearchParams: () => ({}),
+  useNavigation: () => ({ dispatch: jest.fn() }),
+}));
+jest.mock('expo-router/react-navigation', () => ({
+  usePreventRemove: jest.fn(),
+  HeaderHeightContext: require('react').createContext(undefined),
 }));
 
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'user-1' }));
@@ -18,7 +23,7 @@ jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'user-1' }));
 const mockMutate = jest.fn();
 
 jest.mock('@/features/meetups/hooks', () => ({
-  useCreateMeetup: () => ({ mutate: mockMutate, isPending: false }),
+  useCreateMeetup: () => ({ mutateAsync: mockMutate, isPending: false }),
 }));
 
 describe('CreateMeetupScreen', () => {
@@ -30,7 +35,7 @@ describe('CreateMeetupScreen', () => {
   it('tells the user when no place is chosen instead of doing nothing', async () => {
     const { getByRole, getByLabelText } = await render(<CreateMeetupScreen />);
     await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Fika');
-    await fireEvent.press(getByRole('button', { name: 'Sätt ut' }));
+    await fireEvent.press(getByRole('button', { name: 'Skapa träff' }));
     expect(mockMutate).not.toHaveBeenCalled();
     expect(useToastStore.getState().toast?.message).toBe(
       'Välj var träffen ska vara på kartan först.',

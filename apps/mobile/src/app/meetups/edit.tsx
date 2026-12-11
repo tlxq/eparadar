@@ -4,12 +4,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { Button } from '@/components/button';
 import { ErrorState } from '@/components/error-state';
 import { ModalHeader } from '@/components/modal-header';
 import { ScreenBackground } from '@/components/screen-background';
 import { Skeleton } from '@/components/skeleton';
-import { ThemedText } from '@/components/themed-text';
 import { loadError, t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { meetupVibe } from '@/features/map/map-icons';
@@ -68,7 +66,6 @@ export default function EditMeetupScreen() {
     <MeetupForm
       heading={t('meetupForm.editTitle')}
       submitLabel={t('common.save')}
-      submitIcon="checkmark"
       pending={saving}
       initial={{
         vibe: meetupVibe(meetup.vibe).key,
@@ -76,17 +73,7 @@ export default function EditMeetupScreen() {
         description: meetup.description ?? '',
         startsAt: new Date(meetup.starts_at),
       }}
-      extra={
-        <View style={styles.place}>
-          <ThemedText type="smallBold">{t('meetupForm.place')}</ThemedText>
-          <Button
-            label={t('meetupForm.move')}
-            icon="move-outline"
-            variant="secondary"
-            onPress={() => router.navigate({ pathname: '/karta', params: { move: id } })}
-          />
-        </View>
-      }
+      onMove={() => router.navigate({ pathname: '/karta', params: { move: id } })}
       onSubmit={async (values) => {
         setSaving(true);
         try {
@@ -99,9 +86,10 @@ export default function EditMeetupScreen() {
           queryClient.invalidateQueries({ queryKey: queryKeys.meetups() });
           queryClient.invalidateQueries({ queryKey: queryKeys.meetupDetail(id) });
           showToast({ tone: 'success', message: t('meetupForm.updated') });
-          router.back();
+          return true;
         } catch (error) {
           showToast({ tone: 'error', message: getErrorMessage(error) });
+          return false;
         } finally {
           setSaving(false);
         }
@@ -114,5 +102,4 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   center: { flex: 1, justifyContent: 'center' },
   skeletons: { padding: Spacing.three, gap: Spacing.three },
-  place: { gap: Spacing.two },
 });

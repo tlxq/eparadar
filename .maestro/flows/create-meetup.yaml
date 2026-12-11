@@ -18,7 +18,7 @@ name: Skapa en träff på kartan
 - hideKeyboard
 - takeScreenshot: ny-traff
 - tapOn:
-    text: Sätt ut
+    text: Skapa träff
     index: -1
 - extendedWaitUntil:
     visible: Träffen ligger på kartan.

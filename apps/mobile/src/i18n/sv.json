@@ -430,7 +430,8 @@
   "updateRequired": {
     "title": "Uppdatera appen",
     "subtitle": "Den här versionen av epaRadar fungerar inte längre. Uppdatera i butiken, så fortsätter du där du var.",
-    "update": "Uppdatera"
+    "update": "Uppdatera",
+    "openFailed": "Kunde inte öppna butiken. Testa igen."
   },
   "deleteAccount": {
     "title": "Radera konto",
@@ -447,7 +448,7 @@
     "deleted": "Ditt konto är raderat.",
     "intro": "Allt det här tas bort direkt och kan inte återställas:",
     "groupMessages": "Meddelanden du har skickat i grupper försvinner också.",
-    "delete": "Radera mitt konto",
+    "delete": "Radera kontot",
     "keep": "Behåll kontot",
     "failed": "Kunde inte radera kontot. Testa igen."
   },
@@ -953,6 +954,14 @@
     "editTitle": "Redigera träff",
     "place": "Plats",
     "move": "Flytta på kartan",
+    "create": "Skapa träff",
+    "discardTitle": "Släng ändringarna?",
+    "discardMessage": "Det du har skrivit försvinner.",
+    "discard": "Släng",
+    "keepEditing": "Fortsätt redigera",
+    "moveTitle": "Spara ändringarna först?",
+    "moveMessage": "Du lämnar formuläret för att flytta träffen på kartan.",
+    "saveAndMove": "Spara och flytta",
     "updated": "Träffen är uppdaterad.",
     "weekend": "Helgen",
     "nameMissing": "Ge träffen ett namn först.",
@@ -1048,7 +1057,7 @@
     "help": "Hjälp",
     "reportProblem": "Rapportera ett problem",
     "shake": "Skaka för att rapportera",
-    "shakeHint": "Skaka telefonen för att rapportera ett problem.",
+    "shakeHint": "Skaka telefonen när något är fel.",
     "version": "Version",
     "account": "Konto",
     "changePassword": "Byt lösenord",

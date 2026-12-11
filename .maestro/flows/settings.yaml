@@ -25,7 +25,7 @@ name: Inställningar
 - back
 - tapOn: Radera konto
 - runFlow: ../subflows/settle.yaml
-- assertVisible: Radera mitt konto
+- assertVisible: Radera kontot
 - takeScreenshot: radera-konto
 - back
 - back
