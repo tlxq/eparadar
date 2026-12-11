@@ -6,10 +6,10 @@ import { signOutWhenAccountGone } from '@/lib/account-gone';
 import type { Database } from '@/lib/database.types';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
-if (!supabaseUrl || !supabaseAnonKey) {
+const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_KEY;
+if (!supabaseUrl || !supabaseKey) {
   throw new Error(
-    'EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY must be set (see apps/mobile/.env.example)',
+    'EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY must be set (see apps/mobile/.env.example)',
   );
 }
 const isNative = Platform.OS !== 'web';
@@ -30,7 +30,7 @@ const fetchAndWatchAccount = async (input: RequestInfo | URL, init?: RequestInit
   return response;
 };
 
-export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
+export const supabase = createClient<Database>(supabaseUrl, supabaseKey, {
   global: { fetch: fetchAndWatchAccount },
   auth: {
     storage: isNative ? AsyncStorage : undefined,

@@ -25,7 +25,7 @@ This installs the tools, packages and git hooks, makes `apps/mobile/.env` from t
 the local database and fills it with the demo data. Run it again after a pull that changes packages
 or migrations.
 
-`mise run phone` starts the local database and passes its URL and anon key to Metro itself. `.env`
+`mise run phone` starts the local database and passes its URL and publishable key to Metro itself. `.env`
 holds only the dev login, plus the Supabase values for a plain `npx expo start`. Store builds and updates use
 the hosted project's values, all in the EAS environment `production`. Never put a service-role key in `.env`.
 

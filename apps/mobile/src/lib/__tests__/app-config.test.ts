@@ -12,8 +12,13 @@ function build(googleServicesFile: string): ExpoConfig {
 }
 
 describe('app config', () => {
+  const key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
+
   afterEach(() => {
     delete process.env.GOOGLE_SERVICES_JSON;
+    delete process.env.APP_VARIANT;
+    delete process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+    process.env.EXPO_PUBLIC_SUPABASE_KEY = key;
   });
 
   it('adds Firebase to a build whose package is in the Firebase file', () => {
@@ -28,5 +33,24 @@ describe('app config', () => {
 
     expect(config.android?.googleServicesFile).toBeUndefined();
     expect(config.plugins).toEqual(appJson.expo.plugins);
+  });
+
+  it('refuses a legacy anon key, which the edge functions answer with 401', () => {
+    process.env.EXPO_PUBLIC_SUPABASE_KEY = 'legacy-anon-key';
+
+    expect(() => build('./missing-google-services.json')).toThrow('publishable key');
+  });
+
+  it('refuses the old variable name so a stale EAS or Vercel value cannot ship', () => {
+    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY = 'legacy-anon-key';
+
+    expect(() => build('./missing-google-services.json')).toThrow('EXPO_PUBLIC_SUPABASE_KEY');
+  });
+
+  it('refuses a store build without a key', () => {
+    process.env.APP_VARIANT = 'store';
+    delete process.env.EXPO_PUBLIC_SUPABASE_KEY;
+
+    expect(() => build('./missing-google-services.json')).toThrow('publishable key');
   });
 });

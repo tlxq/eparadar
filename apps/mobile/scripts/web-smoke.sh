@@ -44,7 +44,7 @@ trap 'rm -rf "$dist"' EXIT
   EXPO_NO_DOTENV=1 \
     EXPO_PUBLIC_APP_ENV=local \
     EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" \
-    EXPO_PUBLIC_SUPABASE_ANON_KEY="$(supabase_key)" \
+    EXPO_PUBLIC_SUPABASE_KEY="$(supabase_key)" \
     npx expo export --platform web --clear --output-dir "$dist"
 )
 
