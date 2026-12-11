@@ -36,6 +36,7 @@ import { useMapLoadTimeout } from '@/features/map/use-map-load-timeout';
 import { hiddenFriendCount, useMapFilters, visibleLayers } from '@/features/map/use-map-filters';
 import { useMapLayers } from '@/features/map/use-map-layers';
 import { useNearbyWarning } from '@/features/map/use-nearby-warning';
+import { useFriends } from '@/features/friends/hooks';
 import { updateMeetup } from '@/features/meetups/api';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { useUserId } from '@/hooks/use-user-id';
@@ -81,6 +82,9 @@ export default function MapScreen() {
   const shown = useMemo(() => visibleLayers(layers, hiddenLayers), [layers, hiddenLayers]);
   const hiddenFriends = hiddenFriendCount(layers.friends, hiddenLayers);
   const [friendsHintClosed, setFriendsHintClosed] = useState(false);
+  const [noFriendsClosed, setNoFriendsClosed] = useState(false);
+  const { data: friends } = useFriends();
+  const noFriends = friends?.length === 0;
   const ghost = !myLocation?.sharing_enabled;
   const nearbyWarning = useNearbyWarning({
     position: devicePosition,
@@ -445,7 +449,18 @@ export default function MapScreen() {
           />
         )}
 
-        {locationOff ? (
+        {noFriends && !noFriendsClosed && !placing ? (
+          <MapBanner
+            top={belowTop}
+            icon="people-outline"
+            iconColor={theme.brandOnSurface}
+            title={t('map.noFriendsTitle')}
+            message={t('map.noFriendsMessage')}
+            actionLabel={t('words.addFriend')}
+            onAction={() => router.push('/friends/add')}
+            onClose={() => setNoFriendsClosed(true)}
+          />
+        ) : locationOff ? (
           <MapBanner
             top={belowTop}
             icon="location-outline"

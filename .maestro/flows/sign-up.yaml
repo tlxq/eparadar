@@ -49,19 +49,16 @@ name: Skapa ett konto och kom igång
 - inputText: ${output.code}
 - tapOn: Bekräfta
 - extendedWaitUntil:
-    visible: Välkommen till epaRadar, Kim
+    visible: Välkommen, Kim\. Vem kör du med\?
     timeout: 30000
-- takeScreenshot: kom-igang
-- tapOn: Kör igång
-- assertVisible: Vem kör du med\?
+- assertVisible: Skanna en kod
 - takeScreenshot: onboarding-kompisar
-- tapOn: Gör det sen
+- tapOn: Nästa
 - assertVisible: Synas på kartan\?
+- assertVisible: Ungefärlig plats
 - takeScreenshot: onboarding-plats
-- tapOn: Inte nu
-- assertVisible: Klart, nu rullar vi
-- takeScreenshot: onboarding-klart
-- tapOn: Till flödet
+- tapOn: Hoppa över
 - extendedWaitUntil:
-    visible: Flöde
+    visible: Inga polare än
     timeout: 15000
+- takeScreenshot: karta-inga-polare
