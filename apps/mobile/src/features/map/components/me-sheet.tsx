@@ -1,4 +1,4 @@
-import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
@@ -8,7 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import type { Profile } from '@/features/profile/api';
 import type { DbRow } from '@/lib/db-types';
-import { showSharingOutcome, useSharingToggle } from '@/features/map/use-sharing-toggle';
+import { useSharingToggle } from '@/features/map/use-sharing-toggle';
 import { sharingEndText } from '@/lib/sharing-duration';
 import { t } from '@/i18n';
 
@@ -21,18 +21,9 @@ type MeSheetProps = {
 };
 
 export function MeSheet({ visible, profile, location, onClose, onStatus }: MeSheetProps) {
-  const { setSharing, extendSharing, busy } = useSharingToggle();
+  const { toggleSharing, extendSharing, busy } = useSharingToggle();
   const ghost = !location?.sharing_enabled;
   const endsAt = ghost ? null : sharingEndText(location?.sharing_until);
-
-  async function toggleGhost() {
-    const outcome = await setSharing(ghost);
-    if (outcome.failure || (ghost && !outcome.background)) {
-      showSharingOutcome(outcome, ghost);
-      return;
-    }
-    AccessibilityInfo.announceForAccessibility(ghost ? t('map.ghostOff') : t('map.ghostOn'));
-  }
 
   const seenText = !location?.sharing_enabled
     ? t('meSheet.ghostOnText')
@@ -59,7 +50,7 @@ export function MeSheet({ visible, profile, location, onClose, onStatus }: MeShe
       icon: (color) => <GhostIcon size={22} color={color} on={ghost} />,
       hint: ghost ? t('meSheet.ghostTurnOffHint') : t('meSheet.ghostTurnOnHint'),
       disabled: busy,
-      onPress: toggleGhost,
+      onPress: () => toggleSharing(ghost),
     },
     ...extendAction,
     {

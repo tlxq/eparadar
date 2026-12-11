@@ -91,11 +91,6 @@ export default function CarScreen() {
     : isOwner
       ? [
           {
-            label: t('car.edit'),
-            icon: 'create-outline',
-            onPress: () => router.push({ pathname: '/cars/[id]/edit', params: { id: car.id } }),
-          },
-          {
             label: t('car.delete'),
             icon: 'trash-outline',
             destructive: true,
@@ -179,7 +174,16 @@ export default function CarScreen() {
                   last
                 />
               </View>
-              {!isOwner ? (
+              {isOwner ? (
+                <Button
+                  label={t('car.edit')}
+                  icon="create-outline"
+                  variant="secondary"
+                  onPress={() =>
+                    router.push({ pathname: '/cars/[id]/edit', params: { id: car.id } })
+                  }
+                />
+              ) : (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('car.showOwner', { name: ownerName })}
@@ -206,7 +210,7 @@ export default function CarScreen() {
                   </View>
                   <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
                 </Pressable>
-              ) : null}
+              )}
               <View style={styles.sectionHeader}>
                 <SectionLabel>{t('car.buildLog')}</SectionLabel>
                 {isOwner ? (
@@ -294,7 +298,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   photo: {
     width: '100%',
-    aspectRatio: 4 / 3,
+    aspectRatio: 16 / 9,
     borderRadius: Radius.xl,
     overflow: 'hidden',
     alignItems: 'center',
