@@ -217,6 +217,7 @@ const runFlows = (dir, flows) =>
   spawnSync('bash', [path.join(dir, 'apps', 'mobile', 'scripts', 'e2e.sh'), ...flows], {
     env: {
       ...process.env,
+      CI: '',
       STACK: dir,
       TMPDIR: dir,
       ANDROID_AVD_HOME: path.join(dir, 'avd'),
