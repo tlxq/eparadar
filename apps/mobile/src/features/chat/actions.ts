@@ -18,6 +18,12 @@ export function muteChoices(): { key: MuteChoice; label: string }[] {
   ];
 }
 
+export function muteItem(muted: boolean, onMute: () => void, onUnmute: () => void) {
+  return muted
+    ? { label: t('chatList.unmute'), icon: 'notifications-outline' as const, onPress: onUnmute }
+    : { label: t('chatList.mute'), icon: 'notifications-off-outline' as const, onPress: onMute };
+}
+
 function muteUntil(choice: MuteChoice) {
   if (choice === 'forever') return MUTE_FOREVER;
   return new Date(Date.now() + (choice === '1h' ? 1 : 8) * HOUR_MS);

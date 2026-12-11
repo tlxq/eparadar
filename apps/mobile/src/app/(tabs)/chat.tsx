@@ -31,7 +31,8 @@ import { getErrorMessage } from '@/lib/errors';
 import { pressHaptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
-import { confirmLeaveGroup, muteChoices, muteConversation } from '@/features/chat/actions';
+import { confirmLeaveGroup, muteConversation, muteItem } from '@/features/chat/actions';
+import { MuteSheet } from '@/features/chat/components/mute-sheet';
 import { formatChatTimestamp } from '@/lib/time';
 import { activeTypists, typingLabel, useTypingStore } from '@/store/typing';
 import { useConversations } from '@/features/chat/hooks';
@@ -142,7 +143,7 @@ export default function ChatListScreen() {
   const contentStyle = useTabContentStyle({ fab: true });
   const [query, setQuery] = useState('');
   const [menuFor, setMenuFor] = useState<Conversation | null>(null);
-  const [muteFor, setMuteFor] = useState<Conversation | null>(null);
+  const [muteFor, setMuteFor] = useState<string | null>(null);
 
   const { data, isLoading, isError, refetch } = useConversations();
 
@@ -173,17 +174,11 @@ export default function ChatListScreen() {
 
   const menuActions: SheetAction[] = menuFor
     ? [
-        isMuted(menuFor)
-          ? {
-              label: t('chatList.unmute'),
-              icon: 'notifications-outline',
-              onPress: () => muteConversation(queryClient, userId, menuFor.id, null),
-            }
-          : {
-              label: t('chatList.mute'),
-              icon: 'notifications-off-outline',
-              onPress: () => setMuteFor(menuFor),
-            },
+        muteItem(
+          isMuted(menuFor),
+          () => setMuteFor(menuFor.id),
+          () => muteConversation(queryClient, userId, menuFor.id, null),
+        ),
         ...(userId && isUnread(menuFor, userId)
           ? [
               {
@@ -210,14 +205,6 @@ export default function ChatListScreen() {
             ]
           : []),
       ]
-    : [];
-
-  const muteActions: SheetAction[] = muteFor
-    ? muteChoices().map((choice) => ({
-        label: choice.label,
-        icon: choice.key === 'forever' ? 'notifications-off-outline' : 'time-outline',
-        onPress: () => muteConversation(queryClient, userId, muteFor.id, choice.key),
-      }))
     : [];
 
   return (
@@ -315,12 +302,7 @@ export default function ChatListScreen() {
         onClose={() => setMenuFor(null)}
         actions={menuActions}
       />
-      <ActionSheet
-        visible={!!muteFor}
-        title={t('chatList.muteTitle')}
-        onClose={() => setMuteFor(null)}
-        actions={muteActions}
-      />
+      <MuteSheet conversationId={muteFor} onClose={() => setMuteFor(null)} />
     </ScreenBackground>
   );
 }

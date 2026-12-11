@@ -441,7 +441,7 @@
       "Din profil, profilbild och dina bilar",
       "Alla dina inlägg och bilder",
       "Dina polare och din plats på kartan",
-      "Dina chattar med en polare, och du lämnar alla gruppchattar",
+      "Dina chattar med en polare, och du lämnar alla grupper",
       "Träffar du har skapat"
     ],
     "confirmTitle": "Radera kontot för alltid?",
@@ -449,7 +449,7 @@
     "confirmLabel": "Radera",
     "deleted": "Ditt konto är raderat.",
     "intro": "Allt det här tas bort direkt och kan inte återställas:",
-    "groupMessages": "Meddelanden du har skickat i gruppchattar försvinner också.",
+    "groupMessages": "Meddelanden du har skickat i grupper försvinner också.",
     "delete": "Radera mitt konto",
     "keep": "Behåll kontot",
     "failed": "Kunde inte radera kontot. Testa igen."
@@ -842,17 +842,20 @@
     "placeholder": "Skriv ett meddelande…",
     "message": "Meddelande",
     "photo": "Bild",
-    "reactWith": "Reagera med {{emoji}}",
     "photoInChat": "Bild i chatten",
     "photoMore": "Fler val för bilden",
     "closePhoto": "Stäng bilden",
-    "groupChat": "Gruppchatt"
+    "group": "Grupp",
+    "more": "Fler val",
+    "toChats": "Till chattar",
+    "wave": "👋"
   },
   "newChat": {
     "removeName": "Ta bort {{name}}",
     "groupName": "Gruppnamn (valfritt)",
-    "startGroup": "Starta grupp med {{n}} {{friends}}",
-    "start": "Starta chatt",
+    "newGroup": "Ny grupp",
+    "createGroup": "Skapa grupp",
+    "pickTwo": "Välj minst två polare",
     "to": "Till",
     "emptyTitle": "Inga polare än",
     "emptyMessage": "Lägg till en polare först, så kan ni chatta."

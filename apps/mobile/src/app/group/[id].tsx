@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -9,6 +9,7 @@ import { Avatar } from '@/components/avatar';
 import { PhotoSourceSheet } from '@/components/photo-source-sheet';
 import { Button } from '@/components/button';
 import { ConversationAvatar } from '@/components/conversation-avatar';
+import { IconButton } from '@/components/icon-button';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { ListRow } from '@/components/list-row';
 import { ScreenBackground } from '@/components/screen-background';
@@ -16,7 +17,7 @@ import { Skeleton } from '@/components/skeleton';
 import { TextField } from '@/components/text-field';
 import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useTheme } from '@/hooks/use-theme';
 import {
@@ -31,10 +32,11 @@ import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast, showUndoToast } from '@/store/toast';
-import { useConversation } from '@/features/chat/hooks';
+import { useConversation, useIsMuted } from '@/features/chat/hooks';
 import { openPerson } from '@/store/person-sheet';
 import { openReport } from '@/store/report-sheet';
-import { confirmLeaveGroup } from '@/features/chat/actions';
+import { confirmLeaveGroup, muteConversation, muteItem } from '@/features/chat/actions';
+import { MuteSheet } from '@/features/chat/components/mute-sheet';
 import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { ScreenHeader } from '@/components/screen-header';
@@ -48,6 +50,29 @@ function byRoleThenName(a: ConversationMember, b: ConversationMember) {
   return memberName(a).localeCompare(memberName(b), 'sv-SE');
 }
 
+type ActionRowProps = {
+  label: string;
+  icon: ComponentProps<typeof Ionicons>['name'];
+  destructive?: boolean;
+  onPress: () => void;
+};
+
+function ActionRow({ label, icon, destructive, onPress }: ActionRowProps) {
+  const theme = useTheme();
+  return (
+    <ListRow
+      title={label}
+      titleColor={destructive ? 'danger' : undefined}
+      onPress={onPress}
+      leading={
+        <View style={[styles.addIcon, { backgroundColor: theme.backgroundElement }]}>
+          <Ionicons name={icon} size={20} color={destructive ? theme.danger : theme.text} />
+        </View>
+      }
+    />
+  );
+}
+
 export default function GroupInfoScreen() {
   const theme = useTheme();
   const reveal = useHeaderReveal(TITLE_REVEAL_Y);
@@ -59,8 +84,10 @@ export default function GroupInfoScreen() {
   const [nameError, setNameError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [photoSheet, setPhotoSheet] = useState(false);
+  const [muteOpen, setMuteOpen] = useState(false);
 
   const { data: conversation, isError } = useConversation(id);
+  const muted = useIsMuted(id);
 
   function refresh() {
     queryClient.invalidateQueries({ queryKey: queryKeys.conversation(id) });
@@ -175,27 +202,24 @@ export default function GroupInfoScreen() {
             ) : (
               <>
                 <View style={styles.hero}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t('group.changePhoto')}
-                    onPress={() => setPhotoSheet(true)}
-                    disabled={busy === 'photo'}
-                    style={({ pressed }) => [pressed && Pressed.content]}
-                  >
+                  <View>
                     <ConversationAvatar conversation={conversation} myUserId={userId!} size={88} />
-                    <View
-                      style={[
-                        styles.photoBadge,
-                        { backgroundColor: theme.brand, borderColor: theme.background },
-                      ]}
-                    >
-                      {busy === 'photo' ? (
-                        <ActivityIndicator size="small" color={theme.brandText} />
-                      ) : (
-                        <Ionicons name="camera" size={14} color={theme.brandText} />
-                      )}
+                    {busy === 'photo' ? (
+                      <View style={[styles.photoBusy, { backgroundColor: theme.scrim }]}>
+                        <ActivityIndicator color={theme.text} />
+                      </View>
+                    ) : null}
+                    <View style={styles.photoBadge}>
+                      <IconButton
+                        icon="camera"
+                        variant="brand"
+                        size={Spacing.five}
+                        accessibilityLabel={t('group.changePhoto')}
+                        disabled={busy === 'photo'}
+                        onPress={() => setPhotoSheet(true)}
+                      />
                     </View>
-                  </Pressable>
+                  </View>
                   <ThemedText type="subtitle" style={styles.center}>
                     {title}
                   </ThemedText>
@@ -243,7 +267,7 @@ export default function GroupInfoScreen() {
                     <Button
                       label={t('group.edit')}
                       size="sm"
-                      variant="ghost"
+                      variant="secondary"
                       onPress={() => {
                         setName(conversation.name ?? '');
                         setEditing(true);
@@ -305,36 +329,49 @@ export default function GroupInfoScreen() {
                     );
                   })}
                 </View>
+
+                <View style={styles.members}>
+                  <ActionRow
+                    {...muteItem(
+                      muted,
+                      () => setMuteOpen(true),
+                      () => muteConversation(queryClient, userId, conversation.id, null),
+                    )}
+                  />
+                  <ActionRow
+                    label={t('group.report')}
+                    icon="flag-outline"
+                    onPress={() =>
+                      openReport({
+                        type: 'conversation',
+                        id: conversation.id,
+                        userId: null,
+                        name: null,
+                      })
+                    }
+                  />
+                  <ActionRow
+                    label={t('words.leaveGroup')}
+                    icon="exit-outline"
+                    destructive
+                    onPress={handleLeave}
+                  />
+                </View>
               </>
             )}
           </ScrollView>
         </KeyboardAvoider>
 
-        {conversation ? (
-          <View style={styles.footer}>
-            <Button
-              label={t('group.report')}
-              icon="flag-outline"
-              variant="ghost"
-              onPress={() =>
-                openReport({ type: 'conversation', id: conversation.id, userId: null, name: null })
-              }
-            />
-            <Button
-              label={t('words.leaveGroup')}
-              icon="exit-outline"
-              variant="secondary"
-              tone="danger"
-              onPress={handleLeave}
-            />
-          </View>
-        ) : null}
         <PhotoSourceSheet
           visible={photoSheet}
           title={t('group.photo')}
           onClose={() => setPhotoSheet(false)}
           onPick={pickPhoto}
           onRemove={conversation?.avatar_path ? removePhoto : undefined}
+        />
+        <MuteSheet
+          conversationId={muteOpen ? (id ?? null) : null}
+          onClose={() => setMuteOpen(false)}
         />
       </SafeAreaView>
     </ScreenBackground>
@@ -346,14 +383,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: Spacing.three, gap: Spacing.four },
   hero: { alignItems: 'center', gap: Spacing.two },
-  photoBadge: {
-    position: 'absolute',
-    right: -2,
-    bottom: -2,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 3,
+  photoBadge: { position: 'absolute', right: -Spacing.one, bottom: -Spacing.one },
+  photoBusy: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -379,11 +412,10 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.half,
     borderRadius: Radius.pill,
   },
-  footer: { paddingHorizontal: Spacing.three, paddingBottom: Spacing.two, gap: Spacing.one },
   addIcon: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },

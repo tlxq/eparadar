@@ -10,16 +10,27 @@ type ChipProps = {
   selected: boolean;
   onPress: () => void;
   leading?: ReactNode | ((selected: boolean, color: string) => ReactNode);
+  trailing?: ReactNode;
   role?: 'button' | 'radio';
+  accessibilityLabel?: string;
 };
 
-export function Chip({ label, selected, onPress, leading, role = 'button' }: ChipProps) {
+export function Chip({
+  label,
+  selected,
+  onPress,
+  leading,
+  trailing,
+  role = 'button',
+  accessibilityLabel,
+}: ChipProps) {
   const theme = useTheme();
   const textColor = selected ? theme.brandText : theme.text;
 
   return (
     <Pressable
       accessibilityRole={role}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
       hitSlop={4}
       onPress={onPress}
@@ -33,6 +44,7 @@ export function Chip({ label, selected, onPress, leading, role = 'button' }: Chi
       <ThemedText type="smallBold" style={{ color: textColor }}>
         {label}
       </ThemedText>
+      {trailing}
     </Pressable>
   );
 }

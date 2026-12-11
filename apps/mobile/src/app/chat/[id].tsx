@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
-import { FlatList, Image, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Image, Modal, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { DropdownButton } from '@/components/dropdown-menu';
 import { Avatar } from '@/components/avatar';
+import { Button } from '@/components/button';
+import { Chip } from '@/components/chip';
+import { EmojiPicker } from '@/components/emoji-picker';
 import { ConversationAvatar } from '@/components/conversation-avatar';
 import { IconButton } from '@/components/icon-button';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
@@ -15,7 +18,7 @@ import { ScreenBackground } from '@/components/screen-background';
 import { ErrorState } from '@/components/error-state';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Pressed, Radius, Spacing, Typography } from '@/constants/theme';
+import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useTheme } from '@/hooks/use-theme';
 import {
@@ -39,11 +42,13 @@ import { randomId } from '@/lib/random-id';
 import { showToast, showUndoToast } from '@/store/toast';
 import { activeTypists, TYPING_TTL_MS, typingLabel, useTypingStore } from '@/store/typing';
 import { useProfile } from '@/features/profile/hooks';
-import { useConversation } from '@/features/chat/hooks';
+import { useConversation, useIsMuted } from '@/features/chat/hooks';
+import { confirmLeaveGroup, muteConversation, muteItem } from '@/features/chat/actions';
+import { MuteSheet } from '@/features/chat/components/mute-sheet';
 import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { PhotoSource } from '@/components/photo-source-sheet';
-import { QUICK_REACTION, REACTIONS } from '@/constants/reactions';
+import { QUICK_REACTION } from '@/constants/reactions';
 import {
   MessageBubble,
   ReadReceipt,
@@ -82,6 +87,8 @@ export default function ConversationScreen() {
   const [failed, setFailed] = useState<Message[]>([]);
   const [previewUri, setPreviewUri] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [muteOpen, setMuteOpen] = useState(false);
+  const muted = useIsMuted(id);
   const { data: myProfile } = useProfile();
   const myName = myProfile?.display_name ?? '';
 
@@ -310,7 +317,10 @@ export default function ConversationScreen() {
   }
 
   async function handleSend() {
-    const text = body.trim();
+    await sendText(body.trim());
+  }
+
+  async function sendText(text: string) {
     if (!userId || !id || !text) return;
     const draft: Message = {
       id: randomId(),
@@ -406,6 +416,46 @@ export default function ConversationScreen() {
   const canSend = !!body.trim();
   const typing = typingLabel(activeTypists(typists, userId, now), isGroup);
   const myReaction = selected?.reactions?.find((reaction) => reaction.user_id === userId)?.emoji;
+  const other = conversation?.conversation_members.find((member) => member.user_id !== userId);
+  const muteMenuItem = muteItem(
+    muted,
+    () => setMuteOpen(true),
+    () => id && muteConversation(queryClient, userId, id, null),
+  );
+  const headerItems = !conversation
+    ? []
+    : isGroup
+      ? [
+          {
+            label: t('group.info'),
+            icon: 'information-circle-outline' as const,
+            onPress: () => router.push(`/group/${id}`),
+          },
+          muteMenuItem,
+          {
+            label: t('group.report'),
+            icon: 'flag-outline' as const,
+            onPress: () => openReport({ type: 'conversation', id, userId: null, name: null }),
+          },
+          {
+            label: t('words.leaveGroup'),
+            icon: 'exit-outline' as const,
+            destructive: true,
+            onPress: async () => {
+              if (await confirmLeaveGroup(queryClient, userId, id, title))
+                router.dismissTo('/chat');
+            },
+          },
+        ]
+      : [
+          muteMenuItem,
+          ...(otherMemberId
+            ? moderationItems({
+                report: { type: 'profile', id: otherMemberId, userId: otherMemberId, name: title },
+                onBlocked: () => router.dismissTo('/chat'),
+              })
+            : []),
+        ];
 
   return (
     <ScreenBackground style={styles.container}>
@@ -427,11 +477,24 @@ export default function ConversationScreen() {
               <Avatar name={title} size={36} />
             )
           }
+          actions={
+            headerItems.length > 0 && !conversationError ? (
+              <DropdownButton accessibilityLabel={t('chat.more')} items={headerItems} />
+            ) : null
+          }
         />
         {conversationError ? (
-          <ThemedText themeColor="textSecondary" style={styles.goneNotice}>
-            {t('chat.notMember')}
-          </ThemedText>
+          <View style={styles.goneNotice}>
+            <ThemedText themeColor="textSecondary" style={styles.center}>
+              {t('chat.notMember')}
+            </ThemedText>
+            <Button
+              label={t('chat.toChats')}
+              variant="secondary"
+              size="sm"
+              onPress={() => router.dismissTo('/chat')}
+            />
+          </View>
         ) : null}
         <KeyboardAvoider style={styles.container}>
           <FlatList
@@ -494,6 +557,24 @@ export default function ConversationScreen() {
                     />
                   ))}
                 </View>
+              ) : messages && !isGroup && other ? (
+                <View style={styles.emptyThread}>
+                  <Avatar name={title} avatarPath={other.profiles?.avatar_url ?? null} size={72} />
+                  <View style={styles.emptyName}>
+                    <ThemedText type="headline">{title}</ThemedText>
+                    {other.profiles ? (
+                      <ThemedText type="small" themeColor="textSecondary">
+                        @{other.profiles.username}
+                      </ThemedText>
+                    ) : null}
+                  </View>
+                  <Chip
+                    label={t('chatList.sayHi')}
+                    selected={false}
+                    leading={<ThemedText style={Typography.emoji}>{t('chat.wave')}</ThemedText>}
+                    onPress={() => sendText(t('chat.wave'))}
+                  />
+                </View>
               ) : messages ? (
                 <View style={styles.emptyThread}>
                   {conversation && userId ? (
@@ -550,26 +631,16 @@ export default function ConversationScreen() {
           actions={selectedActions}
           header={
             selected && !selected.failed ? (
-              <View style={styles.reactionBar} accessibilityRole="toolbar">
-                {REACTIONS.map((emoji) => (
-                  <Pressable
-                    key={emoji}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('chat.reactWith', { emoji })}
-                    accessibilityState={{ selected: myReaction === emoji }}
-                    onPress={() => handleReact(selected, emoji)}
-                    style={({ pressed }) => [
-                      styles.reactionButton,
-                      myReaction === emoji && { backgroundColor: theme.backgroundSelected },
-                      pressed && Pressed.content,
-                    ]}
-                  >
-                    <ThemedText style={styles.reactionEmoji}>{emoji}</ThemedText>
-                  </Pressable>
-                ))}
-              </View>
+              <EmojiPicker
+                chosen={myReaction ? [myReaction] : []}
+                onPick={(emoji) => handleReact(selected, emoji)}
+              />
             ) : null
           }
+        />
+        <MuteSheet
+          conversationId={muteOpen ? (id ?? null) : null}
+          onClose={() => setMuteOpen(false)}
         />
         <ReactorsSheet
           message={reactorsOf}
@@ -625,27 +696,13 @@ export default function ConversationScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  goneNotice: { textAlign: 'center', padding: Spacing.three },
+  goneNotice: { alignItems: 'center', gap: Spacing.two, padding: Spacing.three },
   list: {
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.three,
     gap: Spacing.half,
     flexGrow: 1,
   },
-  reactionBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.two,
-    paddingBottom: Spacing.two,
-  },
-  reactionButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  reactionEmoji: Typography.emoji,
   viewer: { flex: 1, justifyContent: 'center' },
   viewerImage: { width: '100%', height: '100%' },
   viewerClose: {
@@ -658,6 +715,7 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   loadingThread: { gap: Spacing.two, paddingTop: Spacing.two },
   emptyThread: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.two },
+  emptyName: { alignItems: 'center', gap: Spacing.half },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -670,10 +728,9 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 48,
     maxHeight: 120,
-    borderRadius: 24,
+    borderRadius: Radius.xxl,
     paddingHorizontal: Spacing.three,
-    paddingTop: 11,
-    paddingBottom: 11,
+    paddingVertical: Spacing.twoHalf,
     ...Typography.input,
   },
 });

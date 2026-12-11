@@ -25,11 +25,13 @@ export function IconButton({
   const theme = useTheme();
   const backgroundColor =
     variant === 'brand'
-      ? theme.brand
+      ? disabled
+        ? theme.backgroundElement
+        : theme.brand
       : variant === 'surface'
         ? theme.backgroundElement
         : 'transparent';
-  const color = variant === 'brand' ? theme.brandText : theme.text;
+  const color = disabled ? theme.textSecondary : variant === 'brand' ? theme.brandText : theme.text;
   const slop = Math.max(0, (48 - size) / 2);
 
   return (
@@ -44,7 +46,6 @@ export function IconButton({
         styles.base,
         { width: size, height: size, borderRadius: size / 2, backgroundColor },
         pressed && Pressed.control,
-        disabled && styles.disabled,
       ]}
     >
       <Ionicons name={icon} size={Math.round(size * 0.5)} color={color} />
@@ -54,5 +55,4 @@ export function IconButton({
 
 const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center' },
-  disabled: { opacity: 0.4 },
 });

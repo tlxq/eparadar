@@ -5,13 +5,14 @@ name: Starta en gruppchatt
 - tapOn: 'Chatt.*'
 - runFlow: ../subflows/settle.yaml
 - tapOn: Ny chatt
+- tapOn: Ny grupp
 - tapOn: Välj Ella Ek
 - tapOn: Välj Liam Berg
 - tapOn: Gruppnamn \(valfritt\)
 - inputText: Fredagsgänget
 - hideKeyboard
 - takeScreenshot: ny-gruppchatt
-- tapOn: 'Starta grupp med 2 .*'
+- tapOn: Skapa grupp
 - extendedWaitUntil:
     visible: 'Skriv ett meddelande.*'
     timeout: 15000
