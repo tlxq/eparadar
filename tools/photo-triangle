@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ $# -ne 5 ]; then
+  echo "usage: tools/photo-triangle <in> <out> <centre x> <bottom y> <width>" >&2
+  echo "Paints a lit LGF triangle with glow and ground spill onto a photo (pixels)." >&2
+  exit 1
+fi
+
+in=$1 out=$2 cx=$3 by=$4 w=$5
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+h=$((w * 87 / 100)) x1=$((cx - w / 2)) x2=$((cx + w / 2))
+ty=$((by - h))
+b=$((w / 9))
+ix1=$((x1 + b * 17 / 10)) ix2=$((x2 - b * 17 / 10)) ity=$((ty + b * 2)) iby=$((by - b))
+read -r W H < <(magick identify -format '%w %h\n' "$in")
+size=${W}x${H}
+scale=$(awk -v w="$w" -v W="$W" 'BEGIN { print w / W * 1.6 }')
+
+magick -size "$size" xc:none -fill '#C2301C' -draw "polygon $cx,$ty $x2,$by $x1,$by" "$tmp/border.png"
+magick -size "$size" radial-gradient:'#FFA860'-'#FF4A12' \
+  -distort SRT "$cx,$((by - h / 3)) $scale 0" "$tmp/grad.png"
+magick -size "$size" xc:none -fill white -draw "polygon $cx,$ity $ix2,$iby $ix1,$iby" "$tmp/mask.png"
+magick "$tmp/grad.png" "$tmp/mask.png" -compose copy-opacity -composite "$tmp/inner.png"
+magick "$tmp/border.png" "$tmp/inner.png" -compose over -composite -blur 0x0.7 "$tmp/tri.png"
+magick -size "$size" xc:black -fill '#FF5A1A' -draw "polygon $cx,$ty $x2,$by $x1,$by" \
+  -blur "0x$((w / 2))" -evaluate multiply 0.9 "$tmp/glow.png"
+magick -size "$size" xc:black -fill '#FF7A30' -draw "ellipse $cx,$((by + w / 5)) $w,$((w / 6)) 0,360" \
+  -blur "0x$((w / 4))" -evaluate multiply 0.35 "$tmp/spill.png"
+magick "$in" "$tmp/spill.png" -compose screen -composite "$tmp/glow.png" -compose screen -composite \
+  "$tmp/tri.png" -compose over -composite -attenuate 0.2 +noise Gaussian "$out"

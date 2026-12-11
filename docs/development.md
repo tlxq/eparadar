@@ -166,6 +166,13 @@ About 3 minutes and 64 MB (all ABIs: 150 MB). Copy the APK alone into an empty f
 client on the phone is current, Metro is enough: `npx expo start --dev-client`, then **Enter URL
 manually** with `http://<vpn address>:8081`.
 
+## Website photos
+
+The night photos in `apps/web/src/assets/look` start as day pictures from an image model (SDXL
+RealVisXL V5.0, run on the desk), because the model can't draw night or the LGF triangle.
+`tools/photo-night <in> <out>` grades one to night, and `tools/photo-triangle <in> <out> <centre x>
+<bottom y> <width>` paints the lit triangle over the car's plate. Both need ImageMagick (`magick`).
+
 ## Gotchas
 
 **Build and phone**

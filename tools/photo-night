@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ $# -lt 2 ]; then
+  echo "usage: tools/photo-night <in> <out> [saturation=45] [black point %=18]" >&2
+  echo "Grades a day photo to night: darker, blue shadows, highlights kept." >&2
+  exit 1
+fi
+
+magick "$1" -modulate "100,${3:-45}" -level "${4:-18}%,100%,0.55" -fill '#0B1A30' -tint 25 \
+  \( +clone -fx 'max(0,(lightness-0.55)*2.2)' \) -compose screen -composite "$2"
