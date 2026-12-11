@@ -415,7 +415,8 @@
     "codeMissing": "Skriv hela koden från mejlet.",
     "confirm": "Bekräfta",
     "hasCode": "Skriv koden från mejlet.",
-    "code": "Kod"
+    "code": "Kod",
+    "hadAccount": "Har du redan ett konto? Då har vi mejlat dig hur du loggar in."
   },
   "forgotPassword": {
     "title": "Glömt lösenordet?",

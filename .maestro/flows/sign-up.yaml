@@ -39,6 +39,7 @@ name: Skapa ett konto och kom igång
 - extendedWaitUntil:
     visible: Kolla mejlen
     timeout: 20000
+- assertVisible: Har du redan ett konto\? Då har vi mejlat dig hur du loggar in\.
 - takeScreenshot: kolla-mejlen
 - retry:
     maxRetries: 5

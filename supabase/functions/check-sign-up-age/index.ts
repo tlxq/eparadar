@@ -1,16 +1,32 @@
 import '@supabase/functions-js/edge-runtime.d.ts';
 import { withSupabase } from '@supabase/server';
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { existingAccountMail } from '../_shared/existing-account-mail.ts';
+import { sendMail } from '../_shared/resend.ts';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const LIMIT = 20;
+const SENDER = 'epaRadar <contact@eparadar.se>';
 
 function clientIp(req: Request): string | null {
   const cloudflare = req.headers.get('cf-connecting-ip')?.trim();
   if (cloudflare) return cloudflare;
   const hops = req.headers.get('x-forwarded-for')?.split(',') ?? [];
   return hops[hops.length - 1]?.trim() || null;
+}
+
+async function mailIfKnown(admin: SupabaseClient, email: string): Promise<void> {
+  const resendKey = Deno.env.get('RESEND_API_KEY');
+  if (!resendKey) return;
+  const { data: claimed, error } = await admin.rpc('claim_existing_account_mail', { p_email: email });
+  if (error) {
+    console.error('existing account check failed', error.message);
+    return;
+  }
+  if (claimed === true) await sendMail(resendKey, { from: SENDER, to: email, ...existingAccountMail() });
 }
 
 export default {
@@ -45,6 +61,7 @@ export default {
       const code = /e-post/i.test(error.message) ? 'invalid_email' : 'invalid_birth_date';
       return Response.json({ error: code }, { status: 400 });
     }
+    if (data === true) EdgeRuntime.waitUntil(mailIfKnown(ctx.supabaseAdmin, email.trim()));
     return Response.json({ allowed: data === true });
   }),
 };

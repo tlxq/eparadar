@@ -138,7 +138,7 @@ export default function SignUpScreen() {
         birthDate: entered.birthDate,
       });
       if (result.needsConfirmation) {
-        router.replace({ pathname: '/(auth)/check-email', params: { email } });
+        router.replace({ pathname: '/(auth)/check-email', params: { email, signUp: '1' } });
       }
     } catch (err) {
       const code = (err as { code?: unknown } | null)?.code;
