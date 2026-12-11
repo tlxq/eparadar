@@ -22,29 +22,29 @@ export default {
     });
     if (limitError) {
       console.error('age check rate limit failed', limitError.message);
-      return Response.json({ error: 'Något gick fel. Testa igen om en stund.' }, { status: 502 });
+      return Response.json({ error: 'check_failed' }, { status: 502 });
     }
     if (limited === true)
-      return Response.json({ error: 'För många försök. Vänta en stund och testa igen.' }, { status: 429 });
+      return Response.json({ error: 'rate_limited' }, { status: 429 });
 
     const { email, birthDate } = (await req.json().catch(() => ({}))) as {
       email?: unknown;
       birthDate?: unknown;
     };
-    if (
-      typeof email !== 'string' ||
-      email.length > 254 ||
-      !EMAIL.test(email) ||
-      typeof birthDate !== 'string' ||
-      !DATE.test(birthDate)
-    ) {
-      return Response.json({ error: 'Kontrollera e-post och födelsedatum.' }, { status: 400 });
+    if (typeof email !== 'string' || email.length > 254 || !EMAIL.test(email)) {
+      return Response.json({ error: 'invalid_email' }, { status: 400 });
+    }
+    if (typeof birthDate !== 'string' || !DATE.test(birthDate)) {
+      return Response.json({ error: 'invalid_birth_date' }, { status: 400 });
     }
     const { data, error } = await ctx.supabaseAdmin.rpc('check_sign_up_age', {
       p_email: email,
       p_birth_date: birthDate,
     });
-    if (error) return Response.json({ error: 'Kontrollera e-post och födelsedatum.' }, { status: 400 });
+    if (error) {
+      const code = /e-post/i.test(error.message) ? 'invalid_email' : 'invalid_birth_date';
+      return Response.json({ error: code }, { status: 400 });
+    }
     return Response.json({ allowed: data === true });
   }),
 };

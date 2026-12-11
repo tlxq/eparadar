@@ -15,14 +15,30 @@ function authRedirectUrl(path: '/' | '/reset-password') {
 
 type SignUpResult = { needsConfirmation: boolean };
 
+const AGE_CHECK_CODES = [
+  'invalid_email',
+  'invalid_birth_date',
+  'rate_limited',
+  'check_failed',
+] as const;
+
+type AgeCheckCode = (typeof AGE_CHECK_CODES)[number];
+
+export class AgeCheckError extends Error {
+  constructor(readonly reason: AgeCheckCode) {
+    super(t(`ageCheck.${reason}`));
+  }
+}
+
 export async function checkSignUpAge(email: string, birthDate: string): Promise<boolean> {
   const { data, error } = await supabase.functions.invoke('check-sign-up-age', {
     body: { email, birthDate },
   });
   if (error) {
-    const status = (error.context as Response | undefined)?.status;
-    if (status === 429)
-      throw Object.assign(new Error('rate limit'), { code: 'over_request_rate_limit' });
+    const body = await (error.context as Response | undefined)?.json?.().catch(() => null);
+    const code = (body as { error?: unknown } | null)?.error;
+    const known = AGE_CHECK_CODES.find((candidate) => candidate === code);
+    if (known) throw new AgeCheckError(known);
     throw error;
   }
   return (data as { allowed?: boolean } | null)?.allowed === true;

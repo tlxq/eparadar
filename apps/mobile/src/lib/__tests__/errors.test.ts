@@ -40,4 +40,18 @@ describe('getErrorMessage', () => {
     expect(getErrorMessage(undefined)).toBe(fallbackError);
     expect(getErrorMessage('boom')).toBe(fallbackError);
   });
+
+  it.each([
+    'access_denied',
+    'flow_state_expired',
+    'flow_state_not_found',
+    'insufficient_aal',
+    'reauthentication_needed',
+    'user_not_found',
+    'email_address_invalid',
+  ])('gives auth code %s its own Swedish text', (code) => {
+    const text = getErrorMessage({ code, message: 'x failed' });
+    expect(text).not.toBe(fallbackError);
+    expect(text).toMatch(/[a-zåäö]/i);
+  });
 });
