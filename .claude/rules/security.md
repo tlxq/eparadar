@@ -72,7 +72,7 @@ The helpers are in `supabase/tests/README.md`.
 ## Client
 
 - Every `EXPO_PUBLIC_*` value is bundled into the app. Only the Supabase URL and the
-  anon key belong there.
+  publishable key (`sb_publishable_…`) belong there.
 - Do not log positions, tokens or message text.
 
 ## Live project

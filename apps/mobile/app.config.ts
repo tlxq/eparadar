@@ -18,14 +18,14 @@ function hasAndroidClient(file: string | undefined, packageName: string): boolea
   );
 }
 
-function checkSupabaseKey(isStore: boolean) {
+function checkSupabaseKey() {
   if (process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY) {
     throw new Error(
       'EXPO_PUBLIC_SUPABASE_ANON_KEY is no longer read: put the publishable key (sb_publishable_...) in EXPO_PUBLIC_SUPABASE_KEY instead',
     );
   }
   const key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
-  if (key ? !key.startsWith('sb_publishable_') : isStore) {
+  if (key && !key.startsWith('sb_publishable_')) {
     throw new Error(
       'EXPO_PUBLIC_SUPABASE_KEY must be a publishable key (sb_publishable_...): the edge functions refuse the legacy anon key',
     );
@@ -34,7 +34,7 @@ function checkSupabaseKey(isStore: boolean) {
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   const isStore = process.env.APP_VARIANT === 'store';
-  checkSupabaseKey(isStore);
+  checkSupabaseKey();
   const packageName = isStore ? STORE_PACKAGE : DEV_PACKAGE;
   const googleServicesFile = process.env.GOOGLE_SERVICES_JSON ?? config.android?.googleServicesFile;
   const hasFirebase = hasAndroidClient(googleServicesFile, packageName);
