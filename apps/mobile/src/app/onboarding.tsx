@@ -11,7 +11,8 @@ import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
-import { FriendCodeCard, useFriendCode } from '@/features/friends/components/friend-code-card';
+import { AddFriendPanel } from '@/features/friends/components/add-friend-panel';
+import { useFriendCode } from '@/features/friends/components/friend-code-card';
 import { completeOnboarding } from '@/features/profile/api';
 import { useProfile } from '@/features/profile/hooks';
 import { useTheme } from '@/hooks/use-theme';
@@ -32,23 +33,10 @@ function FriendsStep() {
   const friendCode = useFriendCode();
   return (
     <>
-      <FriendCodeCard state={friendCode} qrSize={QR_SIZE} />
+      <AddFriendPanel friendCode={friendCode} qrSize={QR_SIZE} />
       {friendCode.isError ? (
         <Button label={t('common.retry')} variant="secondary" onPress={friendCode.renew} />
       ) : null}
-      <Button
-        label={t('onboarding.scanCode')}
-        icon="scan-outline"
-        variant="secondary"
-        onPress={() => router.push('/friends/scan')}
-      />
-      <Button
-        label={t('onboarding.openRadar')}
-        icon="radio-outline"
-        variant="ghost"
-        size="sm"
-        onPress={() => router.push('/friends/nearby')}
-      />
     </>
   );
 }

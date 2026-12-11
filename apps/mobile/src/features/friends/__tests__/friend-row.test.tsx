@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 
 import type { Friendship } from '@/features/friends/api';
 
 const mockLocations = jest.fn<() => { data: unknown }>();
+const mockOpenProfile = jest.fn();
 
 jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'dark' }));
 jest.mock('@/features/map/hooks', () => ({ useFriendLocations: () => mockLocations() }));
@@ -16,7 +17,9 @@ jest.mock('@/features/friends/use-undoable-removal', () => ({
 jest.mock('@/features/moderation/use-moderation-items', () => ({
   useModerationItems: () => () => [],
 }));
-jest.mock('@/store/person-sheet', () => ({ openPerson: jest.fn() }));
+jest.mock('@/store/person-sheet', () => ({
+  openProfile: (id: string) => mockOpenProfile(id),
+}));
 jest.mock('@/components/avatar', () => ({ Avatar: () => null }));
 jest.mock('@/components/dropdown-menu', () => ({ DropdownButton: () => null }));
 jest.mock('@/features/friends/hooks', () => ({
@@ -41,6 +44,14 @@ function location(user_id = 'kim') {
 describe('FriendRow', () => {
   beforeEach(() => {
     mockLocations.mockReset();
+    mockOpenProfile.mockReset();
+  });
+
+  it('opens the profile on a tap', async () => {
+    mockLocations.mockReturnValue({ data: [] });
+    const screen = await render(<FriendRow friendship={friendship} myUserId="me" />);
+    fireEvent.press(screen.getByLabelText('Kim Test'));
+    expect(mockOpenProfile).toHaveBeenCalledWith('kim');
   });
 
   it('says "På kartan" for a friend who shares now', async () => {

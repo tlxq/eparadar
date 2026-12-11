@@ -6,7 +6,6 @@ name: Polarens profil visar bilen
     id: tab-friends
 - runFlow: ../subflows/settle.yaml
 - tapOn: Liam Berg
-- tapOn: Visa profil
 - scrollUntilVisible:
     element: Bilar
 - runFlow: ../subflows/settle.yaml

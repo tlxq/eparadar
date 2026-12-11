@@ -52,7 +52,7 @@ name: Skapa ett konto och kom igång
 - extendedWaitUntil:
     visible: Välkommen, Kim\. Vem kör du med\?
     timeout: 30000
-- assertVisible: Skanna en kod
+- assertVisible: Skanna kod
 - takeScreenshot: onboarding-kompisar
 - tapOn: Nästa
 - assertVisible: Synas på kartan\?

@@ -43,6 +43,15 @@ const ON_WEB = Platform.OS === 'web';
 const AVATAR_SIZE = 96;
 const BIG_CAR_WIDTH = 240;
 const TITLE_REVEAL_Y = 140;
+const GLOW_HEIGHT = 360;
+const MUTUAL_AVATAR_SIZE = 52;
+const MUTUAL_WIDTH = 64;
+const CAR_CAPTION_HEIGHT = 52;
+const RING_WIDTH = 3;
+const BIO_MAX_WIDTH = 320;
+const NAME_SKELETON_WIDTH = 160;
+const NAME_SKELETON_HEIGHT = 22;
+const USERNAME_SKELETON_WIDTH = 100;
 
 type Section = 'cars' | 'mutual' | 'posts';
 
@@ -160,44 +169,49 @@ function PersonProfile({ personId }: { personId: string }) {
                 <ThemedText type="subtitle" style={styles.center}>
                   {name}
                 </ThemedText>
-                {isFriend ? (
-                  <ThemedText type="small" themeColor="textSecondary">
-                    @{profile.username}
-                  </ThemedText>
-                ) : null}
+                <ThemedText type="small" themeColor="textSecondary">
+                  @{profile.username}
+                </ThemedText>
                 {isFriend && profile.bio ? (
                   <ThemedText style={[styles.center, styles.bio]}>{profile.bio}</ThemedText>
                 ) : null}
               </>
             ) : (
               <View style={styles.heroSkeleton}>
-                <Skeleton width={160} height={22} />
-                <Skeleton width={100} />
+                <Skeleton width={NAME_SKELETON_WIDTH} height={NAME_SKELETON_HEIGHT} />
+                <Skeleton width={USERNAME_SKELETON_WIDTH} />
               </View>
             )}
           </View>
 
           {isFriend && ON_WEB ? null : isFriend ? (
-            <View style={styles.actions}>
-              <View style={styles.flex}>
-                <Button
-                  label={t('words.chat')}
-                  icon="chatbubble-outline"
-                  loading={busy}
-                  onPress={() => startChat(personId)}
-                />
+            <View style={styles.actionBlock}>
+              <View style={styles.actions}>
+                <View style={styles.flex}>
+                  <Button
+                    label={t('words.chat')}
+                    icon="chatbubble-outline"
+                    loading={busy}
+                    onPress={() => startChat(personId)}
+                  />
+                </View>
+                <View style={styles.flex}>
+                  <Button
+                    label={t('words.showOnMap')}
+                    icon="map-outline"
+                    variant="secondary"
+                    disabled={!location}
+                    onPress={() =>
+                      router.navigate({ pathname: '/karta', params: { focus: personId } })
+                    }
+                  />
+                </View>
               </View>
-              <View style={styles.flex}>
-                <Button
-                  label={t('words.showOnMap')}
-                  icon="map-outline"
-                  variant="secondary"
-                  disabled={!location}
-                  onPress={() =>
-                    router.navigate({ pathname: '/karta', params: { focus: personId } })
-                  }
-                />
-              </View>
+              {location ? null : (
+                <ThemedText type="caption" themeColor="textSecondary" style={styles.center}>
+                  {t('personSheet.notSharing')}
+                </ThemedText>
+              )}
             </View>
           ) : (
             <Button
@@ -265,7 +279,11 @@ function PersonProfile({ personId }: { personId: string }) {
               <ErrorState message={loadError('vehicles')} onRetry={carsQuery.refetch} />
             ) : (
               <View style={styles.carRow}>
-                <Skeleton width={BIG_CAR_WIDTH} height={BIG_CAR_WIDTH + 52} radius={Radius.lg} />
+                <Skeleton
+                  width={BIG_CAR_WIDTH}
+                  height={BIG_CAR_WIDTH + CAR_CAPTION_HEIGHT}
+                  radius={Radius.lg}
+                />
               </View>
             )}
           </View>
@@ -287,18 +305,12 @@ function PersonProfile({ personId }: { personId: string }) {
                   contentContainerStyle={styles.mutualRow}
                 >
                   {mutualQuery.data.map((friend) => (
-                    <Pressable
+                    <MutualFriend
                       key={friend.id}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('detail.showPerson', { name: friend.display_name })}
+                      name={friend.display_name}
+                      avatarPath={friend.avatar_url}
                       onPress={() => openProfile(friend.id)}
-                      style={({ pressed }) => [styles.mutual, pressed && Pressed.content]}
-                    >
-                      <Avatar name={friend.display_name} avatarPath={friend.avatar_url} size={52} />
-                      <ThemedText type="caption" numberOfLines={1} style={styles.center}>
-                        {friend.display_name}
-                      </ThemedText>
-                    </Pressable>
+                    />
                   ))}
                 </ScrollView>
               ) : mutualQuery.data ? (
@@ -308,7 +320,12 @@ function PersonProfile({ personId }: { personId: string }) {
               ) : (
                 <View style={styles.mutualRow}>
                   {[0, 1, 2, 3].map((index) => (
-                    <Skeleton key={index} width={52} height={52} radius={26} />
+                    <Skeleton
+                      key={index}
+                      width={MUTUAL_AVATAR_SIZE}
+                      height={MUTUAL_AVATAR_SIZE}
+                      radius={MUTUAL_AVATAR_SIZE / 2}
+                    />
                   ))}
                 </View>
               )}
@@ -398,17 +415,41 @@ function Shell({ title, menu, glow, titleVisible, children }: ShellProps) {
   );
 }
 
+function MutualFriend({
+  name,
+  avatarPath,
+  onPress,
+}: {
+  name: string;
+  avatarPath: string | null;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('detail.showPerson', { name })}
+      onPress={onPress}
+      style={({ pressed }) => [styles.mutual, pressed && Pressed.content]}
+    >
+      <Avatar name={name} avatarPath={avatarPath} size={MUTUAL_AVATAR_SIZE} />
+      <ThemedText type="caption" numberOfLines={1} style={styles.center}>
+        {name}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: 360 },
+  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: GLOW_HEIGHT },
   scroll: { paddingBottom: Spacing.six, gap: Spacing.four },
   padded: { paddingHorizontal: Spacing.three, gap: Spacing.three },
   hero: { alignItems: 'center', gap: Spacing.one },
   heroSkeleton: { alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.two },
   ring: {
-    borderWidth: 3,
-    borderRadius: (AVATAR_SIZE + 12) / 2,
-    padding: 3,
+    borderWidth: RING_WIDTH,
+    borderRadius: AVATAR_SIZE / 2 + RING_WIDTH * 2,
+    padding: RING_WIDTH,
     marginBottom: Spacing.two,
     shadowOpacity: 0.7,
     shadowRadius: 18,
@@ -416,7 +457,8 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   center: { textAlign: 'center' },
-  bio: { maxWidth: 320, marginTop: Spacing.one },
+  bio: { maxWidth: BIO_MAX_WIDTH, marginTop: Spacing.one },
+  actionBlock: { gap: Spacing.two },
   actions: { flexDirection: 'row', gap: Spacing.two },
   flex: { flex: 1 },
   stats: { flexDirection: 'row', gap: Spacing.two },
@@ -425,7 +467,7 @@ const styles = StyleSheet.create({
   note: { paddingHorizontal: Spacing.three },
   carRow: { flexDirection: 'row', gap: Spacing.two, paddingHorizontal: Spacing.three },
   mutualRow: { flexDirection: 'row', gap: Spacing.three, paddingHorizontal: Spacing.three },
-  mutual: { width: 64, alignItems: 'center', gap: Spacing.one },
+  mutual: { width: MUTUAL_WIDTH, alignItems: 'center', gap: Spacing.one },
   locked: {
     marginHorizontal: Spacing.three,
     flexDirection: 'row',

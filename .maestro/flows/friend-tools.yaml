@@ -1,14 +1,10 @@
 appId: com.tlxq.eparadar.dev
-name: Kod och radar
+name: Radarn
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn:
     id: tab-friends
 - runFlow: ../subflows/settle.yaml
-- openLink: eparadar://friends/code
-- runFlow: ../subflows/settle.yaml
-- assertVisible: Min kod
-- takeScreenshot: min-kod
 - openLink: eparadar://friends/nearby
 - runFlow: ../subflows/settle.yaml
 - takeScreenshot: radar

@@ -100,7 +100,7 @@ describe('OnboardingScreen', () => {
 
     expect(screen.getByText('Välkommen, Kim. Vem kör du med?')).toBeTruthy();
     expect(screen.getByText('QR')).toBeTruthy();
-    await act(() => fireEvent.press(screen.getByText('Skanna en kod')));
+    await act(() => fireEvent.press(screen.getByText('Skanna kod')));
     expect(mockPush).toHaveBeenCalledWith('/friends/scan');
   });
 

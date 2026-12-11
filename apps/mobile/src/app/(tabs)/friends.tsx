@@ -29,7 +29,9 @@ export default function FriendsScreen() {
   const { data: allFriends, isLoading: friendsLoading, isError, refetch } = useFriends();
   const friends = useWithoutPendingRemovals(allFriends);
 
-  const requests = useWithoutPendingRemovals(useFriendRequests().data);
+  const requestsQuery = useFriendRequests();
+  const requests = useWithoutPendingRemovals(requestsQuery.data);
+  const loading = friendsLoading || requestsQuery.isLoading;
 
   const outgoingRequests = useWithoutPendingRemovals(useOutgoingRequests().data);
 
@@ -43,7 +45,7 @@ export default function FriendsScreen() {
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <FlatList
-          data={friends ?? []}
+          data={loading ? [] : (friends ?? [])}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <FriendRow friendship={item} myUserId={userId!} />}
           contentContainerStyle={contentStyle}
@@ -69,7 +71,7 @@ export default function FriendsScreen() {
                     {t('friends.requests', { n: requests.length })}
                   </SectionLabel>
                   {requests.map((request) => (
-                    <RequestRow key={request.id} request={request} myUserId={userId!} />
+                    <RequestRow key={request.id} request={request} />
                   ))}
                 </View>
               ) : null}
@@ -89,7 +91,7 @@ export default function FriendsScreen() {
             </>
           }
           ListEmptyComponent={
-            friendsLoading ? (
+            loading ? (
               <FriendsSkeleton />
             ) : isError ? (
               <ErrorState message={loadError('friends')} onRetry={refetch} />
