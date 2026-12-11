@@ -12,8 +12,10 @@ import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 import { WEBSITE_URL } from '@/lib/app-version';
 import { useAuthStore } from '@/store/auth';
+import { WEB_ROUTES } from '@/lib/web-routes';
 
 const COLUMN_WIDTH = 600;
+const AUTH_WIDTH = 1040;
 
 const NAV = [
   { href: '/feed', label: 'tabs.feed' },
@@ -54,6 +56,8 @@ function WebNav() {
 export function WebFrame({ children }: { children: ReactNode }) {
   const theme = useTheme();
   const signedIn = useAuthStore((state) => !!state.session);
+  const pathname = usePathname();
+  const wide = !signedIn && WEB_ROUTES.auth.has(pathname.slice(1));
 
   return (
     <LinearGradient colors={[theme.gradientTop, theme.background]} style={styles.page}>
@@ -80,7 +84,9 @@ export function WebFrame({ children }: { children: ReactNode }) {
         </View>
       </View>
       {signedIn ? <WebNav /> : null}
-      <View style={styles.column}>{children}</View>
+      <View testID="web-column" style={[styles.column, wide && styles.authColumn]}>
+        {children}
+      </View>
     </LinearGradient>
   );
 }
@@ -117,4 +123,5 @@ const styles = StyleSheet.create({
   brand: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 48 },
   mark: { width: 28, height: 28, borderRadius: Radius.sm },
   column: { flex: 1, width: '100%', maxWidth: COLUMN_WIDTH, alignSelf: 'center' },
+  authColumn: { maxWidth: AUTH_WIDTH },
 });

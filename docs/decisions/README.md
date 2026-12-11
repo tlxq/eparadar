@@ -17,3 +17,4 @@ why, and what would change it.
 - [A status text expires by the purge, not by the read policy](status-text-expiry.md)
 - [The nearby radar is an exception to friends-only](nearby-radar.md)
 - [One set of design tokens for the app and the site, with an orange brand](shared-design.md)
+- [The start screen plays a stock night clip](start-screen-clip.md)

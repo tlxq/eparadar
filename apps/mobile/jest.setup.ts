@@ -5,6 +5,16 @@ process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ??= 'test-anon-key';
 
 jest.mock('@/lib/haptics');
 
+jest.mock('expo-video', () => ({
+  useVideoPlayer: () => ({ play: () => {}, pause: () => {}, currentTime: 0 }),
+  VideoView: () => null,
+}));
+
+jest.mock(
+  'react-native-safe-area-context',
+  () => require('react-native-safe-area-context/jest/mock').default,
+);
+
 jest.mock('expo-network', () => ({
   ...jest.requireActual<object>('expo-network'),
   getNetworkStateAsync: async () => ({ isConnected: true, isInternetReachable: true }),
