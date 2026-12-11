@@ -5,8 +5,9 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { t } from '@/i18n';
 import { ActionSheet } from '@/components/action-sheet';
 import { Avatar } from '@/components/avatar';
+import { EmojiPicker } from '@/components/emoji-picker';
 import { ThemedText } from '@/components/themed-text';
-import { Pressed, Radius, Spacing, Typography } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { REACTIONS } from '@/constants/reactions';
 import { usePostReaction } from '@/features/feed/hooks';
 import { useTheme } from '@/hooks/use-theme';
@@ -111,27 +112,13 @@ export function ReactionBar({ post }: { post: Post }) {
         onClose={() => setPickerOpen(false)}
         actions={[]}
         header={
-          <View style={styles.picker} accessibilityRole="toolbar">
-            {REACTIONS.map((emoji) => (
-              <Pressable
-                key={emoji}
-                accessibilityRole="button"
-                accessibilityLabel={t('reactions.reactWith', { emoji })}
-                accessibilityState={{ selected: myEmojis.includes(emoji) }}
-                onPress={() => {
-                  setPickerOpen(false);
-                  react(post, emoji);
-                }}
-                style={({ pressed }) => [
-                  styles.pick,
-                  myEmojis.includes(emoji) && { backgroundColor: theme.backgroundSelected },
-                  pressed && Pressed.content,
-                ]}
-              >
-                <ThemedText style={Typography.emoji}>{emoji}</ThemedText>
-              </Pressable>
-            ))}
-          </View>
+          <EmojiPicker
+            chosen={myEmojis}
+            onPick={(emoji) => {
+              setPickerOpen(false);
+              react(post, emoji);
+            }}
+          />
         }
       />
       <ActionSheet
@@ -178,19 +165,6 @@ const styles = StyleSheet.create({
   },
   faces: { flexDirection: 'row' },
   overlap: { marginLeft: -6 },
-  picker: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.two,
-    paddingBottom: Spacing.two,
-  },
-  pick: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   list: { maxHeight: 360 },
   listContent: { gap: Spacing.two, paddingBottom: Spacing.two },
   person: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: 48 },

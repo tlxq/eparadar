@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
+import { Chip } from '@/components/chip';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { FormScreen } from '@/components/form-screen';
@@ -28,6 +29,8 @@ type FriendProfile = ReturnType<typeof friendProfile>;
 
 export default function NewChatScreen() {
   const theme = useTheme();
+  const { group } = useLocalSearchParams<{ group?: string }>();
+  const groupMode = group === '1';
   const userId = useUserId();
   const queryClient = useQueryClient();
   const [query, setQuery] = useState('');
@@ -64,10 +67,10 @@ export default function NewChatScreen() {
   }
 
   const mutation = useMutation({
-    mutationFn: () =>
+    mutationFn: (otherUserIds: string[]) =>
       createConversation({
-        otherUserIds: selected.map((u) => u.id),
-        groupName: selected.length > 1 ? groupName.trim() || null : null,
+        otherUserIds,
+        groupName: otherUserIds.length > 1 ? groupName.trim() || null : null,
       }),
     onSuccess: (conversationId) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.conversations(userId) });
@@ -79,53 +82,53 @@ export default function NewChatScreen() {
 
   return (
     <FormScreen
-      title={t('chatList.newChat')}
+      title={groupMode ? t('newChat.newGroup') : t('chatList.newChat')}
       footer={
-        <>
-          {selected.length > 0 ? (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.chips}
-            >
-              {selected.map((user) => (
-                <Pressable
-                  key={user.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('newChat.removeName', { name: user.display_name })}
-                  onPress={() => toggleSelected(user)}
-                  style={[styles.chip, { backgroundColor: theme.backgroundElement }]}
-                >
-                  <Avatar name={user.display_name} avatarPath={user.avatar_url} size={24} />
-                  <ThemedText type="smallBold">{user.display_name}</ThemedText>
-                  <Ionicons name="close" size={16} color={theme.textSecondary} />
-                </Pressable>
-              ))}
-            </ScrollView>
-          ) : null}
-          {selected.length > 1 ? (
+        groupMode ? (
+          <>
+            {selected.length > 0 ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.chips}
+              >
+                {selected.map((user) => (
+                  <Chip
+                    key={user.id}
+                    label={user.display_name}
+                    selected={false}
+                    accessibilityLabel={t('newChat.removeName', { name: user.display_name })}
+                    onPress={() => toggleSelected(user)}
+                    leading={
+                      <Avatar name={user.display_name} avatarPath={user.avatar_url} size={24} />
+                    }
+                    trailing={<Ionicons name="close" size={16} color={theme.textSecondary} />}
+                  />
+                ))}
+              </ScrollView>
+            ) : null}
             <TextField
               label={t('newChat.groupName')}
               value={groupName}
               onChangeText={setGroupName}
               maxLength={40}
             />
-          ) : null}
-          {error ? <ThemedText type="error">{error}</ThemedText> : null}
-          <Button
-            label={
-              selected.length > 1
-                ? t('newChat.startGroup', {
-                    n: selected.length,
-                    friends: t('words.friends').toLowerCase(),
-                  })
-                : t('newChat.start')
-            }
-            onPress={() => mutation.mutate()}
-            loading={mutation.isPending}
-            disabled={selected.length === 0}
-          />
-        </>
+            {error ? <ThemedText type="error">{error}</ThemedText> : null}
+            {selected.length < 2 ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {t('newChat.pickTwo')}
+              </ThemedText>
+            ) : null}
+            <Button
+              label={t('newChat.createGroup')}
+              onPress={() => mutation.mutate(selected.map((u) => u.id))}
+              loading={mutation.isPending}
+              disabled={selected.length < 2}
+            />
+          </>
+        ) : error ? (
+          <ThemedText type="error">{error}</ThemedText>
+        ) : null
       }
     >
       {friends.length > 5 ? (
@@ -158,14 +161,47 @@ export default function NewChatScreen() {
         </ThemedText>
       ) : (
         <View style={styles.results}>
+          {groupMode || query.trim() || friends.length < 2 ? null : (
+            <ListRow
+              title={t('newChat.newGroup')}
+              leading={
+                <View style={[styles.groupIcon, { backgroundColor: theme.backgroundElement }]}>
+                  <Ionicons name="people" size={22} color={theme.text} />
+                </View>
+              }
+              onPress={() => router.push({ pathname: '/chat/new', params: { group: '1' } })}
+            />
+          )}
           {results.map((item) => {
+            const leading = (
+              <Avatar name={item.display_name} avatarPath={item.avatar_url} size={44} />
+            );
+            if (!groupMode) {
+              const starting = mutation.isPending && mutation.variables?.[0] === item.id;
+              return (
+                <ListRow
+                  key={item.id}
+                  title={item.display_name}
+                  subtitle={`@${item.username}`}
+                  leading={leading}
+                  trailing={
+                    starting ? <ActivityIndicator color={theme.textSecondary} /> : undefined
+                  }
+                  onPress={() => {
+                    if (mutation.isPending) return;
+                    setError(null);
+                    mutation.mutate([item.id]);
+                  }}
+                />
+              );
+            }
             const isSelected = selected.some((u) => u.id === item.id);
             return (
               <ListRow
                 key={item.id}
                 title={item.display_name}
                 subtitle={`@${item.username}`}
-                leading={<Avatar name={item.display_name} avatarPath={item.avatar_url} size={44} />}
+                leading={leading}
                 trailing={
                   <Ionicons
                     name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
@@ -191,14 +227,12 @@ export default function NewChatScreen() {
 const styles = StyleSheet.create({
   skeleton: { paddingHorizontal: 0 },
   chips: { gap: Spacing.two },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    minHeight: 48,
-    paddingLeft: Spacing.one,
-    paddingRight: Spacing.twoHalf,
+  groupIcon: {
+    width: 44,
+    height: 44,
     borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   results: { marginHorizontal: -Spacing.three },
 });
