@@ -15,6 +15,9 @@ if (!dist || !supabaseUrl || !serviceKey || !mailpitUrl) {
 const vercel = JSON.parse(
   fs.readFileSync(path.join(import.meta.dirname, '..', 'vercel.json'), 'utf8'),
 );
+const sv = JSON.parse(
+  fs.readFileSync(path.join(import.meta.dirname, '..', 'src', 'i18n', 'sv.json'), 'utf8'),
+);
 const TYPES = {
   '.html': 'text/html',
   '.css': 'text/css',
@@ -205,7 +208,7 @@ try {
 
   await check('Flöde shows posts with block and report, and no new post', async () => {
     await page.getByRole('link', { name: 'Flöde' }).first().click();
-    await page.getByText('Kvällsrunda runt Söder, vem hänger på?').waitFor();
+    await page.getByText('Kvällsrunda runt Söder, vem hänger på?').first().waitFor();
     if (await page.getByRole('button', { name: /Nytt inlägg|Lägg ut/ }).count())
       throw new Error('a new-post button is showing');
     const other = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -232,11 +235,12 @@ try {
     await page.goto(`${base}/meetups`);
     await page.getByText('Söndagsrunda').first().click();
     await page.getByLabel('Fler val för träffen').waitFor();
-    const join = page.getByRole('button', { name: /Jag vill med|Du vill med/ }).first();
-    const before = await join.textContent();
-    await join.click();
+    const { imInterested: join, youAreInterested: joined } = sv.meetup;
+    const button = page.getByRole('button', { name: new RegExp(`${join}|${joined}`) }).first();
+    const before = await button.textContent();
+    await button.click();
     await page
-      .getByRole('button', { name: before.includes('Jag') ? 'Du vill med' : 'Jag vill med' })
+      .getByRole('button', { name: before.includes(join) ? joined : join })
       .first()
       .waitFor();
     for (const hidden of ['Visa på kartan', 'Här nu'])
@@ -297,10 +301,10 @@ try {
     await signIn(tab, base, throwawayEmail, '/delete-account');
     await tab.waitForURL(`${base}/delete-account`);
     await tab.getByLabel('Lösenord', { exact: true }).fill('testtest');
-    await tab.getByText('Radera mitt konto').click();
+    await tab.getByText(sv.deleteAccount.delete, { exact: true }).click();
     deleted = true;
-    await tab.getByRole('button', { name: 'Radera', exact: true }).click();
-    await tab.getByText('Ditt konto är raderat.').waitFor();
+    await tab.getByRole('button', { name: sv.deleteAccount.confirmLabel, exact: true }).click();
+    await tab.getByText(sv.deleteAccount.deleted).waitFor();
     const left = await fetch(`${supabaseUrl}/auth/v1/admin/users/${throwawayId}`, {
       headers: { apikey: serviceKey, authorization: `Bearer ${serviceKey}` },
     });
