@@ -57,7 +57,7 @@ describe('AppOnly back button', () => {
 
   it('opens the website when signed out', async () => {
     signIn(false);
-    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     const view = await render(<AppOnly />);
     await fireEvent.press(view.getByText(t('web.toWebsite')));
     expect(open).toHaveBeenCalledWith(WEBSITE_URL);

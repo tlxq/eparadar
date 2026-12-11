@@ -1,6 +1,13 @@
 import { useCallback, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import {
+  type HostInstance,
+  Modal,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -30,7 +37,7 @@ const GAP = Spacing.two;
 const CLOSE_DELAY_MS = 250;
 
 function useDropdown() {
-  const ref = useRef<View>(null);
+  const ref = useRef<HostInstance>(null);
   const [anchor, setAnchor] = useState<MenuAnchor | null>(null);
 
   const open = useCallback(() => {

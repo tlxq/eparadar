@@ -8,7 +8,7 @@ import { useTabItemHeight } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
 import { tapHaptic } from '@/lib/haptics';
 
-export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const itemHeight = useTabItemHeight();
@@ -36,14 +36,14 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
         const badge = options.tabBarBadge;
 
         function onPress() {
-          const event = navigation.emit({
+          const event = emitter.emit({
             type: 'tabPress',
             target: route.key,
             canPreventDefault: true,
           });
           if (!focused && !event.defaultPrevented) {
             tapHaptic();
-            navigation.navigate(route.name, route.params);
+            navigateToTab(route.key);
           }
         }
 

@@ -119,7 +119,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'newspaper' : 'newspaper-outline'}
               size={size}
-              color={color}
+              color={color as string}
             />
           ),
         }}
@@ -135,7 +135,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'chatbubble' : 'chatbubble-outline'}
               size={size}
-              color={color}
+              color={color as string}
             />
           ),
         }}
@@ -145,7 +145,7 @@ export default function TabsLayout() {
         options={{
           title: t('tabs.map'),
           tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons name={focused ? 'map' : 'map-outline'} size={size} color={color} />
+            <Ionicons name={focused ? 'map' : 'map-outline'} size={size} color={color as string} />
           ),
         }}
       />
@@ -157,7 +157,11 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel:
             pendingCount > 0 ? t('tabs.friendsBadge', { count: pendingCount }) : undefined,
           tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons name={focused ? 'people' : 'people-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'people' : 'people-outline'}
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />
@@ -166,7 +170,11 @@ export default function TabsLayout() {
         options={{
           title: t('tabs.profile'),
           tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'person' : 'person-outline'}
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />

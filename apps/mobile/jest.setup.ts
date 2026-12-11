@@ -38,3 +38,8 @@ jest.mock('@react-native-async-storage/async-storage', () => {
   };
   return { __esModule: true, default: storage, ...storage };
 });
+
+jest.mock('expo-notifications/build/NotificationsHandlerModule', () => ({
+  __esModule: true,
+  default: { addListener: () => ({ remove: () => {} }), handleNotificationAsync: async () => {} },
+}));

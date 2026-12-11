@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, type TextInput } from 'react-native';
+import { StyleSheet, type TextInputInstance } from 'react-native';
 
 import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
@@ -20,7 +20,7 @@ import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
 
 export default function LoginScreen() {
-  const passwordRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
   const params = useLocalSearchParams<{ email?: string }>();
   const [email, setEmail] = useState(params.email ?? '');
   const [password, setPassword] = useState('');

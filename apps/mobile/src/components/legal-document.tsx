@@ -5,8 +5,9 @@ import {
   findNodeHandle,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
-  Text,
+  type HostInstance,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -38,9 +39,9 @@ function Block({ block }: { block: LegalBlock }) {
 export function LegalDocumentView({ doc }: { doc: LegalDocument }) {
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
   const offsets = useRef(new Map<string, number>());
-  const headings = useRef(new Map<string, Text>());
+  const headings = useRef(new Map<string, HostInstance>());
 
   const jumpTo = (id: string) => {
     scroll.current?.scrollTo({ y: offsets.current.get(id) ?? 0, animated: !reducedMotion });

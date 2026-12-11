@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 
 import { t } from '@/i18n';
 import { Colors } from '@/constants/theme';
@@ -25,25 +26,25 @@ export const PUSH_CHANNELS: {
   id: NotificationKind;
   name: string;
   description: string;
-  importance: Notifications.AndroidImportance;
+  importance: AndroidImportance;
 }[] = [
   {
     id: 'messages',
     name: t('notificationSettings.messages'),
     description: t('notificationSettings.messagesHint'),
-    importance: Notifications.AndroidImportance.HIGH,
+    importance: AndroidImportance.HIGH,
   },
   {
     id: 'friend_requests',
     name: t('notificationSettings.friendRequests'),
     description: t('notificationSettings.friendRequestsHint'),
-    importance: Notifications.AndroidImportance.DEFAULT,
+    importance: AndroidImportance.DEFAULT,
   },
   {
     id: 'meets',
     name: t('notificationSettings.meets'),
     description: t('notificationSettings.meetsHint'),
-    importance: Notifications.AndroidImportance.DEFAULT,
+    importance: AndroidImportance.DEFAULT,
   },
 ];
 

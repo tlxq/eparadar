@@ -19,7 +19,7 @@ import { useToastStore } from '@/store/toast';
 
 describe('update required screen', () => {
   it('opens the store page from the button', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     const screen = await render(<UpdateRequired storeLink="https://play.google.com/x" />);
     expect(screen.getByText('Uppdatera appen')).toBeTruthy();
     await fireEvent.press(screen.getByText('Uppdatera'));

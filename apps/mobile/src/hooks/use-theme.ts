@@ -10,7 +10,7 @@ export const ThemeScheme = ForcedScheme.Provider;
 export function useTheme() {
   const forced = useContext(ForcedScheme);
   const scheme = useColorScheme();
-  const theme = forced ?? (scheme === 'unspecified' ? 'light' : scheme);
+  const theme = forced ?? (scheme === 'dark' ? 'dark' : 'light');
 
   return Colors[theme];
 }

@@ -1,11 +1,11 @@
-import type { Ref } from 'react';
+import type { ComponentProps } from 'react';
 import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
 
 import { Fonts, ThemeColor, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type ThemedTextProps = TextProps & {
-  ref?: Ref<Text>;
+  ref?: ComponentProps<typeof Text>['ref'];
   type?:
     | 'default'
     | 'title'
