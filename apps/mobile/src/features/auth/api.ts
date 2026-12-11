@@ -103,6 +103,53 @@ export async function resetPasswordWithCode(
   return !saveError || saveError.code === 'same_password';
 }
 
+export class WrongPasswordError extends Error {
+  constructor() {
+    super(t('account.wrongPassword'));
+  }
+}
+
+async function checkPassword(email: string, password: string): Promise<void> {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error?.code === 'invalid_credentials') throw new WrongPasswordError();
+  if (error) throw error;
+}
+
+export async function changePassword(
+  email: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  await checkPassword(email, currentPassword);
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) throw error;
+}
+
+export async function sendEmailChange(
+  email: string,
+  password: string,
+  newEmail: string,
+): Promise<void> {
+  await checkPassword(email, password);
+  const { error } = await supabase.auth.updateUser({ email: newEmail });
+  if (error) throw error;
+}
+
+export async function resendEmailChange(newEmail: string): Promise<void> {
+  const { error } = await supabase.auth.resend({ type: 'email_change', email: newEmail });
+  if (error) throw error;
+}
+
+export async function verifyEmailChange(newEmail: string, code: string): Promise<void> {
+  const { error } = await supabase.auth.verifyOtp({
+    email: newEmail,
+    token: code,
+    type: 'email_change',
+  });
+  if (error?.code === 'otp_expired') throw new Error(WRONG_CODE);
+  if (error) throw error;
+}
+
 export function isUnconfirmedEmailError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
   const { code, message } = err as { code?: unknown; message?: unknown };

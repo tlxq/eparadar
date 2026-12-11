@@ -111,6 +111,8 @@ screen. Screens are under `apps/mobile/src/app/`. Limits and expiry times are en
 | My data          | Download all your data as a file (JSON)                                                                                                                                                                     | `settings.tsx`                             |
 | Info             | Terms, privacy policy, community rules, version, log out                                                                                                                                                    | `settings.tsx`, `terms.tsx`, `privacy.tsx` |
 | Report a problem | Write what went wrong, optionally with a picture; from Settings, or by shaking the phone on any screen once "Skaka för att rapportera" is on (a screenshot then); sent to us by mail, deleted after 30 days | `settings.tsx`, `features/problem-report/` |
+| Change password  | Type the current password, then a new one; a notice mail goes to the e-mail                                                                                                                                 | `change-password.tsx`                      |
+| Change e-mail    | Type the new e-mail and the password; a code goes to the new e-mail, a notice to the old one                                                                                                                | `change-email.tsx`                         |
 | Delete account   | Type the password again; deletes data, files and login                                                                                                                                                      | `delete-account.tsx`                       |
 
 ## Part B: In the background

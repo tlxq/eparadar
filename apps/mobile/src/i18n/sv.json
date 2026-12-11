@@ -1071,7 +1071,9 @@
     "shake": "Skaka för att rapportera",
     "shakeHint": "Skaka telefonen för att rapportera ett problem.",
     "version": "Version",
-    "account": "Konto"
+    "account": "Konto",
+    "changePassword": "Byt lösenord",
+    "changeEmail": "Byt e-post"
   },
   "admin": {
     "handledToast": "Klart, rapporten är hanterad.",
@@ -1188,5 +1190,18 @@
   "legalDocument": {
     "updated": "Senast uppdaterad: {{date}}",
     "contents": "Innehåll"
+  },
+  "account": {
+    "currentPassword": "Nuvarande lösenord",
+    "wrongPassword": "Fel lösenord. Testa igen.",
+    "passwordSaved": "Nytt lösenord sparat.",
+    "emailIntro": "Du loggar in med {{email}}. Den nya adressen får en kod som du skriver här.",
+    "newEmail": "Ny e-post",
+    "sameEmail": "Det är redan din e-post.",
+    "emailCodeSubtitle": "Skriv koden från mejlet för att byta e-post.",
+    "emailSaved": "E-posten är bytt. Logga in med den nästa gång.",
+    "currentMissing": "Skriv ditt nuvarande lösenord.",
+    "sendCode": "Skicka kod",
+    "confirm": "Byt e-post"
   }
 }

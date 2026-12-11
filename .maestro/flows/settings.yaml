@@ -11,6 +11,18 @@ name: Inställningar
 - scrollUntilVisible:
     element: Radera konto
 - takeScreenshot: installningar-nederst
+- tapOn:
+    id: change-password
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Nuvarande lösenord
+- takeScreenshot: byt-losenord
+- back
+- tapOn:
+    id: change-email
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Ny e-post
+- takeScreenshot: byt-epost
+- back
 - tapOn: Radera konto
 - runFlow: ../subflows/settle.yaml
 - assertVisible: Radera mitt konto
