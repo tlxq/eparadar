@@ -1,6 +1,7 @@
 export const Colors = {
   light: {
     background: '#FFFFFF',
+    backgroundClear: 'rgba(255, 255, 255, 0)',
     gradientTop: '#F6F8FC',
     backgroundElement: '#F0F0F3',
     backgroundSelected: '#E4E6EC',
@@ -27,6 +28,7 @@ export const Colors = {
   },
   dark: {
     background: '#0B0E14',
+    backgroundClear: 'rgba(11, 14, 20, 0)',
     gradientTop: '#151B28',
     backgroundElement: '#161B26',
     backgroundSelected: '#232833',
@@ -106,7 +108,7 @@ export const NightColors = {
   shadeHigh: 'rgba(11, 14, 20, 0.15)',
   shadeMid: 'rgba(11, 14, 20, 0.35)',
   shadeBottom: '#0B0E14',
-  veil: 'rgba(11, 14, 20, 0.5)',
+  veil: 'rgba(11, 14, 20, 0.6)',
   lampCore: '#FFF6D6',
   lampEdge: '#FFB45E',
   warm: 'rgba(255, 196, 128, 0.12)',
