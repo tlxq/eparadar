@@ -61,7 +61,9 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               pressed && Pressed.content,
             ]}
           >
-            <View style={[styles.pill, focused && { backgroundColor: theme.brandSoft }]}>
+            <View
+              style={[styles.pill, { backgroundColor: focused ? theme.brandSoft : 'transparent' }]}
+            >
               {options.tabBarIcon?.({ focused, color, size: 22 })}
               {badge !== undefined ? (
                 <View
@@ -88,6 +90,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 }
 
 const PILL_WIDTH = 56;
+const PILL_HEIGHT = Spacing.five;
 const BADGE = 18;
 
 const styles = StyleSheet.create({
@@ -107,8 +110,8 @@ const styles = StyleSheet.create({
   },
   pill: {
     width: PILL_WIDTH,
-    height: Spacing.five,
-    borderRadius: Radius.pill,
+    height: PILL_HEIGHT,
+    borderRadius: PILL_HEIGHT / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
