@@ -103,22 +103,22 @@ The app talks like the big apps do in Swedish: short, plain, spoken.
 - "pin" only where the thing has no name yet and in counts ("Sätt ut pin", "Radera pin", "3 pins"). A sentence
   about a placed pin uses its name in ”…” ("”Macken” ligger på kartan"). Never "pinnen" or "pinen".
 
-| Use                                    | Not              |
-| -------------------------------------- | ---------------- |
-| plats, Dela din plats, Sluta dela      | position         |
-| Gömd, Slå på / Slå av Gömd, Du är gömd | Spökläge         |
-| Blockera, Avblockera                   | Spärra           |
-| Acceptera, Neka (a friend request)     | Godkänn, Avvisa  |
-| Aviseringar                            | Notifikationer   |
-| Integritet                             | Sekretess        |
-| e-post (the address), mejl (a message) | mail, email      |
-| profilbild in Profil, bild on the map  | avatar           |
-| telefonen                              | mobilen, enheten |
-| Testa igen                             | Försök igen      |
-| EPA in labels, bilen in chatty text    | kärran           |
-| polare                                 | kompisar         |
-| inlägg, Dela (to publish one)          | post, Posta      |
-| Sätt ut (on the map)                   | Placera, Släpp   |
-| pin (the thing on the map), its name   | spot, ställe     |
-| projekt (work on the EPA)              | bygge            |
-| säger till (we tell you)               | pingar           |
+| Use                                                  | Not              |
+| ---------------------------------------------------- | ---------------- |
+| plats, Dela din plats, Sluta dela                    | position         |
+| Gömd, Slå på / Slå av Gömd, Du är gömd               | Spökläge         |
+| Blockera, Avblockera                                 | Spärra           |
+| Acceptera, Neka (a friend request)                   | Godkänn, Avvisa  |
+| Aviseringar                                          | Notifikationer   |
+| Integritet                                           | Sekretess        |
+| e-post (the address), mejl (a message)               | mail, email      |
+| profilbild in Profil, bild on the map                | avatar           |
+| telefonen                                            | mobilen, enheten |
+| Testa igen                                           | Försök igen      |
+| bil in labels, EPA only in the brand and chatty text | kärran           |
+| polare                                               | kompisar         |
+| inlägg, Dela (to publish one)                        | post, Posta      |
+| Sätt ut (on the map)                                 | Placera, Släpp   |
+| pin (the thing on the map), its name                 | spot, ställe     |
+| projekt (work on the EPA)                            | bygge            |
+| säger till (we tell you)                             | pingar           |

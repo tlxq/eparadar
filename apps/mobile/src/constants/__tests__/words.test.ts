@@ -13,7 +13,7 @@ const BANNED: [RegExp, string][] = [
   [/\bidag\b/i, 'i dag'],
   [/\bikväll\b/i, 'i kväll'],
   [/\bigår\b/i, 'i går'],
-  [/\bgarage/i, 'EPA:or'],
+  [/\bgarage/i, 'bilar'],
   [/skapade denna/i, 'skapade den här'],
   [/Mina \$\{Words\.vehicles\}/, 'Words.vehicles'],
 ];

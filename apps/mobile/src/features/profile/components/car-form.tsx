@@ -116,9 +116,7 @@ export function CarForm({ car }: { car?: Car }) {
         <>
           {error ? <ThemedText type="error">{error}</ThemedText> : null}
           <Button
-            label={
-              car ? t('carForm.saveChanges') : t('carForm.save', { vehicle: t('words.vehicle') })
-            }
+            label={car ? t('carForm.saveChanges') : t('carForm.save')}
             onPress={handleSave}
             loading={mutation.isPending}
           />
@@ -209,7 +207,7 @@ export function CarForm({ car }: { car?: Car }) {
       <CarColorPicker value={color} onChange={setColor} />
       <PhotoSourceSheet
         visible={photoSheet}
-        title={t('carForm.photoTitle', { vehicle: t('words.vehicle') })}
+        title={t('carForm.photoTitle')}
         onClose={() => setPhotoSheet(false)}
         onPick={handlePickPhoto}
         onRemove={shownPhoto ? handleRemovePhoto : undefined}
