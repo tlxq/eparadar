@@ -8,6 +8,7 @@ name: Sätt ut en varning
 - extendedWaitUntil:
     visible: Sätt ut här
     timeout: 10000
+- runFlow: ../subflows/settle-map.yaml
 - takeScreenshot: placera
 - tapOn: Sätt ut här
 - tapOn: Halka
