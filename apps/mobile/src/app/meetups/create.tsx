@@ -2,13 +2,15 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { t } from '@/i18n';
 import { useCreateMeetup } from '@/features/meetups/hooks';
+import { MEETUP_VIBES, type MeetupVibe } from '@/features/map/map-icons';
 import { MeetupForm } from '@/features/meetups/meetup-form';
 import { useUserId } from '@/hooks/use-user-id';
 import { showToast } from '@/store/toast';
 
 export default function CreateMeetupScreen() {
   const userId = useUserId();
-  const { lat, lng } = useLocalSearchParams<{ lat: string; lng: string }>();
+  const { lat, lng, vibe } = useLocalSearchParams<{ lat: string; lng: string; vibe?: string }>();
+  const initialVibe = MEETUP_VIBES.find((item) => item.key === vibe)?.key as MeetupVibe | undefined;
   const createMeetup = useCreateMeetup();
 
   return (
@@ -16,6 +18,7 @@ export default function CreateMeetupScreen() {
       heading={t('meetupForm.newTitle')}
       submitLabel={t('meetupForm.create')}
       pending={createMeetup.isPending}
+      initialVibe={initialVibe}
       onSubmit={async (values) => {
         if (!userId) return false;
         if (!lat || !lng) {

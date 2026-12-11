@@ -14,7 +14,7 @@ export function OfflineBar() {
 
   useEffect(() => {
     if (!online && Platform.OS === 'ios') {
-      AccessibilityInfo.announceForAccessibility(t('offline.bar'));
+      AccessibilityInfo.announceForAccessibility(t('offline.label'));
     }
   }, [online]);
 
@@ -23,6 +23,7 @@ export function OfflineBar() {
   return (
     <View
       accessibilityRole="alert"
+      accessibilityLabel={t('offline.label')}
       accessibilityLiveRegion="polite"
       style={[styles.pill, { backgroundColor: theme.backgroundSelected }]}
     >

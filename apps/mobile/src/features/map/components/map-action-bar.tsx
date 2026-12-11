@@ -6,6 +6,8 @@ import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
+import { MeetKindSheet } from '@/features/map/components/meet-kind-sheet';
+import type { MeetupVibe } from '@/features/map/map-icons';
 import { MAP_BUTTON } from '@/features/map/components/map-layers-button';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -13,7 +15,7 @@ type MapActionBarProps = {
   bottom: number;
   onPlaceRagga: () => void;
   onPlaceWarning: () => void;
-  onPlaceMeet: () => void;
+  onPlaceMeet: (vibe: MeetupVibe) => void;
   onLocate: () => void;
   following: boolean;
   locating: boolean;
@@ -30,6 +32,7 @@ export function MapActionBar({
 }: MapActionBarProps) {
   const theme = useTheme();
   const [addOpen, setAddOpen] = useState(false);
+  const [kindOpen, setKindOpen] = useState(false);
 
   const addItems: SheetAction[] = [
     {
@@ -48,7 +51,7 @@ export function MapActionBar({
       label: t('words.meet'),
       icon: 'calendar-outline',
       hint: t('map.meetHint'),
-      onPress: onPlaceMeet,
+      onPress: () => setKindOpen(true),
     },
   ];
 
@@ -107,6 +110,7 @@ export function MapActionBar({
         actions={addItems}
         onClose={() => setAddOpen(false)}
       />
+      <MeetKindSheet visible={kindOpen} onClose={() => setKindOpen(false)} onPick={onPlaceMeet} />
     </>
   );
 }

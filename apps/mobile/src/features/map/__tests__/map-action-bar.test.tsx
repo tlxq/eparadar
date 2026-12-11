@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 
 import { MapActionBar } from '@/features/map/components/map-action-bar';
 import { MapTopBar } from '@/features/map/components/map-top-bar';
@@ -23,18 +23,19 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 
 async function renderBar() {
   const onLocate = jest.fn();
+  const onPlaceMeet = jest.fn();
   const view = await render(
     <MapActionBar
       bottom={0}
       onPlaceRagga={jest.fn()}
       onPlaceWarning={jest.fn()}
-      onPlaceMeet={jest.fn()}
+      onPlaceMeet={onPlaceMeet}
       onLocate={onLocate}
       following={false}
       locating={false}
     />,
   );
-  return { view, onLocate };
+  return { view, onLocate, onPlaceMeet };
 }
 
 async function renderTop(ghost: boolean, sharingEndsAt: string | null = null) {
@@ -57,6 +58,23 @@ describe('MapActionBar', () => {
     const place = view.getByLabelText('Sätt ut på kartan');
     expect(place.props.accessibilityRole).toBe('button');
     expect(view.getByText('Sätt ut')).toBeTruthy();
+  });
+
+  it('asks which kind of träff in a second step and passes the pick on', async () => {
+    jest.useFakeTimers();
+    const { view, onPlaceMeet } = await renderBar();
+    await fireEvent.press(view.getByLabelText('Sätt ut på kartan'));
+    await fireEvent.press(view.getByLabelText('Träff'));
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(300);
+    });
+    expect(view.getByText('Vad för träff?')).toBeTruthy();
+    await fireEvent.press(view.getByLabelText('Snack'));
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(300);
+    });
+    expect(onPlaceMeet).toHaveBeenCalledWith('hang');
+    jest.useRealTimers();
   });
 
   it('follows me on the map with one tap', async () => {

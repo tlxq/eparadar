@@ -48,9 +48,21 @@ describe('MeetupForm', () => {
     focus.mockRestore();
   });
 
-  it('shows the whole vibe description', async () => {
-    const { getByText } = await renderForm();
-    expect(getByText('Köra runt i stan').props.numberOfLines).toBeUndefined();
+  it('shows the kinds as one row of chips and submits the picked one', async () => {
+    const { getByRole, getByLabelText, onSubmit } = await renderForm();
+    expect(getByRole('radio', { name: 'Cruising' })).toBeTruthy();
+    await fireEvent.press(getByRole('radio', { name: 'Snack' }));
+    await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Fika');
+    await fireEvent.press(getByRole('button', { name: 'Skapa träff' }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ vibe: 'hang' }));
+  });
+
+  it('shows the description counter only from 250 characters', async () => {
+    const { getByLabelText, queryByText } = await renderForm();
+    await fireEvent.changeText(getByLabelText('Beskrivning (valfritt)'), 'a'.repeat(249));
+    expect(queryByText('249/300')).toBeNull();
+    await fireEvent.changeText(getByLabelText('Beskrivning (valfritt)'), 'a'.repeat(250));
+    expect(queryByText('250/300')).toBeTruthy();
   });
 
   it('submits a trimmed name', async () => {

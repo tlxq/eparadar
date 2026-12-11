@@ -3,7 +3,7 @@ import { SvgXml } from 'react-native-svg';
 
 import { ListRow } from '@/components/list-row';
 import { ThemedText } from '@/components/themed-text';
-import { Radius } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { meetupVibe } from '@/features/map/map-icons';
 import { type Meetup } from '@/features/meetups/api';
 import { formatMeetupTime } from '@/features/meetups/time';
@@ -36,8 +36,8 @@ export function MeetupRow({ meetup, onPress }: { meetup: Meetup; onPress: () => 
 
 const styles = StyleSheet.create({
   icon: {
-    width: 44,
-    height: 44,
+    width: Spacing.fiveHalf,
+    height: Spacing.fiveHalf,
     borderRadius: Radius.md,
     alignItems: 'center',
     justifyContent: 'center',

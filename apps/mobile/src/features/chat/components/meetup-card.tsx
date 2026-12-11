@@ -77,8 +77,8 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   icon: {
-    width: 44,
-    height: 44,
+    width: Spacing.fiveHalf,
+    height: Spacing.fiveHalf,
     borderRadius: Radius.md,
     alignItems: 'center',
     justifyContent: 'center',

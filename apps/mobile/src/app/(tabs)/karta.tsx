@@ -23,9 +23,11 @@ import { MAP_BUTTON } from '@/features/map/components/map-layers-button';
 import { MapTopBar } from '@/features/map/components/map-top-bar';
 import { WarningNearbyBanner } from '@/features/map/components/warning-nearby-banner';
 import { MeSheet } from '@/features/map/components/me-sheet';
+import { MeetKindSheet } from '@/features/map/components/meet-kind-sheet';
 import { PlacingControls } from '@/features/map/components/placing-controls';
 import { SpotSheet } from '@/features/map/components/spot-sheet';
 import { MAP_HTML } from '@/features/map/map-html';
+import { type MeetupVibe } from '@/features/map/map-icons';
 import { SpotComposer } from '@/features/map/spot-composer';
 import { type SpotKind } from '@/features/map/spots';
 import { StatusSheet } from '@/features/map/status-sheet';
@@ -111,6 +113,8 @@ export default function MapScreen() {
   const [composer, setComposer] = useState<{ at: LatLng; kind: SpotKind } | null>(null);
   const [selectedSpotId, setSelectedSpotId] = useState<string | null>(null);
   const [placing, setPlacing] = useState<Placing | null>(null);
+  const [placingVibe, setPlacingVibe] = useState<MeetupVibe | null>(null);
+  const [kindPoint, setKindPoint] = useState<LatLng | null>(null);
   const [pinAt, setPinAt] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState(false);
   const [following, setFollowing] = useState(false);
@@ -282,17 +286,15 @@ export default function MapScreen() {
     if (!at) return;
     if (kind === 'meet') {
       postToMap({ type: 'CLEAR_DRAFT_SPOT' });
-      router.push({
-        pathname: '/meetups/create',
-        params: { lat: String(at.lat), lng: String(at.lng) },
-      });
+      setKindPoint(at);
       return;
     }
     openComposer(at, kind);
   };
 
-  const startPlacing = (kind: Placing) => {
+  const startPlacing = (kind: Placing, vibe: MeetupVibe | null = null) => {
     setPlacing(kind);
+    setPlacingVibe(vibe);
     setPinAt(null);
     postToMap({ type: 'START_PLACING', ...devicePosition });
     holdTip.show();
@@ -336,7 +338,11 @@ export default function MapScreen() {
     } else if (kind === 'meet') {
       router.push({
         pathname: '/meetups/create',
-        params: { lat: String(at.lat), lng: String(at.lng) },
+        params: {
+          lat: String(at.lat),
+          lng: String(at.lng),
+          ...(placingVibe ? { vibe: placingVibe } : {}),
+        },
       });
     } else {
       openComposer(at, kind);
@@ -519,7 +525,7 @@ export default function MapScreen() {
             bottom={tabBarInset}
             onPlaceRagga={() => startPlacing('ragg')}
             onPlaceWarning={() => startPlacing('varning')}
-            onPlaceMeet={() => startPlacing('meet')}
+            onPlaceMeet={(vibe) => startPlacing('meet', vibe)}
             onLocate={() => centerOnMe()}
             following={following}
             locating={locating}
@@ -549,6 +555,19 @@ export default function MapScreen() {
               onPress: () => addAtHoldPoint('meet'),
             },
           ]}
+        />
+        <MeetKindSheet
+          visible={!!kindPoint}
+          onClose={() => setKindPoint(null)}
+          onPick={(vibe) => {
+            const at = kindPoint;
+            setKindPoint(null);
+            if (!at) return;
+            router.push({
+              pathname: '/meetups/create',
+              params: { lat: String(at.lat), lng: String(at.lng), vibe },
+            });
+          }}
         />
         <SpotSheet
           spot={selectedSpot}

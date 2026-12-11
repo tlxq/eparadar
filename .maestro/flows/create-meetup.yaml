@@ -6,6 +6,7 @@ name: Skapa en träff på kartan
 - runFlow: ../subflows/settle-map.yaml
 - tapOn: Sätt ut på kartan
 - tapOn: Träff
+- tapOn: Cruising
 - extendedWaitUntil:
     visible: Sätt ut här
     timeout: 10000
