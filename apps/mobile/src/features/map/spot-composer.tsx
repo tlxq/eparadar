@@ -129,7 +129,6 @@ export function SpotComposer({
                 label={warning.label}
                 selected={warning.key === warningType}
                 onPress={() => setWarningType(warning.key)}
-                tone="accent"
                 role="radio"
                 leading={<SvgXml xml={SPOT_ICONS[warning.key]} width={22} height={22} />}
               />

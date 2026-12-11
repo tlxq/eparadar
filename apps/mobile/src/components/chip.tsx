@@ -10,22 +10,12 @@ type ChipProps = {
   selected: boolean;
   onPress: () => void;
   leading?: ReactNode | ((selected: boolean, color: string) => ReactNode);
-  tone?: 'brand' | 'accent';
   role?: 'button' | 'radio';
 };
 
-export function Chip({
-  label,
-  selected,
-  onPress,
-  leading,
-  tone = 'brand',
-  role = 'button',
-}: ChipProps) {
+export function Chip({ label, selected, onPress, leading, role = 'button' }: ChipProps) {
   const theme = useTheme();
-  const activeBackground = tone === 'accent' ? theme.accent : theme.brand;
-  const activeText = tone === 'accent' ? theme.onAccent : theme.brandText;
-  const textColor = selected ? activeText : theme.text;
+  const textColor = selected ? theme.brandText : theme.text;
 
   return (
     <Pressable
@@ -35,7 +25,7 @@ export function Chip({
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,
-        { backgroundColor: selected ? activeBackground : theme.backgroundElement },
+        { backgroundColor: selected ? theme.brand : theme.backgroundElement },
         pressed && Pressed.control,
       ]}
     >

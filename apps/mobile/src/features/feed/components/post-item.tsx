@@ -138,7 +138,7 @@ export function PostItem({
             pressed && Pressed.content,
           ]}
         >
-          <Ionicons name="location" size={14} color={theme.accent} />
+          <Ionicons name="location" size={14} color={theme.brandOnSurface} />
           <ThemedText type="caption">{`${t('words.placedOnMap')} · ${t('postItem.show')}`}</ThemedText>
         </Pressable>
       ) : null}

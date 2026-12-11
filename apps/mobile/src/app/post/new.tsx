@@ -202,7 +202,7 @@ export default function NewPostScreen() {
         <Ionicons
           name="location-outline"
           size={22}
-          color={place ? theme.accent : theme.textSecondary}
+          color={place ? theme.brandOnSurface : theme.textSecondary}
         />
         <View style={styles.dropText}>
           <ThemedText type="headline">{t('words.placeOnMap')}</ThemedText>

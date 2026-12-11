@@ -20,7 +20,7 @@ const NIGHT = Colors.dark;
 const MAP_BG = MapColors.background;
 const MAP_SURFACE = MapColors.surface;
 
-const ICON_MEETUP = `<svg viewBox="0 0 48 48" fill="none"><rect x="7" y="10" width="34" height="30" rx="7" fill="${NIGHT.brand}" fill-opacity=".5"/><rect x="7" y="10" width="34" height="30" rx="7" stroke="${NIGHT.text}" stroke-width="3"/><path d="M16 6v8M32 6v8M7 19h34" stroke="${NIGHT.text}" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="29" r="3" fill="${NIGHT.brandOnSurface}"/><circle cx="29" cy="29" r="3" fill="${NIGHT.brandOnSurface}"/></svg>`;
+const ICON_MEETUP = `<svg viewBox="0 0 48 48" fill="none"><rect x="7" y="10" width="34" height="30" rx="7" fill="${MapColors.meet}" fill-opacity=".5"/><rect x="7" y="10" width="34" height="30" rx="7" stroke="${NIGHT.text}" stroke-width="3"/><path d="M16 6v8M32 6v8M7 19h34" stroke="${NIGHT.text}" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="29" r="3" fill="${NIGHT.info}"/><circle cx="29" cy="29" r="3" fill="${NIGHT.info}"/></svg>`;
 
 const ICON_PIN = `<svg viewBox="0 0 48 48" fill="none"><path d="M24 44s13-11.5 13-22a13 13 0 1 0-26 0c0 10.5 13 22 13 22Z" fill="${NIGHT.brand}" fill-opacity=".55"/><path d="M24 44s13-11.5 13-22a13 13 0 1 0-26 0c0 10.5 13 22 13 22Z" stroke="${NIGHT.text}" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="22" r="4.5" fill="${NIGHT.text}"/></svg>`;
 
@@ -103,7 +103,7 @@ export const MAP_HTML = `<!DOCTYPE html>
     .is-stale .bubble, .is-stale .dot { opacity: 0.45; filter: grayscale(0.6); }
     .is-approx .bubble::before {
       content: ''; position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; transform: translate(-50%,-50%);
-      border-radius: 50%; background: radial-gradient(circle, rgba(47,111,237,0.45), rgba(47,111,237,0.08) 60%, rgba(47,111,237,0) 72%);
+      border-radius: 50%; background: radial-gradient(circle, rgba(255,138,61,0.45), rgba(255,138,61,0.08) 60%, rgba(255,138,61,0) 72%);
     }
     .z-town .is-approx .bubble::before { width: 84px; height: 84px; }
     .car { position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
@@ -143,8 +143,8 @@ export const MAP_HTML = `<!DOCTYPE html>
     .tile svg { width: 28px; height: 28px; }
     .z-town .tile { width: 32px; height: 32px; border-radius: 10px; border-width: 1.5px; }
     .z-town .tile svg { width: 20px; height: 20px; }
-    .k-ragg { --kc: ${NIGHT.accent}; --kf: rgba(255,138,61,0.55); --kf2: rgba(255,138,61,0.3); --kg: rgba(255,138,61,0.55); }
-    .k-meet { --kc: ${NIGHT.brandOnSurface}; --kf: rgba(47,111,237,0.7); --kf2: rgba(47,111,237,0.4); --kg: rgba(47,111,237,0.6); }
+    .k-ragg { --kc: ${NIGHT.brand}; --kf: rgba(255,138,61,0.55); --kf2: rgba(255,138,61,0.3); --kg: rgba(255,138,61,0.55); }
+    .k-meet { --kc: ${NIGHT.info}; --kf: rgba(47,111,237,0.7); --kf2: rgba(47,111,237,0.4); --kg: rgba(47,111,237,0.6); }
     .k-warn { --kc: ${NIGHT.warning}; --kf: rgba(245,197,24,0.42); --kf2: rgba(245,197,24,0.22); --kg: rgba(245,197,24,0.5); }
     .kdot { width: 12px; height: 12px; border-radius: 4px; background: var(--kc); box-shadow: 0 0 0 2px ${MAP_BG}, 0 0 10px var(--kg); }
     .tile.live { animation: live 1.8s ease-out infinite; }
@@ -157,8 +157,8 @@ export const MAP_HTML = `<!DOCTYPE html>
     .timer rect { fill: none; stroke-width: 3; stroke-linecap: round; }
     .timer .track { stroke: rgba(255,255,255,0.22); }
     .timer .left { stroke: ${NIGHT.text}; }
-    .timer.low .left { stroke: ${NIGHT.accent}; }
-    .pin svg { width: 46px; height: 46px; filter: drop-shadow(0 0 10px rgba(47,111,237,0.8)); }
+    .timer.low .left { stroke: ${NIGHT.brand}; }
+    .pin svg { width: 46px; height: 46px; filter: drop-shadow(0 0 10px rgba(255,138,61,0.8)); }
     .spot.is-hot::before {
       content: ''; position: absolute; left: 50%; top: 50%; width: 160px; height: 160px; transform: translate(-50%,-50%);
       border-radius: 50%; background: radial-gradient(circle, rgba(255,138,61,0.32), rgba(255,138,61,0.08) 45%, rgba(255,138,61,0) 70%);
@@ -308,7 +308,7 @@ export const MAP_HTML = `<!DOCTYPE html>
           filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary', 'tertiary']]],
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: {
-            'line-color': ['match', ['get', 'class'], ['motorway', 'trunk'], '${NIGHT.accent}', '${NIGHT.brand}'],
+            'line-color': '${NIGHT.brand}',
             'line-opacity': 0.22,
             'line-blur': 6,
             'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 8, 3, 14, 14, 18, 40],

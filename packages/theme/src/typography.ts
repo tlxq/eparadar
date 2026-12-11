@@ -1,11 +1,12 @@
 import { FontFamilies } from './fonts';
 
 const inter = FontFamilies.inter;
+const fredoka = FontFamilies.fredoka;
 
 export const Typography = {
-  title: { fontSize: 30, lineHeight: 36, fontFamily: inter.extraBold, letterSpacing: -0.6 },
-  display: { fontSize: 28, lineHeight: 34 },
-  subtitle: { fontSize: 22, lineHeight: 28, fontFamily: inter.bold, letterSpacing: -0.3 },
+  title: { fontSize: 34, lineHeight: 40, fontFamily: fredoka.semiBold },
+  display: { fontSize: 28, lineHeight: 34, fontFamily: fredoka.semiBold },
+  subtitle: { fontSize: 22, lineHeight: 28, fontFamily: fredoka.semiBold },
   lead: { fontSize: 18, lineHeight: 26, fontFamily: inter.regular },
   headline: { fontSize: 17, lineHeight: 22, fontFamily: inter.semiBold, letterSpacing: -0.2 },
   body: { fontSize: 16, lineHeight: 22, fontFamily: inter.regular },
