@@ -34,7 +34,6 @@ The database decides who sees what. Every read goes through a policy that checks
 | `delete-account`    | Deletes the caller's account and everything they own                                                  |
 | `check-sign-up-age` | Before sign-up: checks the full birth date before sign-up (reads and writes nothing about the e-mail) |
 | `purge-storage`     | Removes files whose rows have expired                                                                 |
-| `join-waitlist`     | The old website waitlist, no longer linked; goes after the launch mail                                |
 
 ## What runs on a timer
 

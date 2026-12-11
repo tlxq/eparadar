@@ -180,7 +180,6 @@ What each role can see and do, as the database policies (RLS) allow it.
 - `notify-report`: emails each report through Resend.
 - `delete-account`: deletes the user's files in batches of 500, then the login.
 - `purge-storage`: deletes up to 500 queued files per run; failed ones are queued again.
-- `join-waitlist`: took waitlist sign-ups from the landing page; no longer linked, it goes after the launch mail.
 
 **Cron jobs**
 

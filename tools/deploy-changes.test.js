@@ -95,7 +95,7 @@ const withFunctions = () => {
   const r = repo();
   fn(r.dir, 'mail', "import { sendMail } from '../_shared/resend.ts';\n");
   fn(r.dir, 'push', 'import "@supabase/functions-js/edge-runtime.d.ts";\n');
-  fn(r.dir, 'waitlist', "import { CONTACT_EMAIL } from '../../../packages/legal/src/types.ts';\n");
+  fn(r.dir, 'legal', "import { CONTACT_EMAIL } from '../../../packages/legal/src/types.ts';\n");
   write(r.dir, 'supabase/functions/_shared/resend.ts', "import { x } from './http.ts';\n");
   write(r.dir, 'supabase/functions/_shared/http.ts', 'export const x = 1;\n');
   write(r.dir, 'packages/legal/src/types.ts', 'export const CONTACT_EMAIL = "a";\n');
@@ -122,7 +122,7 @@ test('a shared file deploys every function that imports it, also through another
 test('a package file a function imports deploys that function', () => {
   const { dir, git, commit } = withFunctions();
   const base = git('rev-parse', 'HEAD');
-  assert.strictEqual(run(dir, base, commit('packages/legal/src/types.ts')).functions, 'waitlist');
+  assert.strictEqual(run(dir, base, commit('packages/legal/src/types.ts')).functions, 'legal');
 });
 
 test('a deleted function is not deployed', () => {
