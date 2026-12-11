@@ -149,6 +149,8 @@ function RootLayout() {
               <Stack.Screen name="settings" />
               <Stack.Screen name="admin" />
               <Stack.Screen name="delete-account" />
+              <Stack.Screen name="change-password" />
+              <Stack.Screen name="change-email" />
               <Stack.Screen name="meetups/index" />
               <Stack.Screen name="meetups/create" options={{ presentation: 'modal' }} />
               <Stack.Screen name="meetups/[id]" options={{ presentation: 'modal' }} />

@@ -235,6 +235,20 @@ export default function SettingsScreen() {
           <SectionLabel style={styles.sectionLabel}>{t('settings.account')}</SectionLabel>
           <SettingsGroup>
             <LinkRow
+              icon="key-outline"
+              label={t('settings.changePassword')}
+              chevron
+              testID="change-password"
+              onPress={() => router.push('/change-password')}
+            />
+            <LinkRow
+              icon="mail-outline"
+              label={t('settings.changeEmail')}
+              chevron
+              testID="change-email"
+              onPress={() => router.push('/change-email')}
+            />
+            <LinkRow
               role="button"
               icon="log-out-outline"
               label={t('auth.logOut')}
