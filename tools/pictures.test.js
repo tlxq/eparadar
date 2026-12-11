@@ -1,17 +1,14 @@
-const { test, after } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const root = path.join(__dirname, '..');
-const made = [];
-after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
+const { tempRepo, git, withGitEnv } = require('./lib/temp-repo');
 
+const root = path.join(__dirname, '..');
 const repo = (failTheme) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pictures-'));
-  made.push(dir);
+  const { dir, git: inRepo } = tempRepo('pictures-');
   const scripts = path.join(dir, 'apps', 'mobile', 'scripts');
   fs.mkdirSync(scripts, { recursive: true });
   fs.copyFileSync(
@@ -36,32 +33,17 @@ const repo = (failTheme) => {
     ].join('\n'),
   );
   fs.writeFileSync(path.join(dir, '.gitignore'), 'data/\n');
-  git(dir, 'init', '-q', '-b', 'master');
-  git(dir, 'add', '.');
-  commit(dir, 'init');
+  inRepo('add', '.');
+  inRepo('commit', '-q', '--allow-empty', '-m', 'init');
   return dir;
 };
 
-const git = (dir, ...args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
-const commit = (dir, message) =>
-  git(
-    dir,
-    '-c',
-    'user.name=t',
-    '-c',
-    'user.email=t@example.com',
-    'commit',
-    '-q',
-    '--allow-empty',
-    '-m',
-    message,
-  );
 const store = (dir, ...parts) => path.join(dir, 'data', 'eparadar', 'pictures', ...parts);
 
 const run = (dir, args = []) =>
   spawnSync('bash', ['apps/mobile/scripts/pictures.sh', ...args], {
     cwd: dir,
-    env: { ...process.env, XDG_DATA_HOME: path.join(dir, 'data') },
+    env: withGitEnv({ XDG_DATA_HOME: path.join(dir, 'data') }),
     encoding: 'utf8',
   });
 
@@ -96,7 +78,7 @@ test('a green run saves the pictures and the commit in the branch folder', () =>
   assert.strictEqual(result.status, 0, result.stderr);
   assert.deepStrictEqual(shots(store(dir, 'master')), ['karta-light.png', 'karta.png']);
   const saved = fs.readFileSync(store(dir, 'master', 'commit'), 'utf8');
-  assert.strictEqual(saved.trim(), git(dir, 'rev-parse', 'HEAD').stdout.trim());
+  assert.strictEqual(saved.trim(), git(dir, 'rev-parse', 'HEAD'));
 });
 
 test('--theme runs one mode into --out, as the e2e workflow does', () => {

@@ -1,27 +1,15 @@
-const { test, after } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const { spawnSync, execFileSync } = require('node:child_process');
+const { spawnSync } = require('node:child_process');
+
+const { tempDir: temp, tempRepo, withGitEnv } = require('./lib/temp-repo');
 
 const tool = path.join(__dirname, 'e2e-green');
 
-const made = [];
-after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
-
-const temp = (prefix) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
-  made.push(dir);
-  return dir;
-};
-
 const repo = () => {
-  const dir = temp('e2e-green-');
-  const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim();
-  git('init', '-q', '-b', 'master');
-  git('config', 'user.email', 'test@example.com');
-  git('config', 'user.name', 'Test');
+  const { dir, git } = tempRepo('e2e-green-');
   const commit = (file) => {
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
     fs.appendFileSync(path.join(dir, file), 'x\n');
@@ -44,7 +32,7 @@ const run = (dir, green, args = []) => {
   const result = spawnSync(tool, args, {
     cwd: dir,
     encoding: 'utf8',
-    env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    env: withGitEnv({ PATH: `${bin}:${process.env.PATH}` }),
   });
   const argsFile = path.join(bin, 'args');
   return { ...result, ghArgs: fs.existsSync(argsFile) ? fs.readFileSync(argsFile, 'utf8') : '' };

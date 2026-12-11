@@ -1,18 +1,15 @@
-const { test, after } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const { spawnSync, execFileSync } = require('node:child_process');
+const { spawnSync } = require('node:child_process');
+
+const { tempRepo, withGitEnv } = require('./lib/temp-repo');
 
 const docCheck = path.join(__dirname, 'doc-check');
 
-const made = [];
-after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
-
 const repo = (readme) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc-check-'));
-  made.push(dir);
+  const { dir } = tempRepo('doc-check-');
   const write = (file, text) => {
     fs.mkdirSync(path.join(dir, path.dirname(file)), { recursive: true });
     fs.writeFileSync(path.join(dir, file), text);
@@ -23,11 +20,10 @@ const repo = (readme) => {
   write('apps/mobile/package.json', '{}');
   write('tools/real', '');
   write('README.md', readme);
-  execFileSync('git', ['init', '-q'], { cwd: dir });
   return dir;
 };
 
-const run = (dir) => spawnSync(docCheck, { cwd: dir, encoding: 'utf8' });
+const run = (dir) => spawnSync(docCheck, { cwd: dir, encoding: 'utf8', env: withGitEnv() });
 
 test('passes when every path, link, task and script exists', () => {
   const dir = repo('`tools/real`, [x](tools/real), `mise run check`, `npm run lint`\n');
