@@ -350,7 +350,6 @@
     "logOut": "Logga ut",
     "email": "E-post",
     "password": "Lösenord",
-    "toLogin": "Till inloggning",
     "checkMail": "Kolla mejlen",
     "mailSentTo": "Mejl skickat till",
     "checkSpam": "{{action}} Hittar du inget? Kolla skräpposten.",
@@ -1096,8 +1095,7 @@
     "firstCar": "Lägg till din första bil",
     "firstCarHint": "Den visas på din profil och kan taggas i inlägg.",
     "noPosts": "Du har inte delat något än. Dina inlägg syns här och i dina polares flöde.",
-    "avatar": "Profilbild",
-    "showCar": "Visa bil"
+    "avatar": "Profilbild"
   },
   "report": {
     "reasons": {
