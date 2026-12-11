@@ -469,12 +469,6 @@ verify_jwt = false
 import_map = "./functions/check-sign-up-age/deno.json"
 entrypoint = "./functions/check-sign-up-age/index.ts"
 
-[functions.join-waitlist]
-enabled = true
-verify_jwt = false
-import_map = "./functions/join-waitlist/deno.json"
-entrypoint = "./functions/join-waitlist/index.ts"
-
 [functions.delete-account]
 enabled = true
 verify_jwt = true

@@ -212,3 +212,58 @@ test('e2e starts Metro again when it stops between flows', () => {
   assert.match(calls, /metro\nmaestro one\.yaml\n(supabase status.*\n)?metro\nmaestro two\.yaml/);
   assert.deepStrictEqual(left(dir), []);
 });
+
+const runFlows = (dir, flows) =>
+  spawnSync('bash', [path.join(dir, 'apps', 'mobile', 'scripts', 'e2e.sh'), ...flows], {
+    env: {
+      ...process.env,
+      CI: '',
+      STACK: dir,
+      TMPDIR: dir,
+      ANDROID_AVD_HOME: path.join(dir, 'avd'),
+      PATH: `${dir}/bin:${process.env.PATH}`,
+    },
+    encoding: 'utf8',
+    timeout: 60000,
+  });
+
+const flakyMaestro = (dir, message) => {
+  stub(dir, 'emulator', [
+    'echo emulator >>"$STACK/calls"',
+    'touch "$STACK/state/emulator"',
+    `exec -a "$STACK/emulator" sleep 600`,
+  ]);
+  stub(dir, 'maestro', [
+    'echo "maestro ${*: -1}" >>"$STACK/calls"',
+    'if [ "${*: -1}" = one.yaml ] && [ ! -f "$STACK/state/failed" ]; then',
+    '  touch "$STACK/state/failed"',
+    `  echo '${message}'`,
+    '  exit 1',
+    'fi',
+  ]);
+};
+
+test('e2e restarts the emulator it started and retries the flow once when the Maestro driver does not start', () => {
+  const dir = stack();
+  flakyMaestro(dir, 'Maestro Android driver did not start up in time');
+  const result = runFlows(dir, ['one.yaml', 'two.yaml']);
+  assert.strictEqual(result.status, 0, result.stdout + result.stderr);
+  const calls = fs.readFileSync(path.join(dir, 'calls'), 'utf8');
+  assert.match(
+    calls,
+    /emulator\n.*\nmaestro one\.yaml\nadb -s emulator-5554 emu kill\nemulator\nmaestro one\.yaml\nmaestro two\.yaml/,
+  );
+  assert.match(result.stdout, /0 of 2 flows failed/);
+  assert.deepStrictEqual(left(dir), []);
+});
+
+test('e2e does not restart the emulator when a flow fails for another reason', () => {
+  const dir = stack();
+  flakyMaestro(dir, 'Assertion is false: "Hej" is visible');
+  const result = runFlows(dir, ['one.yaml', 'two.yaml']);
+  assert.strictEqual(result.status, 1, result.stdout + result.stderr);
+  const calls = fs.readFileSync(path.join(dir, 'calls'), 'utf8');
+  assert.strictEqual(calls.match(/^emulator$/gm).length, 1);
+  assert.strictEqual(calls.match(/maestro one\.yaml/g).length, 1);
+  assert.match(result.stdout, /1 of 2 flows failed/);
+});

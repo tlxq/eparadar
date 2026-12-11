@@ -66,7 +66,7 @@ The helpers are in `supabase/tests/README.md`.
 
 - User-facing functions use `withSupabase({ auth: 'user' })` and take the user id
   from `ctx.userClaims`. Webhook functions use `{ auth: ['secret'] }`. Open functions
-  (`{ auth: 'none' }`, like `join-waitlist`) validate and rate limit their input in the
+  (`{ auth: 'none' }`, like `check-sign-up-age`) validate and rate limit their input in the
   database. The service-role key is read from server environment variables only.
 
 ## Client

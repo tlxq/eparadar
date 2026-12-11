@@ -733,7 +733,7 @@
     "qrLabel": "QR-kod för {{name}}",
     "validFor": "Giltig i {{time}}",
     "loadFailed": "Kunde inte hämta koden. Kolla nätet och testa igen.",
-    "note": "Visa bara koden för folk du träffar på riktigt. Den byts ut efter 10 minuter, så en skärmdump slutar fungera.",
+    "note": "Visa bara koden för folk du träffar på riktigt. Den byts ut efter 5 minuter, så en skärmdump slutar fungera.",
     "newCode": "Ny kod"
   },
   "scan": {

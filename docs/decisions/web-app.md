@@ -20,8 +20,8 @@ fetched, "Här nu" and the live banner on a träff are not shown, a träff's che
 and "Visa på karta", the place button on a post, chat and share are left out. Location stays opt-in
 and friends-only, and the web never asks for it.
 
-The site at eparadar.se stays Astro, and its "Skapa konto" buttons lead to sign-up here. Sign-up
-replaced the waitlist: an account made before the app is out gets one mail when it is.
+The site at eparadar.se stays Astro, and its "Skapa konto" buttons lead to sign-up here. An account made before the app is
+out gets one mail when it is.
 
 **Why:** the big apps put account settings on the web so people can export or delete their data
 without the phone, and both stores want account deletion reachable from the web. They also let you
