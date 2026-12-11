@@ -53,7 +53,7 @@ Icons are Ionicons.
 - Confirm: `await confirm({ title, message, confirmLabel, cancelLabel?, destructive?, icon? })`
   from `lib/confirm` opens the app's own bottom sheet and resolves `true`/`false`.
   `confirmDestructive(...)` is the same with `destructive: true`. Never use `Alert.alert`.
-  Open it after a sheet or menu has closed (`ActionSheet` and `DropdownMenu` already delay
+  Open it after a sheet or menu has closed (`ActionSheet` and `DropdownButton` already delay
   `onPress` for that).
 - Deleting: small stuff (status, photo, reaction) goes at once with `showUndoToast` from
   `store/toast`; your own content (inlägg, pin, träff, EPA) through a `⋯` menu, then

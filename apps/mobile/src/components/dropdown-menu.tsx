@@ -29,7 +29,7 @@ const ROW_HEIGHT = 48;
 const GAP = Spacing.two;
 const CLOSE_DELAY_MS = 250;
 
-export function useDropdown() {
+function useDropdown() {
   const ref = useRef<View>(null);
   const [anchor, setAnchor] = useState<MenuAnchor | null>(null);
 
@@ -50,7 +50,7 @@ type DropdownMenuProps = {
   title?: string;
 };
 
-export function DropdownMenu({
+function DropdownMenu({
   anchor,
   items,
   onClose,

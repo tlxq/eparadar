@@ -40,7 +40,7 @@ export default function EditMeetupScreen() {
     return (
       <ScreenBackground style={styles.container}>
         <SafeAreaView style={styles.container}>
-          <ModalHeader title="" leading="close" />
+          <ModalHeader title={t('meetupForm.editTitle')} />
           <View style={styles.center}>
             <ErrorState message={loadError('meetup')} onRetry={refetch} />
           </View>
@@ -53,7 +53,7 @@ export default function EditMeetupScreen() {
     return (
       <ScreenBackground style={styles.container}>
         <SafeAreaView style={styles.container}>
-          <ModalHeader title="" leading="close" />
+          <ModalHeader title={t('meetupForm.editTitle')} />
           <View style={styles.skeletons}>
             <Skeleton height={64} radius={Radius.lg} />
             <Skeleton height={48} radius={Radius.md} />

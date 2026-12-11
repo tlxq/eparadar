@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     overflow: 'hidden',
   },
-  bandTop: { minHeight: 48 },
+  bandTop: { minHeight: 56, marginHorizontal: -Spacing.four },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: FADE_HEIGHT },
   body: {
     gap: Spacing.four,
