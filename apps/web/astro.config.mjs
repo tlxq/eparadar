@@ -6,8 +6,17 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.fontsource(),
-      name: 'Familjen Grotesk',
-      cssVariable: '--font-familjen-grotesk',
+      name: 'Fredoka',
+      cssVariable: '--font-fredoka',
+      weights: [600, 700],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['system-ui', 'sans-serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Inter',
+      cssVariable: '--font-inter',
       weights: [400, 500, 600, 700],
       styles: ['normal'],
       subsets: ['latin'],

@@ -13,7 +13,7 @@ import { tapHaptic } from '@/lib/haptics';
 
 export const MAP_BUTTON = 48;
 
-type ThemeColor = 'text' | 'accent' | 'brandOnSurface' | 'warning';
+type ThemeColor = 'text' | 'brandOnSurface' | 'info' | 'warning';
 
 const LAYERS: {
   layer: MapLayer;
@@ -22,8 +22,8 @@ const LAYERS: {
   color: ThemeColor;
 }[] = [
   { layer: 'friends', label: t('words.friends'), icon: 'people', color: 'text' },
-  { layer: 'ragg', label: t('words.ragga'), icon: 'sparkles', color: 'accent' },
-  { layer: 'meets', label: t('mapFilters.meets'), icon: 'calendar', color: 'brandOnSurface' },
+  { layer: 'ragg', label: t('words.ragga'), icon: 'sparkles', color: 'brandOnSurface' },
+  { layer: 'meets', label: t('mapFilters.meets'), icon: 'calendar', color: 'info' },
   { layer: 'warnings', label: t('mapFilters.warnings'), icon: 'warning', color: 'warning' },
 ];
 

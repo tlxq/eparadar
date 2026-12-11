@@ -9,7 +9,7 @@ body.lp {
   color-scheme: dark;
   background: var(--bg);
   color: var(--text);
-  font: 16px/1.4 var(--font-display);
+  font: 16px/1.4 var(--font-body);
   overflow-x: hidden;
 }
 .lp img {

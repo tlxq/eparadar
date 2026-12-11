@@ -1,6 +1,7 @@
 ---
 import { Font } from 'astro:assets';
 import { Colors, MapColors } from '@eparadar/theme/colors';
+import { Radius } from '@eparadar/theme/radius';
 import { SITE, urlFor } from '../config/site';
 
 interface OgProps {
@@ -45,6 +46,7 @@ const kebab = (key: string) => key.replace(/[A-Z]/g, (letter) => `-${letter.toLo
 const cssVars = Object.fromEntries([
   ...Object.entries(theme).map(([key, value]) => [kebab(key), value]),
   ...Object.entries(MapColors).map(([key, value]) => [`map-${kebab(key)}`, value]),
+  ...Object.entries(Radius).map(([key, value]) => [`radius-${key}`, `${value}px`]),
 ]);
 ---
 
@@ -76,7 +78,8 @@ const cssVars = Object.fromEntries([
     }
 
     <link rel="icon" type="image/svg+xml" href={SITE.favicon} />
-    <Font cssVariable="--font-familjen-grotesk" preload={[{ weight: 400 }, { weight: 700 }]} />
+    <Font cssVariable="--font-fredoka" preload={[{ weight: 600 }]} />
+    <Font cssVariable="--font-inter" preload={[{ weight: 400 }, { weight: 700 }]} />
     <slot name="head" />
 
     <style is:global define:vars={cssVars}>
@@ -84,7 +87,8 @@ const cssVars = Object.fromEntries([
         --bg: var(--background);
         --bg-element: var(--background-element);
         --bg-selected: var(--background-selected);
-        --font-display: var(--font-familjen-grotesk);
+        --font-display: var(--font-fredoka);
+        --font-body: var(--font-inter);
       }
 
       * {
@@ -95,8 +99,15 @@ const cssVars = Object.fromEntries([
         margin: 0;
         background: var(--bg);
         color: var(--text);
-        font-family: var(--font-display);
+        font-family: var(--font-body);
         -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-display);
+        font-weight: 600;
       }
 
       a {

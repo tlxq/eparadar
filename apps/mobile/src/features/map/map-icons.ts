@@ -2,10 +2,10 @@ import { t } from '@/i18n';
 import { Colors, MapColors } from '@eparadar/theme/colors';
 
 const WHITE = Colors.dark.text;
-const ORANGE = Colors.dark.accent;
+const ORANGE = Colors.dark.brand;
 const YELLOW = Colors.dark.warning;
-const BLUE = Colors.dark.brand;
-const BLUE_SOFT = Colors.dark.brandOnSurface;
+const BLUE = MapColors.meet;
+const BLUE_SOFT = Colors.dark.info;
 const MAP_BG = MapColors.background;
 
 function duo(back: string, front: string): string {

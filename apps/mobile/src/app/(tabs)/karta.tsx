@@ -449,7 +449,7 @@ export default function MapScreen() {
           <MapBanner
             top={belowTop}
             icon="location-outline"
-            iconColor={theme.accent}
+            iconColor={theme.brandOnSurface}
             title={
               locationAccess === 'off' ? t('map.locationOffTitle') : t('map.locationDeniedTitle')
             }
@@ -481,7 +481,7 @@ export default function MapScreen() {
           <MapBanner
             top={belowTop}
             icon="flame-outline"
-            iconColor={theme.accent}
+            iconColor={theme.brandOnSurface}
             title={t('map.heatTitle')}
             message={t('map.heatMessage')}
             actionLabel={t('map.gotIt')}

@@ -6,4 +6,8 @@ export const FontFamilies = {
     bold: 'Inter_700Bold',
     extraBold: 'Inter_800ExtraBold',
   },
+  fredoka: {
+    semiBold: 'Fredoka_600SemiBold',
+    bold: 'Fredoka_700Bold',
+  },
 } as const;

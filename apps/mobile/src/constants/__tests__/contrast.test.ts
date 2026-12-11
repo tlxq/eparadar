@@ -47,18 +47,18 @@ const TEXT_ON_SURFACES: Token[] = [
   'text',
   'textSecondary',
   'brandOnSurface',
+  'info',
   'success',
   'warning',
   'danger',
 ];
 const TEXT_ON_FILL: [Token, Token][] = [
   ['brandText', 'brand'],
-  ['onAccent', 'accent'],
   ['onBadge', 'badge'],
   ['onScrim', 'scrimSurface'],
   ['qrInk', 'qrPaper'],
 ];
-const PARTS_ON_SURFACES: Token[] = ['border', 'brand', 'accent', 'badge'];
+const PARTS_ON_SURFACES: Token[] = ['border', 'badge'];
 
 function pairs(theme: Theme) {
   const rows: { fg: string; bg: string; ratio: number; min: number }[] = [];
