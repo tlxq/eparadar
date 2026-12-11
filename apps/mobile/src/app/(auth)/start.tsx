@@ -1,8 +1,8 @@
 import { NightColors } from '@eparadar/theme/colors';
 import { LinearGradient } from 'expo-linear-gradient';
-import { type Href, router, useIsFocused } from 'expo-router';
+import { type Href, router, useFocusEffect, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { type RefObject, useRef } from 'react';
+import { type RefObject, useCallback, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -59,8 +59,17 @@ type ScreenProps = { onGo: (href: Href) => void; backdrop: RefObject<NightBackdr
 export default function StartScreen() {
   const wide = useWideAuth();
   const backdrop = useRef<NightBackdropHandle>(null);
+  const leaving = useRef(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      leaving.current = false;
+    }, []),
+  );
 
   const go = (href: Href) => {
+    if (leaving.current) return;
+    leaving.current = true;
     tapHaptic();
     backdrop.current?.flash();
     router.push(href);

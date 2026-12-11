@@ -19,6 +19,7 @@ import { Wordmark } from '@/components/wordmark';
 import { Radius, Spacing } from '@/constants/theme';
 import { NIGHT_POSTER, NightBackdrop } from '@/features/auth/components/night-backdrop';
 import { useWideAuth } from '@/features/auth/use-wide-auth';
+import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
 import { ThemeScheme, useTheme } from '@/hooks/use-theme';
 
 type AuthShellProps = {
@@ -30,17 +31,24 @@ type AuthShellProps = {
 };
 
 const BAND_HEIGHT = 220;
+const COMPACT_BAND_HEIGHT = 48;
 const FADE_HEIGHT = 32;
 const POSTER_BLUR = 12;
 
 function PhotoHeader({ top }: { top?: ReactNode }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const compact = useKeyboardOpen();
   return (
     <View
+      testID="photo-header"
       style={[
         styles.band,
-        { minHeight: BAND_HEIGHT + insets.top, paddingTop: insets.top + Spacing.two },
+        {
+          minHeight: (compact ? COMPACT_BAND_HEIGHT : BAND_HEIGHT) + insets.top,
+          paddingTop: insets.top + Spacing.two,
+          paddingBottom: compact ? Spacing.two : FADE_HEIGHT,
+        },
       ]}
     >
       <Image
@@ -50,10 +58,10 @@ function PhotoHeader({ top }: { top?: ReactNode }) {
         style={StyleSheet.absoluteFill}
       />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: NightColors.veil }]} />
-      <LinearGradient colors={[`${theme.background}00`, theme.background]} style={styles.fade} />
+      <LinearGradient colors={[theme.backgroundClear, theme.background]} style={styles.fade} />
       <ThemeScheme value="dark">
         <View style={styles.bandTop}>{top}</View>
-        <Wordmark width={200} />
+        {compact ? null : <Wordmark width={200} decorative />}
       </ThemeScheme>
     </View>
   );
@@ -126,7 +134,6 @@ const styles = StyleSheet.create({
   band: {
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.four,
-    paddingBottom: FADE_HEIGHT,
     overflow: 'hidden',
   },
   bandTop: { minHeight: 48 },

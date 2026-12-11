@@ -39,4 +39,10 @@ describe('Wordmark', () => {
     expect(forced.props.accessibilityValue.text).toBe(Colors.dark.text);
     expect(page.props.accessibilityValue.text).toBe(Colors.light.text);
   });
+
+  it('stays out of the screen reader when decorative', async () => {
+    await render(<Wordmark width={200} decorative />);
+    expect(screen.queryByLabelText(t('common.appName'))).toBeNull();
+    expect(screen.getByTestId('wordmark-svg', { includeHiddenElements: true })).toBeTruthy();
+  });
 });

@@ -14,6 +14,10 @@ let mockWide = false;
 jest.mock('expo-router', () => ({
   router: { push: (...args: unknown[]) => mockPush(...args) },
   useIsFocused: () => true,
+  useFocusEffect: (effect: () => void) => {
+    const { useEffect } = jest.requireActual<typeof import('react')>('react');
+    useEffect(effect, [effect]);
+  },
 }));
 jest.mock('expo-video', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
@@ -51,6 +55,14 @@ describe('StartScreen', () => {
     fireEvent.press(screen.getByText(t('auth.signUp')));
     expect(tapHaptic).toHaveBeenCalled();
     expect(sequence).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith('/(auth)/sign-up');
+  });
+
+  it('opens one screen when a button is pressed twice fast', async () => {
+    await render(<StartScreen />);
+    await fireEvent.press(screen.getByText(t('auth.signUp')));
+    await fireEvent.press(screen.getByText(t('auth.logIn')));
+    expect(mockPush).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith('/(auth)/sign-up');
   });
 
