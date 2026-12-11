@@ -17,6 +17,8 @@ import { useFriendRequests } from '@/features/friends/hooks';
 import { useConversations } from '@/features/chat/hooks';
 import { useUserId } from '@/hooks/use-user-id';
 
+export const unstable_settings = { initialRouteName: Platform.OS === 'web' ? 'profile' : 'karta' };
+
 const tabsScreenLayout = webScreenLayout('tabs');
 
 export default function TabsLayout() {
@@ -110,7 +112,6 @@ export default function TabsLayout() {
       screenLayout={tabsScreenLayout}
       screenOptions={{ headerShown: false }}
     >
-      <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen
         name="feed"
         options={{
