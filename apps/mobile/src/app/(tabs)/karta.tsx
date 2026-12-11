@@ -476,23 +476,13 @@ export default function MapScreen() {
             }
             onAction={fixLocation}
           />
-        ) : holdTip.visible && placing ? (
-          <MapBanner
-            top={belowTop}
-            icon="hand-left-outline"
-            iconColor={theme.brandOnSurface}
-            title={t('map.holdTipTitle')}
-            message={t('map.holdTipMessage')}
-            actionLabel={t('map.gotIt')}
-            onAction={holdTip.dismiss}
-          />
         ) : nearbyWarning.warning && !placing ? (
           <WarningNearbyBanner
             warning={nearbyWarning.warning}
             top={belowTop}
             onClose={nearbyWarning.dismiss}
           />
-        ) : heatHint.visible ? (
+        ) : heatHint.visible && !placing ? (
           <MapBanner
             top={belowTop}
             icon="flame-outline"
@@ -520,6 +510,7 @@ export default function MapScreen() {
             bottom={tabBarInset}
             ready={!!pinAt}
             moving={!!movingMeetupId}
+            tip={holdTip.visible ? t('placing.holdTip') : undefined}
             onCancel={cancelPlacing}
             onConfirm={confirmPlacement}
           />

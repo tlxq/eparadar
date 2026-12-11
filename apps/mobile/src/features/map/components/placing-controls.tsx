@@ -11,6 +11,7 @@ type PlacingControlsProps = {
   bottom: number;
   ready: boolean;
   moving?: boolean;
+  tip?: string;
   onCancel: () => void;
   onConfirm: () => void;
 };
@@ -19,6 +20,7 @@ export function PlacingControls({
   bottom,
   ready,
   moving,
+  tip,
   onCancel,
   onConfirm,
 }: PlacingControlsProps) {
@@ -37,6 +39,11 @@ export function PlacingControls({
         <ThemedText type="smallBold">
           {moving ? t('placing.dragMeet') : t('placing.drag')}
         </ThemedText>
+        {tip ? (
+          <ThemedText type="caption" themeColor="textSecondary">
+            {tip}
+          </ThemedText>
+        ) : null}
       </View>
       <View style={[styles.bar, { bottom }]}>
         <View style={styles.cancel}>
