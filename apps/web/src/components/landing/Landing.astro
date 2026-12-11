@@ -70,8 +70,8 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
       </svg>
     </a>
     <div class="sec">
-      <button class="chip" type="button" aria-expanded="false" aria-controls="sidnav" data-explore={t.explore}>
-        <span class="cur">{t.explore}</span><span class="n" aria-hidden="true"></span>
+      <button class="chip" type="button" aria-expanded="false" aria-controls="sidnav">
+        {t.explore}
         <svg viewBox="0 0 10 10" aria-hidden="true">
           <path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"></path>
         </svg>
@@ -155,7 +155,7 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
         <Image class="screen rv" src={feedScreen} widths={[320, 540]} sizes="320px" alt={t.sections.feed.alt} />
       </div>
       <div class="band">
-        <Image src={hero2} widths={wide} sizes="100vw" alt={t.alts.hero2} />
+        <Image src={hero2} widths={wide} sizes="100vw" alt="" />
       </div>
     </section>
 
@@ -182,7 +182,6 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
               ))
             }
           </ul>
-          <a class="more" href={SITE.routes.safety}>{t.safety.more}</a>
         </div>
       </div>
     </section>
@@ -202,7 +201,7 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
       <div class="brand">
         <a class="home" href={path}><img src={SITE.wordmark} alt="epaRadar" width="141" height="18" /></a>
         <span>{t.madeIn}</span>
-        <a href={t.other.href} hreflang={t.other.label.toLowerCase()} aria-label={t.other.aria}>{t.other.label}</a>
+        <a class="lang" href={t.other.href} hreflang={t.other.label.toLowerCase()} aria-label={t.other.aria}>{t.other.label}</a>
       </div>
       <nav aria-label={t.legalNav}>
         {SITE.legal.map((link, i) => <a href={link.href}>{t.legal[i]}</a>)}

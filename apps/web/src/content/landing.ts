@@ -19,18 +19,17 @@ export const LANDING = {
     kicker: 'För EPA och A-traktor',
     h1: ['Var är alla i kväll?', 'Kolla radarn.'],
     lead: 'Se var det är drag i kväll. Sätt ut nästa häng.',
-    note: 'Du syns inte förrän du slår på det.',
+    note: 'Släpps snart för iPhone och Android.',
     alts: {
       hero: 'En gammal kombi på en grusväg en natt, varningstriangeln lyser',
       rastplats: 'Tre bilar på en rastplats bland björkar en natt',
       mack: 'En mack på landet en natt, varmt ljus under taket',
-      hero2: 'En bil vid vägkanten en natt',
       mobil: 'Kartan i epaRadar på skärmen i en bil en natt',
     },
     sections: {
       map: {
         h: 'Se vilka som är ute.',
-        p: 'Polarna syns på kartan när de delar. Du delar bara om du slår på det.',
+        p: 'Polarna syns på kartan när de delar. Du delar bara när du vill.',
         alt: 'Dina polare och en förfrågan att acceptera eller neka',
       },
       hang: {
@@ -48,11 +47,8 @@ export const LANDING = {
       h: 'Du bestämmer.',
       items: [
         ['Vem ser var jag är?', 'Bara dina polare, och bara när du delar.'],
-        ['Inte synas?', 'Slå på Gömd, så ser ingen var du är.'],
-        ['Av från start.', 'Du delar inget förrän du slår på det.'],
-        ['Blockera och anmäl.', 'Direkt i appen, på profiler, inlägg och chattar.'],
+        ['Inte synas?', 'Gör dig osynlig genom att gömma dig.'],
       ],
-      more: 'Läs mer om hur vi skyddar dig',
     },
     end: {
       h: 'Var först på kartan.',
@@ -77,18 +73,17 @@ export const LANDING = {
     kicker: 'Built for EPA and A-traktor',
     h1: ['Where’s everyone tonight?', 'Check the radar.'],
     lead: 'See where it’s happening tonight. Drop the next hangout.',
-    note: 'You don’t show up until you turn it on.',
+    note: 'Dropping soon on iPhone and Android.',
     alts: {
       hero: 'An old estate car on a gravel road at night, its warning triangle lit',
       rastplats: 'Three cars at a rest stop among birches at night',
       mack: 'A country gas station at night, warm light under the roof',
-      hero2: 'A car at the roadside at night',
       mobil: 'The epaRadar map on a phone in a car at night',
     },
     sections: {
       map: {
         h: 'See who’s out.',
-        p: 'Your friends show up on the map when they share. You only share if you turn it on.',
+        p: 'Your friends show up on the map when they share. You only share when you want to.',
         alt: 'The friends list with a request to accept or decline',
       },
       hang: {
@@ -106,11 +101,8 @@ export const LANDING = {
       h: 'You decide.',
       items: [
         ['Who sees where I am?', 'Only your friends, and only when you share.'],
-        ['Want to stay unseen?', 'Turn on Hidden and nobody sees where you are.'],
-        ['Off by default.', 'You share nothing until you turn it on.'],
-        ['Block and report.', 'Right in the app, on profiles, posts and chats.'],
+        ['Want to stay unseen?', 'Go invisible by hiding.'],
       ],
-      more: 'Read more about how we protect you (in Swedish)',
     },
     end: {
       h: 'Be first on the map.',

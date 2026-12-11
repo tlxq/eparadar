@@ -30,6 +30,10 @@
   color: var(--text-secondary);
 }
 
+.lp h1 span {
+  color: var(--text);
+}
+
 .lp p,
 .lp ul {
   margin: 0;
@@ -283,29 +287,6 @@
   color: var(--text);
   font: 500 15px var(--font-body);
   cursor: pointer;
-}
-
-.lp .chip .cur {
-  display: inline-block;
-  min-width: 4.6em;
-  text-align: left;
-}
-
-.lp .chip .cur.swap {
-  animation: lp-swap 0.3s ease;
-}
-
-@keyframes lp-swap {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-.lp .chip .n {
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
 }
 
 .lp .chip svg {
@@ -742,15 +723,6 @@
   line-height: 1.1;
 }
 
-.lp .safety .more {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  margin-top: 24px;
-  color: var(--text);
-  text-underline-offset: 4px;
-}
-
 .lp .end {
   position: relative;
   display: grid;
@@ -814,6 +786,11 @@
   min-height: 44px;
   color: var(--text-secondary);
   text-underline-offset: 3px;
+}
+
+.lp .foot .lang {
+  justify-content: center;
+  min-width: 44px;
 }
 
 .lp .foot a:hover {
@@ -980,14 +957,6 @@
     padding: 0 12px;
   }
 
-  .lp .chip .n {
-    display: none;
-  }
-
-  .lp .chip .cur {
-    min-width: 0;
-  }
-
   .lp header.top .sec {
     position: static;
   }
@@ -1034,8 +1003,7 @@
   .lp .lit,
   .lp .hero .ph img,
   .lp .pin-bg img,
-  .lp .band img,
-  .lp .chip .cur.swap {
+  .lp .band img {
     animation: none !important;
   }
 

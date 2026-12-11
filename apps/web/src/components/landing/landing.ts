@@ -62,13 +62,10 @@ function startMenu(header: HTMLElement) {
   const chip = header.querySelector<HTMLButtonElement>('.chip');
   const nav = header.querySelector<HTMLElement>('nav');
   if (!chip || !nav) return;
-  const cur = chip.querySelector<HTMLElement>('.cur');
-  const count = chip.querySelector<HTMLElement>('.n');
   const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
   const sections = links
     .map((a) => document.getElementById(a.hash.slice(1)))
     .filter((el): el is HTMLElement => !!el);
-  const explore = chip.dataset.explore ?? '';
   let current = -1;
 
   const show = (index: number) => {
@@ -77,13 +74,6 @@ function startMenu(header: HTMLElement) {
     links.forEach((a, i) =>
       i === index ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'),
     );
-    if (cur) {
-      cur.textContent = index < 0 ? explore : (links[index].lastChild?.textContent ?? '').trim();
-      cur.classList.remove('swap');
-      void cur.offsetWidth;
-      cur.classList.add('swap');
-    }
-    if (count) count.textContent = index < 0 ? '' : `${index + 1}/${links.length}`;
   };
 
   const open = (focus: boolean) => {
