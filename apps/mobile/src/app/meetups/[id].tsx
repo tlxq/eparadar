@@ -28,7 +28,7 @@ import {
   useToggleInterest,
 } from '@/features/meetups/hooks';
 import { ShareMeetupSheet } from '@/features/meetups/share-meetup-sheet';
-import { formatMeetupTime } from '@/features/meetups/time';
+import { formatMeetupTime, meetupPhase } from '@/features/meetups/time';
 import { openProfile } from '@/store/person-sheet';
 import { useTheme } from '@/hooks/use-theme';
 import { confirmDestructive } from '@/lib/confirm';
@@ -143,6 +143,7 @@ export default function MeetupDetailScreen() {
 
   const iAmHereNow = meetup.hereNow.some((p) => p.id === userId);
   const isMine = meetup.creator_id === userId;
+  const over = meetupPhase(meetup.starts_at) === 'over';
   const rows: DetailRow[] = [
     { icon: 'calendar-outline', text: formatMeetupTime(meetup.starts_at) },
   ];
@@ -202,10 +203,12 @@ export default function MeetupDetailScreen() {
           contentContainerStyle={styles.content}
         >
           {meetup.here_now_count > 0 && !ON_WEB && (
-            <View style={[styles.liveBanner, { backgroundColor: `${theme.success}24` }]}>
+            <View style={[styles.liveBanner, { backgroundColor: theme.backgroundElement }]}>
               <View style={[styles.liveDot, { backgroundColor: theme.success }]} />
               <ThemedText type="smallBold" themeColor="success">
-                {t('meetup.hereNowCount', { n: meetup.here_now_count })}
+                {iAmHereNow
+                  ? t('meetup.youAreHere')
+                  : t('meetup.hereNowCount', { n: meetup.here_now_count })}
               </ThemedText>
             </View>
           )}
@@ -229,7 +232,12 @@ export default function MeetupDetailScreen() {
           />
 
           <View style={styles.actions}>
-            {!isMine ? (
+            {!isMine && over ? (
+              <ThemedText type="smallBold" themeColor="textSecondary">
+                {t('meetup.wasThere')}
+              </ThemedText>
+            ) : null}
+            {!isMine && !over ? (
               <Button
                 label={
                   meetup.isInterested ? t('meetup.youAreInterested') : t('meetup.imInterested')
@@ -247,7 +255,6 @@ export default function MeetupDetailScreen() {
                     label={t('words.showOnMap')}
                     icon="map-outline"
                     variant="secondary"
-                    size="sm"
                     onPress={() =>
                       router.navigate({ pathname: '/karta', params: { meetup: meetup.id } })
                     }
@@ -258,7 +265,6 @@ export default function MeetupDetailScreen() {
                     label={t('meetup.share')}
                     icon="paper-plane-outline"
                     variant="secondary"
-                    size="sm"
                     onPress={() => setShareOpen(true)}
                   />
                 </View>
@@ -267,11 +273,7 @@ export default function MeetupDetailScreen() {
           </View>
 
           {meetup.hereNow.length > 0 && !ON_WEB ? (
-            <PeopleSection
-              label={t('meetup.hereNow')}
-              people={meetup.hereNow}
-              subtitle={t('meetup.gpsAuto')}
-            />
+            <PeopleSection label={t('meetup.hereNow')} people={meetup.hereNow} />
           ) : null}
 
           <PeopleSection
@@ -279,23 +281,6 @@ export default function MeetupDetailScreen() {
             people={meetup.interested}
             emptyText={isMine ? t('meetup.noInterestMine') : t('meetup.noInterest')}
           />
-
-          {iAmHereNow && !ON_WEB && (
-            <View
-              style={[
-                styles.autoStatus,
-                { borderColor: theme.success, backgroundColor: `${theme.success}18` },
-              ]}
-            >
-              <View style={[styles.liveDot, { backgroundColor: theme.success }]} />
-              <ThemedText type="smallBold" themeColor="success">
-                {t('meetup.youAreHere')}
-              </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary" style={styles.autoTag}>
-                {t('meetup.gpsAuto')}
-              </ThemedText>
-            </View>
-          )}
         </ScrollView>
       </SafeAreaView>
       {shareOpen && !ON_WEB ? (
@@ -320,20 +305,10 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     borderRadius: Radius.pill,
   },
-  liveDot: { width: 7, height: 7, borderRadius: 4 },
+  liveDot: { width: Spacing.two, height: Spacing.two, borderRadius: Radius.pill },
   actions: { gap: Spacing.two },
   actionRow: { flexDirection: 'row', gap: Spacing.two },
   action: { flex: 1 },
   section: { gap: Spacing.one },
   rowsBleed: { marginHorizontal: -Spacing.three },
-  autoStatus: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    borderWidth: 1.5,
-    borderRadius: Radius.pill,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-  },
-  autoTag: { marginLeft: 'auto' },
 });

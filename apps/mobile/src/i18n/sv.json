@@ -64,7 +64,8 @@
     "muted": "Tystad"
   },
   "offline": {
-    "bar": "Ingen anslutning. Laddar om när nätet är tillbaka."
+    "bar": "Ingen anslutning",
+    "label": "Ingen anslutning. Laddar om när nätet är tillbaka."
   },
   "days": {
     "today": "i dag",
@@ -133,6 +134,7 @@
     "raggaHint": "Ett ställe där folk brukar hänga",
     "warningHint": "Vägarbete, halka, gropar",
     "meetHint": "Bjud in polarna hit",
+    "meetKindTitle": "Vad för träff?",
     "statusOut": "Statusen är satt. Den syns i en timme.",
     "statusRemoved": "Statusen är borttagen.",
     "spotPlaced": "”{{name}}” ligger på kartan.",
@@ -149,7 +151,7 @@
     "meetups_other": "{{count}} träffar",
     "title": "Kvällen",
     "calm": "Lugnt än så länge. Bli först ut.",
-    "label": "Kvällen: {{parts}}. Öppna kartan."
+    "label": "Kvällen: {{parts}}. Öppna träffarna."
   },
   "time": {
     "weekdays": ["sön", "mån", "tis", "ons", "tors", "fre", "lör"],
@@ -286,7 +288,7 @@
   "detail": {
     "showProfile": "Visa din profil",
     "showPerson": "Visa {{name}}",
-    "createdThis": "skapade den här"
+    "createdBy": "Skapad av"
   },
   "testUsers": {
     "signInFailed": "Kunde inte logga in som {{name}}. {{error}}",
@@ -938,11 +940,11 @@
     "report": "Rapportera träffen",
     "more": "Fler val för träffen",
     "hereNowCount": "{{n}} är här nu",
-    "youAreInterested": "Du vill med",
+    "youAreInterested": "Du är med",
     "imInterested": "Jag vill med",
+    "wasThere": "Det var",
     "share": "Dela",
     "hereNow": "Här nu",
-    "gpsAuto": "GPS · automatiskt",
     "interested": "Vill med · {{n}}",
     "noInterestMine": "Ingen har anmält sig än. Dela träffen så blir ni fler.",
     "noInterest": "Ingen har anmält sig än. Bli först.",

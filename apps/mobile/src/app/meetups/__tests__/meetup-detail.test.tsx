@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render } from '@testing-library/react-native';
 
 const mockPush = jest.fn();
+let mockStartsAt = '2030-01-01T18:00:00Z';
 
 jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'light' }));
 jest.mock('react-native-safe-area-context', () => ({
@@ -37,7 +38,7 @@ jest.mock('@/features/meetups/hooks', () => ({
       title: 'Fika vid macken',
       vibe: 'cruising',
       description: null,
-      starts_at: '2030-01-01T18:00:00Z',
+      starts_at: mockStartsAt,
       lat: 59,
       lng: 18,
       creator_id: 'someone',
@@ -63,5 +64,16 @@ describe('meetup detail people rows', () => {
     await fireEvent.press(screen.getByLabelText('Visa Jonas'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/person/[id]', params: { id: 'p1' } });
     expect(usePersonSheetStore.getState().userId).toBeNull();
+  });
+
+  it('offers Jag vill med before the träff and Det var after it', async () => {
+    const upcoming = await render(<MeetupScreen />, { wrapper: QueryWrapper });
+    expect(upcoming.getByText('Jag vill med')).toBeTruthy();
+    upcoming.unmount();
+    mockStartsAt = '2020-01-01T18:00:00Z';
+    const past = await render(<MeetupScreen />, { wrapper: QueryWrapper });
+    expect(past.queryByText('Jag vill med')).toBeNull();
+    expect(past.getByText('Det var')).toBeTruthy();
+    mockStartsAt = '2030-01-01T18:00:00Z';
   });
 });

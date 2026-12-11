@@ -63,10 +63,10 @@ export function DetailSummary({
           style={styles.creator}
         >
           <Avatar name={creator.name} avatarPath={creator.avatarPath} size={28} />
-          <ThemedText type="smallBold">{isMine ? t('words.you') : creator.name}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            {t('detail.createdThis')}
+            {t('detail.createdBy')}
           </ThemedText>
+          <ThemedText type="smallBold">{isMine ? t('words.you') : creator.name}</ThemedText>
         </Pressable>
       ) : null}
 

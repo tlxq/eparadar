@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 
 import { Avatar } from '@/components/avatar';
+import { Chip } from '@/components/chip';
 import { GhostIcon } from '@/components/ghost-icon';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
@@ -66,7 +68,17 @@ export function MapTopBar({
           <Ionicons name="chevron-forward" size={16} color={theme.textSecondary} />
         </View>
       </Pressable>
-      <MapLayersButton />
+      <View style={styles.right}>
+        <Chip
+          label={t('meetupList.title')}
+          selected={false}
+          leading={(_selected, color) => (
+            <Ionicons name="calendar-outline" size={16} color={color} />
+          )}
+          onPress={() => router.push('/meetups')}
+        />
+        <MapLayersButton />
+      </View>
     </View>
   );
 }
@@ -80,6 +92,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  right: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   me: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexShrink: 1 },
   avatar: {
     width: MAP_BUTTON,

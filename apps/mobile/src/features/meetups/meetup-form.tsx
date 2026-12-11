@@ -1,10 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useNavigation } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
-import { SvgXml } from 'react-native-svg';
 
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
@@ -14,7 +13,7 @@ import { ScreenBackground } from '@/components/screen-background';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { sentenceStart, t } from '@/i18n';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { MEETUP_VIBES, type MeetupVibe } from '@/features/map/map-icons';
 import { TimePickerSheet } from '@/features/meetups/time-picker-sheet';
 import {
@@ -34,6 +33,7 @@ const TIME_OPTIONS: { value: QuickTimeOption; label: string }[] = [
 ];
 
 const DESCRIPTION_MAX = 300;
+const DESCRIPTION_COUNT_FROM = 250;
 
 type MeetupFormValues = {
   vibe: MeetupVibe;
@@ -49,6 +49,7 @@ type MeetupFormProps = {
   submitLabel: string;
   pending: boolean;
   initial?: MeetupFormValues;
+  initialVibe?: MeetupVibe;
   onMove?: () => void;
   onSubmit: (values: MeetupFormValues) => Promise<boolean>;
 };
@@ -66,6 +67,7 @@ export function MeetupForm({
   submitLabel,
   pending,
   initial,
+  initialVibe,
   onMove,
   onSubmit,
 }: MeetupFormProps) {
@@ -80,7 +82,7 @@ export function MeetupForm({
     [now],
   );
 
-  const [vibe, setVibe] = useState<MeetupVibe>(initial?.vibe ?? 'cruising');
+  const [vibe, setVibe] = useState<MeetupVibe>(initial?.vibe ?? initialVibe ?? 'cruising');
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [time, setTime] = useState<{ choice: TimeChoice; date: Date }>(() =>
@@ -166,34 +168,16 @@ export function MeetupForm({
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
             <View style={styles.section}>
               <ThemedText type="smallBold">{t('meetupForm.what')}</ThemedText>
-              <View style={styles.vibeGrid} accessibilityRole="radiogroup">
-                {MEETUP_VIBES.map((item) => {
-                  const selected = item.key === vibe;
-                  return (
-                    <Pressable
-                      key={item.key}
-                      accessibilityRole="radio"
-                      accessibilityLabel={item.label}
-                      accessibilityState={{ selected }}
-                      onPress={() => setVibe(item.key)}
-                      style={[
-                        styles.vibeTile,
-                        {
-                          backgroundColor: theme.backgroundElement,
-                          borderColor: selected ? theme.brand : 'transparent',
-                        },
-                      ]}
-                    >
-                      <SvgXml xml={item.icon} width={36} height={36} />
-                      <View style={styles.vibeText}>
-                        <ThemedText type="smallBold">{item.label}</ThemedText>
-                        <ThemedText type="caption" themeColor="textSecondary">
-                          {item.hint}
-                        </ThemedText>
-                      </View>
-                    </Pressable>
-                  );
-                })}
+              <View style={styles.chipRow} accessibilityRole="radiogroup">
+                {MEETUP_VIBES.map((item) => (
+                  <Chip
+                    key={item.key}
+                    role="radio"
+                    label={item.label}
+                    selected={item.key === vibe}
+                    onPress={() => setVibe(item.key)}
+                  />
+                ))}
               </View>
             </View>
 
@@ -247,7 +231,11 @@ export function MeetupForm({
               onChangeText={setDescription}
               maxLength={DESCRIPTION_MAX}
               multiline
-              hint={`${description.length}/${DESCRIPTION_MAX}`}
+              hint={
+                description.length >= DESCRIPTION_COUNT_FROM
+                  ? `${description.length}/${DESCRIPTION_MAX}`
+                  : undefined
+              }
             />
 
             {onMove ? (
@@ -287,18 +275,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   body: { padding: Spacing.three, gap: Spacing.four },
   section: { gap: Spacing.two },
-  vibeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  vibeTile: {
-    flexBasis: '48%',
-    flexGrow: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    padding: Spacing.three,
-    borderRadius: Radius.lg,
-    borderWidth: 2,
-  },
-  vibeText: { flex: 1, gap: Spacing.half },
+  chipRow: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
   timeRow: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
   footer: {
     paddingHorizontal: Spacing.three,
