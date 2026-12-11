@@ -1,7 +1,9 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { router, useNavigation } from 'expo-router';
+import { usePreventRemove } from 'expo-router/react-navigation';
 import { SvgXml } from 'react-native-svg';
 
 import { Button } from '@/components/button';
@@ -22,6 +24,7 @@ import {
   type QuickTimeOption,
 } from '@/features/meetups/time';
 import { useTheme } from '@/hooks/use-theme';
+import { confirm, confirmDestructive } from '@/lib/confirm';
 import { HOUR_MS } from '@/lib/time';
 
 const TIME_OPTIONS: { value: QuickTimeOption; label: string }[] = [
@@ -44,11 +47,10 @@ type TimeChoice = QuickTimeOption | 'custom';
 type MeetupFormProps = {
   heading: string;
   submitLabel: string;
-  submitIcon: 'location' | 'checkmark';
   pending: boolean;
   initial?: MeetupFormValues;
-  extra?: ReactNode;
-  onSubmit: (values: MeetupFormValues) => void;
+  onMove?: () => void;
+  onSubmit: (values: MeetupFormValues) => Promise<boolean>;
 };
 
 function firstQuickTime(now: Date): { choice: TimeChoice; date: Date } {
@@ -62,10 +64,9 @@ function firstQuickTime(now: Date): { choice: TimeChoice; date: Date } {
 export function MeetupForm({
   heading,
   submitLabel,
-  submitIcon,
   pending,
   initial,
-  extra,
+  onMove,
   onSubmit,
 }: MeetupFormProps) {
   const theme = useTheme();
@@ -90,7 +91,36 @@ export function MeetupForm({
   const [titleError, setTitleError] = useState<string | null>(null);
   const [timeError, setTimeError] = useState<string | null>(null);
 
-  const handleSubmit = () => {
+  const navigation = useNavigation();
+  const [baseline] = useState(() => ({
+    vibe,
+    title,
+    description,
+    time: time.date.getTime(),
+  }));
+  const leaving = useRef(false);
+  const dirty =
+    vibe !== baseline.vibe ||
+    title !== baseline.title ||
+    description !== baseline.description ||
+    time.date.getTime() !== baseline.time;
+
+  usePreventRemove(dirty, ({ data }) => {
+    if (leaving.current) {
+      navigation.dispatch(data.action);
+      return;
+    }
+    confirmDestructive({
+      title: t('meetupForm.discardTitle'),
+      message: t('meetupForm.discardMessage'),
+      confirmLabel: t('meetupForm.discard'),
+      cancelLabel: t('meetupForm.keepEditing'),
+    }).then((ok) => {
+      if (ok) navigation.dispatch(data.action);
+    });
+  });
+
+  const handleSubmit = async (thenMove = false) => {
     if (!title.trim()) {
       setTitleError(t('meetupForm.nameMissing'));
       titleInput.current?.focus();
@@ -101,7 +131,30 @@ export function MeetupForm({
       setTimeError(t('meetupForm.timePassed'));
       return;
     }
-    onSubmit({ vibe, title: title.trim(), description: description.trim(), startsAt: time.date });
+    const saved = await onSubmit({
+      vibe,
+      title: title.trim(),
+      description: description.trim(),
+      startsAt: time.date,
+    });
+    if (!saved) return;
+    leaving.current = true;
+    if (thenMove && onMove) onMove();
+    else router.back();
+  };
+
+  const handleMove = async () => {
+    if (!onMove) return;
+    if (!dirty) {
+      onMove();
+      return;
+    }
+    const ok = await confirm({
+      title: t('meetupForm.moveTitle'),
+      message: t('meetupForm.moveMessage'),
+      confirmLabel: t('meetupForm.saveAndMove'),
+    });
+    if (ok) handleSubmit(true);
   };
 
   return (
@@ -197,16 +250,21 @@ export function MeetupForm({
               hint={`${description.length}/${DESCRIPTION_MAX}`}
             />
 
-            {extra}
+            {onMove ? (
+              <View style={styles.section}>
+                <ThemedText type="smallBold">{t('meetupForm.place')}</ThemedText>
+                <Button
+                  label={t('meetupForm.move')}
+                  icon="move-outline"
+                  variant="secondary"
+                  onPress={handleMove}
+                />
+              </View>
+            ) : null}
           </ScrollView>
 
           <View style={[styles.footer, { borderTopColor: theme.separator }]}>
-            <Button
-              label={submitLabel}
-              icon={submitIcon}
-              onPress={handleSubmit}
-              loading={pending}
-            />
+            <Button label={submitLabel} onPress={() => handleSubmit()} loading={pending} />
           </View>
         </KeyboardAvoider>
       </SafeAreaView>

@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 
 import { t } from '@/i18n';
 import { useCreateMeetup } from '@/features/meetups/hooks';
@@ -14,17 +14,16 @@ export default function CreateMeetupScreen() {
   return (
     <MeetupForm
       heading={t('meetupForm.newTitle')}
-      submitLabel={t('words.place')}
-      submitIcon="location"
+      submitLabel={t('meetupForm.create')}
       pending={createMeetup.isPending}
-      onSubmit={(values) => {
-        if (!userId) return;
+      onSubmit={async (values) => {
+        if (!userId) return false;
         if (!lat || !lng) {
           showToast({ tone: 'error', message: t('meetupForm.pickPlaceFirst') });
-          return;
+          return false;
         }
-        createMeetup.mutate(
-          {
+        try {
+          await createMeetup.mutateAsync({
             creatorId: userId,
             title: values.title,
             vibe: values.vibe,
@@ -32,9 +31,11 @@ export default function CreateMeetupScreen() {
             lat: parseFloat(lat),
             lng: parseFloat(lng),
             startsAt: values.startsAt.toISOString(),
-          },
-          { onSuccess: () => router.back() },
-        );
+          });
+          return true;
+        } catch {
+          return false;
+        }
       }}
     />
   );

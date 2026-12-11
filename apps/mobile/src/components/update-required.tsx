@@ -3,6 +3,7 @@ import { Linking } from 'react-native';
 import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
+import { showToast } from '@/store/toast';
 
 export function UpdateRequired({ storeLink }: { storeLink: string }) {
   return (
@@ -12,7 +13,11 @@ export function UpdateRequired({ storeLink }: { storeLink: string }) {
       footer={
         <Button
           label={t('updateRequired.update')}
-          onPress={() => Linking.openURL(storeLink).catch(() => undefined)}
+          onPress={() =>
+            Linking.openURL(storeLink).catch(() =>
+              showToast({ tone: 'error', message: t('updateRequired.openFailed') }),
+            )
+          }
         />
       }
     >

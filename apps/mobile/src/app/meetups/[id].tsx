@@ -29,7 +29,7 @@ import {
 } from '@/features/meetups/hooks';
 import { ShareMeetupSheet } from '@/features/meetups/share-meetup-sheet';
 import { formatMeetupTime } from '@/features/meetups/time';
-import { openPerson } from '@/store/person-sheet';
+import { openProfile } from '@/store/person-sheet';
 import { useTheme } from '@/hooks/use-theme';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
@@ -69,7 +69,7 @@ function PeopleSection({
                 <Avatar name={person.display_name} avatarPath={person.avatar_url} size={40} />
               }
               accessibilityLabel={t('detail.showPerson', { name: person.display_name })}
-              onPress={() => openPerson(person.id)}
+              onPress={() => openProfile(person.id)}
             />
           ))}
         </View>
