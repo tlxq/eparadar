@@ -6,6 +6,7 @@
   --h-l: clamp(32px, 4.4vw, 64px);
   --h-m: 26px;
   --screen: var(--radius-xxl);
+  --edge: calc(max(0px, (100vw - 1240px) / 2) + max(5vw, 16px));
   background: #05070b;
 }
 
@@ -240,7 +241,7 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  padding: 8px max(5vw, 16px);
+  padding: 8px var(--edge);
   transition:
     background 0.3s,
     backdrop-filter 0.3s;
@@ -404,7 +405,7 @@
 }
 
 .lp .hero .ph img {
-  width: 118%;
+  width: 136%;
   max-width: none;
   height: 100%;
   object-fit: cover;
@@ -434,6 +435,7 @@
 
 .lp .hero .copy {
   position: relative;
+  width: 100%;
   padding-bottom: clamp(40px, 7vw, 96px);
 }
 
@@ -503,17 +505,16 @@
 .lp .pin-cards {
   position: relative;
   margin-top: -100svh;
-  padding-bottom: 8svh;
 }
 
 .lp .pin-step {
   display: flex;
   align-items: center;
-  min-height: 60svh;
+  min-height: 50svh;
 }
 
 .lp .pin-step:first-child {
-  min-height: 80svh;
+  min-height: 70svh;
 }
 
 .lp .say {
@@ -536,7 +537,7 @@
 
 .lp .wide {
   position: relative;
-  padding: clamp(80px, 10vw, 136px) 0;
+  padding: clamp(32px, 4vw, 64px) 0;
 }
 
 .lp .wide .stage {
@@ -546,8 +547,8 @@
 .lp .wide .bleed {
   height: min(78svh, 760px);
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 20%, #000 50%, transparent);
-  mask-image: linear-gradient(180deg, transparent, #000 20%, #000 50%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 72%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 16%, #000 72%, transparent);
 }
 
 .lp .wide .bleed img {
@@ -590,7 +591,7 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 24px;
   align-items: start;
-  margin-top: -224px;
+  margin-top: -200px;
 }
 
 .lp .wide .under .screen {
@@ -600,7 +601,7 @@
 
 .lp .wide .under .t {
   grid-column: 1 / 7;
-  padding-top: 264px;
+  padding-top: 224px;
 }
 
 .lp .wide .under p,
@@ -645,30 +646,8 @@
   max-width: 320px;
 }
 
-.lp .band {
-  position: relative;
-  height: clamp(184px, 26vw, 384px);
-  margin-top: clamp(64px, 8vw, 120px);
-  overflow: hidden;
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent),
-    linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent),
-    linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
-  mask-composite: intersect;
-}
-
-.lp .band img {
-  width: 100%;
-  height: 140%;
-  object-fit: cover;
-  object-position: 50% 55%;
-}
-
 .lp .safety {
-  padding: clamp(48px, 8vw, 120px) 0;
+  padding: clamp(24px, 4vw, 64px) 0 clamp(48px, 8vw, 120px);
 }
 
 .lp .safety .wrap {
@@ -692,17 +671,26 @@
 }
 
 .lp .safety .side img {
-  width: 100%;
-  max-height: calc(100svh - 120px);
+  width: calc(100% + var(--edge));
+  max-width: none;
+  max-height: calc(100svh - 72px);
+  margin-left: calc(var(--edge) * -1);
   aspect-ratio: 4 / 5;
-  border-radius: var(--radius-xxl);
   object-fit: cover;
   object-position: 50% 72%;
+  -webkit-mask-image:
+    linear-gradient(90deg, #000 55%, transparent),
+    linear-gradient(180deg, transparent, #000 16%, #000 72%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, #000 55%, transparent),
+    linear-gradient(180deg, transparent, #000 16%, #000 72%, transparent);
+  mask-composite: intersect;
 }
 
 .lp .safety .list {
   grid-column: 7 / 13;
-  padding-top: 8svh;
+  align-self: center;
 }
 
 .lp .safety ul {
@@ -711,8 +699,8 @@
 }
 
 .lp .safety li {
-  min-height: 24svh;
-  padding: 40px 0;
+  min-height: 22svh;
+  padding: 32px 0;
   border-bottom: 1px solid var(--separator);
 }
 
@@ -727,7 +715,7 @@
   position: relative;
   display: grid;
   align-items: center;
-  min-height: 88svh;
+  min-height: 80svh;
   overflow: hidden;
   text-align: center;
 }
@@ -738,10 +726,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.45;
-  mix-blend-mode: luminosity;
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 60%, #000 30%, transparent);
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 60%, #000 30%, transparent);
+  object-position: 50% 40%;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 20%, #000 78%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 20%, #000 78%, transparent);
 }
 
 .lp .end .wrap {
@@ -761,7 +748,6 @@
 
 .lp .foot {
   padding: 32px 0 48px;
-  border-top: 1px solid var(--separator);
   color: var(--text-secondary);
   font-size: 14px;
 }
@@ -821,11 +807,6 @@
     animation-timeline: view();
     animation-range: cover 0% cover 100%;
   }
-
-  .lp .band img {
-    animation: lp-drift linear both;
-    animation-timeline: view();
-  }
 }
 
 @keyframes lp-rise {
@@ -844,12 +825,6 @@
 @keyframes lp-zoom {
   from {
     transform: scale(1.15);
-  }
-}
-
-@keyframes lp-drift {
-  from {
-    transform: translateY(-25%);
   }
 }
 
@@ -936,6 +911,17 @@
     top: 0;
   }
 
+  .lp .safety .side img {
+    width: calc(100% + var(--edge) * 2);
+    max-height: 72svh;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 72%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 16%, #000 72%, transparent);
+  }
+
+  .lp .end {
+    min-height: 56svh;
+  }
+
   .lp .safety .list {
     grid-column: 1;
     padding-top: 24px;
@@ -1002,8 +988,7 @@
   .lp .rv,
   .lp .lit,
   .lp .hero .ph img,
-  .lp .pin-bg img,
-  .lp .band img {
+  .lp .pin-bg img {
     animation: none !important;
   }
 

@@ -10,7 +10,6 @@ import heroWide from '../../assets/look/hero.webp';
 import heroTall from '../../assets/look/hero-tall.webp';
 import rastplats from '../../assets/look/rastplats.webp';
 import mack from '../../assets/look/mack.webp';
-import hero2 from '../../assets/look/hero2.webp';
 import mobil from '../../assets/look/mobil.webp';
 import endPhoto from '../../assets/look/end.webp';
 import friendsScreen from '../../../../../docs/assets/screenshots/kompisar.png';
@@ -98,7 +97,7 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
           <img
             src={heroBig.src}
             srcset={heroBig.srcSet.attribute}
-            sizes="118vw"
+            sizes="136vw"
             width={heroWide.width}
             height={heroWide.height}
             alt={t.alts.hero}
@@ -154,9 +153,6 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
         <p class="rv">{t.sections.feed.p}</p>
         <Image class="screen rv" src={feedScreen} widths={[320, 540]} sizes="320px" alt={t.sections.feed.alt} />
       </div>
-      <div class="band">
-        <Image src={hero2} widths={wide} sizes="100vw" alt="" />
-      </div>
     </section>
 
     <section class="safety" id="sakerhet" data-sky="#0b0f18">
@@ -187,7 +183,7 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
     </section>
 
     <section class="end" id="end" data-sky="#1f2c42">
-      <Image src={endPhoto} widths={wide} sizes="100vw" alt="" />
+      <Image class="lit" src={endPhoto} widths={wide} sizes="100vw" alt="" />
       <div class="wrap">
         <h2 class="rv">{t.end.h}</h2>
         <p>{t.end.p}</p>
