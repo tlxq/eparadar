@@ -456,7 +456,7 @@
   },
   "onboarding": {
     "showCode": "Visa min kod",
-    "showCodeDetail": "Låt en polare skanna. Koden byts var 10:e minut.",
+    "showCodeDetail": "Låt en polare skanna. Koden byts ut efter 5 minuter.",
     "scanCode": "Skanna en kod",
     "scanCodeDetail": "Stå bredvid varandra och skanna",
     "radarDetail": "Se vilka som har radarn öppen inom 100 m",
