@@ -47,10 +47,10 @@ describe('app config', () => {
     expect(() => build('./missing-google-services.json')).toThrow('EXPO_PUBLIC_SUPABASE_KEY');
   });
 
-  it('refuses a store build without a key', () => {
+  it('builds a store config without a key, as the OTA fingerprint does', () => {
     process.env.APP_VARIANT = 'store';
     delete process.env.EXPO_PUBLIC_SUPABASE_KEY;
 
-    expect(() => build('./missing-google-services.json')).toThrow('publishable key');
+    expect(() => build('./missing-google-services.json')).not.toThrow();
   });
 });
