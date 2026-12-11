@@ -11,7 +11,8 @@ import { ThemedText } from '@/components/themed-text';
 import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { t } from '@/i18n';
 import { CarColorPicker } from '@/features/map/car-color-picker';
-import { PhotoSourceSheet } from '@/components/photo-source-sheet';
+import { ActionSheet } from '@/components/action-sheet';
+import { photoRemoveAction, photoSourceActions } from '@/lib/photo-source';
 import { useCarPhotoUrl } from '@/hooks/use-car-photo-url';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
@@ -205,12 +206,14 @@ export function CarForm({ car }: { car?: Car }) {
         maxLength={40}
       />
       <CarColorPicker value={color} onChange={setColor} />
-      <PhotoSourceSheet
+      <ActionSheet
         visible={photoSheet}
         title={t('carForm.photoTitle')}
         onClose={() => setPhotoSheet(false)}
-        onPick={handlePickPhoto}
-        onRemove={shownPhoto ? handleRemovePhoto : undefined}
+        actions={[
+          ...photoSourceActions(handlePickPhoto),
+          ...(shownPhoto ? [photoRemoveAction(handleRemovePhoto)] : []),
+        ]}
       />
     </FormScreen>
   );

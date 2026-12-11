@@ -6,7 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { Avatar } from '@/components/avatar';
-import { PhotoSourceSheet } from '@/components/photo-source-sheet';
+import { ActionSheet } from '@/components/action-sheet';
+import { photoRemoveAction, photoSourceActions } from '@/lib/photo-source';
 import { Button } from '@/components/button';
 import { ConversationAvatar } from '@/components/conversation-avatar';
 import { IconButton } from '@/components/icon-button';
@@ -362,12 +363,14 @@ export default function GroupInfoScreen() {
           </ScrollView>
         </KeyboardAvoider>
 
-        <PhotoSourceSheet
+        <ActionSheet
           visible={photoSheet}
           title={t('group.photo')}
           onClose={() => setPhotoSheet(false)}
-          onPick={pickPhoto}
-          onRemove={conversation?.avatar_path ? removePhoto : undefined}
+          actions={[
+            ...photoSourceActions(pickPhoto),
+            ...(conversation?.avatar_path ? [photoRemoveAction(removePhoto)] : []),
+          ]}
         />
         <MuteSheet
           conversationId={muteOpen ? (id ?? null) : null}

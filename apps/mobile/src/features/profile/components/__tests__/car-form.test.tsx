@@ -15,7 +15,7 @@ jest.mock('@/components/form-screen', () => ({
   ),
 }));
 jest.mock('@/features/map/car-color-picker', () => ({ CarColorPicker: () => null }));
-jest.mock('@/components/photo-source-sheet', () => ({ PhotoSourceSheet: () => null }));
+jest.mock('@/components/action-sheet', () => ({ ActionSheet: () => null }));
 jest.mock('@/hooks/use-car-photo-url', () => ({ useCarPhotoUrl: () => null }));
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'user-1' }));
 jest.mock('@/features/cars/api', () => ({

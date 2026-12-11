@@ -41,7 +41,8 @@ import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet'
 import { useFriends } from '@/features/friends/hooks';
 import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
-import { PhotoSourceSheet } from '@/components/photo-source-sheet';
+import { ActionSheet } from '@/components/action-sheet';
+import { photoRemoveAction, photoSourceActions } from '@/lib/photo-source';
 import { openCar } from '@/store/person-sheet';
 import {
   CAR_CARD_WIDTH,
@@ -353,12 +354,14 @@ export default function ProfileScreen() {
           ) : null}
         </ScrollView>
       </SafeAreaView>
-      <PhotoSourceSheet
+      <ActionSheet
         visible={avatarSheet}
         title={t('profile.avatar')}
         onClose={() => setAvatarSheet(false)}
-        onPick={handlePickAvatar}
-        onRemove={profile?.avatar_url ? handleRemoveAvatar : undefined}
+        actions={[
+          ...photoSourceActions(handlePickAvatar),
+          ...(profile?.avatar_url ? [photoRemoveAction(handleRemoveAvatar)] : []),
+        ]}
       />
       <PostActionsSheet post={selectedPost} onClose={() => setSelectedPost(null)} />
       {profile ? (

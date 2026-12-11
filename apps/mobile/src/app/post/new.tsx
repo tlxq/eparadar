@@ -23,7 +23,7 @@ import { showToast } from '@/store/toast';
 import { useMyCars, useProfile } from '@/features/profile/hooks';
 import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
-import { PhotoSource } from '@/components/photo-source-sheet';
+import { PhotoSource } from '@/lib/photo-source';
 import { Chip } from '@/components/chip';
 import { successHaptic } from '@/lib/haptics';
 import { confirmDestructive } from '@/lib/confirm';
