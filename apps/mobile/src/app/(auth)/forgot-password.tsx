@@ -11,7 +11,6 @@ import { MailSentCard } from '@/features/auth/components/mail-sent-card';
 import { ResendButton } from '@/features/auth/components/resend-button';
 import { useResend } from '@/features/auth/use-resend';
 import { emailError } from '@/features/auth/validation';
-import { isCaptchaCancelled } from '@/lib/captcha';
 import { getErrorMessage } from '@/lib/errors';
 
 function SentState({ email, onBack }: { email: string; onBack: () => void }) {
@@ -53,7 +52,7 @@ export default function ForgotPasswordScreen() {
       await sendPasswordReset(email.trim());
       setSentTo(email.trim());
     } catch (err) {
-      if (!isCaptchaCancelled(err)) setError(getErrorMessage(err));
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }

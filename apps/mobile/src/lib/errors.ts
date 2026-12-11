@@ -9,7 +9,6 @@ const accountExists = t('errors.auth.user_already_exists');
 const authCodes: Record<string, string> = {
   ...t('errors.auth', { returnObjects: true }),
   email_exists: accountExists,
-  captcha_failed: t('captcha.failed'),
   session_expired: loggedOut,
   refresh_token_not_found: loggedOut,
 };

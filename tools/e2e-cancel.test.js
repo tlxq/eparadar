@@ -40,9 +40,6 @@ const stack = () => {
   fs.mkdirSync(path.join(dir, 'supabase'));
   fs.writeFileSync(path.join(dir, 'supabase', 'config.toml'), 'project_id = "test"\n');
   fs.writeFileSync(path.join(scripts, 'dev-build.sh'), 'exit 0\n');
-  fs.writeFileSync(path.join(dir, 'tools', 'ensure-env'), '#!/usr/bin/env bash\nexit 0\n', {
-    mode: 0o755,
-  });
   const long = (name) => `exec -a "$STACK/${name}" sleep 600`;
   stub(dir, 'supabase', [
     '[ "$1" = --workdir ] && shift 2',

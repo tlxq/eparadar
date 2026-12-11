@@ -16,7 +16,6 @@ import { Platform, useColorScheme } from 'react-native';
 import '@/lib/location-task';
 
 import { webScreenLayout } from '@/components/app-only';
-import { CaptchaHost } from '@/components/captcha-host';
 import { ChooseSheetHost } from '@/components/choose-sheet';
 import { ConfirmSheetHost } from '@/components/confirm-sheet';
 import { EnvBadge } from '@/components/env-badge';
@@ -175,7 +174,6 @@ function RootLayout() {
         <ChooseSheetHost />
         <ConfirmSheetHost />
         <EnvBadge />
-        <CaptchaHost />
         <ToastHost />
       </ThemeProvider>
     </QueryClientProvider>

@@ -16,7 +16,6 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { deleteAccount } from '@/features/auth/api';
 import { confirmDestructive } from '@/lib/confirm';
-import { isCaptchaCancelled } from '@/lib/captcha';
 import { getErrorMessage } from '@/lib/errors';
 import { stopLocationSharingQuietly } from '@/lib/location-task';
 import { showToast } from '@/store/toast';
@@ -47,7 +46,6 @@ export default function DeleteAccountScreen() {
       showToast({ message: t('deleteAccount.deleted') });
     } catch (err) {
       setBusy(false);
-      if (isCaptchaCancelled(err)) return;
       setError(getErrorMessage(err));
     }
   }

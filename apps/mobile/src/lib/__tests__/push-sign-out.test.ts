@@ -24,7 +24,6 @@ jest.mock('expo-linking', () => ({ createURL: (path: string) => 'eparadar:/' + p
 jest.mock('@react-native-async-storage/async-storage', () => ({}));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('@/lib/confirm', () => ({ confirm: jest.fn() }));
-jest.mock('@/lib/captcha', () => ({ requestCaptchaToken: async () => 'tok-1' }));
 jest.mock('expo-notifications', () => ({
   AndroidImportance: { DEFAULT: 3, HIGH: 4 },
   setNotificationHandler: jest.fn(),

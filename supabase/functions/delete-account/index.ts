@@ -4,32 +4,18 @@ import { createClient } from '@supabase/supabase-js';
 
 const REMOVE_BATCH = 500;
 
-type PasswordCheck = 'ok' | 'wrong' | 'captcha';
-
-async function checkPassword(
-  email: string,
-  password: string,
-  captchaToken: string | undefined,
-): Promise<PasswordCheck> {
+async function passwordIsRight(email: string, password: string): Promise<boolean> {
   const client = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { error } = await client.auth.signInWithPassword({
-    email,
-    password,
-    options: { captchaToken },
-  });
-  if (!error) return 'ok';
-  return error.code === 'captcha_failed' ? 'captcha' : 'wrong';
+  const { error } = await client.auth.signInWithPassword({ email, password });
+  return !error;
 }
 
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
     const userId = ctx.userClaims!.id;
-    const { password, captchaToken } = (await req.json().catch(() => ({}))) as {
-      password?: string;
-      captchaToken?: string;
-    };
+    const { password } = (await req.json().catch(() => ({}))) as { password?: string };
     if (!password) return Response.json({ error: 'Skriv ditt lösenord.' }, { status: 400 });
 
     const admin = ctx.supabaseAdmin;
@@ -48,18 +34,9 @@ export default {
       }, { status: 429 });
     }
 
-    const check = await checkPassword(
-      email,
-      password,
-      typeof captchaToken === 'string' && captchaToken ? captchaToken : undefined,
-    );
-    if (check === 'captcha') {
-      return Response.json({
-        error: 'Kunde inte bekräfta att du är en människa. Testa igen.',
-        code: 'captcha_failed',
-      }, { status: 403 });
+    if (!(await passwordIsRight(email, password))) {
+      return Response.json({ error: 'Fel lösenord.' }, { status: 403 });
     }
-    if (check === 'wrong') return Response.json({ error: 'Fel lösenord.' }, { status: 403 });
 
     await admin.rpc('clear_delete_account_attempts', { p_user_id: userId });
 

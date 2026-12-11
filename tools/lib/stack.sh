@@ -42,7 +42,6 @@ start_supabase() {
       *) skip=(-x "studio,imgproxy,logflare,vector,postgres-meta,supavisor") ;;
     esac
   fi
-  "$STACK_ROOT/tools/ensure-env"
   supabase --workdir "$STACK_ROOT" stop >/dev/null 2>&1 || true
   supabase --workdir "$STACK_ROOT" start "${skip[@]}"
 }

@@ -23,7 +23,6 @@ import {
 import { useTheme } from '@/hooks/use-theme';
 import { ageOn, birthDateError, toBirthDate, type DateParts } from '@/lib/age';
 import { phoneSaysTooYoung } from '@/lib/age-signal';
-import { isCaptchaCancelled } from '@/lib/captcha';
 import { getErrorMessage } from '@/lib/errors';
 
 const STEPS = ['birthDate', 'name', 'username', 'email', 'password'] as const;
@@ -137,7 +136,6 @@ export default function SignUpScreen() {
         router.replace({ pathname: '/(auth)/check-email', params: { email } });
       }
     } catch (err) {
-      if (isCaptchaCancelled(err)) return;
       const code = (err as { code?: unknown } | null)?.code;
       if (isSignUpDatabaseError(err)) {
         showError('username', t('signUp.usernameTaken'));
