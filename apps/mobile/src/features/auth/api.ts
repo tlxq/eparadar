@@ -1,7 +1,6 @@
 import * as Linking from 'expo-linking';
 
 import { t } from '@/i18n';
-import { requestCaptchaToken } from '@/lib/captcha';
 import { unregisterPushToken } from '@/lib/push-notifications';
 import { supabase } from '@/lib/supabase';
 
@@ -36,13 +35,11 @@ export async function signUpWithProfile(input: {
   displayName: string;
   birthDate: string;
 }): Promise<SignUpResult> {
-  const captchaToken = await requestCaptchaToken();
   const { data, error } = await supabase.auth.signUp({
     email: input.email,
     password: input.password,
     options: {
       emailRedirectTo: authRedirectUrl('/'),
-      captchaToken,
       data: {
         username: input.username,
         display_name: input.displayName,
@@ -55,11 +52,10 @@ export async function signUpWithProfile(input: {
 }
 
 export async function resendConfirmation(email: string): Promise<void> {
-  const captchaToken = await requestCaptchaToken();
   const { error } = await supabase.auth.resend({
     type: 'signup',
     email,
-    options: { emailRedirectTo: authRedirectUrl('/'), captchaToken },
+    options: { emailRedirectTo: authRedirectUrl('/') },
   });
   if (error) throw error;
 }
@@ -75,10 +71,8 @@ export async function verifySignUpCode(email: string, code: string): Promise<voi
 }
 
 export async function sendPasswordReset(email: string): Promise<void> {
-  const captchaToken = await requestCaptchaToken();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: authRedirectUrl('/reset-password'),
-    captchaToken,
   });
   if (error) throw error;
 }
@@ -145,12 +139,7 @@ export async function handleAuthLink(url: string): Promise<AuthLinkResult> {
 }
 
 export async function signIn(email: string, password: string) {
-  const captchaToken = await requestCaptchaToken();
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-    options: { captchaToken },
-  });
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
 }
 
@@ -161,9 +150,8 @@ export async function signOut() {
 }
 
 export async function deleteAccount(password: string): Promise<void> {
-  const captchaToken = await requestCaptchaToken();
   const { error } = await supabase.functions.invoke('delete-account', {
-    body: { password, captchaToken },
+    body: { password },
   });
   if (error) {
     const body = await (error.context as Response | undefined)?.json?.().catch(() => null);

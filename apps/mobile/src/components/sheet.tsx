@@ -9,7 +9,7 @@ type SheetBackdropProps = {
   onClose: () => void;
 };
 
-export function SheetBackdrop({ onClose }: SheetBackdropProps) {
+function SheetBackdrop({ onClose }: SheetBackdropProps) {
   return (
     <Pressable
       accessible={false}
@@ -27,7 +27,7 @@ type SheetPanelProps = {
   children: ReactNode;
 };
 
-export function SheetPanel({ style, modal = true, children }: SheetPanelProps) {
+function SheetPanel({ style, modal = true, children }: SheetPanelProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   return (

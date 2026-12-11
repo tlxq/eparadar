@@ -27,8 +27,7 @@ or migrations.
 
 `mise run phone` starts the local database and passes its URL and anon key to Metro itself. `.env`
 holds only the dev login, plus the Supabase values for a plain `npx expo start`. Store builds and updates use
-the hosted project's values and the Turnstile site key, all in the EAS environment `production`; `metro.config.js`
-stops the bundle of a store build or production update without the site key. Never put a service-role key in `.env`.
+the hosted project's values, all in the EAS environment `production`. Never put a service-role key in `.env`.
 
 The Android build needs a Firebase project for push: download its `google-services.json` and put
 it in `apps/mobile/`. It stays out of git; EAS builds read it from the file variable
@@ -125,11 +124,6 @@ before/after page as the artifact `picture-page`; the run's summary gives the co
 command. `gh workflow run e2e.yml --ref <branch>` runs it for a design PR; `-f against=<tag>` compares with
 a release, `-f against=<branch>` with an earlier run of the same branch. `pictures.sh --compare BEFORE AFTER`
 builds the same page from two folders on the desk.
-
-Captcha: the Turnstile site key is public, but it lives in one place for the app: the EAS environment
-`production`, read by store builds and `release:update`. The website uses it on Vercel Production. Vercel Preview and local runs use Cloudflare's
-always-pass test key, because the real key only works on eparadar.se. Development EAS builds have no key and
-send no token, so once captcha is on in the live project they cannot sign in against it.
 
 `mise run pictures:web` builds the website and shoots every page it built (found in the build output,
 so new pages and `en/` are included) full-page at 390 and 1440 px wide with Playwright. It serves the
