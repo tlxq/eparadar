@@ -80,8 +80,9 @@ Supabase. `mise run phone` stops Metro and a local Supabase it started, and leav
 for the next run. A Supabase that was already running keeps running.
 
 `mise run phone` runs only the Metro part. It finds the phone over Wi-Fi or USB, takes a real phone before the emulator, starts the emulator when no phone is on (a menu when
-two phones are on), rebuilds the app only when native code changed, starts
-Metro against the local database and opens the app. Code changes then show up on the phone right
+two phones are on), starts Metro against the local database in the background first (log
+`.cache/logs/phone-metro.log`), rebuilds the app only when native code changed and opens the app. A failed
+build stops Metro and exits with an error. Code changes then show up on the phone right
 away.
 
 The app it builds is the dev app: `com.tlxq.eparadar.dev`, named "epaRadar Dev", with a green icon.
@@ -110,6 +111,11 @@ in `supabase/seed.sql`), and uses a fixed sign-up address (`PICTURE_STAMP`) and 
 user. Plain `e2e` keeps the real clock. Every e2e run turns the emulator's animations off, which the app and the
 map read as reduced motion (the radar and the map pulses stand still), hides the wifi icon, and
 `settle-map.yaml` waits until the map reports it is idle (testID `map-idle`) instead of a fixed pause.
+
+After hours of emulator uptime the Maestro driver stops starting. When a flow fails with a driver start or
+connection error (`maestro_driver_failed` in `tools/lib/stack.sh`), `e2e.sh` restarts the emulator it started
+(on CI too), sets it up again and runs that flow once more, once per flow, whatever the retry count. On an
+emulator it did not start (the desk) it restarts adb, force-stops the driver and the app instead.
 
 The e2e workflow runs the flows as picture runs, once per mode (dark and light), and keeps the pictures as
 the artifacts `pictures-dark` and `pictures-light` for 90 days. Its `compare` job finds the baseline with
@@ -324,9 +330,9 @@ secret `VERCEL_DEPLOY_HOOK` of the environment `website` (master only, no review
 when that job went through or had nothing to do, and only when Turborepo says `apps/web` or a package it uses changed since the last
 good deploy (`website=yes` from `tools/deploy-changes`). The web app on app.eparadar.se (`apps/mobile`, its own Vercel project) deploys the same way
 through the secret `VERCEL_APP_DEPLOY_HOOK` when `apps/mobile` or a package it uses changed (`app=yes`). Vercel's free plan allows 100 deployments a day for the whole account, a
-skipped build in Vercel's own Ignored Build Step still counts, and a deploy for every app-only push ran into that limit. `apps/web/vercel.json` turns off Vercel's own
-deploy of master, so the website never runs ahead of the database; PR previews deploy by themselves
-only when the website or its packages changed (Vercel's Skip unaffected projects setting). The CLI version is the one in `mise.toml`, and `tools/pin-check` fails on a workflow
+skipped build in Vercel's own Ignored Build Step still counts, and a deploy for every app-only push ran into that limit. Both `vercel.json` files turn off Vercel's own
+deploys from git (`git.deploymentEnabled: false`), for master and for PRs alike: the website never runs ahead of the database, and no PR
+push spends the daily limit. Nobody looked at the previews (the picture check runs on the emulator), and an Ignored Build Step skip still counts, so the deploy hooks are the only builds. The CLI version is the one in `mise.toml`, and `tools/pin-check` fails on a workflow
 action that is not pinned to a commit SHA. Only the apply job and the website job queue (each its own
 concurrency group), not the whole run: a run waiting for the Approve holds only the apply slot, so a push
 without migrations or functions deploys the website at once. A newer run already holds everything since the

@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": { "deploymentEnabled": { "master": false } },
+  "git": { "deploymentEnabled": false },
   "framework": null,
   "buildCommand": "npm run export:web",
   "outputDirectory": "dist",

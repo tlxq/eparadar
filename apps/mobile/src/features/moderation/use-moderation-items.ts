@@ -16,6 +16,7 @@ type ModerationOptions = {
   blockLabel?: string;
   disabled?: boolean;
   blockOnly?: boolean;
+  onReport?: () => void;
   onBlocked?: () => void;
 };
 
@@ -23,8 +24,14 @@ function reportItem(
   report: ReportTarget,
   label: string = t('common.report'),
   disabled?: boolean,
+  onReport?: () => void,
 ): ModerationItem {
-  return { label, icon: 'flag-outline', disabled, onPress: () => openReport(report) };
+  return {
+    label,
+    icon: 'flag-outline',
+    disabled,
+    onPress: onReport ?? (() => openReport(report)),
+  };
 }
 
 export function messageReportTarget(message: {
@@ -47,7 +54,7 @@ export function buildModerationItems(
   const { report, disabled } = options;
   const items: ModerationItem[] = options.blockOnly
     ? []
-    : [reportItem(report, options.reportLabel, disabled)];
+    : [reportItem(report, options.reportLabel, disabled, options.onReport)];
   const blockUserId = report.userId;
   if (blockUserId) {
     items.push({

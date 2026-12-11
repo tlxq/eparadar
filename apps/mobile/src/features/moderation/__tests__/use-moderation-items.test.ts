@@ -21,6 +21,15 @@ describe('buildModerationItems', () => {
     expect(useReportSheetStore.getState().target).toEqual(target);
   });
 
+  it('runs a custom report action instead of opening the sheet', () => {
+    useReportSheetStore.setState({ target: null });
+    const onReport = jest.fn();
+    const items = buildModerationItems({ report: target, onReport }, async () => true);
+    items[0].onPress();
+    expect(onReport).toHaveBeenCalledTimes(1);
+    expect(useReportSheetStore.getState().target).toBeNull();
+  });
+
   it('blocks and calls onBlocked only when blocked', async () => {
     const onBlocked = jest.fn();
     const blockPerson = jest.fn<(id: string, name: string | null) => Promise<boolean>>();

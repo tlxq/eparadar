@@ -67,7 +67,10 @@ async function withPushOn(
 
 export default {
   fetch: withSupabase({ auth: ["secret"] }, async (req, ctx) => {
-    const payload = (await req.json()) as WebhookPayload;
+    const payload = (await req.json().catch(() => null)) as WebhookPayload | null;
+    if (!payload || typeof payload !== "object") {
+      return Response.json({ error: "Invalid body" }, { status: 400 });
+    }
     const supabase = ctx.supabaseAdmin;
 
     let recipientIds: string[] = [];
