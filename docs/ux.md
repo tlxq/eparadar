@@ -32,6 +32,15 @@ screens.
 - A choice before an action (how long to share) is a bottom sheet with the options and "Avbryt" (`choose`).
   Avbryt changes nothing.
 
+## Going back and menus
+
+- A pushed screen has the back arrow (chevron) at the top left, sign-in steps too. A tab root has none.
+- A modal with something to fill in has "Avbryt" at the top left and its verb at the top right. A modal that only
+  shows something (a code, the scanner, Radarn, a träff) has the X ("Stäng"). The button stays the same while
+  the screen loads or fails.
+- The ⋯ next to a title opens a menu at the button (`DropdownButton`). A big button at the bottom of the screen
+  opens a bottom sheet (`ActionSheet`), where the thumb already is.
+
 ## Waiting
 
 - Under 1 s: nothing. 1 to 3 s: the busy button names its work ("Sparar…") or a spinner says what loads.

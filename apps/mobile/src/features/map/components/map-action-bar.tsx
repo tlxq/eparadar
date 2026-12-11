@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { DropdownMenu, useDropdown, type MenuItem } from '@/components/dropdown-menu';
+import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
@@ -28,9 +29,9 @@ export function MapActionBar({
   locating,
 }: MapActionBarProps) {
   const theme = useTheme();
-  const { ref: addRef, anchor: addAnchor, open: openAdd, close: closeAdd } = useDropdown();
+  const [addOpen, setAddOpen] = useState(false);
 
-  const addItems: MenuItem[] = [
+  const addItems: SheetAction[] = [
     {
       label: t('words.ragga'),
       icon: 'sparkles-outline',
@@ -83,32 +84,28 @@ export function MapActionBar({
             color={locateColor}
           />
         </Pressable>
-        <View ref={addRef} collapsable={false}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('words.placeOnMap')}
-            accessibilityState={{ expanded: !!addAnchor }}
-            onPress={openAdd}
-            style={({ pressed }) => [
-              styles.place,
-              { backgroundColor: theme.brand },
-              pressed && Pressed.control,
-            ]}
-          >
-            <Ionicons name="add" size={24} color={theme.brandText} />
-            <ThemedText type="smallBold" style={{ color: theme.brandText }}>
-              {t('words.place')}
-            </ThemedText>
-          </Pressable>
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('words.placeOnMap')}
+          accessibilityState={{ expanded: addOpen }}
+          onPress={() => setAddOpen(true)}
+          style={({ pressed }) => [
+            styles.place,
+            { backgroundColor: theme.brand },
+            pressed && Pressed.control,
+          ]}
+        >
+          <Ionicons name="add" size={24} color={theme.brandText} />
+          <ThemedText type="smallBold" style={{ color: theme.brandText }}>
+            {t('words.place')}
+          </ThemedText>
+        </Pressable>
       </View>
-      <DropdownMenu
-        anchor={addAnchor}
-        items={addItems}
-        onClose={closeAdd}
-        align="end"
-        placement="auto"
+      <ActionSheet
+        visible={addOpen}
         title={t('words.placeOnMap')}
+        actions={addItems}
+        onClose={() => setAddOpen(false)}
       />
     </>
   );
