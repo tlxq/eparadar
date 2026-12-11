@@ -24,8 +24,8 @@ const doc: LegalDocument = {
 ---
 
 <LegalPage doc={doc} description="Så raderar du ditt epaRadar-konto." path={SITE.routes.deleteAccount}>
-  <section>
-    <h2>I appen</h2>
+  <section aria-labelledby="radera-i-appen">
+    <h2 id="radera-i-appen">I appen</h2>
     <ol>
       <li>Öppna epaRadar och gå till Profil.</li>
       <li>Tryck på kugghjulet för Inställningar.</li>
@@ -33,13 +33,13 @@ const doc: LegalDocument = {
     </ol>
     <p>Kontot raderas direkt.</p>
   </section>
-  <section>
-    <h2>På webben</h2>
+  <section aria-labelledby="radera-pa-webben">
+    <h2 id="radera-pa-webben">På webben</h2>
     <p>Logga in på epaRadar i webbläsaren och radera kontot där. Du behöver ditt lösenord.</p>
     <a class="action" href={SITE.app.deleteAccount}>Logga in och radera</a>
   </section>
-  <section>
-    <h2>Utan appen</h2>
+  <section aria-labelledby="radera-utan-appen">
+    <h2 id="radera-utan-appen">Utan appen</h2>
     <p>
       Mejla <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Radera mitt konto')}`}>{CONTACT_EMAIL}</a>
       från e-postadressen du loggar in med. Vi raderar kontot inom 30 dagar och svarar när det är klart.
