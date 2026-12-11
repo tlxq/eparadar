@@ -1,0 +1,58 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+const LEGAL = [
+  '/integritetspolicy',
+  '/anvandarvillkor',
+  '/communityregler',
+  '/sakerhet',
+  '/radera-konto',
+];
+
+const htmlFiles = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) return htmlFiles(full);
+    return entry.name.endsWith('.html') ? [full] : [];
+  });
+
+const pages = htmlFiles(dist).map((file) => ({
+  name: relative(dist, file),
+  html: readFileSync(file, 'utf8'),
+}));
+
+test('the build has every page, the 404 page among them', () => {
+  const names = pages.map((page) => page.name);
+  for (const name of ['index.html', 'en/index.html', '404.html', 'bekrafta/index.html']) {
+    assert.ok(names.includes(name), `${name} is missing`);
+  }
+  for (const path of LEGAL)
+    assert.ok(names.includes(`${path.slice(1)}/index.html`), `${path} is missing`);
+});
+
+test('the icons a browser asks for by default exist', () => {
+  for (const file of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png']) {
+    assert.ok(existsSync(join(dist, file)), `${file} is missing`);
+  }
+});
+
+for (const page of pages) {
+  test(`${page.name} has share tags, icons and every legal link`, () => {
+    for (const tag of [
+      'property="og:title"',
+      'property="og:description"',
+      'property="og:image"',
+      'property="og:url"',
+      'name="twitter:card"',
+      'href="/favicon.ico"',
+      'rel="apple-touch-icon"',
+    ]) {
+      assert.ok(page.html.includes(tag), `no ${tag}`);
+    }
+    for (const path of LEGAL) assert.ok(page.html.includes(`href="${path}"`), `no link to ${path}`);
+  });
+}

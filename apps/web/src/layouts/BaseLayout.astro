@@ -5,9 +5,9 @@ import { Radius } from '@eparadar/theme/radius';
 import { SITE, urlFor } from '../config/site';
 
 interface OgProps {
-  title: string;
-  description: string;
-  imageAlt: string;
+  title?: string;
+  description?: string;
+  imageAlt?: string;
   image?: string;
 }
 
@@ -38,6 +38,7 @@ const {
   bodyClass,
 } = Astro.props;
 const canonicalUrl = urlFor(canonicalPath);
+const card = { title, description, imageAlt: SITE.ogImageAlt, image: SITE.ogImage, ...og };
 
 const theme = Colors.dark;
 
@@ -60,24 +61,20 @@ const cssVars = Object.fromEntries([
     {alternates.map((alt) => <link rel="alternate" hreflang={alt.lang} href={urlFor(alt.path)} />)}
     {robotsNoindex && <meta name="robots" content="noindex" />}
 
-    {
-      og && (
-        <>
-          <meta property="og:title" content={og.title} />
-          <meta property="og:description" content={og.description} />
-          <meta property="og:image" content={`${SITE.url}${og.image ?? SITE.ogImage}`} />
-          <meta property="og:image:width" content="1200" />
-          <meta property="og:image:height" content="630" />
-          <meta property="og:image:alt" content={og.imageAlt} />
-          <meta property="og:url" content={canonicalUrl} />
-          <meta property="og:type" content="website" />
-          <meta property="og:locale" content={lang === 'en' ? 'en_GB' : 'sv_SE'} />
-          <meta name="twitter:card" content="summary_large_image" />
-        </>
-      )
-    }
+    <meta property="og:title" content={card.title} />
+    <meta property="og:description" content={card.description} />
+    <meta property="og:image" content={`${SITE.url}${card.image}`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={card.imageAlt} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang === 'en' ? 'en_GB' : 'sv_SE'} />
+    <meta name="twitter:card" content="summary_large_image" />
 
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href={SITE.favicon} />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <Font cssVariable="--font-fredoka" preload={[{ weight: 600 }]} />
     <Font cssVariable="--font-inter" preload={[{ weight: 400 }, { weight: 700 }]} />
     <slot name="head" />

@@ -50,6 +50,9 @@
     "//#dev:functions": {
       "persistent": true,
       "cache": false
+    },
+    "web#test:ci": {
+      "dependsOn": ["build"]
     }
   }
 }
