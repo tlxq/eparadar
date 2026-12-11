@@ -57,7 +57,7 @@ export const LANDING = {
       p: 'Skapa ett konto nu så mejlar vi när appen är ute.',
     },
     madeIn: 'Byggd i Sverige.',
-    legal: ['Integritetspolicy', 'Användarvillkor', 'Communityregler', 'Säkerhet'],
+    legal: ['Integritetspolicy', 'Användarvillkor', 'Communityregler', 'Säkerhet', 'Radera konto'],
   },
   en: {
     title: 'epaRadar – See where your crew is',
@@ -121,6 +121,7 @@ export const LANDING = {
       'Terms of use (in Swedish)',
       'Community rules (in Swedish)',
       'Safety (in Swedish)',
+      'Delete account (in Swedish)',
     ],
   },
 } as const;

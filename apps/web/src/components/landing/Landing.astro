@@ -20,7 +20,6 @@ interface Props {
 const { lang } = Astro.props;
 const t = LANDING[lang];
 const path = lang === 'en' ? SITE.routes.homeEn : SITE.routes.home;
-const legal = [SITE.routes.privacy, SITE.routes.terms, SITE.routes.community, SITE.routes.safety];
 
 const roads = {
   a: 'M -40 430 C 200 380, 340 480, 520 400 S 820 250, 1000 300',
@@ -62,8 +61,6 @@ const sections = [
     { lang: 'x-default', path: SITE.routes.home },
   ]}
   og={{
-    title: t.title,
-    description: t.description,
     imageAlt: t.ogImageAlt,
     image: lang === 'en' ? SITE.ogImageEn : SITE.ogImage,
   }}
@@ -184,7 +181,7 @@ const sections = [
     <a class="logo" href={path}><img src={SITE.wordmark} alt="epaRadar" width="141" height="18" /></a>
     <span class="grow">{t.madeIn}</span>
     <nav aria-label={t.legalNav}>
-      {legal.map((href, i) => <a href={href}>{t.legal[i]}</a>)}
+      {SITE.legal.map((link, i) => <a href={link.href}>{t.legal[i]}</a>)}
       <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
     </nav>
   </footer>

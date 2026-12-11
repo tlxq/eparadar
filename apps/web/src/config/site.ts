@@ -3,6 +3,17 @@ import { CONTACT_EMAIL } from '@eparadar/legal';
 const SUPABASE_URL =
   import.meta.env.PUBLIC_SUPABASE_URL || 'https://irdwhxbruxdbjfsmwcnp.supabase.co';
 
+const routes = {
+  home: '/',
+  homeEn: '/en',
+  privacy: '/integritetspolicy',
+  terms: '/anvandarvillkor',
+  community: '/communityregler',
+  safety: '/sakerhet',
+  deleteAccount: '/radera-konto',
+  confirmEmail: '/bekrafta',
+} as const;
+
 export const SITE = {
   url: 'https://www.eparadar.se',
   app: {
@@ -10,16 +21,14 @@ export const SITE = {
     deleteAccount: 'https://app.eparadar.se/delete-account',
   },
   contactEmail: CONTACT_EMAIL,
-  routes: {
-    home: '/',
-    homeEn: '/en',
-    privacy: '/integritetspolicy',
-    terms: '/anvandarvillkor',
-    community: '/communityregler',
-    safety: '/sakerhet',
-    deleteAccount: '/radera-konto',
-    confirmEmail: '/bekrafta',
-  },
+  routes,
+  legal: [
+    { href: routes.privacy, label: 'Integritetspolicy' },
+    { href: routes.terms, label: 'Användarvillkor' },
+    { href: routes.community, label: 'Communityregler' },
+    { href: routes.safety, label: 'Säkerhet' },
+    { href: routes.deleteAccount, label: 'Radera konto' },
+  ],
   api: {
     verify: `${SUPABASE_URL}/auth/v1/verify`,
     publishableKey:
@@ -30,6 +39,7 @@ export const SITE = {
   wordmark: '/wordmark.svg',
   ogImage: '/og-image.jpg',
   ogImageEn: '/og-image-en.jpg',
+  ogImageAlt: 'epaRadar – livekarta för EPA och A-traktor',
 } as const;
 
 export const urlFor = (path: string) => `${SITE.url}${path === SITE.routes.home ? '' : path}`;

@@ -11,7 +11,9 @@
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "astro check",
-    "generate-og-image": "node scripts/generate-og-image.mjs"
+    "generate-og-image": "node scripts/generate-og-image.mjs",
+    "generate-icons": "node scripts/generate-icons.mjs",
+    "test:ci": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@eparadar/legal": "*",
