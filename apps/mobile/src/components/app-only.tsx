@@ -6,15 +6,15 @@ import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { ScreenBackground } from '@/components/screen-background';
 import { t } from '@/i18n';
-import { GET_APP_URL } from '@/lib/app-version';
+import { WEBSITE_URL } from '@/lib/app-version';
 import { onWeb, type WebNavigator } from '@/lib/web-routes';
 import { useAuthStore } from '@/store/auth';
 
-function openStore() {
-  Linking.openURL(GET_APP_URL);
+function openWebsite() {
+  Linking.openURL(WEBSITE_URL);
 }
 
-function AppOnly() {
+export function AppOnly() {
   const signedIn = useAuthStore((state) => !!state.session);
 
   return (
@@ -23,14 +23,14 @@ function AppOnly() {
         icon="phone-portrait-outline"
         title={t('web.appOnlyTitle')}
         message={t('web.appOnlyMessage')}
-        action={{ label: t('web.getApp'), icon: 'download-outline', onPress: openStore }}
+        action={{ label: t('web.getApp'), icon: 'download-outline', onPress: openWebsite }}
       />
       <View style={styles.back}>
         <Button
-          label={signedIn ? t('web.home') : t('web.toStart')}
+          label={signedIn ? t('web.home') : t('web.toWebsite')}
           icon="arrow-back"
           variant="ghost"
-          onPress={() => router.navigate(signedIn ? '/profile' : '/')}
+          onPress={() => (signedIn ? router.navigate('/profile') : openWebsite())}
         />
       </View>
     </ScreenBackground>

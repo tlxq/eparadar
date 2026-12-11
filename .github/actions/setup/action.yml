@@ -1,0 +1,31 @@
+name: setup
+description: mise tools, the npm download cache and optionally npm ci. Run after actions/checkout.
+
+inputs:
+  install_args:
+    description: Passed to mise-action, e.g. a single tool to install instead of all of them
+    default: ''
+  npm_cache:
+    description: Restore and save the npm download cache (skipped when there is no package-lock.json)
+    default: 'true'
+  npm_ci:
+    description: Run npm ci after the tools are installed
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+      with:
+        install_args: ${{ inputs.install_args }}
+    - name: npm download cache (npm ci still installs from the lockfile)
+      if: inputs.npm_cache == 'true' && hashFiles('package-lock.json') != ''
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.npm
+        key: npm-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+        restore-keys: npm-${{ runner.os }}-
+    - name: npm ci
+      if: inputs.npm_ci == 'true'
+      shell: bash
+      run: mise exec -- npm ci
