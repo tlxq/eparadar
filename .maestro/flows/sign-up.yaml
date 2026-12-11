@@ -39,6 +39,7 @@ name: Skapa ett konto och kom igång
 - extendedWaitUntil:
     visible: Kolla mejlen
     timeout: 20000
+- runFlow: ../subflows/settle.yaml
 - takeScreenshot: kolla-mejlen
 - retry:
     maxRetries: 5

@@ -8,5 +8,6 @@ name: Chattlistan
 - tapOn: Sök i chattar
 - inputText: zzzz
 - assertVisible: Ingen chatt matchar.*
+- hideKeyboard
 - runFlow: ../subflows/settle.yaml
 - takeScreenshot: chattlista-ingen-traff

@@ -2,7 +2,6 @@ import { t } from '@/i18n';
 import { useEffect, useRef } from 'react';
 import type { ComponentProps } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -81,9 +80,14 @@ function copyFor(outcome: RedeemOutcome, name: string): Copy {
   }
 }
 
-export default function RedeemFriendCodeScreen() {
+type Props = {
+  code: string;
+  onScanAgain: () => void;
+  onDone: () => void;
+};
+
+export function RedeemPanel({ code, onScanAgain, onDone }: Props) {
   const theme = useTheme();
-  const { code: rawCode } = useLocalSearchParams<{ code: string }>();
   const userId = useUserId();
   const queryClient = useQueryClient();
   const started = useRef(false);
@@ -111,8 +115,8 @@ export default function RedeemFriendCodeScreen() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    mutate(normalizeFriendCode(rawCode ?? ''));
-  }, [rawCode, mutate]);
+    mutate(normalizeFriendCode(code));
+  }, [code, mutate]);
 
   const result = redeem.data;
   const copy: Copy | null = result
@@ -132,7 +136,6 @@ export default function RedeemFriendCodeScreen() {
   const canChat =
     !!result?.user_id && (result.outcome === 'accepted' || result.outcome === 'already_friends');
   const { startChat, busy } = useStartChat();
-  const done = () => (router.canGoBack() ? router.back() : router.replace('/friends'));
 
   return (
     <ScreenBackground style={styles.container}>
@@ -180,11 +183,7 @@ export default function RedeemFriendCodeScreen() {
         </View>
         <View style={styles.footer}>
           {failed ? (
-            <Button
-              label={t('redeem.scanAgain')}
-              icon="scan-outline"
-              onPress={() => router.replace('/friends/scan')}
-            />
+            <Button label={t('redeem.scanAgain')} icon="scan-outline" onPress={onScanAgain} />
           ) : null}
           {canChat ? (
             <>
@@ -194,14 +193,14 @@ export default function RedeemFriendCodeScreen() {
                 loading={busy}
                 onPress={() => result?.user_id && startChat(result.user_id, { replace: true })}
               />
-              <Button label={t('common.done')} variant="secondary" onPress={done} />
+              <Button label={t('common.done')} variant="secondary" onPress={onDone} />
             </>
           ) : (
             <Button
               label={failed ? t('common.back') : t('common.done')}
               variant={failed ? 'secondary' : 'primary'}
               disabled={!copy}
-              onPress={done}
+              onPress={onDone}
             />
           )}
         </View>

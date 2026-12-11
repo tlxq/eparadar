@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
 export const privacyPolicy: LegalDocument = {
   title: 'Integritetspolicy',
-  updated: '10 december 2026',
+  updated: '11 december 2026',
   intro: [
     'Den här policyn beskriver hur epaRadar hanterar personuppgifter i mobilappen och på eparadar.se. epaRadar är en app för dig med EPA-traktor: du kan skapa en profil, visa upp din EPA, hitta kompisar, chatta, ordna träffar och dela din plats med kompisar.',
   ],
@@ -32,9 +32,8 @@ export const privacyPolicy: LegalDocument = {
           'Radarn: din position i ungefär 20 sekunder medan du själv letar.',
           'Rapporter: när du rapporterar något sparar vi en kopia av innehållet, din anledning och det du skriver till oss. Rapporterna läses av epaRadars admin i appen, som kan ta bort innehåll som bryter mot reglerna. Den du rapporterar får aldrig veta vem som rapporterade.',
           'Problemrapporter: när du rapporterar ett problem i appen sparar vi det du skriver, appversion, telefonmodell, vilken skärm du var på och, om du väljer det, en bild. Efter att du skakat telefonen är bilden en skärmbild av skärmen du var på, och den visar det som fanns på skärmen, till exempel kartan med dina kompisars platser eller meddelanden. Du ser bilden innan du skickar. Rapporten mejlas till oss.',
-          'Teknik: en token för aviseringar, vilka sorters aviseringar du har stängt av, när du öppnar appen och felrapporter när appen kraschar. För att stoppa missbruk räknar vi hur många gånger samma IP-adress skapar konto eller skriver upp sig på väntelistan: vi sparar bara ett oåterkalleligt kodat värde av adressen, inte adressen själv.',
+          'Teknik: en token för aviseringar, vilka sorters aviseringar du har stängt av, när du öppnar appen och felrapporter när appen kraschar. För att stoppa missbruk räknar vi hur många gånger samma IP-adress skapar konto: vi sparar bara ett oåterkalleligt kodat värde av adressen, inte adressen själv.',
         ],
-        'Skrev du upp dig på webbplatsens väntelista sparar vi din e-postadress för att mejla dig när appen är ute.',
       ],
     },
     {
@@ -75,7 +74,6 @@ export const privacyPolicy: LegalDocument = {
           'Konto där e-postadressen inte bekräftas inom 7 dagar: raderas automatiskt.',
           'Rapporter: så länge vi behöver dem för att hantera ärendet.',
           'Problemrapporter och bilder i dem: 30 dagar.',
-          'Väntelistan: tills lanseringsbeskedet har skickats eller du ber oss radera adressen.',
           'Säkerhetskopior av databasen och uppladdade bilder: krypterade, sparas på en egen dator i Sverige och raderas efter 14 dagar. Raderar du kontot eller en bild finns uppgifterna kvar i säkerhetskopiorna i upp till 14 dagar.',
         ],
       ],
@@ -93,7 +91,6 @@ export const privacyPolicy: LegalDocument = {
           'Supabase lagrar databas, bilder och inloggning i EU (Irland).',
           'Expo skickar aviseringar vidare till Google (Android) och Apple (iOS). Aviseringar för meddelanden innehåller bara avsändarens namn och, i grupper, gruppens namn, aldrig texten. Du väljer vilka sorters aviseringar du får under Inställningar → Aviseringar. Expo levererar också appens uppdateringar: när appen startar frågar den Expo om det finns en ny version och skickar då appversion, plattform och ett slumpat id för installationen. Expo ser din IP-adress men inte vem du är.',
           'Resend skickar mejlet när appen är ute, mejl när du bekräftar din e-post eller byter lösenord, och rapporter och problemrapporter till oss.',
-          'Cloudflare Turnstile kontrollerar att det är en människa och inte ett program som skapar konton. Kontrollen körs i appen och på app.eparadar.se när du skapar konto, loggar in, byter lösenord, ber om ett nytt bekräftelsemejl, och raderar kontot. Cloudflare får då din IP-adress och uppgifter om din enhet och webbläsare eller app, och svarar ja eller nej. Vi sparar inget av det själva.',
           'Google Firebase Crashlytics tar emot en felrapport när appen kraschar: vad som gick fel i koden, telefonmodell, version av operativsystemet och appen, och ett slumpat id för installationen. Rapporten säger inte vem du är, och Google raderar den efter 90 dagar.',
           'Kartbilderna kommer från OpenFreeMap. De ser din IP-adress men inte vem du är.',
           'Webbplatsen och kontosidorna på app.eparadar.se ligger hos Vercel. När appen startar hämtar den en liten fil från webbplatsen som säger vilken version av appen som minst behövs. Vercel ser då din IP-adress men inte vem du är.',

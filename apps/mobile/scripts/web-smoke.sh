@@ -11,7 +11,7 @@ usage() {
 Usage: mise run e2e:web
 
 Builds the web app (app.eparadar.se) against the local demo data and runs apps/mobile/scripts/web-smoke.mjs
-on it in Chromium: sign in, Profil, Inställningar, export, a screen only in the app, a car page, and a
+on it in Chromium: sign in, Profil, Flöde, Träffar with Jag vill med, a profile with block and report, Inställningar, export, a screen only in the app, a car page, and a
 throwaway account that opens the delete page signed out, signs in, comes back to it and deletes itself, and
 a new account that signs up with the mailed code.
 Starts Supabase if it is down. GitHub runs it every night in .github/workflows/e2e.yml. SMOKE_SHOTS=<dir> saves a picture of each page when a check fails.
@@ -45,7 +45,6 @@ trap 'rm -rf "$dist"' EXIT
     EXPO_PUBLIC_APP_ENV=local \
     EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" \
     EXPO_PUBLIC_SUPABASE_ANON_KEY="$(supabase_key)" \
-    EXPO_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA \
     npx expo export --platform web --clear --output-dir "$dist"
 )
 

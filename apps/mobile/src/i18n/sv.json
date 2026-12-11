@@ -70,10 +70,6 @@
   "offline": {
     "bar": "Ingen anslutning. Laddar om när nätet är tillbaka."
   },
-  "captcha": {
-    "heading": "Bekräfta att du är en människa",
-    "failed": "Kunde inte bekräfta att du är en människa. Testa igen."
-  },
   "days": {
     "today": "i dag",
     "tonight": "i kväll",
@@ -93,6 +89,7 @@
   "loadError": "Kunde inte ladda {{thing}}. Kolla nätet och testa igen.",
   "loadThings": {
     "reports": "rapporterna",
+    "meetups": "träffarna",
     "friends": "polarna",
     "map": "kartan",
     "feed": "flödet",
@@ -113,8 +110,9 @@
   },
   "web": {
     "appOnlyTitle": "Finns i appen",
-    "appOnlyMessage": "Här på webben har du bara ditt konto. Resten gör du i appen på telefonen.",
+    "appOnlyMessage": "Här på webben ser du flödet, träffarna och ditt konto. Resten gör du i appen på telefonen.",
     "getApp": "Hämta appen",
+    "navLabel": "Webbens huvudmeny",
     "home": "Till profilen",
     "toWebsite": "Till eparadar.se"
   },
@@ -209,6 +207,7 @@
   },
   "errors": {
     "fallback": "Kunde inte göra det. Testa igen.",
+    "accountGone": "Ditt konto finns inte längre. Du har loggats ut.",
     "network": "Kunde inte nå servern. Kolla nätet och testa igen.",
     "auth": {
       "invalid_credentials": "Fel e-post eller lösenord. Testa igen.",
@@ -221,7 +220,24 @@
       "over_request_rate_limit": "För många försök. Vänta en stund och testa igen.",
       "same_password": "Det nya lösenordet måste skilja sig från det gamla.",
       "session_not_found": "Du har loggats ut. Logga in igen.",
-      "user_not_found": "Kontot hittades inte.",
+      "user_not_found": "Kontot finns inte längre. Skapa ett nytt konto eller logga in med ett annat.",
+      "access_denied": "Du har inte åtkomst. Logga in igen.",
+      "flow_state_expired": "Inloggningen tog för lång tid. Börja om.",
+      "flow_state_not_found": "Inloggningen gick inte att slutföra. Börja om.",
+      "insufficient_aal": "Du behöver bekräfta din identitet först. Logga in igen.",
+      "reauthentication_needed": "Logga in igen för att göra den här ändringen.",
+      "reauthentication_not_valid": "Koden stämmer inte eller har gått ut. Be om en ny.",
+      "email_address_not_authorized": "Det går inte att skicka mejl till den e-postadressen.",
+      "email_conflict_identity_not_deletable": "Den e-postadressen används redan av ett annat konto.",
+      "identity_already_exists": "Det kontot är redan kopplat till en annan person.",
+      "user_banned": "Kontot är avstängt. Kontakta oss om du tror att det är ett misstag.",
+      "bad_jwt": "Du har loggats ut. Logga in igen.",
+      "bad_code_verifier": "Inloggningen gick inte att slutföra. Börja om.",
+      "no_authorization": "Du har loggats ut. Logga in igen.",
+      "refresh_token_already_used": "Du har loggats ut. Logga in igen.",
+      "over_sms_send_rate_limit": "För många försök. Vänta en stund och testa igen.",
+      "request_timeout": "Det tog för lång tid. Kolla nätet och testa igen.",
+      "unexpected_failure": "Kunde inte logga in just nu. Testa igen om en stund.",
       "signup_disabled": "Kunde inte skapa kontot. Testa igen senare.",
       "otp_expired": "Länken har gått ut. Be om en ny."
     },
@@ -252,6 +268,12 @@
     "remove": "Ta bort bild",
     "cameraAccess": "epaRadar behöver tillgång till kameran.",
     "libraryAccess": "epaRadar behöver tillgång till dina bilder."
+  },
+  "ageCheck": {
+    "invalid_email": "Den e-postadressen fungerar inte. Kolla den och testa igen.",
+    "invalid_birth_date": "Det födelsedatumet fungerar inte. Välj det igen.",
+    "rate_limited": "För många försök. Vänta en stund och testa igen.",
+    "check_failed": "Kunde inte kontrollera åldern just nu. Testa igen om en stund."
   },
   "birthDate": {
     "day": "Dag",
@@ -395,24 +417,13 @@
   },
   "forgotPassword": {
     "title": "Glömt lösenordet?",
-    "subtitle": "Lugnt, det händer. Skriv din e-post så får du en länk där du väljer ett nytt.",
-    "send": "Skicka länk",
-    "sentSubtitle": "Finns det ett konto med den e-posten får du en länk för att välja ett nytt lösenord.",
-    "openHere": "Öppna länken på den här telefonen."
-  },
-  "resetPassword": {
-    "saved": "Nytt lösenord sparat. Du är inloggad.",
-    "opening": "Öppnar länken…",
-    "checking": "Kollar att den är giltig.",
-    "deadTitle": "Länken fungerar inte längre",
-    "deadSubtitle": "Den kan ha gått ut eller redan använts. Be om en ny länk.",
-    "askNew": "Be om en ny länk",
-    "title": "Välj ett nytt lösenord",
-    "forAccount": "Det gäller för {{email}}.",
-    "yourAccount": "ditt konto",
+    "subtitle": "Lugnt, det händer. Skriv din e-post så får du en kod för att välja ett nytt.",
+    "send": "Skicka kod",
+    "codeSubtitle": "Skriv koden från mejlet och välj ett nytt lösenord. Finns det inget konto med den e-posten kommer ingen kod.",
+    "newPassword": "Nytt lösenord",
     "save": "Spara lösenord",
-    "logOutInstead": "Logga ut i stället",
-    "newPassword": "Nytt lösenord"
+    "saved": "Nytt lösenord sparat. Du är inloggad.",
+    "notSaved": "Du är inloggad, men lösenordet sparades inte. Testa igen i Inställningar."
   },
   "ageRefused": {
     "title": "epaRadar är för dig som är {{age}} år eller äldre",
@@ -445,7 +456,7 @@
   },
   "onboarding": {
     "showCode": "Visa min kod",
-    "showCodeDetail": "Låt en polare skanna. Koden byts var 10:e minut.",
+    "showCodeDetail": "Låt en polare skanna. Koden byts ut efter 5 minuter.",
     "scanCode": "Skanna en kod",
     "scanCodeDetail": "Stå bredvid varandra och skanna",
     "radarDetail": "Se vilka som har radarn öppen inom 100 m",
@@ -731,7 +742,7 @@
     "qrLabel": "QR-kod för {{name}}",
     "validFor": "Giltig i {{time}}",
     "loadFailed": "Kunde inte hämta koden. Kolla nätet och testa igen.",
-    "note": "Visa bara koden för folk du träffar på riktigt. Den byts ut efter 10 minuter, så en skärmdump slutar fungera.",
+    "note": "Visa bara koden för folk du träffar på riktigt. Den byts ut efter 5 minuter, så en skärmdump slutar fungera.",
     "newCode": "Ny kod"
   },
   "scan": {
@@ -929,6 +940,11 @@
     "typing": "skriver…",
     "nameTyping": "{{name}} skriver…",
     "countTyping": "{{n}} skriver…"
+  },
+  "meetupList": {
+    "title": "Träffar",
+    "emptyTitle": "Inga träffar just nu",
+    "emptyMessage": "Här dyker träffarna från dina polare upp. Nya träffar lägger ni ut i appen."
   },
   "meetup": {
     "deleteTitle": "Radera träffen?",

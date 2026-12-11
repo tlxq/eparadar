@@ -11,7 +11,7 @@
 - **The website** (`apps/web`): Astro on Vercel. Static pages (start, privacy policy, terms,
   community rules, delete account). "Skapa konto" links to sign-up on app.eparadar.se.
   `app/version.json` names the lowest app build that still works ([why](decisions/version-gate.md)).
-- **The web app** (`apps/mobile` built with Expo web): the app's account screens on app.eparadar.se,
+- **The web app** (`apps/mobile` built with Expo web): the app's account screens, the feed, the meetups and profiles on app.eparadar.se,
   its own Vercel project. The rest of the app says "Finns i appen" there ([why](decisions/web-app.md)).
 - **Supabase**: Postgres with row-level security on every table, Realtime for the map, chats,
   friend requests and meetups, database triggers that call `send-push`, private storage buckets ([avatars too](decisions/private-avatars.md)), and
@@ -34,7 +34,6 @@ The database decides who sees what. Every read goes through a policy that checks
 | `delete-account`    | Deletes the caller's account and everything they own                                                  |
 | `check-sign-up-age` | Before sign-up: checks the full birth date before sign-up (reads and writes nothing about the e-mail) |
 | `purge-storage`     | Removes files whose rows have expired                                                                 |
-| `join-waitlist`     | The old website waitlist, no longer linked; goes after the launch mail                                |
 
 ## What runs on a timer
 

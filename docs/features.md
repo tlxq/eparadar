@@ -8,14 +8,14 @@ screen. Screens are under `apps/mobile/src/app/`. Limits and expiry times are en
 
 ### 1. Getting started
 
-| Feature         | What the user can do                                                                                                                                                                                   | Screen                                             |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| Sign up         | Create an account in 4 steps: display name, username (3–20 characters a–z 0–9 . \_, can't be changed), birth date (checked on the server, can't be changed; only the year is kept), email and password | `(auth)/sign-up.tsx`                               |
-| Confirm email   | Open the link in the email; ask for a new link after a 60 s wait                                                                                                                                       | `(auth)/check-email.tsx`                           |
-| Log in          | Log in with email and password; "Skicka nytt bekräftelsemejl" for an account not yet confirmed                                                                                                         | `(auth)/login.tsx`                                 |
-| Forgot password | Get a reset link by email and set a new password; a screen says when the link has expired or was used                                                                                                  | `(auth)/forgot-password.tsx`, `reset-password.tsx` |
-| Age check       | Give a missing birth date (confirm step); under 15 is refused for good (device, and the confirmed e-mail when signed in) and ends on `age-refused.tsx`; can log out from here                          | `age.tsx`                                          |
-| Onboarding      | Welcome, then add friends (QR, scan, radar), then location (exact or about 300 m, ghost mode), then "Lägg till min EPA"                                                                                | `onboarding.tsx`                                   |
+| Feature         | What the user can do                                                                                                                                                                                   | Screen                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| Sign up         | Create an account in 5 steps: birth date (checked on the server, can't be changed; only the year is kept), display name, username (3–20 characters a–z 0–9 . \_, can't be changed), email and password | `(auth)/sign-up.tsx`         |
+| Confirm email   | Open the link in the email; ask for a new link after a 60 s wait                                                                                                                                       | `(auth)/check-email.tsx`     |
+| Log in          | Log in with email and password; "Skicka nytt bekräftelsemejl" for an account not yet confirmed                                                                                                         | `(auth)/login.tsx`           |
+| Forgot password | Get a code by email, type it with a new password and you are signed in                                                                                                                                 | `(auth)/forgot-password.tsx` |
+| Age check       | Give a missing birth date (confirm step); under 15 is refused for good (device, and the confirmed e-mail when signed in) and ends on `age-refused.tsx`; can log out from here                          | `age.tsx`                    |
+| Onboarding      | Welcome, then add friends (QR, scan, radar), then location (exact or about 300 m, ghost mode), then "Lägg till min EPA"                                                                                | `onboarding.tsx`             |
 
 ### 2. Map (Karta)
 
@@ -74,17 +74,17 @@ screen. Screens are under `apps/mobile/src/app/`. Limits and expiry times are en
 
 ### 6. Friends (Kompisar)
 
-| Feature         | What the user can do                                                                                                            | Screen               |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Friends list    | See friends and requests; the tab counts waiting requests                                                                       | `(tabs)/friends.tsx` |
-| Add a friend    | One place for every way to add                                                                                                  | `friends/add.tsx`    |
-| My code and QR  | Show a QR of a 6-character code; a new one every 10 min                                                                         | `friends/code.tsx`   |
-| Scan a code     | Scan a friend's QR; there is no typed code and no link, friends are added in person only                                        | `friends/scan.tsx`   |
-| Code result     | After a scan it says sent, accepted, own code, expired or invalid, already sent or already friends; at most 10 tries per 10 min | `friends/redeem.tsx` |
-| Nearby radar    | Find people within 100 m who have the radar open (seen in the last 20 s, up to 30)                                              | `friends/nearby.tsx` |
-| Requests        | Accept or decline; a request both ways is accepted at once                                                                      | `(tabs)/friends.tsx` |
-| Remove a friend | "Ta bort kompis", with "Ångra"                                                                                                  | `(tabs)/friends.tsx` |
-| No search       | Nobody can search for you by name                                                                                               | –                    |
+| Feature         | What the user can do                                                                                                            | Screen                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Friends list    | See friends and requests; the tab counts waiting requests                                                                       | `(tabs)/friends.tsx`                            |
+| Add a friend    | One place for every way to add                                                                                                  | `friends/add.tsx`                               |
+| My code and QR  | Show a QR of a 6-character code; a new one every 10 min                                                                         | `friends/code.tsx`                              |
+| Scan a code     | Scan a friend's QR; there is no typed code and no link, friends are added in person only                                        | `friends/scan.tsx`                              |
+| Code result     | After a scan it says sent, accepted, own code, expired or invalid, already sent or already friends; at most 10 tries per 10 min | `features/friends/components/redeem-result.tsx` |
+| Nearby radar    | Find people within 100 m who have the radar open (seen in the last 20 s, up to 30)                                              | `friends/nearby.tsx`                            |
+| Requests        | Accept or decline; a request both ways is accepted at once                                                                      | `(tabs)/friends.tsx`                            |
+| Remove a friend | "Ta bort kompis", with "Ångra"                                                                                                  | `(tabs)/friends.tsx`                            |
+| No search       | Nobody can search for you by name                                                                                               | –                                               |
 
 ### 7. Profile and cars
 
@@ -180,7 +180,6 @@ What each role can see and do, as the database policies (RLS) allow it.
 - `notify-report`: emails each report through Resend.
 - `delete-account`: deletes the user's files in batches of 500, then the login.
 - `purge-storage`: deletes up to 500 queued files per run; failed ones are queued again.
-- `join-waitlist`: took waitlist sign-ups from the landing page; no longer linked, it goes after the launch mail.
 
 **Cron jobs**
 

@@ -1,7 +1,6 @@
 import * as Linking from 'expo-linking';
 
 import { t } from '@/i18n';
-import { requestCaptchaToken } from '@/lib/captcha';
 import { unregisterPushToken } from '@/lib/push-notifications';
 import { supabase } from '@/lib/supabase';
 
@@ -10,20 +9,36 @@ const CODE_LENGTHS = [6, 8];
 export const MAX_CODE_LENGTH = Math.max(...CODE_LENGTHS);
 const WRONG_CODE = t('auth.wrongCode');
 
-function authRedirectUrl(path: '/' | '/reset-password') {
-  return Linking.createURL(path);
+function authRedirectUrl() {
+  return Linking.createURL('/');
 }
 
 type SignUpResult = { needsConfirmation: boolean };
+
+const AGE_CHECK_CODES = [
+  'invalid_email',
+  'invalid_birth_date',
+  'rate_limited',
+  'check_failed',
+] as const;
+
+type AgeCheckCode = (typeof AGE_CHECK_CODES)[number];
+
+export class AgeCheckError extends Error {
+  constructor(readonly reason: AgeCheckCode) {
+    super(t(`ageCheck.${reason}`));
+  }
+}
 
 export async function checkSignUpAge(email: string, birthDate: string): Promise<boolean> {
   const { data, error } = await supabase.functions.invoke('check-sign-up-age', {
     body: { email, birthDate },
   });
   if (error) {
-    const status = (error.context as Response | undefined)?.status;
-    if (status === 429)
-      throw Object.assign(new Error('rate limit'), { code: 'over_request_rate_limit' });
+    const body = await (error.context as Response | undefined)?.json?.().catch(() => null);
+    const code = (body as { error?: unknown } | null)?.error;
+    const known = AGE_CHECK_CODES.find((candidate) => candidate === code);
+    if (known) throw new AgeCheckError(known);
     throw error;
   }
   return (data as { allowed?: boolean } | null)?.allowed === true;
@@ -36,13 +51,11 @@ export async function signUpWithProfile(input: {
   displayName: string;
   birthDate: string;
 }): Promise<SignUpResult> {
-  const captchaToken = await requestCaptchaToken();
   const { data, error } = await supabase.auth.signUp({
     email: input.email,
     password: input.password,
     options: {
-      emailRedirectTo: authRedirectUrl('/'),
-      captchaToken,
+      emailRedirectTo: authRedirectUrl(),
       data: {
         username: input.username,
         display_name: input.displayName,
@@ -55,11 +68,10 @@ export async function signUpWithProfile(input: {
 }
 
 export async function resendConfirmation(email: string): Promise<void> {
-  const captchaToken = await requestCaptchaToken();
   const { error } = await supabase.auth.resend({
     type: 'signup',
     email,
-    options: { emailRedirectTo: authRedirectUrl('/'), captchaToken },
+    options: { emailRedirectTo: authRedirectUrl() },
   });
   if (error) throw error;
 }
@@ -75,17 +87,20 @@ export async function verifySignUpCode(email: string, code: string): Promise<voi
 }
 
 export async function sendPasswordReset(email: string): Promise<void> {
-  const captchaToken = await requestCaptchaToken();
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: authRedirectUrl('/reset-password'),
-    captchaToken,
-  });
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
   if (error) throw error;
 }
 
-export async function updatePassword(password: string): Promise<void> {
-  const { error } = await supabase.auth.updateUser({ password });
+export async function resetPasswordWithCode(
+  email: string,
+  code: string,
+  password: string,
+): Promise<boolean> {
+  const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'recovery' });
+  if (error?.code === 'otp_expired') throw new Error(WRONG_CODE);
   if (error) throw error;
+  const { error: saveError } = await supabase.auth.updateUser({ password });
+  return !saveError || saveError.code === 'same_password';
 }
 
 export function isUnconfirmedEmailError(err: unknown): boolean {
@@ -145,12 +160,7 @@ export async function handleAuthLink(url: string): Promise<AuthLinkResult> {
 }
 
 export async function signIn(email: string, password: string) {
-  const captchaToken = await requestCaptchaToken();
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-    options: { captchaToken },
-  });
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
 }
 
@@ -161,9 +171,8 @@ export async function signOut() {
 }
 
 export async function deleteAccount(password: string): Promise<void> {
-  const captchaToken = await requestCaptchaToken();
   const { error } = await supabase.functions.invoke('delete-account', {
-    body: { password, captchaToken },
+    body: { password },
   });
   if (error) {
     const body = await (error.context as Response | undefined)?.json?.().catch(() => null);

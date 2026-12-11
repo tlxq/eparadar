@@ -5,7 +5,7 @@ Each file in `flows/` clicks through one main task on the `eparadar_play` emulat
 begin with `subflows/launch-app.yaml`, the first half of `open-app.yaml` without the sign-in.
 `open-app.yaml` signs in by tapping the test user Alva Sund (`test@test.se`) in the login screen's
 test-user list, shown only in a local dev build.
-`forgot-password.yaml` also starts signed out. `sign-up.yaml` makes a new account each run and confirms its email through the local Mailpit, so
+`forgot-password.yaml` also starts signed out and resets Hugo's password to the same one with the code from the local Mailpit. `sign-up.yaml` makes a new account each run and confirms its email through the Mailpit, so
 `mise run e2e` also starts the edge functions when they are down. `mise run e2e` runs them all and starts Supabase, the
 emulator and Metro if they are not running; `mise run e2e -- .maestro/flows/chat.yaml` runs one.
 
@@ -28,10 +28,3 @@ emulator and Metro if they are not running; `mise run e2e -- .maestro/flows/chat
    group chat) adds something no other flow looks for; the db reset at the start of each
    `mise run e2e` removes it.
 7. Name the new flow in the README count and in the `eparadar-verify` skill.
-
-## Captcha
-
-Sign-up, login and password reset ask Cloudflare Turnstile for a token. The local stack and the Metro that
-`apps/mobile/scripts/e2e.sh` starts use Cloudflare's always-pass test keys, and the widget is invisible
-(`interaction-only`), so the flows need no extra step. The emulator needs internet, because the widget
-loads from `challenges.cloudflare.com`.

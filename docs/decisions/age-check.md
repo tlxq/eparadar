@@ -29,7 +29,7 @@ everything back, so the app calls an edge function before `signUp`.
 
 **Known gap:** before an account exists nothing blocks a second try with another date. Accepted: a false date can't be told from a
 true one, and the alternative lets a classmate lock out a friend's e-mail. The edge function is rate
-limited per client IP (20 calls per 10 minutes, `hit_rate_limit`, the same shared counter as the waitlist, the IP kept only as a sha256 hash for 10 minutes); past that it answers 429.
+limited per client IP (20 calls per 10 minutes, `hit_rate_limit`, the IP kept only as a sha256 hash for 10 minutes); past that it answers 429.
 
 **Store app until the new build:** the app already in the stores sends only a birth year and
 inserts it into `user_ages` itself. Both stay accepted, held to the old year check, so sign-up and

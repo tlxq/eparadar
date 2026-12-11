@@ -1,7 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
-jest.mock('@/lib/captcha', () => ({ requestCaptchaToken: async () => 'tok' }));
 
 import {
   conversationAvatarPath,

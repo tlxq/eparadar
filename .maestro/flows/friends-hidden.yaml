@@ -12,6 +12,7 @@ name: Kartan säger när polare är dolda
 - tapOn: Visa polare på kartan
 - back
 - assertVisible: Polare är dolda
+- runFlow: ../subflows/settle-map.yaml
 - takeScreenshot: karta-kompisar-dolda
 - tapOn: 'Välj vad kartan visar, något är dolt'
 - tapOn: Visa polare på kartan

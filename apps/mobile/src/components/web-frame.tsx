@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Link } from 'expo-router';
+import { Link, router, usePathname } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -14,6 +14,42 @@ import { WEBSITE_URL } from '@/lib/app-version';
 import { useAuthStore } from '@/store/auth';
 
 const COLUMN_WIDTH = 600;
+
+const NAV = [
+  { href: '/feed', label: 'tabs.feed' },
+  { href: '/meetups', label: 'meetupList.title' },
+  { href: '/profile', label: 'tabs.profile' },
+] as const;
+
+function WebNav() {
+  const theme = useTheme();
+  const pathname = usePathname();
+  return (
+    <View
+      accessibilityLabel={t('web.navLabel')}
+      style={[styles.nav, { borderBottomColor: theme.separator }]}
+    >
+      <View style={styles.navInner}>
+        {NAV.map((item) => {
+          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          return (
+            <Pressable
+              key={item.href}
+              accessibilityRole="link"
+              accessibilityState={{ selected: active }}
+              onPress={() => router.navigate(item.href)}
+              style={[styles.navItem, active && { borderBottomColor: theme.brandOnSurface }]}
+            >
+              <ThemedText type="smallBold" themeColor={active ? 'text' : 'textSecondary'}>
+                {t(item.label)}
+              </ThemedText>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
 
 export function WebFrame({ children }: { children: ReactNode }) {
   const theme = useTheme();
@@ -43,6 +79,7 @@ export function WebFrame({ children }: { children: ReactNode }) {
           ) : null}
         </View>
       </View>
+      {signedIn ? <WebNav /> : null}
       <View style={styles.column}>{children}</View>
     </LinearGradient>
   );
@@ -61,6 +98,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     minHeight: 56,
+  },
+  nav: { borderBottomWidth: StyleSheet.hairlineWidth },
+  navInner: {
+    width: '100%',
+    maxWidth: COLUMN_WIDTH,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    paddingHorizontal: Spacing.three,
+    gap: Spacing.four,
+  },
+  navItem: {
+    minHeight: 48,
+    justifyContent: 'center',
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 48 },
   mark: { width: 28, height: 28, borderRadius: Radius.sm },

@@ -2,7 +2,7 @@ import { t } from '@/i18n';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { IconButton } from '@/components/icon-button';
@@ -126,7 +126,7 @@ export function PostItem({
       {post.body ? (
         <ThemedText type={post.image_signed_url ? 'small' : 'default'}>{post.body}</ThemedText>
       ) : null}
-      {post.place ? (
+      {post.place && Platform.OS !== 'web' ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('postItem.showPlace')}

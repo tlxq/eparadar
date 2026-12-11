@@ -16,7 +16,6 @@ import { Platform, useColorScheme } from 'react-native';
 import '@/lib/location-task';
 
 import { webScreenLayout } from '@/components/app-only';
-import { CaptchaHost } from '@/components/captcha-host';
 import { ChooseSheetHost } from '@/components/choose-sheet';
 import { ConfirmSheetHost } from '@/components/confirm-sheet';
 import { EnvBadge } from '@/components/env-badge';
@@ -144,21 +143,17 @@ function RootLayout() {
               <Stack.Screen name="friends/code" options={{ presentation: 'modal' }} />
               <Stack.Screen name="friends/nearby" options={{ presentation: 'modal' }} />
               <Stack.Screen name="friends/scan" options={{ presentation: 'fullScreenModal' }} />
-              <Stack.Screen name="friends/redeem" options={{ presentation: 'modal' }} />
               <Stack.Screen name="group/[id]" />
               <Stack.Screen name="post/[id]" />
               <Stack.Screen name="group/add-members" options={{ presentation: 'modal' }} />
               <Stack.Screen name="settings" />
               <Stack.Screen name="admin" />
               <Stack.Screen name="delete-account" />
+              <Stack.Screen name="meetups/index" />
               <Stack.Screen name="meetups/create" options={{ presentation: 'modal' }} />
               <Stack.Screen name="meetups/[id]" options={{ presentation: 'modal' }} />
               <Stack.Screen name="meetups/edit" options={{ presentation: 'modal' }} />
             </Stack.Protected>
-            <Stack.Screen
-              name="reset-password"
-              options={{ gestureEnabled: false, animation: 'fade' }}
-            />
             <Stack.Screen
               name="age-refused"
               options={{ gestureEnabled: false, animation: 'fade' }}
@@ -175,7 +170,6 @@ function RootLayout() {
         <ChooseSheetHost />
         <ConfirmSheetHost />
         <EnvBadge />
-        <CaptchaHost />
         <ToastHost />
       </ThemeProvider>
     </QueryClientProvider>

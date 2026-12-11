@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react';
 import { router } from 'expo-router';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Platform,
+  RefreshControl,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/empty-state';
 import { Fab } from '@/components/fab';
@@ -42,6 +49,8 @@ function FeedSkeleton() {
     </View>
   );
 }
+
+const ON_WEB = Platform.OS === 'web';
 
 export default function FeedScreen() {
   const theme = useTheme();
@@ -92,7 +101,7 @@ export default function FeedScreen() {
               <ScreenHeader root title={t('feed.title')} />
               <View style={styles.headerBlock}>
                 {onMap.length > 0 ? <OnMapRow friends={onMap} /> : null}
-                {hasFriends ? <EveningCard friendsOut={onMap} /> : null}
+                {hasFriends && !ON_WEB ? <EveningCard friendsOut={onMap} /> : null}
               </View>
             </>
           }
@@ -106,33 +115,43 @@ export default function FeedScreen() {
                 icon="people-outline"
                 title={t('feed.noFriendsTitle')}
                 message={t('feed.noFriendsMessage')}
-                action={{
-                  label: t('words.addFriend'),
-                  icon: 'person-add-outline',
-                  onPress: () => router.push('/friends/add'),
-                }}
+                action={
+                  ON_WEB
+                    ? undefined
+                    : {
+                        label: t('words.addFriend'),
+                        icon: 'person-add-outline',
+                        onPress: () => router.push('/friends/add'),
+                      }
+                }
               />
             ) : (
               <EmptyState
                 icon="newspaper-outline"
                 title={t('feed.emptyTitle')}
                 message={t('feed.emptyMessage')}
-                action={{
-                  label: t('words.postSomething'),
-                  icon: 'create-outline',
-                  onPress: () => router.push('/post/new'),
-                }}
+                action={
+                  ON_WEB
+                    ? undefined
+                    : {
+                        label: t('words.postSomething'),
+                        icon: 'create-outline',
+                        onPress: () => router.push('/post/new'),
+                      }
+                }
               />
             )
           }
         />
       </SafeAreaView>
       <PostActionsSheet post={selected} onClose={() => setSelected(null)} />
-      <Fab
-        icon="create-outline"
-        accessibilityLabel={t('words.newPost')}
-        onPress={() => router.push('/post/new')}
-      />
+      {ON_WEB ? null : (
+        <Fab
+          icon="create-outline"
+          accessibilityLabel={t('words.newPost')}
+          onPress={() => router.push('/post/new')}
+        />
+      )}
     </ScreenBackground>
   );
 }

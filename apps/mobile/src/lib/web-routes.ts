@@ -4,9 +4,11 @@ const ROOT = [
   'cars/[id]/index',
   'cars/[id]/edit',
   'post/[id]',
+  'person/[id]',
+  'meetups/index',
+  'meetups/[id]',
   'settings',
   'delete-account',
-  'reset-password',
   'age',
   'age-refused',
   'privacy',
@@ -14,7 +16,7 @@ const ROOT = [
   'community',
 ];
 
-const TABS = ['index', 'profile'];
+const TABS = ['index', 'feed', 'profile'];
 
 const AUTH = ['start', 'login', 'sign-up', 'forgot-password', 'check-email'];
 

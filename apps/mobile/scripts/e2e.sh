@@ -242,7 +242,7 @@ start_metro() {
   (
     cd apps/mobile
     EXPO_PUBLIC_APP_ENV=local EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_ANON_KEY="$anon_key" \
-      EXPO_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA EXPO_PUBLIC_PICTURE_RUN="${anchor:+1}" EXPO_PUBLIC_PICTURE_NOW="${anchor:+$(date -u -d "$anchor" +%s)000}" \
+      EXPO_PUBLIC_PICTURE_RUN="${anchor:+1}" EXPO_PUBLIC_PICTURE_NOW="${anchor:+$(date -u -d "$anchor" +%s)000}" \
       exec setsid npx expo start --dev-client --port "$METRO_PORT"
   ) >>"$LOG_DIR/metro.log" 2>&1 &
   metro_pid=$!

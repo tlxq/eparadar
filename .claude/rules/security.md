@@ -66,13 +66,13 @@ The helpers are in `supabase/tests/README.md`.
 
 - User-facing functions use `withSupabase({ auth: 'user' })` and take the user id
   from `ctx.userClaims`. Webhook functions use `{ auth: ['secret'] }`. Open functions
-  (`{ auth: 'none' }`, like `join-waitlist`) validate and rate limit their input in the
+  (`{ auth: 'none' }`, like `check-sign-up-age`) validate and rate limit their input in the
   database. The service-role key is read from server environment variables only.
 
 ## Client
 
-- Every `EXPO_PUBLIC_*` value is bundled into the app. Only the Supabase URL, the
-  anon key and the Turnstile site key belong there.
+- Every `EXPO_PUBLIC_*` value is bundled into the app. Only the Supabase URL and the
+  anon key belong there.
 - Do not log positions, tokens or message text.
 
 ## Live project

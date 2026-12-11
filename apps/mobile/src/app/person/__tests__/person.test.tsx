@@ -11,7 +11,7 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 jest.mock('expo-router', () => ({
   Redirect: () => null,
-  router: { back: () => mockBack() },
+  router: { back: () => mockBack(), canGoBack: () => true, replace: jest.fn() },
   useLocalSearchParams: () => ({ id: 'gone' }),
 }));
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
