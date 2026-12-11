@@ -74,17 +74,17 @@ screen. Screens are under `apps/mobile/src/app/`. Limits and expiry times are en
 
 ### 6. Friends (Kompisar)
 
-| Feature         | What the user can do                                                                                                            | Screen               |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Friends list    | See friends and requests; the tab counts waiting requests                                                                       | `(tabs)/friends.tsx` |
-| Add a friend    | One place for every way to add                                                                                                  | `friends/add.tsx`    |
-| My code and QR  | Show a QR of a 6-character code; a new one every 10 min                                                                         | `friends/code.tsx`   |
-| Scan a code     | Scan a friend's QR; there is no typed code and no link, friends are added in person only                                        | `friends/scan.tsx`   |
-| Code result     | After a scan it says sent, accepted, own code, expired or invalid, already sent or already friends; at most 10 tries per 10 min | `friends/redeem.tsx` |
-| Nearby radar    | Find people within 100 m who have the radar open (seen in the last 20 s, up to 30)                                              | `friends/nearby.tsx` |
-| Requests        | Accept or decline; a request both ways is accepted at once                                                                      | `(tabs)/friends.tsx` |
-| Remove a friend | "Ta bort kompis", with "Ångra"                                                                                                  | `(tabs)/friends.tsx` |
-| No search       | Nobody can search for you by name                                                                                               | –                    |
+| Feature         | What the user can do                                                                                                            | Screen                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Friends list    | See friends and requests; the tab counts waiting requests                                                                       | `(tabs)/friends.tsx`                            |
+| Add a friend    | One place for every way to add                                                                                                  | `friends/add.tsx`                               |
+| My code and QR  | Show a QR of a 6-character code; a new one every 10 min                                                                         | `friends/code.tsx`                              |
+| Scan a code     | Scan a friend's QR; there is no typed code and no link, friends are added in person only                                        | `friends/scan.tsx`                              |
+| Code result     | After a scan it says sent, accepted, own code, expired or invalid, already sent or already friends; at most 10 tries per 10 min | `features/friends/components/redeem-result.tsx` |
+| Nearby radar    | Find people within 100 m who have the radar open (seen in the last 20 s, up to 30)                                              | `friends/nearby.tsx`                            |
+| Requests        | Accept or decline; a request both ways is accepted at once                                                                      | `(tabs)/friends.tsx`                            |
+| Remove a friend | "Ta bort kompis", with "Ångra"                                                                                                  | `(tabs)/friends.tsx`                            |
+| No search       | Nobody can search for you by name                                                                                               | –                                               |
 
 ### 7. Profile and cars
 

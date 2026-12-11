@@ -23,7 +23,7 @@ import { t } from '@/i18n';
 
 const QR_SIZE = 200;
 const AVATAR_SIZE = 56;
-const LIFETIME_MS = 10 * MINUTE_MS;
+const LIFETIME_MS = 5 * MINUTE_MS;
 const RING_SIZE = 22;
 const RING_STROKE = 3;
 const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
