@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
 export const privacyPolicy: LegalDocument = {
   title: 'Integritetspolicy',
-  updated: '10 december 2026',
+  updated: '11 december 2026',
   intro: [
     'Den här policyn beskriver hur epaRadar hanterar personuppgifter i mobilappen och på eparadar.se. epaRadar är en app för dig med EPA-traktor: du kan skapa en profil, visa upp din EPA, hitta kompisar, chatta, ordna träffar och dela din plats med kompisar.',
   ],
@@ -32,9 +32,8 @@ export const privacyPolicy: LegalDocument = {
           'Radarn: din position i ungefär 20 sekunder medan du själv letar.',
           'Rapporter: när du rapporterar något sparar vi en kopia av innehållet, din anledning och det du skriver till oss. Rapporterna läses av epaRadars admin i appen, som kan ta bort innehåll som bryter mot reglerna. Den du rapporterar får aldrig veta vem som rapporterade.',
           'Problemrapporter: när du rapporterar ett problem i appen sparar vi det du skriver, appversion, telefonmodell, vilken skärm du var på och, om du väljer det, en bild. Efter att du skakat telefonen är bilden en skärmbild av skärmen du var på, och den visar det som fanns på skärmen, till exempel kartan med dina kompisars platser eller meddelanden. Du ser bilden innan du skickar. Rapporten mejlas till oss.',
-          'Teknik: en token för aviseringar, vilka sorters aviseringar du har stängt av, när du öppnar appen och felrapporter när appen kraschar. För att stoppa missbruk räknar vi hur många gånger samma IP-adress skapar konto eller skriver upp sig på väntelistan: vi sparar bara ett oåterkalleligt kodat värde av adressen, inte adressen själv.',
+          'Teknik: en token för aviseringar, vilka sorters aviseringar du har stängt av, när du öppnar appen och felrapporter när appen kraschar. För att stoppa missbruk räknar vi hur många gånger samma IP-adress skapar konto: vi sparar bara ett oåterkalleligt kodat värde av adressen, inte adressen själv.',
         ],
-        'Skrev du upp dig på webbplatsens väntelista sparar vi din e-postadress för att mejla dig när appen är ute.',
       ],
     },
     {
@@ -75,7 +74,6 @@ export const privacyPolicy: LegalDocument = {
           'Konto där e-postadressen inte bekräftas inom 7 dagar: raderas automatiskt.',
           'Rapporter: så länge vi behöver dem för att hantera ärendet.',
           'Problemrapporter och bilder i dem: 30 dagar.',
-          'Väntelistan: tills lanseringsbeskedet har skickats eller du ber oss radera adressen.',
           'Säkerhetskopior av databasen och uppladdade bilder: krypterade, sparas på en egen dator i Sverige och raderas efter 14 dagar. Raderar du kontot eller en bild finns uppgifterna kvar i säkerhetskopiorna i upp till 14 dagar.',
         ],
       ],

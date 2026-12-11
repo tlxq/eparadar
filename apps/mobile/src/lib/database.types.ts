@@ -1201,24 +1201,6 @@ export type Database = {
           },
         ];
       };
-      waitlist: {
-        Row: {
-          created_at: string;
-          email: string;
-          id: string;
-        };
-        Insert: {
-          created_at?: string;
-          email: string;
-          id?: string;
-        };
-        Update: {
-          created_at?: string;
-          email?: string;
-          id?: string;
-        };
-        Relationships: [];
-      };
       rate_limit_attempts: {
         Row: {
           attempted_at: string;
@@ -1415,10 +1397,6 @@ export type Database = {
       hit_rate_limit: {
         Args: { p_ip: string; p_max: number; p_scope: string };
         Returns: boolean;
-      };
-      join_waitlist: {
-        Args: { p_email: string; p_ip: string };
-        Returns: string;
       };
       leave_conversation: {
         Args: { p_conversation_id: string };
