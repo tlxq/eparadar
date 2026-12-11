@@ -17,7 +17,7 @@ import { Platform, useColorScheme } from 'react-native';
 import '@/lib/location-task';
 
 import { webScreenLayout } from '@/components/app-only';
-import { ChooseSheetHost } from '@/components/choose-sheet';
+import { ChooseHost } from '@/components/choose-host';
 import { ConfirmSheetHost } from '@/components/confirm-sheet';
 import { EnvBadge } from '@/components/env-badge';
 import { ErrorFallback } from '@/components/error-fallback';
@@ -171,7 +171,7 @@ function RootLayout() {
         {session ? <ReportSheetHost /> : null}
         {session ? <ShareSheetHost /> : null}
         {session ? <ProblemReportHost /> : null}
-        <ChooseSheetHost />
+        <ChooseHost />
         <ConfirmSheetHost />
         <EnvBadge />
         <ToastHost />

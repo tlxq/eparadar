@@ -24,7 +24,7 @@ import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import { formatDisappearsAt } from '@/lib/time';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
-import { photoSourceActions } from '@/components/photo-source-sheet';
+import { photoSourceActions } from '@/lib/photo-source';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 import { openReport } from '@/store/report-sheet';

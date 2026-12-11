@@ -47,7 +47,7 @@ import { confirmLeaveGroup, muteConversation, muteItem } from '@/features/chat/a
 import { MuteSheet } from '@/features/chat/components/mute-sheet';
 import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
-import { PhotoSource } from '@/components/photo-source-sheet';
+import { PhotoSource } from '@/lib/photo-source';
 import { QUICK_REACTION } from '@/constants/reactions';
 import {
   MessageBubble,
