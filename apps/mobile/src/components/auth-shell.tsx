@@ -146,7 +146,12 @@ const styles = StyleSheet.create({
   },
   titles: { gap: Spacing.one },
   fields: { gap: Spacing.three },
-  footer: { gap: Spacing.two, paddingHorizontal: Spacing.four, paddingBottom: Spacing.three },
+  footer: {
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.three,
+    paddingBottom: Spacing.three,
+  },
   wide: { flex: 1, flexDirection: 'row', gap: Spacing.five, padding: Spacing.four },
   panel: { flex: 1, borderRadius: Radius.lg },
   side: { width: 420, flexGrow: 0 },

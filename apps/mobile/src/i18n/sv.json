@@ -114,6 +114,7 @@
     "toWebsite": "Till eparadar.se"
   },
   "map": {
+    "noPosition": "Kunde inte hitta din plats. Testa igen.",
     "hiddenFriends_one": "{{count}} polare delar sin plats men syns inte. Du har dolt Polare på kartan.",
     "hiddenFriends_other": "{{count}} polare delar sin plats men syns inte. Du har dolt Polare på kartan.",
     "ghostOff": "Du syns för dina polare igen.",

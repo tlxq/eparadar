@@ -50,14 +50,6 @@ const POLICY_LINKS: {
   { href: '/terms', label: t('settings.terms'), icon: 'document-text-outline' },
 ];
 
-async function startLocationSharingQuietly() {
-  try {
-    await startLocationSharing();
-  } catch {
-    return;
-  }
-}
-
 export default function SettingsScreen() {
   const userId = useUserId();
   const queryClient = useQueryClient();
@@ -88,8 +80,15 @@ export default function SettingsScreen() {
         }
         const background = await Location.getBackgroundPermissionsAsync();
         setBackgroundGranted(background.status === 'granted');
-        if (background.status === 'granted') await startLocationSharingQuietly();
-        else await stopLocationSharingQuietly();
+        if (background.status !== 'granted') {
+          await stopLocationSharingQuietly();
+          return;
+        }
+        try {
+          await startLocationSharing();
+        } catch (err) {
+          setError(getErrorMessage(err));
+        }
       });
     }, [userId, sharingEnabled, refetch]),
   );

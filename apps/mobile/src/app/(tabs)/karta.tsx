@@ -156,7 +156,7 @@ export default function MapScreen() {
         });
         centerOn(position.coords.latitude, position.coords.longitude);
       } catch {
-        return;
+        if (!lastKnown) showToast({ tone: 'error', message: t('map.noPosition') });
       } finally {
         setLocating(false);
       }

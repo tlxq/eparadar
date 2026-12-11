@@ -42,7 +42,7 @@ import { randomId } from '@/lib/random-id';
 import { showToast, showUndoToast } from '@/store/toast';
 import { activeTypists, TYPING_TTL_MS, typingLabel, useTypingStore } from '@/store/typing';
 import { useProfile } from '@/features/profile/hooks';
-import { useConversation, useIsMuted } from '@/features/chat/hooks';
+import { useConversation, useFailedDrafts, useIsMuted } from '@/features/chat/hooks';
 import { confirmLeaveGroup, muteConversation, muteItem } from '@/features/chat/actions';
 import { MuteSheet } from '@/features/chat/components/mute-sheet';
 import { useUserId } from '@/hooks/use-user-id';
@@ -84,7 +84,7 @@ export default function ConversationScreen() {
   const [selected, setSelected] = useState<Message | null>(null);
   const [viewer, setViewer] = useState<{ url: string; message: Message } | null>(null);
   const [reactorsOf, setReactorsOf] = useState<Message | null>(null);
-  const [failed, setFailed] = useState<Message[]>([]);
+  const { failed, add: addFailed, remove: removeFailed } = useFailedDrafts(id);
   const [previewUri, setPreviewUri] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [muteOpen, setMuteOpen] = useState(false);
@@ -302,18 +302,18 @@ export default function ConversationScreen() {
       queryClient.setQueryData<Message[]>(key, (current) =>
         current?.filter((message) => message.id !== draft.id),
       );
-      setFailed((current) => [...current, { ...draft, pending: false, failed: true }]);
+      addFailed(draft);
     }
   }
 
   function handleRetry(message: Message) {
-    setFailed((current) => current.filter((item) => item.id !== message.id));
+    removeFailed(message.id);
     tapHaptic();
     deliver({ ...message, failed: false, pending: true, created_at: new Date().toISOString() });
   }
 
   function handleDiscard(message: Message) {
-    setFailed((current) => current.filter((item) => item.id !== message.id));
+    removeFailed(message.id);
   }
 
   async function handleSend() {

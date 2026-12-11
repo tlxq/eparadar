@@ -60,29 +60,20 @@ export function useOutgoingRequests() {
 }
 
 export function useBlockUser() {
-  const userId = useUserId();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (targetUserId: string) => blockUser(targetUserId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.friends(userId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.friendRequests(userId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.blocked(userId) });
-    },
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 }
 
 export function useUnblockUser() {
-  const userId = useUserId();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (targetUserId: string) => unblockUser(targetUserId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.friends(userId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.blocked(userId) });
-    },
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 }
 
