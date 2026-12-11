@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 import { t } from '@/i18n';
 import * as Location from 'expo-location';
+import { Platform } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
@@ -115,7 +116,7 @@ export function useAutoCheckIn(meetupId: string | undefined) {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (!meetupId) return;
+    if (!meetupId || Platform.OS === 'web') return;
     let cancelled = false;
 
     (async () => {

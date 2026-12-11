@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Platform } from 'react-native';
 
 import { useUserId } from '@/hooks/use-user-id';
 import { fetchFriendLocations, fetchMyLocation } from '@/features/map/api';
@@ -10,7 +11,7 @@ export function useFriendLocations() {
   return useQuery({
     queryKey: queryKeys.friendLocations(userId),
     queryFn: () => fetchFriendLocations(userId!),
-    enabled: !!userId,
+    enabled: !!userId && Platform.OS !== 'web',
     select: (locations) => locations.filter((location) => isSharingNow(location)),
   });
 }

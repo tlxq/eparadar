@@ -13,6 +13,7 @@ const mockNavigate = jest.fn();
 
 jest.mock('expo-router', () => ({
   router: { navigate: (...args: unknown[]) => mockNavigate(...args) },
+  usePathname: () => '/profile',
   Link: ({ href, children }: { href: string; children: ReactElement }) =>
     jest
       .requireActual<typeof import('react')>('react')

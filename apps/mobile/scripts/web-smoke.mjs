@@ -123,7 +123,11 @@ const signIn = async (page, base, email, from = '/start') => {
 };
 
 const landsOnProfil = (page) =>
-  page.getByRole('heading', { name: 'Profil' }).or(page.getByText('Profil').first()).waitFor();
+  page
+    .getByRole('heading', { name: 'Profil' })
+    .or(page.getByText('Profil').first())
+    .first()
+    .waitFor();
 
 const watch = async (page, gone = () => false) => {
   const note = (text) => problems.push(`${text} (during "${step}")`);
@@ -187,6 +191,70 @@ try {
     await page.goto(`${base}/chat`);
     await page.getByText('Finns i appen').waitFor();
     await page.getByText('Hämta appen').waitFor();
+  });
+
+  await check('the web frame links Flöde, Träffar and Profil', async () => {
+    await page.goto(`${base}/profile`);
+    for (const name of ['Flöde', 'Träffar', 'Profil'])
+      await page.getByRole('link', { name }).first().waitFor();
+  });
+
+  await check('Flöde shows posts with block and report, and no new post', async () => {
+    await page.getByRole('link', { name: 'Flöde' }).first().click();
+    await page.getByText('Kvällsrunda runt Söder, vem hänger på?').waitFor();
+    if (await page.getByRole('button', { name: /Nytt inlägg|Lägg ut/ }).count())
+      throw new Error('a new-post button is showing');
+    const other = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const tab = await other.newPage();
+    try {
+      await signIn(tab, base, 'test@test.se', '/start');
+      await tab.getByRole('link', { name: 'Flöde' }).first().click();
+      await tab.getByText('Ny avgas på Saaben!').waitFor();
+      await tab.getByLabel('Fler val för inlägget').first().click();
+      await tab
+        .getByText(/Rapportera/)
+        .first()
+        .waitFor();
+      await tab
+        .getByText(/Blockera/)
+        .first()
+        .waitFor();
+    } finally {
+      await other.close();
+    }
+  });
+
+  await check('Träffar lists meetups and Jag vill med works', async () => {
+    await page.goto(`${base}/meetups`);
+    await page.getByText('Söndagsrunda').first().click();
+    await page.getByLabel('Fler val för träffen').waitFor();
+    const join = page.getByRole('button', { name: /Jag vill med|Du vill med/ }).first();
+    const before = await join.textContent();
+    await join.click();
+    await page
+      .getByRole('button', { name: before.includes('Jag') ? 'Du vill med' : 'Jag vill med' })
+      .first()
+      .waitFor();
+    for (const hidden of ['Visa på kartan', 'Här nu'])
+      if (await page.getByText(hidden, { exact: true }).count())
+        throw new Error(`${hidden} is showing`);
+  });
+
+  await check('another person opens with block and report, no chat', async () => {
+    await page.goto(`${base}/person/00000000-0000-4000-a000-000000000001`);
+    await page.getByText('Alva Sund').first().waitFor();
+    await page
+      .getByLabel(/^Fler val för/)
+      .first()
+      .click();
+    await page.getByText('Blockera').first().waitFor();
+    await page
+      .getByText(/Rapportera/)
+      .first()
+      .waitFor();
+    await page.keyboard.press('Escape');
+    if (await page.getByText('Chatta', { exact: false }).count())
+      throw new Error('chat is showing');
   });
 
   await check('a car page loads from its rewrite', async () => {
@@ -268,7 +336,9 @@ try {
   });
   await third.close();
 } catch (err) {
-  problems.push(`failed after "${checks.at(-1) ?? 'start'}": ${err.message.split('\n')[0]}`);
+  problems.push(
+    `failed after "${checks.at(-1) ?? 'start'}": ${err.message.split('\n').slice(0, 12).join(' | ')}`,
+  );
   if (process.env.SMOKE_SHOTS)
     for (const [i, open] of browser
       .contexts()

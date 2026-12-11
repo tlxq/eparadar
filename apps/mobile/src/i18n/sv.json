@@ -93,6 +93,7 @@
   "loadError": "Kunde inte ladda {{thing}}. Kolla nätet och testa igen.",
   "loadThings": {
     "reports": "rapporterna",
+    "meetups": "träffarna",
     "friends": "polarna",
     "map": "kartan",
     "feed": "flödet",
@@ -113,8 +114,9 @@
   },
   "web": {
     "appOnlyTitle": "Finns i appen",
-    "appOnlyMessage": "Här på webben har du bara ditt konto. Resten gör du i appen på telefonen.",
+    "appOnlyMessage": "Här på webben ser du flödet, träffarna och ditt konto. Resten gör du i appen på telefonen.",
     "getApp": "Hämta appen",
+    "navLabel": "Webbens huvudmeny",
     "home": "Till profilen",
     "toWebsite": "Till eparadar.se"
   },
@@ -929,6 +931,11 @@
     "typing": "skriver…",
     "nameTyping": "{{name}} skriver…",
     "countTyping": "{{n}} skriver…"
+  },
+  "meetupList": {
+    "title": "Träffar",
+    "emptyTitle": "Inga träffar just nu",
+    "emptyMessage": "Här dyker träffarna från dina polare upp. Nya träffar lägger ni ut i appen."
   },
   "meetup": {
     "deleteTitle": "Radera träffen?",
