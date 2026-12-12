@@ -48,6 +48,7 @@ export function MapActionBar({
       onPress: onPlaceWarning,
     },
     {
+      id: 'place-meet',
       label: t('words.meet'),
       icon: 'calendar-blank',
       hint: t('map.meetHint'),

@@ -12,6 +12,7 @@ import { t } from '@/i18n';
 const CLOSE_DELAY_MS = 250;
 
 export type SheetAction = {
+  id?: string;
   label: string;
   icon: IconName | ((color: string) => ReactNode);
   destructive?: boolean;
@@ -58,6 +59,7 @@ export function ActionSheet({
             key={action.label}
             accessibilityRole="button"
             accessibilityLabel={action.label}
+            testID={action.id}
             accessibilityState={{ disabled: action.disabled }}
             accessibilityHint={action.hint}
             disabled={action.disabled}

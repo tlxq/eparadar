@@ -67,6 +67,15 @@ export function useMyMeetupInvites(myUserId: string | null | undefined) {
       queryClient.invalidateQueries({ queryKey: queryKeys.myMeetupInvites(myUserId ?? undefined) }),
   });
 
+  useRealtimeTable({
+    channelName: `meetup-interests:${myUserId}`,
+    table: 'meetup_interests',
+    filter: `user_id=eq.${myUserId}`,
+    enabled: !!myUserId,
+    onChange: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.myMeetupInvites(myUserId ?? undefined) }),
+  });
+
   return query;
 }
 
@@ -116,6 +125,7 @@ export function useToggleInterest(meetupId: string, myUserId: string | undefined
     onSuccess: (_data, interested) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.meetupDetail(meetupId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.meetups() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.myMeetupInvites(myUserId) });
       if (interested) haptic('joined');
       if (interested && myUserId) {
         maybeRequestNotificationPermission(myUserId, 'meetup');

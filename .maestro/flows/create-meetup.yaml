@@ -5,7 +5,8 @@ name: Skapa ett häng på kartan
 - tapOn: Karta
 - runFlow: ../subflows/settle-map.yaml
 - tapOn: Sätt ut på kartan
-- tapOn: Häng
+- tapOn:
+    id: place-meet
 - tapOn: Cruising
 - extendedWaitUntil:
     visible: Sätt ut här

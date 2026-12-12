@@ -51,7 +51,17 @@ export async function fetchMyMeetupInvites(myUserId: string): Promise<MyMeetupIn
     .eq('invitee_id', myUserId)
     .neq('status', 'declined');
   if (error) throw error;
-  return (data ?? []) as MyMeetupInvite[];
+  const invites = (data ?? []) as MyMeetupInvite[];
+  const { data: interests, error: interestError } = await supabase
+    .from('meetup_interests')
+    .select('meetup_id')
+    .eq('user_id', myUserId);
+  if (interestError) throw interestError;
+  const known = new Set(invites.map((i) => i.meetup_id));
+  const joined = (interests ?? [])
+    .filter((i) => !known.has(i.meetup_id))
+    .map((i): MyMeetupInvite => ({ meetup_id: i.meetup_id, status: 'going' }));
+  return [...invites, ...joined];
 }
 
 export async function fetchMeetupDetail(meetupId: string, myUserId: string): Promise<MeetupDetail> {
