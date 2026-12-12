@@ -38,7 +38,7 @@ export default function NewPostScreen() {
   const queryClient = useQueryClient();
   const [body, setBody] = useState('');
   const params = useLocalSearchParams<{ carId?: string }>();
-  const [carId, setCarId] = useState<string | null>(params.carId ?? null);
+  const [carChoice, setCarChoice] = useState<string | null | undefined>(params.carId);
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [place, setPlace] = useState<{ lat: number; lng: number } | null>(null);
@@ -91,6 +91,7 @@ export default function NewPostScreen() {
   const { data: profile } = useProfile();
 
   const { data: cars } = useMyCars();
+  const carId = carChoice === undefined ? (cars?.[0]?.id ?? null) : carChoice;
 
   async function handlePickImage(source: ImageSource) {
     const uri = await pickImage({ aspect: [4, 3], source });
@@ -229,7 +230,7 @@ export default function NewPostScreen() {
                   key={car.id}
                   label={car.nickname ?? `${car.make} ${car.model}`}
                   selected={selected}
-                  onPress={() => setCarId(selected ? null : car.id)}
+                  onPress={() => setCarChoice(selected ? null : car.id)}
                   leading={(isSelected, color) => (
                     <Icon name={isSelected ? 'check' : 'car-profile'} size={16} color={color} />
                   )}
