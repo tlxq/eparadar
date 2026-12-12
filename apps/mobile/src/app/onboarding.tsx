@@ -6,7 +6,6 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
-import { Chip } from '@/components/chip';
 import { SectionLabel } from '@/components/section-label';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
@@ -22,6 +21,7 @@ import {
   setNameAndUsername,
   type Profile,
 } from '@/features/profile/api';
+import { PrecisionPicker } from '@/features/map/components/precision-picker';
 import { useMyCars, useProfile } from '@/features/profile/hooks';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
@@ -179,28 +179,8 @@ function LocationStep({
   return (
     <>
       <View style={styles.choice}>
-        <SectionLabel>{t('onboarding.precisionLabel')}</SectionLabel>
-        <View
-          style={styles.chips}
-          accessibilityRole="radiogroup"
-          accessibilityLabel={t('onboarding.precisionLabel')}
-        >
-          <Chip
-            role="radio"
-            label={t('onboarding.approximate')}
-            selected={approximate}
-            onPress={() => onChange(true)}
-          />
-          <Chip
-            role="radio"
-            label={t('onboarding.exact')}
-            selected={!approximate}
-            onPress={() => onChange(false)}
-          />
-        </View>
-        <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
-          {approximate ? t('onboarding.approximateHint') : t('onboarding.exactHint')}
-        </ThemedText>
+        <SectionLabel>{t('precision.label')}</SectionLabel>
+        <PrecisionPicker approximate={approximate} onChange={onChange} />
       </View>
       <View style={styles.facts}>
         {LOCATION_FACTS.map((fact) => (
@@ -382,7 +362,6 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   choice: { gap: Spacing.two },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   facts: { gap: Spacing.three },
   fact: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
 });

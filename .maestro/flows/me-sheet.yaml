@@ -6,5 +6,8 @@ name: Mitt val på kartan
 - runFlow: ../subflows/settle-map.yaml
 - tapOn: 'Du, Delar din plats. Öppna din plats och status'
 - assertVisible: Så ser polarna dig
+- assertVisible: Ungefärlig plats
+- assertVisible: Exakt plats
+- assertVisible: Hur länge du delar
 - takeScreenshot: min-plats-sheet
 - back

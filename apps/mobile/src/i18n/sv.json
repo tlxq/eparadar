@@ -341,6 +341,7 @@
     "serviceBody": "Dina polare ser var du är. Slå av det i Inställningar.",
     "backgroundOn": "Du syns även när appen är stängd.",
     "durationTitle": "Hur länge vill du dela?",
+    "durationLabel": "Hur länge du delar",
     "oneHour": "1 timme",
     "eightHours": "8 timmar",
     "untilOff": "Tills jag slutar dela",
@@ -467,11 +468,6 @@
     "share": "Dela med polare",
     "friendsTitleName": "Välkommen, {{name}}. Vem kör du med?",
     "openRadar": "Hitta polare med Radarn",
-    "precisionLabel": "Vad ser polarna?",
-    "approximate": "Ungefärlig plats",
-    "exact": "Exakt plats",
-    "approximateHint": "Polarna ser bara ett område på ca 300 m, inte exakt var du är.",
-    "exactHint": "Polarna ser exakt var du är medan du delar.",
     "nameTitle": "Vem är du?",
     "nameSubtitle": "Det här ser dina polare. Ditt förnamn räcker.",
     "usernameHint": "3–20 tecken: a–z, siffror, punkt och understreck. Går inte att ändra senare.",
@@ -487,10 +483,15 @@
     "friendsBadge_one": "Polare, {{count}} förfrågan",
     "friendsBadge_other": "Polare, {{count}} förfrågningar"
   },
+  "precision": {
+    "label": "Vad ser polarna?",
+    "approximate": "Ungefärlig plats",
+    "exact": "Exakt plats",
+    "approximateHint": "Polarna ser bara ett område på ca 300 m, inte exakt var du är.",
+    "exactHint": "Polarna ser exakt var du är medan du delar."
+  },
   "meSheet": {
     "ghostOnText": "Du är gömd. Ingen av dina polare ser dig på kartan.",
-    "approximateText": "Dina polare ser ungefär var du är, inte exakt.",
-    "exactText": "Dina polare ser din exakta plats och när du kör.",
     "ghostTurnOff": "Slå av Gömd",
     "ghostTurnOn": "Slå på Gömd",
     "ghostTurnOffHint": "Polarna ser dig på kartan igen",
@@ -499,11 +500,7 @@
     "setStatus": "Sätt status",
     "ghostFirst": "Slå av Gömd först",
     "statusHint": "Syns för polare i en timme",
-    "changeSharing": "Ändra vad jag delar",
-    "howFriendsSeeYou": "Så ser polarna dig",
-    "untilText": "Delar till {{time}}.",
-    "extend": "Förläng",
-    "extendHint": "Välj en ny tid"
+    "howFriendsSeeYou": "Så ser polarna dig"
   },
   "mapActions": {
     "ghostOn": "Gömd",
@@ -1097,9 +1094,6 @@
     "title": "Inställningar",
     "location": "Plats",
     "background": "Dela även när appen är stängd",
-    "approximate": "Ungefärlig plats",
-    "approximateHint": "Polarna ser bara ett område på ca 300 m, inte exakt var du är.",
-    "approximateGhostHint": "Gäller när du delar din plats.",
     "share": "Dela min plats",
     "shareHint": "Av betyder Gömd: ingen ser var du är.",
     "notifications": "Aviseringar",
@@ -1110,9 +1104,8 @@
     "export": "Ladda ner mina uppgifter",
     "help": "Hjälp",
     "reportProblem": "Rapportera ett problem",
-    "shake": "Skaka för att rapportera",
-    "shakeHint": "Skaka telefonen när något är fel.",
-    "version": "Version",
+    "approximateGhostHint": "Gäller när du delar din plats.",
+    "version": "Version {{version}}",
     "account": "Konto",
     "changePassword": "Byt lösenord",
     "changeEmail": "Byt e-post"
