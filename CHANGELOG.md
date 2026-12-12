@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/tlxq/eparadar/compare/v0.3.0...v0.3.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **ci:** the release build writes google-services.json from the secret, like the OTA ([#384](https://github.com/tlxq/eparadar/issues/384)) ([c60d721](https://github.com/tlxq/eparadar/commit/c60d7218b229e30621a4435df407d80db134b7b7))
+* **mobile:** block the activity permission so Play takes uploads again ([#385](https://github.com/tlxq/eparadar/issues/385)) ([33b3aee](https://github.com/tlxq/eparadar/commit/33b3aee1d54057b33ae171367b023416ec0ee5fa))
+
 ## [0.3.0](https://github.com/tlxq/eparadar/compare/v0.2.0...v0.3.0) (2026-12-12)
 
 
