@@ -1,12 +1,6 @@
 .lp {
   --p: 0;
-  --sky: #04060a;
-  --head: var(--font-barlow);
-  --h-xl: clamp(40px, 6.4vw, 96px);
-  --h-l: clamp(32px, 4.4vw, 64px);
-  --h-m: 26px;
   --screen: var(--radius-xxl);
-  --edge: calc(max(0px, (100vw - 1240px) / 2) + max(5vw, 16px));
   --bar: 64px;
   --hero-top: calc(var(--bar) + 16px);
   background: #05070b;
