@@ -22,6 +22,7 @@ import { ConfirmSheetHost } from '@/components/confirm-sheet';
 import { EnvBadge } from '@/components/env-badge';
 import { ErrorFallback } from '@/components/error-fallback';
 import { ToastHost } from '@/components/toast-host';
+import { WhatsNewSheet } from '@/components/whats-new-sheet';
 import { UpdateRequired } from '@/components/update-required';
 import { WebFrame } from '@/components/web-frame';
 import { useAuthLinks } from '@/features/auth/use-auth-links';
@@ -33,6 +34,8 @@ import { trackEvent } from '@/lib/analytics';
 import { useStoreLinkIfTooOld } from '@/lib/app-version';
 import { queryClient } from '@/lib/queryClient';
 import { applySession } from '@/lib/session-change';
+import { recordAppDay } from '@/lib/store-rating';
+import { useWhatsNew } from '@/lib/whats-new';
 import { clearWebReturn } from '@/lib/web-return';
 import {
   setNotificationNavigationReady,
@@ -44,6 +47,7 @@ import { useAuthStore } from '@/store/auth';
 
 SplashScreen.preventAutoHideAsync();
 
+const RATING_DELAY_MS = 8000;
 const rootScreenLayout = webScreenLayout('root');
 const Frame = Platform.OS === 'web' ? WebFrame : Fragment;
 
@@ -91,6 +95,13 @@ function RootLayout() {
   const storeLink = useStoreLinkIfTooOld();
 
   const ready = !initializing && fontsLoaded && !!session;
+  const whatsNew = useWhatsNew(ready);
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => void recordAppDay(), RATING_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [ready]);
+
   useEffect(() => {
     setNotificationNavigationReady(ready);
   }, [ready]);
@@ -172,6 +183,7 @@ function RootLayout() {
         {session ? <ReportSheetHost /> : null}
         {session ? <ShareSheetHost /> : null}
         {session ? <ProblemReportHost /> : null}
+        {session ? <WhatsNewSheet lines={whatsNew.lines} onClose={whatsNew.dismiss} /> : null}
         <ChooseHost />
         <ConfirmSheetHost />
         <EnvBadge />

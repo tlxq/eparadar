@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import { t } from '@/i18n';
+import { recordMeetupJoined } from '@/lib/store-rating';
 import * as Location from 'expo-location';
 import { Platform } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -83,7 +84,10 @@ export function useToggleInterest(meetupId: string, myUserId: string | undefined
     onSuccess: (_data, interested) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.meetupDetail(meetupId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.meetups() });
-      if (interested && myUserId) maybeRequestNotificationPermission(myUserId, 'meetup');
+      if (interested && myUserId) {
+        maybeRequestNotificationPermission(myUserId, 'meetup');
+        void recordMeetupJoined(meetupId);
+      }
     },
   });
 }
