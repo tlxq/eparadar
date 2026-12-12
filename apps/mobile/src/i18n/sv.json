@@ -240,7 +240,7 @@
       "refresh_token_already_used": "Du har loggats ut. Logga in igen.",
       "over_sms_send_rate_limit": "För många försök. Vänta en stund och testa igen.",
       "request_timeout": "Det tog för lång tid. Kolla nätet och testa igen.",
-      "unexpected_failure": "Kunde inte logga in just nu. Testa igen om en stund.",
+      "unexpected_failure": "Kunde inte logga in. Testa igen om en stund.",
       "signup_disabled": "Kunde inte skapa kontot. Testa igen senare.",
       "otp_expired": "Länken har gått ut. Be om en ny."
     },
@@ -276,7 +276,7 @@
     "invalid_email": "Den e-postadressen fungerar inte. Kolla den och testa igen.",
     "invalid_birth_date": "Det födelsedatumet fungerar inte. Välj det igen.",
     "rate_limited": "För många försök. Vänta en stund och testa igen.",
-    "check_failed": "Kunde inte kontrollera åldern just nu. Testa igen om en stund."
+    "check_failed": "Kunde inte kontrollera åldern. Testa igen om en stund."
   },
   "birthDate": {
     "day": "Dag",
