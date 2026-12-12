@@ -1063,8 +1063,8 @@
     "saveNotOwn": "Kunde inte spara. Du kan bara ändra din egen bil."
   },
   "carForm": {
-    "yearDigits": "Skriv året med fyra siffror, t.ex. 1988.",
-    "yearRange": "Året måste vara mellan 1900 och {{max}}.",
+    "yearNone": "Välj årsmodell",
+    "clearYear": "Ta bort årsmodell",
     "updated": "Bilen är uppdaterad.",
     "added": "Bilen är tillagd.",
     "makeMissing": "Skriv vilket märke det är.",

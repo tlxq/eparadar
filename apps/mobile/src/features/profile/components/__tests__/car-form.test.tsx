@@ -30,21 +30,46 @@ jest.mock('@/store/toast', () => ({ showToast: jest.fn() }));
 import { CarForm } from '@/features/profile/components/car-form';
 
 describe('CarForm', () => {
-  it('Enter moves Märke, Modell, Årsmodell, Smeknamn in order', async () => {
+  it('Enter moves Märke, Modell, Smeknamn in order', async () => {
     const focus = jest.spyOn(TextInput.prototype, 'focus').mockImplementation(() => {});
     const screen = await render(
       <QueryWrapper>
         <CarForm />
       </QueryWrapper>,
     );
-    const order = ['Märke', 'Modell', 'Årsmodell'];
+    const order = ['Märke', 'Modell'];
     for (const label of order) {
       await fireEvent(screen.getByLabelText(label), 'submitEditing', { nativeEvent: { text: '' } });
     }
     const focused = focus.mock.contexts.map(
       (node) => (node as { props: { accessibilityLabel?: string } }).props.accessibilityLabel,
     );
-    expect(focused).toEqual(['Modell', 'Årsmodell', 'Smeknamn (valfritt)']);
+    expect(focused).toEqual(['Modell', 'Smeknamn (valfritt)']);
     focus.mockRestore();
+  });
+
+  it('offers matching makes and fills the field from a tap', async () => {
+    const screen = await render(
+      <QueryWrapper>
+        <CarForm />
+      </QueryWrapper>,
+    );
+    await fireEvent.changeText(screen.getByLabelText('Märke'), 'vol');
+    expect(screen.getByText('Volkswagen')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Volvo'));
+    expect(screen.getByLabelText('Märke').props.value).toBe('Volvo');
+    expect(screen.queryByText('Volvo')).toBeNull();
+  });
+
+  it('shows the year as a row that opens a picker, not a text field', async () => {
+    const screen = await render(
+      <QueryWrapper>
+        <CarForm />
+      </QueryWrapper>,
+    );
+    expect(screen.getByText('Välj årsmodell')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Årsmodell, Välj årsmodell'));
+    await fireEvent.press(screen.getByText('Klar'));
+    expect(screen.getByText('1990')).toBeTruthy();
   });
 });
