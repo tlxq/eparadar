@@ -2,7 +2,18 @@ import { Colors, MapColors } from '@eparadar/theme/colors';
 
 import { MAP_LABEL_SCRIPT } from '@/features/map/map-labels';
 import { MAPLIBRE_CSS, MAPLIBRE_JS } from '@/features/map/maplibre-inline.generated';
+import {
+  buildingPaint,
+  LIGHT_PALETTE,
+  MAP_PITCH,
+  mapLightAndSky,
+  mapStyleUrl,
+  markerTheme,
+  NIGHT_PALETTE,
+  type MapScheme,
+} from '@/features/map/map-style';
 import { MINUTE_MS } from '@/lib/time';
+import { glyphIcon, MEETUP_ICON } from '@/features/map/map-icons';
 import { t } from '@/i18n';
 
 const SWEDEN_CENTER = { lat: 62.0, lng: 15.0, zoom: 4 };
@@ -14,27 +25,28 @@ const STREET_ZOOM = 13;
 const TOWN_ZOOM = 9.5;
 
 const STATUS_MAX_CHARS = 44;
-const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
 
 const NIGHT = Colors.dark;
 const MAP_BG = MapColors.background;
-const MAP_SURFACE = MapColors.surface;
 
-const ICON_MEETUP = `<svg viewBox="0 0 48 48" fill="none"><rect x="7" y="10" width="34" height="30" rx="7" fill="${MapColors.meet}" fill-opacity=".5"/><rect x="7" y="10" width="34" height="30" rx="7" stroke="${NIGHT.text}" stroke-width="3"/><path d="M16 6v8M32 6v8M7 19h34" stroke="${NIGHT.text}" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="29" r="3" fill="${NIGHT.info}"/><circle cx="29" cy="29" r="3" fill="${NIGHT.info}"/></svg>`;
+const ICON_PIN = glyphIcon('map-pin', 'fill', Colors.dark.brand);
+const ICON_CAM = glyphIcon('camera', 'regular', 'currentColor');
 
-const ICON_PIN = `<svg viewBox="0 0 48 48" fill="none"><path d="M24 44s13-11.5 13-22a13 13 0 1 0-26 0c0 10.5 13 22 13 22Z" fill="${NIGHT.brand}" fill-opacity=".55"/><path d="M24 44s13-11.5 13-22a13 13 0 1 0-26 0c0 10.5 13 22 13 22Z" stroke="${NIGHT.text}" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="22" r="4.5" fill="${NIGHT.text}"/></svg>`;
-
-export const MAP_HTML = `<!DOCTYPE html>
+export function buildMapHtml(scheme: MapScheme) {
+  const isLight = scheme === 'light';
+  const M = markerTheme(scheme);
+  const pageBg = isLight ? LIGHT_PALETTE.land : MAP_BG;
+  return `<!DOCTYPE html>
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <style>${MAPLIBRE_CSS}</style>
   <style>
-    html, body, #map { height: 100%; margin: 0; padding: 0; background: ${MAP_BG}; }
+    html, body, #map { height: 100%; margin: 0; padding: 0; background: ${pageBg}; }
     body { font-family: Inter, -apple-system, Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    .maplibregl-ctrl-attrib { background: rgba(14,19,32,0.7) !important; }
-    .maplibregl-ctrl-attrib a, .maplibregl-ctrl-attrib-inner { color: ${NIGHT.textSecondary} !important; font-size: 9px; }
-    .maplibregl-ctrl-attrib-button { filter: invert(1); }
+    .maplibregl-ctrl-attrib { background: ${isLight ? 'rgba(255,255,255,0.7)' : 'rgba(14,19,32,0.7)'} !important; }
+    .maplibregl-ctrl-attrib a, .maplibregl-ctrl-attrib-inner { color: ${isLight ? Colors.light.textSecondary : NIGHT.textSecondary} !important; font-size: 9px; }
+    .maplibregl-ctrl-attrib-button { filter: ${isLight ? 'none' : 'invert(1)'}; }
     .maplibregl-ctrl-bottom-left { bottom: var(--inset-bottom, 0px); }
     body.placing .maplibregl-ctrl-bottom-left { bottom: calc(var(--inset-bottom, 0px) + 56px); }
     .mk { display: flex; align-items: center; justify-content: center; pointer-events: auto; }
@@ -48,8 +60,8 @@ export const MAP_HTML = `<!DOCTYPE html>
     body.placing #center-pin { display: block; }
     body.placing.moving #center-pin { transform: translate(-50%, calc(-100% - 8px)); }
     .photo-pin {
-      position: relative; width: 46px; height: 46px; border-radius: 12px; border: 2.5px solid ${NIGHT.text};
-      background: ${MAP_SURFACE}; box-shadow: 0 0 0 2px ${MAP_BG}, 0 6px 16px rgba(0,0,0,0.55); transform: rotate(-4deg);
+      position: relative; width: 46px; height: 46px; border-radius: 12px; border: 2.5px solid ${M.frame};
+      background: ${M.surface}; box-shadow: 0 0 0 2px ${M.edge}, 0 6px 16px ${M.shadow}; transform: rotate(-4deg);
     }
     .photo-pin .clip {
       position: absolute; inset: 0; border-radius: 9px; overflow: hidden;
@@ -58,11 +70,11 @@ export const MAP_HTML = `<!DOCTYPE html>
     .photo-pin img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .photo-pin::after {
       content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
-      border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid ${NIGHT.text};
+      border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid ${M.frame};
     }
     .z-town .photo-pin { width: 34px; height: 34px; border-radius: 9px; border-width: 2px; }
     .z-town .photo-pin .clip { border-radius: 7px; }
-    .pdot { width: 12px; height: 12px; border-radius: 3px; background: ${NIGHT.text}; box-shadow: 0 0 0 2px ${MAP_BG}; }
+    .pdot { width: 12px; height: 12px; border-radius: 3px; background: ${M.frame}; box-shadow: 0 0 0 2px ${M.edge}; }
     .mk.person { z-index: 3; }
     .mk.me { z-index: 1; }
     .below {
@@ -70,37 +82,37 @@ export const MAP_HTML = `<!DOCTYPE html>
     }
     .status-bubble {
       position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, -8px); width: max-content; max-width: 150px;
-      background: ${NIGHT.text}; color: ${NIGHT.background}; font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 12px;
-      text-align: center; line-height: 1.25; overflow-wrap: break-word; word-break: normal; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      background: ${M.bubbleBg}; color: ${M.bubbleInk}; font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 12px;
+      text-align: center; line-height: 1.25; overflow-wrap: break-word; word-break: normal; box-shadow: 0 4px 12px ${M.shadow};
     }
     .status-bubble::after {
       content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
-      border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 6px solid ${NIGHT.text};
+      border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 6px solid ${M.bubbleBg};
     }
     .bubble { position: relative; width: 48px; height: 48px; }
     .z-town .bubble { width: 34px; height: 34px; }
     .ring {
       position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--ring);
-      background: ${MAP_SURFACE}; overflow: hidden; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 0 2px ${MAP_BG}, 0 6px 16px rgba(0,0,0,0.55);
+      background: ${M.surface}; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 2px ${M.edge}, 0 6px 16px ${M.shadow};
     }
     .z-town .ring { border-width: 2.5px; }
     .ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .initials { color: ${NIGHT.text}; font-weight: 800; font-size: 15px; text-transform: uppercase; }
+    .initials { color: ${M.ink}; font-weight: 800; font-size: 15px; text-transform: uppercase; }
     .z-town .initials { font-size: 12px; }
     .dot {
       width: 14px; height: 14px; border-radius: 50%; background: var(--ring);
-      box-shadow: 0 0 0 2px ${MAP_BG}, 0 0 10px var(--ring);
+      box-shadow: 0 0 0 2px ${M.edge}, 0 0 10px var(--ring);
     }
     .dot.many {
-      width: 22px; height: 22px; background: ${NIGHT.text}; color: ${NIGHT.background}; font-size: 11px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px ${MAP_BG}, 0 4px 10px rgba(0,0,0,0.5);
+      width: 22px; height: 22px; background: ${M.ink}; color: ${M.onInk}; font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px ${M.edge}, 0 4px 10px ${M.shadow};
     }
     .label {
-      font-size: 11px; font-weight: 700; color: ${NIGHT.text};
-      text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.9);
+      font-size: 11px; font-weight: 700; color: ${M.ink};
+      text-shadow: ${M.labelShadow};
     }
-    .label .ago { color: ${NIGHT.textSecondary}; }
+    .label .ago { color: ${M.inkSoft}; }
     .is-stale .bubble, .is-stale .dot { opacity: 0.45; filter: grayscale(0.6); }
     .is-approx .bubble::before {
       content: ''; position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; transform: translate(-50%,-50%);
@@ -108,24 +120,24 @@ export const MAP_HTML = `<!DOCTYPE html>
     }
     .z-town .is-approx .bubble::before { width: 84px; height: 84px; }
     .car { position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
-    .car svg { width: 46px; height: 46px; filter: drop-shadow(0 0 8px var(--ring)) drop-shadow(0 4px 8px rgba(0,0,0,0.6)); transition: transform 0.4s ease; }
+    .car svg { width: 46px; height: 46px; filter: drop-shadow(0 0 8px var(--ring)) drop-shadow(0 4px 8px ${M.shadow}); transition: transform 0.4s ease; }
     .z-town .car { width: 34px; height: 34px; }
     .z-town .car svg { width: 34px; height: 34px; }
     .me .bubble { width: 58px; height: 58px; }
     .z-town .me .bubble { width: 42px; height: 42px; }
     .z-region .me .bubble { width: 34px; height: 34px; }
-    .me .ring { box-shadow: 0 0 0 2px ${MAP_BG}, 0 0 22px 4px var(--ring), 0 6px 16px rgba(0,0,0,0.55); }
+    .me .ring { box-shadow: 0 0 0 2px ${M.edge}, 0 0 22px 4px var(--ring), 0 6px 16px ${M.shadow}; }
     .me .bubble::after {
       content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--ring);
       animation: pulse 2.4s ease-out infinite;
     }
     .me .initials { font-size: 18px; }
     .z-town .me .initials, .z-region .me .initials { font-size: 13px; }
-    .me.is-ghost .ring { border-style: dashed; opacity: 0.6; box-shadow: 0 0 0 2px ${MAP_BG}; }
+    .me.is-ghost .ring { border-style: dashed; opacity: 0.6; box-shadow: 0 0 0 2px ${M.edge}; }
     .me.is-ghost .bubble::after { display: none; }
     .pill {
-      font-size: 10.5px; font-weight: 700; color: ${NIGHT.text}; background: rgba(21,26,37,0.88);
-      border: 1px solid rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 999px; display: flex; gap: 5px; align-items: center;
+      font-size: 10.5px; font-weight: 700; color: ${M.ink}; background: ${M.pillBg};
+      border: 1px solid ${M.pillBorder}; padding: 4px 8px; border-radius: 999px; display: flex; gap: 5px; align-items: center;
     }
     @keyframes pulse { 0% { transform: scale(0.95); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
     .cluster { display: flex; align-items: center; }
@@ -133,48 +145,46 @@ export const MAP_HTML = `<!DOCTYPE html>
     .z-town .cluster .ring { width: 30px; height: 30px; border-width: 2px; }
     .cluster .ring + .ring { margin-left: -12px; }
     .z-town .cluster .ring + .ring { margin-left: -10px; }
-    .cluster .more { font-weight: 800; font-size: 12px; color: ${NIGHT.background}; }
+    .cluster .more { font-weight: 800; font-size: 12px; color: ${M.onInk}; }
     .z-town .cluster .more { font-size: 11px; }
     .tile {
-      position: relative; width: 44px; height: 44px; border-radius: 14px;
-      border: 2px solid var(--kc); display: flex; align-items: center; justify-content: center;
-      background: linear-gradient(180deg, var(--kf), var(--kf2)), ${MAP_SURFACE};
-      box-shadow: 0 0 18px var(--kg), 0 6px 14px rgba(0,0,0,0.5);
+      position: relative; width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; background: var(--kc);
+      box-shadow: 0 0 0 2.5px ${M.edge}, 0 0 18px var(--kg), 0 6px 14px ${M.shadow};
     }
-    .tile svg { width: 28px; height: 28px; }
-    .z-town .tile { width: 32px; height: 32px; border-radius: 10px; border-width: 1.5px; }
-    .z-town .tile svg { width: 20px; height: 20px; }
-    .k-ragg { --kc: ${NIGHT.brand}; --kf: rgba(255,138,61,0.55); --kf2: rgba(255,138,61,0.3); --kg: rgba(255,138,61,0.55); }
-    .k-meet { --kc: ${NIGHT.info}; --kf: rgba(47,111,237,0.7); --kf2: rgba(47,111,237,0.4); --kg: rgba(47,111,237,0.6); }
-    .k-warn { --kc: ${NIGHT.warning}; --kf: rgba(245,197,24,0.42); --kf2: rgba(245,197,24,0.22); --kg: rgba(245,197,24,0.5); }
-    .kdot { width: 12px; height: 12px; border-radius: 4px; background: var(--kc); box-shadow: 0 0 0 2px ${MAP_BG}, 0 0 10px var(--kg); }
+    .tile svg { width: 100%; height: 100%; }
+    .z-town .tile { width: 32px; height: 32px; box-shadow: 0 0 0 2px ${M.edge}, 0 0 14px var(--kg), 0 4px 10px ${M.shadow}; }
+    .k-ragg { --kc: ${NIGHT.brand}; --kg: ${isLight ? 'transparent' : 'rgba(255,138,61,0.55)'}; }
+    .k-meet { --kc: ${MapColors.meet}; --kg: ${isLight ? 'transparent' : 'rgba(47,111,237,0.6)'}; }
+    .k-warn { --kc: ${NIGHT.warning}; --kg: ${isLight ? 'transparent' : 'rgba(245,197,24,0.5)'}; }
+    .kdot { width: 12px; height: 12px; border-radius: 50%; background: var(--kc); box-shadow: 0 0 0 2px ${M.edge}, 0 0 10px var(--kg); }
     .tile.live { animation: live 1.8s ease-out infinite; }
-    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.6), 0 6px 14px rgba(0,0,0,0.5); } 100% { box-shadow: 0 0 0 12px rgba(34,197,94,0), 0 6px 14px rgba(0,0,0,0.5); } }
+    @keyframes live { 0% { box-shadow: 0 0 0 2.5px ${M.edge}, 0 0 0 2.5px rgba(34,197,94,0.6), 0 6px 14px ${M.shadow}; } 100% { box-shadow: 0 0 0 2.5px ${M.edge}, 0 0 0 14px rgba(34,197,94,0), 0 6px 14px ${M.shadow}; } }
     .count {
       position: absolute; top: -8px; right: -8px; min-width: 18px; padding: 2px 5px; border-radius: 8px;
-      background: ${NIGHT.success}; color: ${MapColors.onSuccess}; font-size: 10px; font-weight: 800; text-align: center; border: 2px solid ${MAP_BG};
+      background: ${M.success}; color: ${M.onSuccess}; font-size: 10px; font-weight: 800; text-align: center; border: 2px solid ${M.edge};
     }
     .tile .timer { position: absolute; left: -8px; top: -8px; width: calc(100% + 16px); height: calc(100% + 16px); pointer-events: none; }
     .timer rect { fill: none; stroke-width: 3; stroke-linecap: round; }
-    .timer .track { stroke: rgba(255,255,255,0.22); }
-    .timer .left { stroke: ${NIGHT.text}; }
-    .timer.low .left { stroke: ${NIGHT.brand}; }
-    .pin svg { width: 46px; height: 46px; filter: drop-shadow(0 0 10px rgba(255,138,61,0.8)); }
+    .timer .track { stroke: ${M.track}; }
+    .timer .left { stroke: ${M.ink}; }
+    .timer.low .left { stroke: ${M.accent}; }
+    .pin svg { width: 46px; height: 46px; filter: drop-shadow(0 0 ${isLight ? '0' : '10px'} rgba(255,138,61,0.8)) drop-shadow(0 3px 5px ${M.shadow}); }
     .spot.is-hot::before {
       content: ''; position: absolute; left: 50%; top: 50%; width: 160px; height: 160px; transform: translate(-50%,-50%);
       border-radius: 50%; background: radial-gradient(circle, rgba(255,138,61,0.32), rgba(255,138,61,0.08) 45%, rgba(255,138,61,0) 70%);
       pointer-events: none; z-index: -1;
     }
-    .pill .cam { display: inline-flex; align-items: center; gap: 2px; color: ${NIGHT.textSecondary}; }
+    .pill .cam { display: inline-flex; align-items: center; gap: 2px; color: ${M.inkSoft}; }
     .pill .cam svg { width: 13px; height: 13px; }
-    .pill .n { background: ${NIGHT.success}; color: ${MapColors.onSuccess}; padding: 1px 5px; border-radius: 6px; font-weight: 800; }
+    .pill .n { background: ${M.success}; color: ${M.onSuccess}; padding: 1px 5px; border-radius: 6px; font-weight: 800; }
     .pill .t { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
-    .pill .when { color: ${NIGHT.brandOnSurface}; }
+    .pill .when { color: ${M.accent}; }
     .press-ring {
-      width: 64px; height: 64px; border-radius: 50%; border: 2px solid ${NIGHT.brandOnSurface}; display: flex; align-items: center; justify-content: center;
+      width: 64px; height: 64px; border-radius: 50%; border: 2px solid ${M.accent}; display: flex; align-items: center; justify-content: center;
       animation: pressGrow ${LONG_PRESS_MS}ms ease-out forwards;
     }
-    .press-ring::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: ${NIGHT.brandOnSurface}; }
+    .press-ring::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: ${M.accent}; }
     @keyframes pressGrow { from { transform: scale(0.4); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .me .bubble::after, .tile.live { animation: none; } #center-pin { transition: none; } }
   </style>
@@ -189,36 +199,42 @@ export const MAP_HTML = `<!DOCTYPE html>
       window.ReactNativeWebView.postMessage(JSON.stringify(msg));
     }
 
+    const SCHEME = '${scheme}';
+    const LIGHT_PALETTE = ${JSON.stringify(LIGHT_PALETTE)};
+    const BUILDING_PAINT = ${JSON.stringify(buildingPaint(scheme))};
+    const LIGHT_AND_SKY = ${JSON.stringify(mapLightAndSky(scheme))};
+
     const map = new maplibregl.Map({
       container: 'map',
-      style: '${STYLE_URL}',
+      style: '${mapStyleUrl(scheme)}',
       center: [${SWEDEN_CENTER.lng}, ${SWEDEN_CENTER.lat}],
       zoom: ${SWEDEN_CENTER.zoom},
       attributionControl: false,
+      pitch: ${MAP_PITCH},
       maxPitch: 60,
     });
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
 
     const NIGHT_PAINT = {
-      background: { 'background-color': '${MAP_BG}' },
-      water: { 'fill-color': '#0A1626' },
-      waterway: { 'line-color': '#0A1626' },
-      landcover_wood: { 'fill-color': '#0F1D1B', 'fill-opacity': 0.8 },
-      landuse_park: { 'fill-color': '#0F1D1B' },
-      landuse_residential: { 'fill-color': '#111725', 'fill-opacity': 0.6 },
-      building: { 'fill-color': '#161C2A' },
-      highway_path: { 'line-color': '#18202F' },
-      highway_minor: { 'line-color': '#1B2334' },
-      highway_major_casing: { 'line-color': '${MAP_BG}' },
-      highway_major_inner: { 'line-color': '#2A3550' },
-      highway_major_subtle: { 'line-color': '#2A3550' },
-      highway_motorway_casing: { 'line-color': '${MAP_BG}' },
-      highway_motorway_inner: { 'line-color': '#5C3B26' },
-      highway_motorway_subtle: { 'line-color': '#5C3B26' },
-      railway: { 'line-color': '#1F2636' },
-      railway_dashline: { 'line-color': '${MAP_BG}' },
-      railway_minor: { 'line-color': '#1F2636' },
-      railway_transit: { 'line-color': '#1F2636' },
+      background: { 'background-color': '${NIGHT_PALETTE.background}' },
+      water: { 'fill-color': '${NIGHT_PALETTE.water}' },
+      waterway: { 'line-color': '${NIGHT_PALETTE.water}' },
+      landcover_wood: { 'fill-color': '${NIGHT_PALETTE.wood}', 'fill-opacity': 1 },
+      landuse_park: { 'fill-color': '${NIGHT_PALETTE.park}' },
+      landuse_residential: { 'fill-color': '${NIGHT_PALETTE.residential}', 'fill-opacity': 1 },
+      building: { 'fill-color': '${NIGHT_PALETTE.building}' },
+      highway_path: { 'line-color': '${NIGHT_PALETTE.path}' },
+      highway_minor: { 'line-color': '${NIGHT_PALETTE.minor}' },
+      highway_major_casing: { 'line-color': '${NIGHT_PALETTE.background}' },
+      highway_major_inner: { 'line-color': '${NIGHT_PALETTE.major}' },
+      highway_major_subtle: { 'line-color': '${NIGHT_PALETTE.major}' },
+      highway_motorway_casing: { 'line-color': '${NIGHT_PALETTE.background}' },
+      highway_motorway_inner: { 'line-color': '${NIGHT_PALETTE.motorway}' },
+      highway_motorway_subtle: { 'line-color': '${NIGHT_PALETTE.motorway}' },
+      railway: { 'line-color': '${NIGHT_PALETTE.rail}' },
+      railway_dashline: { 'line-color': '${NIGHT_PALETTE.background}' },
+      railway_minor: { 'line-color': '${NIGHT_PALETTE.rail}' },
+      railway_transit: { 'line-color': '${NIGHT_PALETTE.rail}' },
     };
     const DUSK_PAINT = {
       background: { 'background-color': '#161D2E' },
@@ -241,10 +257,8 @@ export const MAP_HTML = `<!DOCTYPE html>
       railway_minor: { 'line-color': '#2A3347' },
       railway_transit: { 'line-color': '#2A3347' },
       'road-glow': { 'line-opacity': 0.12 },
-      'building-3d': { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, '#1F283C', 40, '#2B3654'] },
     };
     NIGHT_PAINT['road-glow'] = { 'line-opacity': 0.3 };
-    NIGHT_PAINT['building-3d'] = { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, '#151B29', 30, '#22283A', 60, '#3A2E2A'] };
 
     function sunAltitude(ms, lat, lng) {
       const rad = Math.PI / 180;
@@ -261,7 +275,7 @@ export const MAP_HTML = `<!DOCTYPE html>
     }
     let mood = null;
     function applyMood() {
-      if (!map.isStyleLoaded()) return;
+      if (SCHEME !== 'dark' || !map.isStyleLoaded()) return;
       const c = map.getCenter();
       const next = sunAltitude(Date.now(), c.lat, c.lng) < -0.83 ? 'night' : 'dusk';
       if (next === mood) return;
@@ -295,10 +309,78 @@ export const MAP_HTML = `<!DOCTYPE html>
       });
     }
 
-    map.on('style.load', function () {
+    function hideLayers(ids) {
+      ids.forEach(function (id) {
+        if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none');
+      });
+    }
+
+    function applyLightStyle() {
+      const P = LIGHT_PALETTE;
+      const layers = map.getStyle().layers;
+      function paintWhere(test, props) {
+        layers.forEach(function (l) { if (test(l)) setPaint(l.id, props); });
+      }
+      hideLayers(['natural_earth']);
+      setPaint('background', { 'background-color': P.land });
+      setPaint('landuse_residential', { 'fill-color': P.residential, 'fill-opacity': 1 });
+      setPaint('park', { 'fill-color': P.park, 'fill-opacity': 1 });
+      setPaint('park_outline', { 'line-color': P.parkEdge, 'line-opacity': 0.6 });
+      setPaint('landcover_grass', { 'fill-color': P.park, 'fill-opacity': 0.9 });
+      setPaint('landcover_wood', { 'fill-color': P.wood, 'fill-opacity': 0.9 });
+      setPaint('landcover_wetland', { 'fill-color': P.park, 'fill-opacity': 0.5 });
+      setPaint('landcover_sand', { 'fill-color': P.sand });
+      ['landuse_pitch', 'landuse_track', 'landuse_cemetery'].forEach(function (id) {
+        setPaint(id, { 'fill-color': P.park, 'fill-opacity': 0.8 });
+      });
+      ['landuse_hospital', 'landuse_school'].forEach(function (id) {
+        setPaint(id, { 'fill-color': P.residential, 'fill-opacity': 0.6 });
+      });
+      setPaint('water', { 'fill-color': P.water });
+      ['waterway_river', 'waterway_other', 'waterway_tunnel'].forEach(function (id) {
+        setPaint(id, { 'line-color': P.water });
+      });
+      setPaint('building', { 'fill-color': P.building, 'fill-outline-color': P.buildingEdge });
+      setPaint('road_area_pattern', { 'fill-opacity': 0 });
+      paintWhere(function (l) {
+        return l.type === 'line' && l['source-layer'] === 'transportation' && l.id.endsWith('casing') && l.id.indexOf('rail') < 0;
+      }, { 'line-color': P.casing });
+      ['road_', 'bridge_', 'tunnel_'].forEach(function (prefix) {
+        ['minor', 'street', 'link', 'service_track', 'path_pedestrian'].forEach(function (kind) {
+          setPaint(prefix + kind, { 'line-color': P.road });
+        });
+        setPaint(prefix + 'secondary_tertiary', { 'line-color': P.roadMid });
+        setPaint(prefix + 'trunk_primary', { 'line-color': P.roadMajor });
+        setPaint(prefix + 'motorway', { 'line-color': P.motorway });
+        setPaint(prefix + 'motorway_link', { 'line-color': P.motorway });
+        setPaint(prefix + 'motorway_casing', { 'line-color': P.motorwayEdge });
+        setPaint(prefix + 'trunk_primary_casing', { 'line-color': P.majorEdge });
+      });
+      setPaint('road_path_pedestrian', { 'line-color': P.path });
+      paintWhere(function (l) { return /_rail(_hatching)?$/.test(l.id); }, { 'line-color': P.rail });
+      hideLayers(['poi_r20', 'poi_r7', 'poi_transit', 'road_one_way_arrow', 'road_one_way_arrow_opposite', 'highway-shield-non-us', 'highway-shield-us-interstate', 'road_shield_us', 'highway-name-path']);
+      if (map.getLayer('poi_r1')) {
+        map.setLayerZoomRange('poi_r1', 16, 24);
+        setPaint('poi_r1', { 'text-color': P.label, 'text-halo-color': P.land, 'icon-opacity': 0.8 });
+      }
+      paintWhere(function (l) {
+        return l.type === 'symbol' && /^(label_|highway-name|water|airport)/.test(l.id);
+      }, { 'text-color': P.label, 'text-halo-color': P.halo, 'text-halo-width': 1.6 });
+      paintWhere(function (l) { return l.type === 'symbol' && l.id.indexOf('water') === 0; }, { 'text-color': P.waterLabel });
+      ['boundary_3', 'boundary_2', 'boundary_disputed'].forEach(function (id) {
+        setPaint(id, { 'line-color': P.boundary });
+      });
+      if (map.getLayer('building')) map.setLayerZoomRange('building', 0, 14.5);
+      if (map.getLayer('building-3d')) {
+        map.setLayerZoomRange('building-3d', 14, 24);
+        setPaint('building-3d', BUILDING_PAINT);
+      }
+    }
+
+    function applyNightStyle() {
       Object.keys(NIGHT_PAINT).forEach(function (id) { setPaint(id, NIGHT_PAINT[id]); });
       TEXT_LAYERS.forEach(function (id) {
-        setPaint(id, { 'text-color': '${NIGHT.textSecondary}', 'text-halo-color': '${NIGHT.background}', 'text-halo-width': 1.4 });
+        setPaint(id, { 'text-color': '${NIGHT_PALETTE.label}', 'text-halo-color': '${NIGHT_PALETTE.halo}', 'text-halo-width': 1.4 });
       });
       if (map.getLayer('highway_major_casing')) {
         map.addLayer({
@@ -317,21 +399,31 @@ export const MAP_HTML = `<!DOCTYPE html>
         }, 'highway_major_casing');
       }
       if (map.getLayer('building')) {
-        map.setLayerZoomRange('building', 0, 15);
+        map.setLayerZoomRange('building', 0, 14.5);
         map.addLayer({
           id: 'building-3d',
           type: 'fill-extrusion',
           source: 'openmaptiles',
           'source-layer': 'building',
-          minzoom: 15,
-          paint: {
-            'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, '#151B29', 40, '#1F2840'],
-            'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
-            'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-            'fill-extrusion-opacity': 0.92,
-          },
+          minzoom: 14,
+          paint: BUILDING_PAINT,
         });
       }
+    }
+
+    function firstLabelLayer() {
+      if (map.getLayer('highway_name_other')) return 'highway_name_other';
+      const label = map.getStyle().layers.find(function (l) { return l.type === 'symbol'; });
+      return label ? label.id : undefined;
+    }
+
+    map.on('style.load', function () {
+      if (SCHEME === 'light') applyLightStyle();
+      else applyNightStyle();
+      try {
+        map.setLight(LIGHT_AND_SKY.light);
+        map.setSky(LIGHT_AND_SKY.sky);
+      } catch (e) {}
       map.addSource('evening-heat', { type: 'geojson', data: heatGeoJson() });
       map.addLayer({
         id: 'evening-heat',
@@ -345,7 +437,7 @@ export const MAP_HTML = `<!DOCTYPE html>
           'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(255,138,61,0)', 0.3, 'rgba(255,138,61,0.25)', 0.7, 'rgba(255,138,61,0.5)', 1, 'rgba(255,190,120,0.7)'],
           'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 15, 0.85, 17, 0],
         },
-      }, map.getLayer('highway_name_other') ? 'highway_name_other' : undefined);
+      }, firstLabelLayer());
       mood = null;
       applyMood();
     });
@@ -369,7 +461,7 @@ export const MAP_HTML = `<!DOCTYPE html>
     const STACK_PX = { street: 46, town: 34, region: 16 };
 
     function carTop(color) {
-      return '<svg viewBox="0 0 48 48" fill="none"><rect x="13" y="5" width="22" height="38" rx="8" fill="' + color + '"/><rect x="13" y="5" width="22" height="38" rx="8" stroke="${NIGHT.text}" stroke-width="2.5"/><path d="M16.5 15.5h15l-2 6h-11zM17.5 34h13l-1.5-4.5h-10z" fill="${MAP_BG}" fill-opacity=".85"/><path d="M17 7.5h3M28 7.5h3" stroke="${MapColors.headlight}" stroke-width="2.4" stroke-linecap="round"/></svg>';
+      return '<svg viewBox="0 0 48 48" fill="none"><rect x="13" y="5" width="22" height="38" rx="8" fill="' + color + '"/><rect x="13" y="5" width="22" height="38" rx="8" stroke="${M.frame}" stroke-width="2.5"/><path d="M16.5 15.5h15l-2 6h-11zM17.5 34h13l-1.5-4.5h-10z" fill="${M.glass}" fill-opacity=".85"/><path d="M17 7.5h3M28 7.5h3" stroke="${MapColors.headlight}" stroke-width="2.4" stroke-linecap="round"/></svg>';
     }
     function faceHtml(p) {
       return p.avatarUrl
@@ -502,7 +594,7 @@ export const MAP_HTML = `<!DOCTYPE html>
         const rest = g.members.length - shown.length;
         const html = step === 'region' ? '<div class="dot many">' + g.members.length + '</div>' : '<div class="cluster">' + shown.map(function (f) {
           return '<div class="ring" style="--ring:' + f.ring + '">' + faceHtml(f) + '</div>';
-        }).join('') + (rest > 0 ? '<div class="ring" style="--ring:${NIGHT.text};background:${NIGHT.text}"><span class="more">+' + rest + '</span></div>' : '') +
+        }).join('') + (rest > 0 ? '<div class="ring" style="--ring:${M.ink};background:${M.ink}"><span class="more">+' + rest + '</span></div>' : '') +
           '</div>' + (step === 'street' ? '<span class="below label">' + ${JSON.stringify(t('mapLabels.friendsHere'))}.replace('{{count}}', g.members.length) + '</span>' : '');
         const el = makeEl('mk person', html);
         const lngLat = map.unproject([g.x, g.y]);
@@ -547,8 +639,8 @@ export const MAP_HTML = `<!DOCTYPE html>
       const left = item.expiresAt - Date.now();
       if (total <= 0 || left <= 0) return '';
       const share = Math.max(2, Math.min(100, Math.round((left / total) * 100)));
-      return '<svg class="timer' + (left < ${TIMER_LOW_MS} ? ' low' : '') + '" viewBox="0 0 60 60"><rect class="track" x="2" y="2" width="56" height="56" rx="18"/>' +
-        '<rect class="left" x="2" y="2" width="56" height="56" rx="18" pathLength="100" stroke-dasharray="' + share + ' 100"/></svg>';
+      return '<svg class="timer' + (left < ${TIMER_LOW_MS} ? ' low' : '') + '" viewBox="0 0 60 60"><rect class="track" x="2" y="2" width="56" height="56" rx="28"/>' +
+        '<rect class="left" x="2" y="2" width="56" height="56" rx="28" pathLength="100" stroke-dasharray="' + share + ' 100"/></svg>';
     }
     function tileHtml(kind, icon, inner, live) {
       if (step === 'region') return '<div class="kdot ' + kind + '"></div>';
@@ -561,7 +653,7 @@ export const MAP_HTML = `<!DOCTYPE html>
       const chip = step === 'street'
         ? '<span class="below pill"><span class="t">' + escapeHtml(m.title) + '</span><span class="when">· ' + escapeHtml(m.time) + '</span></span>'
         : '';
-      return tileHtml('k-meet', m.icon || '${ICON_MEETUP}', count, m.hereNowCount > 0) + chip;
+      return tileHtml('k-meet', m.icon || ${JSON.stringify(MEETUP_ICON)}, count, m.hereNowCount > 0) + chip;
     }
     let meetups = [];
     function renderMeetups() {
@@ -586,7 +678,7 @@ export const MAP_HTML = `<!DOCTYPE html>
 
     const spotMarkers = {};
     let spots = [];
-    const CAM_MINI = '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="3" stroke="${NIGHT.text}" stroke-width="2"/><path d="m9 7 1.5-2.5h3L15 7" stroke="${NIGHT.text}" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3" stroke="${NIGHT.brandOnSurface}" stroke-width="2"/></svg>';
+    const CAM_MINI = ${JSON.stringify(ICON_CAM)};
     function spotKindClass(sp) {
       return sp.kind === 'varning' ? 'k-warn' : 'k-ragg';
     }
@@ -870,3 +962,4 @@ export const MAP_HTML = `<!DOCTYPE html>
   </script>
 </body>
 </html>`;
+}

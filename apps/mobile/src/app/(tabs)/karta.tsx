@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Location from 'expo-location';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, useColorScheme, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MapColors } from '@eparadar/theme/colors';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,7 +28,8 @@ import { MeSheet } from '@/features/map/components/me-sheet';
 import { MeetKindSheet } from '@/features/map/components/meet-kind-sheet';
 import { PlacingControls } from '@/features/map/components/placing-controls';
 import { SpotSheet } from '@/features/map/components/spot-sheet';
-import { MAP_HTML } from '@/features/map/map-html';
+import { buildMapHtml } from '@/features/map/map-html';
+import { mapScheme } from '@/features/map/map-style';
 import { type MeetupVibe } from '@/features/map/map-icons';
 import { SpotComposer } from '@/features/map/spot-composer';
 import { type SpotKind } from '@/features/map/spots';
@@ -64,6 +65,8 @@ export default function MapScreen() {
   const webviewRef = useRef<WebView<object>>(null);
   const queryClient = useQueryClient();
   const theme = useTheme();
+  const scheme = mapScheme(useColorScheme());
+  const mapHtml = useMemo(() => buildMapHtml(scheme), [scheme]);
   const insets = useSafeAreaInsets();
   const barTop = insets.top + TOP_GAP;
   const belowTop = barTop + MAP_BUTTON + Spacing.two;
@@ -416,19 +419,23 @@ export default function MapScreen() {
 
   return (
     <ScreenBackground style={styles.container}>
-      {focused ? <StatusBar style="light" /> : null}
+      {focused ? <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} /> : null}
       <View style={styles.safeArea} testID={mapIdle ? 'map-idle' : 'map-busy'}>
         <WebView
           ref={webviewRef}
           originWhitelist={['*']}
-          source={{ html: MAP_HTML }}
+          source={{ html: mapHtml }}
           style={styles.webview}
           onMessage={handleWebViewMessage}
         />
 
         <LinearGradient
           pointerEvents="none"
-          colors={[MapColors.scrimTop, MapColors.scrimClear]}
+          colors={
+            scheme === 'dark'
+              ? [MapColors.scrimTop, MapColors.scrimClear]
+              : [theme.background, theme.backgroundClear]
+          }
           style={[styles.topScrim, { height: belowTop }]}
         />
 

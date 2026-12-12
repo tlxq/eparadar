@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 import { JSDOM } from 'jsdom';
 
-import { MAP_HTML } from '@/features/map/map-html';
+import { buildMapHtml } from '@/features/map/map-html';
+
+const MAP_HTML = buildMapHtml('dark');
 
 type Handler = (e: unknown) => void;
 
