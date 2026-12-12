@@ -23,7 +23,7 @@ the code does it.
   `ThemedText` has no type for: text inputs (`input`), buttons (`button`, `buttonSmall`), the tab
   bar (`tabLabel`), badges, emoji, `display` and `lead`. A new size is added there, never in a
   component. The one exception is the initials in `Avatar`, which scale with the avatar's size.
-- Colours that exist in one mode only: `MapColors` (the map is always dark), `CarPaint` (real
+- Colours that exist in one mode only: `MapColors` (one dark palette for the map parts that do not change with the mode; the map style itself follows light and dark, `docs/decisions/map-3d-on-openfreemap.md`), `CarPaint` (real
   paint colours) and `AvatarPalette`. Everything else has a `light` and a `dark` value.
 - The app follows the phone's light or dark setting. Screens are designed and checked in dark
   first, and must work in both.
@@ -36,7 +36,7 @@ Use what exists in `apps/mobile/src/components` before building something new: `
 A new bottom sheet is built on `Sheet` (dim background, handle, safe-area padding); a list of
 choices is an `ActionSheet`.
 
-Tab icons are Phosphor through `Icon` (regular, fill when active; sizes 16, 20, 24; `docs/decisions/icons.md`); the rest are Ionicons until they move (#366). Waiting spinners are `Loader`.
+Tab icons are Phosphor through `Icon` (regular, fill when active; sizes 16, 20, 24; `docs/decisions/icons.md`). A new icon is added to `names.json`, never as another icon set. Waiting spinners are `Loader`.
 
 ## Swedish text
 

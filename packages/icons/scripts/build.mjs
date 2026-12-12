@@ -61,7 +61,7 @@ export type IconName = keyof typeof ICONS;
 const target = here('../src/paths.ts');
 if (process.argv.includes('--check')) {
   if (readFileSync(target, 'utf8') !== output) {
-    console.error('paths.ts is out of date: run npm run build -w @eparadar/icons');
+    console.error('paths.ts is out of date: run npm run generate -w @eparadar/icons');
     process.exit(1);
   }
 } else {

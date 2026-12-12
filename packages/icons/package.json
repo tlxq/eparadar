@@ -7,8 +7,8 @@
     ".": "./src/paths.ts"
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs --check"
+    "generate": "node scripts/build.mjs",
+    "lint": "node scripts/build.mjs --check"
   },
   "devDependencies": {
     "@phosphor-icons/core": "^2.1.1"
