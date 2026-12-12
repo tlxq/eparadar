@@ -35,6 +35,9 @@ Use what exists in `apps/mobile/src/components` before building something new: `
 `Skeleton`/`EmptyState`/`ErrorState`, `showToast` and the rest of that folder.
 A new bottom sheet is built on `Sheet` (dim background, handle, safe-area padding); a list of
 choices is an `ActionSheet`.
+A form shows the chosen value, not every option: one `ListRow` with the current value, and a tap opens an
+`ActionSheet` or a `Sheet` with the choices. When the app can pick a good default (the ring colour from the car
+photo), it does, and the row only changes it.
 
 Tab icons are Phosphor through `Icon` (regular, fill when active; sizes 16, 20, 24; `docs/decisions/icons.md`). A new icon is added to `names.json`, never as another icon set. Waiting spinners are `Loader`.
 
