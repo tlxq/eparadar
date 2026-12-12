@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 
 import { Avatar } from '@/components/avatar';
 import { Chip } from '@/components/chip';
-import { GhostIcon } from '@/components/ghost-icon';
+import { GhostToggleIcon } from '@/components/ghost-toggle-icon';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
@@ -56,7 +56,7 @@ export function MapTopBar({
           ]}
         >
           {ghost ? (
-            <GhostIcon size={16} color={theme.text} on />
+            <GhostToggleIcon size={16} color={theme.text} on />
           ) : (
             <View style={[styles.dot, { backgroundColor: theme.success }]} />
           )}
