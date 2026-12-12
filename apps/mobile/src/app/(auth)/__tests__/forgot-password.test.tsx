@@ -69,7 +69,7 @@ describe('forgot-password', () => {
   it('says so when the code worked but the password was not saved', async () => {
     mockReset.mockResolvedValue(false);
     const screen = await openCodeStep();
-    await fireEvent.changeText(screen.getByLabelText('Kod'), '123456');
+    await fireEvent.changeText(screen.getByLabelText('Kod'), '12345678');
     await fireEvent.changeText(screen.getByLabelText('Nytt lösenord'), 'hemligt123');
     await fireEvent.press(screen.getByText('Spara lösenord'));
     await waitFor(() =>
@@ -82,7 +82,7 @@ describe('forgot-password', () => {
       new Error('Koden stämmer inte eller har gått ut. Be om en ny kod.'),
     );
     const screen = await openCodeStep();
-    await fireEvent.changeText(screen.getByLabelText('Kod'), '000000');
+    await fireEvent.changeText(screen.getByLabelText('Kod'), '00000000');
     await fireEvent.changeText(screen.getByLabelText('Nytt lösenord'), 'hemligt123');
     await fireEvent.press(screen.getByText('Spara lösenord'));
     expect(await screen.findByText(/Koden stämmer inte/)).toBeTruthy();

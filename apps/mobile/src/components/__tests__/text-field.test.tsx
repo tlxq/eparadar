@@ -7,6 +7,7 @@ jest.mock('@/hooks/use-color-scheme', () => ({
   useColorScheme: () => 'light',
 }));
 
+import { SearchField } from '@/components/search-field';
 import { TextField } from '@/components/text-field';
 
 describe('TextField', () => {
@@ -34,5 +35,51 @@ describe('TextField', () => {
   it('leaves the return key alone without a next field', async () => {
     const screen = await render(<TextField label="Namn" />);
     expect(screen.getByLabelText('Namn').props.returnKeyType).toBeUndefined();
+  });
+
+  it('uses done as the return key when Enter saves', async () => {
+    const screen = await render(<TextField label="Namn" onSubmitEditing={() => {}} />);
+    expect(screen.getByLabelText('Namn').props.returnKeyType).toBe('done');
+  });
+
+  it('marks an optional field in its label', async () => {
+    const screen = await render(<TextField label="Smeknamn" optional />);
+    expect(screen.getByText('Smeknamn (valfritt)')).toBeTruthy();
+    expect(screen.getByLabelText('Smeknamn (valfritt)')).toBeTruthy();
+  });
+
+  it('reads the hint as the accessibility hint, and the error over it', async () => {
+    const screen = await render(<TextField label="Namn" hint="Syns för polare" />);
+    expect(screen.getByLabelText('Namn').props.accessibilityHint).toBe('Syns för polare');
+    await screen.rerender(
+      <TextField label="Namn" hint="Syns för polare" error="Skriv ett namn." />,
+    );
+    expect(screen.getByLabelText('Namn').props.accessibilityHint).toBe('Skriv ett namn.');
+  });
+
+  it('counts characters from 80 percent of the limit', async () => {
+    const screen = await render(<TextField label="Namn" maxLength={10} value="1234567" />);
+    expect(screen.queryByText('7/10')).toBeNull();
+    await screen.rerender(<TextField label="Namn" maxLength={10} value="12345678" />);
+    expect(screen.getByText('8/10')).toBeTruthy();
+    expect(screen.getByLabelText('8 av 10 tecken')).toBeTruthy();
+  });
+
+  it('hides the count when counter is off', async () => {
+    const screen = await render(
+      <TextField label="År" maxLength={4} value="2026" counter={false} />,
+    );
+    expect(screen.queryByText('4/4')).toBeNull();
+  });
+});
+
+describe('SearchField', () => {
+  it('clears the search with the clear button', async () => {
+    const onChangeText = jest.fn();
+    const screen = await render(<SearchField label="Sök" value="" onChangeText={onChangeText} />);
+    expect(screen.queryByLabelText('Rensa sökning')).toBeNull();
+    await screen.rerender(<SearchField label="Sök" value="kim" onChangeText={onChangeText} />);
+    await fireEvent.press(screen.getByLabelText('Rensa sökning'));
+    expect(onChangeText).toHaveBeenCalledWith('');
   });
 });

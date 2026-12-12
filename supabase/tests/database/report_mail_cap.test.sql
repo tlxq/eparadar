@@ -2,17 +2,17 @@ begin;
 
 select plan(40);
 
-select tests.create_user('aaaaaaaa-0000-0000-0000-000000000001', 'test-cap-alice', 'Alice');
-select tests.create_user('bbbbbbbb-0000-0000-0000-000000000002', 'test-cap-bob', 'Bob');
-select tests.create_user('cccccccc-0000-0000-0000-000000000003', 'test-cap-carol', 'Carol');
-select tests.create_user('dddddddd-0000-0000-0000-000000000004', 'test-cap-dave', 'Dave');
-select tests.create_user('eeeeeeee-0000-0000-0000-000000000005', 'test-cap-erin', 'Erin');
+select tests.create_user('aaaaaaaa-0000-0000-0000-000000000001', 'test_cap_alice', 'Alice');
+select tests.create_user('bbbbbbbb-0000-0000-0000-000000000002', 'test_cap_bob', 'Bob');
+select tests.create_user('cccccccc-0000-0000-0000-000000000003', 'test_cap_carol', 'Carol');
+select tests.create_user('dddddddd-0000-0000-0000-000000000004', 'test_cap_dave', 'Dave');
+select tests.create_user('eeeeeeee-0000-0000-0000-000000000005', 'test_cap_erin', 'Erin');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'accepted');
 
 delete from vault.secrets where name in ('edge_function_secret_key', 'notify_report_function_url');
-select vault.create_secret('test-key', 'edge_function_secret_key');
+select vault.create_secret('test_key', 'edge_function_secret_key');
 select vault.create_secret('http://localhost:9/notify-report', 'notify_report_function_url');
 
 select tests.login_anon();

@@ -2,10 +2,10 @@ begin;
 
 select plan(20);
 
-select tests.create_user('ab000001-0000-0000-0000-000000000001', 'test-auth-alice', 'Alice');
-select tests.create_user('ab000002-0000-0000-0000-000000000002', 'test-auth-bob', 'Bob');
-select tests.create_user('ab000003-0000-0000-0000-000000000003', 'test-auth-carol', 'Carol');
-select tests.create_user('ab000004-0000-0000-0000-000000000004', 'test-auth-dave', 'Dave');
+select tests.create_user('ab000001-0000-0000-0000-000000000001', 'test_auth_alice', 'Alice');
+select tests.create_user('ab000002-0000-0000-0000-000000000002', 'test_auth_bob', 'Bob');
+select tests.create_user('ab000003-0000-0000-0000-000000000003', 'test_auth_carol', 'Carol');
+select tests.create_user('ab000004-0000-0000-0000-000000000004', 'test_auth_dave', 'Dave');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('ab000001-0000-0000-0000-000000000001', 'ab000002-0000-0000-0000-000000000002', 'accepted');
@@ -98,7 +98,7 @@ select tests.logout();
 select tests.login_as('ab000004-0000-0000-0000-000000000004');
 
 select is(
-  (select count(*)::int from public.profiles where username like 'test-auth-%'),
+  (select count(*)::int from public.profiles where username like 'test_auth_%'),
   4,
   'a logged-in stranger still sees profiles'
 );

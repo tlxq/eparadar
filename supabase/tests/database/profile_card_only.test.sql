@@ -2,10 +2,10 @@ begin;
 
 select plan(19);
 
-select tests.create_user('c1000001-0000-0000-0000-000000000001', 'test-pc-me', 'PcMe');
-select tests.create_user('c1000002-0000-0000-0000-000000000001', 'test-pc-friend', 'PcFriend');
-select tests.create_user('c1000003-0000-0000-0000-000000000001', 'test-pc-stranger', 'PcStranger');
-select tests.create_user('c1000004-0000-0000-0000-000000000001', 'test-pc-blocked', 'PcBlocked');
+select tests.create_user('c1000001-0000-0000-0000-000000000001', 'test_pc_me', 'PcMe');
+select tests.create_user('c1000002-0000-0000-0000-000000000001', 'test_pc_friend', 'PcFriend');
+select tests.create_user('c1000003-0000-0000-0000-000000000001', 'test_pc_stranger', 'PcStranger');
+select tests.create_user('c1000004-0000-0000-0000-000000000001', 'test_pc_blocked', 'PcBlocked');
 
 insert into public.friendships (requester_id, addressee_id, status, blocked_by) values
   ('c1000001-0000-0000-0000-000000000001', 'c1000002-0000-0000-0000-000000000001', 'accepted', null),

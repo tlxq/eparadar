@@ -2,8 +2,8 @@ begin;
 
 select plan(5);
 
-select tests.create_user('a2000000-0000-0000-0000-000000000001', 'test-analytics-alice', 'Alice');
-select tests.create_user('b2000000-0000-0000-0000-000000000002', 'test-analytics-bob', 'Bob');
+select tests.create_user('a2000000-0000-0000-0000-000000000001', 'test_analytics_alice', 'Alice');
+select tests.create_user('b2000000-0000-0000-0000-000000000002', 'test_analytics_bob', 'Bob');
 
 select tests.login_as('a2000000-0000-0000-0000-000000000001');
 

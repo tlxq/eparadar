@@ -2,17 +2,17 @@ begin;
 
 select plan(29);
 
-select tests.create_user('e1000001-0000-0000-0000-000000000001', 'test-grp-teen', 'GrpTeen', 16);
-select tests.create_user('e2000002-0000-0000-0000-000000000002', 'test-grp-mate', 'GrpMate', 17);
-select tests.create_user('e3000003-0000-0000-0000-000000000003', 'test-grp-adult', 'GrpAdult', 30);
-select tests.create_user('e4000004-0000-0000-0000-000000000004', 'test-grp-noage', 'GrpNoAge', null);
-select tests.create_user('e5000005-0000-0000-0000-000000000005', 'test-grp-18', 'Grp18', 18);
-select tests.create_user('e6000006-0000-0000-0000-000000000006', 'test-grp-19', 'Grp19', 19);
-select tests.create_user('e8000008-0000-0000-0000-000000000008', 'test-grp-pal', 'GrpPal', 15);
-select tests.create_user('e9000009-0000-0000-0000-000000000009', 'test-grp-teen2', 'GrpTeen2', 16);
-select tests.create_user('ea00000a-0000-0000-0000-00000000000a', 'test-grp-adult2', 'GrpAdult2', 35);
-select tests.create_user('eb00000b-0000-0000-0000-00000000000b', 'test-grp-teen3', 'GrpTeen3', 16);
-select tests.create_user('e7000007-0000-0000-0000-000000000007', 'test-grp-oldfriend', 'GrpOldFriend', 40);
+select tests.create_user('e1000001-0000-0000-0000-000000000001', 'test_grp_teen', 'GrpTeen', 16);
+select tests.create_user('e2000002-0000-0000-0000-000000000002', 'test_grp_mate', 'GrpMate', 17);
+select tests.create_user('e3000003-0000-0000-0000-000000000003', 'test_grp_adult', 'GrpAdult', 30);
+select tests.create_user('e4000004-0000-0000-0000-000000000004', 'test_grp_noage', 'GrpNoAge', null);
+select tests.create_user('e5000005-0000-0000-0000-000000000005', 'test_grp_18', 'Grp18', 18);
+select tests.create_user('e6000006-0000-0000-0000-000000000006', 'test_grp_19', 'Grp19', 19);
+select tests.create_user('e8000008-0000-0000-0000-000000000008', 'test_grp_pal', 'GrpPal', 15);
+select tests.create_user('e9000009-0000-0000-0000-000000000009', 'test_grp_teen2', 'GrpTeen2', 16);
+select tests.create_user('ea00000a-0000-0000-0000-00000000000a', 'test_grp_adult2', 'GrpAdult2', 35);
+select tests.create_user('eb00000b-0000-0000-0000-00000000000b', 'test_grp_teen3', 'GrpTeen3', 16);
+select tests.create_user('e7000007-0000-0000-0000-000000000007', 'test_grp_oldfriend', 'GrpOldFriend', 40);
 
 
 insert into public.friendships (requester_id, addressee_id, status) values
@@ -68,7 +68,7 @@ select ok(not public.same_age_group('e4000004-0000-0000-0000-000000000004'), 'a 
 
 select is(
   (select array_agg(username order by username) from public.scan_nearby(59.38665, 16.93850)),
-  array['test-grp-pal'],
+  array['test_grp_pal'],
   'scan_nearby shows only the same group and never a user with no age'
 );
 
@@ -123,12 +123,12 @@ select is(
 
 select is(
   (select array_agg(username order by username) from public.suggested_friends_mutual()),
-  array['test-grp-teen3'],
+  array['test_grp_teen3'],
   'mutual-friend suggestions leave out the other group'
 );
 select is(
   (select array_agg(username order by username) from public.suggested_friends_from_meetups()),
-  array['test-grp-teen3'],
+  array['test_grp_teen3'],
   'meetup suggestions leave out the other group'
 );
 select throws_ok(

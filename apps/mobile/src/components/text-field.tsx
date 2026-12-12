@@ -1,13 +1,18 @@
-import { useState, type ComponentProps, type ReactNode, type RefObject } from 'react';
+import { useEffect, useState, type ComponentProps, type ReactNode, type RefObject } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import {
+  AccessibilityInfo,
+  Platform,
   StyleSheet,
   TextInput,
   View,
+  type StyleProp,
   type TextInputInstance,
   type TextInputProps,
+  type TextStyle,
 } from 'react-native';
 
+import { t } from '@/i18n';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -19,7 +24,34 @@ type TextFieldProps = TextInputProps & {
   trailing?: ReactNode;
   ref?: ComponentProps<typeof TextInput>['ref'];
   nextField?: RefObject<TextInputInstance | null>;
+  optional?: boolean;
+  counter?: boolean;
 };
+
+const COUNT_FROM = 0.8;
+
+export function CharacterCount({
+  length,
+  max,
+  style,
+}: {
+  length: number;
+  max: number;
+  style?: StyleProp<TextStyle>;
+}) {
+  if (length < Math.ceil(max * COUNT_FROM)) return null;
+  return (
+    <ThemedText
+      type="caption"
+      themeColor={length >= max ? 'danger' : 'textSecondary'}
+      accessibilityLabel={t('common.charCount', { count: length, max })}
+      accessibilityLiveRegion="polite"
+      style={[styles.count, style]}
+    >
+      {`${length}/${max}`}
+    </ThemedText>
+  );
+}
 
 export function TextField({
   style,
@@ -28,6 +60,8 @@ export function TextField({
   hint,
   trailing,
   nextField,
+  optional,
+  counter = true,
   onSubmitEditing,
   onFocus,
   onBlur,
@@ -36,11 +70,21 @@ export function TextField({
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
   const borderColor = error ? theme.danger : focused ? theme.brand : theme.border;
+  const fullLabel = label && optional ? `${label} ${t('common.optional')}` : label;
+  const count =
+    counter && props.maxLength ? (
+      <CharacterCount length={props.value?.length ?? 0} max={props.maxLength} />
+    ) : null;
+
+  useEffect(() => {
+    if (error && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(error);
+  }, [error]);
 
   const input = (
     <TextInput
       placeholderTextColor={theme.textSecondary}
-      accessibilityLabel={label ?? props.accessibilityLabel ?? props.placeholder}
+      accessibilityLabel={fullLabel ?? props.accessibilityLabel ?? props.placeholder}
+      accessibilityHint={error ?? hint}
       onFocus={(event) => {
         setFocused(true);
         onFocus?.(event);
@@ -49,7 +93,7 @@ export function TextField({
         setFocused(false);
         onBlur?.(event);
       }}
-      returnKeyType={nextField ? 'next' : undefined}
+      returnKeyType={nextField ? 'next' : onSubmitEditing && !props.multiline ? 'done' : undefined}
       submitBehavior={nextField ? 'submit' : undefined}
       onSubmitEditing={(event) => {
         onSubmitEditing?.(event);
@@ -75,27 +119,31 @@ export function TextField({
     input
   );
 
-  if (!label && !error && !hint) return field;
+  if (!label && !error && !hint && !count) return field;
 
   return (
     <View style={styles.field}>
-      {label ? (
+      {fullLabel ? (
         <ThemedText type="caption" themeColor="textSecondary">
-          {label}
+          {fullLabel}
         </ThemedText>
       ) : null}
       {field}
-      {hint && !error ? (
-        <ThemedText type="caption" themeColor="textSecondary">
-          {hint}
-        </ThemedText>
-      ) : null}
-      {error ? (
-        <View style={styles.error} accessibilityLiveRegion="polite">
-          <Ionicons name="alert-circle" size={14} color={theme.danger} />
-          <ThemedText type="error" style={styles.errorText}>
-            {error}
-          </ThemedText>
+      {error || hint || count ? (
+        <View style={styles.footer}>
+          {error ? (
+            <View style={styles.error} accessibilityLiveRegion="polite">
+              <Ionicons name="alert-circle" size={14} color={theme.danger} />
+              <ThemedText type="error" style={styles.flex}>
+                {error}
+              </ThemedText>
+            </View>
+          ) : hint ? (
+            <ThemedText type="caption" themeColor="textSecondary" style={styles.flex}>
+              {hint}
+            </ThemedText>
+          ) : null}
+          {count}
         </View>
       ) : null}
     </View>
@@ -121,6 +169,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: 'center',
   },
-  error: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
-  errorText: { flex: 1 },
+  footer: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
+  error: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
+  flex: { flex: 1 },
+  count: { marginLeft: 'auto', fontVariant: ['tabular-nums'] },
 });

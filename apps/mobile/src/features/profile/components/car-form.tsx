@@ -196,14 +196,17 @@ export function CarForm({ car }: { car?: Car }) {
         onBlur={() => setYearError(checkYear(year))}
         keyboardType="number-pad"
         maxLength={4}
+        counter={false}
         error={yearError}
       />
       <TextField
         label={t('carForm.nickname')}
+        optional
         ref={nicknameRef}
         value={nickname}
         onChangeText={setNickname}
         maxLength={40}
+        onSubmitEditing={handleSave}
       />
       <CarColorPicker value={color} onChange={setColor} />
       <ActionSheet

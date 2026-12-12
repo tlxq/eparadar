@@ -19,9 +19,9 @@ select ok(
   'public policies use the wrapped form'
 );
 
-select tests.create_user('ff000001-0000-0000-0000-000000000001', 'test-ip-me', 'IpMe');
-select tests.create_user('ff000002-0000-0000-0000-000000000001', 'test-ip-friend', 'IpFriend');
-select tests.create_user('ff000003-0000-0000-0000-000000000001', 'test-ip-stranger', 'IpStranger');
+select tests.create_user('ff000001-0000-0000-0000-000000000001', 'test_ip_me', 'IpMe');
+select tests.create_user('ff000002-0000-0000-0000-000000000001', 'test_ip_friend', 'IpFriend');
+select tests.create_user('ff000003-0000-0000-0000-000000000001', 'test_ip_stranger', 'IpStranger');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('ff000001-0000-0000-0000-000000000001', 'ff000002-0000-0000-0000-000000000001', 'accepted');

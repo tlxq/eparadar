@@ -2,11 +2,11 @@ begin;
 
 select plan(24);
 
-select tests.create_user('6a000001-0000-0000-0000-000000000001', 'test-6j-owner', 'SixjOwner');
-select tests.create_user('6a000002-0000-0000-0000-000000000001', 'test-6j-member', 'SixjMember');
-select tests.create_user('6a000003-0000-0000-0000-000000000001', 'test-6j-stranger', 'SixjStranger');
-select tests.create_user('6a000004-0000-0000-0000-000000000001', 'test-6j-friend', 'SixjFriend');
-select tests.create_user('6a000005-0000-0000-0000-000000000001', 'test-6j-blocked', 'SixjBlocked');
+select tests.create_user('6a000001-0000-0000-0000-000000000001', 'test_6j_owner', 'SixjOwner');
+select tests.create_user('6a000002-0000-0000-0000-000000000001', 'test_6j_member', 'SixjMember');
+select tests.create_user('6a000003-0000-0000-0000-000000000001', 'test_6j_stranger', 'SixjStranger');
+select tests.create_user('6a000004-0000-0000-0000-000000000001', 'test_6j_friend', 'SixjFriend');
+select tests.create_user('6a000005-0000-0000-0000-000000000001', 'test_6j_blocked', 'SixjBlocked');
 
 insert into public.friendships (requester_id, addressee_id, status, blocked_by) values
   ('6a000001-0000-0000-0000-000000000001', '6a000002-0000-0000-0000-000000000001', 'accepted', null),

@@ -2,9 +2,9 @@ begin;
 
 select plan(9);
 
-select tests.create_user('c3000001-0000-0000-0000-000000000001', 'test-rps-owner', 'RpsOwner');
-select tests.create_user('c3000002-0000-0000-0000-000000000001', 'test-rps-friend', 'RpsFriend');
-select tests.create_user('c3000003-0000-0000-0000-000000000001', 'test-rps-stranger', 'RpsStranger');
+select tests.create_user('c3000001-0000-0000-0000-000000000001', 'test_rps_owner', 'RpsOwner');
+select tests.create_user('c3000002-0000-0000-0000-000000000001', 'test_rps_friend', 'RpsFriend');
+select tests.create_user('c3000003-0000-0000-0000-000000000001', 'test_rps_stranger', 'RpsStranger');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('c3000001-0000-0000-0000-000000000001', 'c3000002-0000-0000-0000-000000000001', 'accepted');

@@ -19,7 +19,10 @@
     "next": "Nästa",
     "stepOf": "Steg {{step}} av {{total}}",
     "openSettings": "Öppna inställningar",
-    "moreFor": "Fler val för {{name}}"
+    "moreFor": "Fler val för {{name}}",
+    "optional": "(valfritt)",
+    "charCount": "{{count}} av {{max}} tecken",
+    "clearSearch": "Rensa sökning"
   },
   "words": {
     "friends": "Polare",
@@ -567,7 +570,6 @@
     "title": "Din status",
     "ghost": "Slå av Gömd först. Ingen ser din status när du är gömd.",
     "own": "Eller skriv själv",
-    "chars": "{{count}}/{{max}} tecken",
     "why": "Syns i en bubbla vid din bild för polare som ser dig på kartan. Försvinner efter en timme.",
     "remove": "Ta bort status",
     "needsSharing": "Slå på platsdelning först, så kan dina polare se din status.",
@@ -815,7 +817,6 @@
     "search": "Sök i chattar",
     "noMatchTitle": "Inga träffar",
     "noMatchMessage": "Ingen chatt matchar ”{{query}}”.",
-    "clearSearch": "Rensa sökning",
     "emptyTitle": "Inga chattar än",
     "emptyMessage": "Skriv till en polare eller starta en grupp inför nästa häng.",
     "newChat": "Ny chatt",
@@ -849,7 +850,7 @@
   },
   "newChat": {
     "removeName": "Ta bort {{name}}",
-    "groupName": "Gruppnamn (valfritt)",
+    "groupName": "Gruppnamn",
     "newGroup": "Ny grupp",
     "createGroup": "Skapa grupp",
     "pickTwo": "Välj minst två polare",
@@ -978,7 +979,7 @@
     "name": "Namn på hänget",
     "when": "När?",
     "pickTime": "Välj tid",
-    "description": "Beskrivning (valfritt)",
+    "description": "Beskrivning",
     "onlyCreatorEdit": "Bara den som skapade hänget kan ändra det.",
     "onlyCreatorDelete": "Bara den som skapade hänget kan ta bort det.",
     "created": "Hänget ligger på kartan."
@@ -1040,7 +1041,7 @@
     "changePhoto": "Byt bild",
     "addPhoto": "Lägg till bild",
     "photoHint": "Helst från sidan, i dagsljus",
-    "nickname": "Smeknamn (valfritt)",
+    "nickname": "Smeknamn",
     "photoTitle": "Bild på bilen"
   },
   "invite": {
@@ -1146,7 +1147,7 @@
     "alsoBlockPhoto": "Vill du också blockera den som la upp bilden?",
     "send": "Skicka",
     "whatsWrong": "Vad är det som är fel?",
-    "tellMore": "Vill du berätta mer? (valfritt)",
+    "tellMore": "Vill du berätta mer?",
     "anonymous": "{{name}} får inte veta att du rapporterade.",
     "anonymousUnnamed": "Ingen får veta att du rapporterade."
   },

@@ -2,10 +2,10 @@ begin;
 
 select plan(13);
 
-select tests.create_user('f6000001-0000-0000-0000-000000000001', 'test-group-admin', 'GroupAdmin');
-select tests.create_user('f6000002-0000-0000-0000-000000000001', 'test-group-b', 'GroupB');
-select tests.create_user('f6000003-0000-0000-0000-000000000001', 'test-group-c', 'GroupC');
-select tests.create_user('f6000004-0000-0000-0000-000000000001', 'test-group-outsider', 'GroupOutsider');
+select tests.create_user('f6000001-0000-0000-0000-000000000001', 'test_group_admin', 'GroupAdmin');
+select tests.create_user('f6000002-0000-0000-0000-000000000001', 'test_group_b', 'GroupB');
+select tests.create_user('f6000003-0000-0000-0000-000000000001', 'test_group_c', 'GroupC');
+select tests.create_user('f6000004-0000-0000-0000-000000000001', 'test_group_outsider', 'GroupOutsider');
 
 insert into public.conversations (id, is_group, name) values
   ('f6000000-1111-0000-0000-000000000001', true, 'Gänget'),

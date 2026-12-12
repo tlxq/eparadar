@@ -2,9 +2,9 @@ begin;
 
 select plan(9);
 
-select tests.create_user('6dd00001-0000-0000-0000-000000000001', 'test-u15-owner', 'Owner');
-select tests.create_user('6dd00002-0000-0000-0000-000000000002', 'test-u15-friend', 'Friend');
-select tests.create_user('6dd00003-0000-0000-0000-000000000003', 'test-u15-stranger', 'Stranger');
+select tests.create_user('6dd00001-0000-0000-0000-000000000001', 'test_u15_owner', 'Owner');
+select tests.create_user('6dd00002-0000-0000-0000-000000000002', 'test_u15_friend', 'Friend');
+select tests.create_user('6dd00003-0000-0000-0000-000000000003', 'test_u15_stranger', 'Stranger');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('6dd00001-0000-0000-0000-000000000001', '6dd00002-0000-0000-0000-000000000002', 'accepted');

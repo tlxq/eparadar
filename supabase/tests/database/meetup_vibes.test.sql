@@ -2,7 +2,7 @@ begin;
 
 select plan(3);
 
-select tests.create_user('a6000000-0000-0000-0000-000000000061', 'test-vibe-alice', 'Alice');
+select tests.create_user('a6000000-0000-0000-0000-000000000061', 'test_vibe_alice', 'Alice');
 
 insert into public.meetups (id, creator_id, title, lat, lng, starts_at) values
   ('a6000000-0000-0000-0000-0000000000b1', 'a6000000-0000-0000-0000-000000000061', 'Runda', 59.3, 18.1, now() + interval '1 hour');

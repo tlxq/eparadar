@@ -2,9 +2,9 @@ begin;
 
 select plan(13);
 
-select tests.create_user('a2000001-0000-0000-0000-000000000001', 'test-orphan-owner', 'OrphanOwner');
-select tests.create_user('b2000002-0000-0000-0000-000000000001', 'test-orphan-stranger', 'OrphanStranger');
-select tests.create_user('c2000003-0000-0000-0000-000000000001', 'test-orphan-friend', 'OrphanFriend');
+select tests.create_user('a2000001-0000-0000-0000-000000000001', 'test_orphan_owner', 'OrphanOwner');
+select tests.create_user('b2000002-0000-0000-0000-000000000001', 'test_orphan_stranger', 'OrphanStranger');
+select tests.create_user('c2000003-0000-0000-0000-000000000001', 'test_orphan_friend', 'OrphanFriend');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('a2000001-0000-0000-0000-000000000001', 'c2000003-0000-0000-0000-000000000001', 'accepted');

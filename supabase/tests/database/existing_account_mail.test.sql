@@ -2,10 +2,10 @@ begin;
 
 select plan(9);
 
-select tests.create_user('aaaaaaaa-0000-0000-0000-00000000a001', 'test-eam-owner', 'Owner');
-select tests.create_user('bbbbbbbb-0000-0000-0000-00000000b001', 'test-eam-stranger', 'Stranger');
-select tests.create_user('cccccccc-0000-0000-0000-00000000c001', 'test-eam-friend', 'Friend');
-select tests.create_user('dddddddd-0000-0000-0000-00000000d001', 'test-eam-waiting', 'Waiting');
+select tests.create_user('aaaaaaaa-0000-0000-0000-00000000a001', 'test_eam_owner', 'Owner');
+select tests.create_user('bbbbbbbb-0000-0000-0000-00000000b001', 'test_eam_stranger', 'Stranger');
+select tests.create_user('cccccccc-0000-0000-0000-00000000c001', 'test_eam_friend', 'Friend');
+select tests.create_user('dddddddd-0000-0000-0000-00000000d001', 'test_eam_waiting', 'Waiting');
 
 update auth.users set email = 'owner@example.com', email_confirmed_at = now()
   where id = 'aaaaaaaa-0000-0000-0000-00000000a001';

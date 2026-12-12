@@ -11,7 +11,7 @@ import { ErrorState } from '@/components/error-state';
 import { FormScreen } from '@/components/form-screen';
 import { ListRow } from '@/components/list-row';
 import { SkeletonList } from '@/components/skeleton';
-import { TextField } from '@/components/text-field';
+import { SearchField } from '@/components/search-field';
 import { ThemedText } from '@/components/themed-text';
 import { loadError, t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
@@ -112,10 +112,9 @@ export default function AddMembersScreen() {
         {t('addMembers.note')}
       </ThemedText>
       {candidates.length > 5 ? (
-        <TextField
+        <SearchField
           label={t('addMembers.search')}
           placeholder={t('words.searchFriends')}
-          autoCapitalize="none"
           value={query}
           onChangeText={setQuery}
         />

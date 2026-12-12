@@ -5,6 +5,8 @@ import type { DbRow } from '@/lib/db-types';
 import { uploadFile } from '@/lib/image-upload';
 import { supabase } from '@/lib/supabase';
 
+export const MAX_MESSAGE_LENGTH = 2000;
+
 export type ConversationMember = {
   user_id: string;
   last_read_at: string | null;

@@ -2,11 +2,11 @@ begin;
 
 select plan(13);
 
-select tests.create_user('a1000001-0000-0000-0000-000000000001', 'test-fcg-owner', 'FcgOwner');
-select tests.create_user('b2000002-0000-0000-0000-000000000002', 'test-fcg-stranger', 'FcgStranger');
-select tests.create_user('c3000003-0000-0000-0000-000000000003', 'test-fcg-friend', 'FcgFriend');
-select tests.create_user('d4000004-0000-0000-0000-000000000004', 'test-fcg-newbie', 'FcgNewbie');
-select tests.create_user('e5000005-0000-0000-0000-000000000005', 'test-fcg-pool', 'FcgPool');
+select tests.create_user('a1000001-0000-0000-0000-000000000001', 'test_fcg_owner', 'FcgOwner');
+select tests.create_user('b2000002-0000-0000-0000-000000000002', 'test_fcg_stranger', 'FcgStranger');
+select tests.create_user('c3000003-0000-0000-0000-000000000003', 'test_fcg_friend', 'FcgFriend');
+select tests.create_user('d4000004-0000-0000-0000-000000000004', 'test_fcg_newbie', 'FcgNewbie');
+select tests.create_user('e5000005-0000-0000-0000-000000000005', 'test_fcg_pool', 'FcgPool');
 
 update public.profiles set created_at = now() - interval '30 days'
 where id in (

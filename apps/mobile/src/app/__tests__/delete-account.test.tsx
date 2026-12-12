@@ -45,4 +45,15 @@ describe('DeleteAccountScreen', () => {
     expect(mockReplace).toHaveBeenCalledWith('/');
     mockCanGoBack = true;
   });
+
+  it('asks for the password on an empty submit', async () => {
+    const screen = await render(
+      <QueryWrapper>
+        <DeleteAccountScreen />
+      </QueryWrapper>,
+    );
+    await fireEvent.press(screen.getByText('Radera kontot'));
+    expect(screen.getByText('Skriv ditt lösenord.')).toBeTruthy();
+    expect(screen.getByLabelText('Visa lösenordet')).toBeTruthy();
+  });
 });

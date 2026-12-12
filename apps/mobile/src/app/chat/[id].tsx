@@ -10,6 +10,7 @@ import { DropdownButton } from '@/components/dropdown-menu';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
+import { CharacterCount } from '@/components/text-field';
 import { EmojiPicker } from '@/components/emoji-picker';
 import { ConversationAvatar } from '@/components/conversation-avatar';
 import { IconButton } from '@/components/icon-button';
@@ -26,6 +27,7 @@ import {
   conversationTitle,
   fetchMessages,
   markConversationRead,
+  MAX_MESSAGE_LENGTH,
   sendMessage,
   toggleReaction,
   unsendMessage,
@@ -589,6 +591,7 @@ export default function ConversationScreen() {
               ) : undefined
             }
           />
+          <CharacterCount length={body.length} max={MAX_MESSAGE_LENGTH} style={styles.count} />
           <View style={styles.composer}>
             <IconButton
               icon={PhotoSource.camera.icon}
@@ -608,7 +611,7 @@ export default function ConversationScreen() {
               placeholder={t('chat.placeholder')}
               placeholderTextColor={theme.textSecondary}
               accessibilityLabel={t('chat.message')}
-              maxLength={2000}
+              maxLength={MAX_MESSAGE_LENGTH}
               multiline
               style={[
                 styles.input,
@@ -691,6 +694,7 @@ const styles = StyleSheet.create({
   loadingThread: { gap: Spacing.two, paddingTop: Spacing.two },
   emptyThread: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.two },
   emptyName: { alignItems: 'center', gap: Spacing.half },
+  count: { paddingHorizontal: Spacing.four, paddingTop: Spacing.one },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',

@@ -2,9 +2,9 @@ begin;
 
 select plan(10);
 
-select tests.create_user('6c000001-0000-0000-0000-000000000000', 'test-notif-owner', 'Owner');
-select tests.create_user('6c000002-0000-0000-0000-000000000000', 'test-notif-friend', 'Friend');
-select tests.create_user('6c000003-0000-0000-0000-000000000000', 'test-notif-stranger', 'Stranger');
+select tests.create_user('6c000001-0000-0000-0000-000000000000', 'test_notif_owner', 'Owner');
+select tests.create_user('6c000002-0000-0000-0000-000000000000', 'test_notif_friend', 'Friend');
+select tests.create_user('6c000003-0000-0000-0000-000000000000', 'test_notif_stranger', 'Stranger');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('6c000001-0000-0000-0000-000000000000', '6c000002-0000-0000-0000-000000000000', 'accepted');

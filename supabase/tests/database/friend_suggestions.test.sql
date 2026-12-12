@@ -2,15 +2,15 @@ begin;
 
 select plan(9);
 
-select tests.create_user('30000001-0000-0000-0000-000000000001', 'test-meetup-a', 'MeetupA');
-select tests.create_user('30000002-0000-0000-0000-000000000001', 'test-meetup-b', 'MeetupB');
-select tests.create_user('30000003-0000-0000-0000-000000000001', 'test-meetup-c', 'MeetupC');
-select tests.create_user('30000004-0000-0000-0000-000000000001', 'test-meetup-d', 'MeetupD');
-select tests.create_user('30000005-0000-0000-0000-000000000001', 'test-meetup-e', 'MeetupE');
-select tests.create_user('40000001-0000-0000-0000-000000000001', 'test-mutual-a', 'MutualA');
-select tests.create_user('40000002-0000-0000-0000-000000000001', 'test-mutual-b', 'MutualB');
-select tests.create_user('40000003-0000-0000-0000-000000000001', 'test-mutual-c', 'MutualC');
-select tests.create_user('40000004-0000-0000-0000-000000000001', 'test-mutual-d', 'MutualD');
+select tests.create_user('30000001-0000-0000-0000-000000000001', 'test_meetup_a', 'MeetupA');
+select tests.create_user('30000002-0000-0000-0000-000000000001', 'test_meetup_b', 'MeetupB');
+select tests.create_user('30000003-0000-0000-0000-000000000001', 'test_meetup_c', 'MeetupC');
+select tests.create_user('30000004-0000-0000-0000-000000000001', 'test_meetup_d', 'MeetupD');
+select tests.create_user('30000005-0000-0000-0000-000000000001', 'test_meetup_e', 'MeetupE');
+select tests.create_user('40000001-0000-0000-0000-000000000001', 'test_mutual_a', 'MutualA');
+select tests.create_user('40000002-0000-0000-0000-000000000001', 'test_mutual_b', 'MutualB');
+select tests.create_user('40000003-0000-0000-0000-000000000001', 'test_mutual_c', 'MutualC');
+select tests.create_user('40000004-0000-0000-0000-000000000001', 'test_mutual_d', 'MutualD');
 
 insert into public.meetups (id, creator_id, title, lat, lng, starts_at) values
   ('30000001-1111-0000-0000-000000000001', '30000001-0000-0000-0000-000000000001', 'Delad träff', 57.7, 11.9, now()),

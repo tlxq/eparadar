@@ -2,15 +2,15 @@ begin;
 
 select plan(27);
 
-select tests.create_user('a7000001-0000-0000-0000-000000000001', 'test-problem-alice', 'Alice');
-select tests.create_user('b7000002-0000-0000-0000-000000000002', 'test-problem-bob', 'Bob');
-select tests.create_user('c7000003-0000-0000-0000-000000000003', 'test-problem-carol', 'Carol');
+select tests.create_user('a7000001-0000-0000-0000-000000000001', 'test_problem_alice', 'Alice');
+select tests.create_user('b7000002-0000-0000-0000-000000000002', 'test_problem_bob', 'Bob');
+select tests.create_user('c7000003-0000-0000-0000-000000000003', 'test_problem_carol', 'Carol');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('a7000001-0000-0000-0000-000000000001', 'b7000002-0000-0000-0000-000000000002', 'accepted');
 
 delete from vault.secrets where name in ('edge_function_secret_key', 'notify_report_function_url');
-select vault.create_secret('test-key', 'edge_function_secret_key');
+select vault.create_secret('test_key', 'edge_function_secret_key');
 select vault.create_secret('http://localhost:9/notify-report', 'notify_report_function_url');
 
 create temp table queued_before as select count(*)::int as n from net.http_request_queue;

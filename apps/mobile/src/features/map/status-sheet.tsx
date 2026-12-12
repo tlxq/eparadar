@@ -75,12 +75,9 @@ export function StatusSheet({ userId, current, ghost, onClose, onSaved }: Status
         maxLength={STATUS_MAX_LENGTH}
         editable={!ghost}
         style={ghost ? styles.off : undefined}
-        hint={
-          ghost
-            ? t('meSheet.ghostFirst')
-            : t('mapStatus.chars', { count: text.length, max: STATUS_MAX_LENGTH })
-        }
+        hint={ghost ? t('meSheet.ghostFirst') : undefined}
         error={error}
+        onSubmitEditing={() => text.trim() && !saving && save(text)}
       />
       <ThemedText type="caption" themeColor="textSecondary">
         {t('mapStatus.why')}

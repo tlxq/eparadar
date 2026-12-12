@@ -146,6 +146,7 @@ function ReportSheet({
           label={needsText ? t('report.whatsWrong') : t('report.tellMore')}
           value={details}
           onChangeText={setDetails}
+          optional={!needsText}
           multiline
           maxLength={500}
           autoFocus={needsText}

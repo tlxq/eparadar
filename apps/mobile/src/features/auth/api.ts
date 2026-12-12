@@ -5,8 +5,7 @@ import { unregisterPushToken } from '@/lib/push-notifications';
 import { supabase } from '@/lib/supabase';
 
 export const RESEND_COOLDOWN_S = 60;
-const CODE_LENGTHS = [6, 8];
-export const MAX_CODE_LENGTH = Math.max(...CODE_LENGTHS);
+export const CODE_LENGTH = 8;
 const WRONG_CODE = t('auth.wrongCode');
 
 function authRedirectUrl() {
@@ -77,7 +76,7 @@ export async function resendConfirmation(email: string): Promise<void> {
 }
 
 export function isWholeCode(code: string): boolean {
-  return CODE_LENGTHS.includes(code.length);
+  return code.length === CODE_LENGTH;
 }
 
 export async function verifySignUpCode(email: string, code: string): Promise<void> {

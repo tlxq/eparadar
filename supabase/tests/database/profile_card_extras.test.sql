@@ -2,9 +2,9 @@ begin;
 
 select plan(14);
 
-select tests.create_user('c2000001-0000-0000-0000-000000000001', 'test-px-me', 'PxMe');
-select tests.create_user('c2000002-0000-0000-0000-000000000001', 'test-px-friend', 'PxFriend');
-select tests.create_user('c2000003-0000-0000-0000-000000000001', 'test-px-stranger', 'PxStranger');
+select tests.create_user('c2000001-0000-0000-0000-000000000001', 'test_px_me', 'PxMe');
+select tests.create_user('c2000002-0000-0000-0000-000000000001', 'test_px_friend', 'PxFriend');
+select tests.create_user('c2000003-0000-0000-0000-000000000001', 'test_px_stranger', 'PxStranger');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('c2000001-0000-0000-0000-000000000001', 'c2000002-0000-0000-0000-000000000001', 'accepted');

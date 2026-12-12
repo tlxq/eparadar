@@ -1,9 +1,9 @@
 begin;
 
-select plan(34);
+select plan(39);
 
-select tests.create_user('d1000001-0000-0000-0000-000000000001', 'test-len-owner', 'LenOwner');
-select tests.create_user('d1000002-0000-0000-0000-000000000001', 'test-len-stranger', 'LenStranger');
+select tests.create_user('d1000001-0000-0000-0000-000000000001', 'test_len_owner', 'LenOwner');
+select tests.create_user('d1000002-0000-0000-0000-000000000001', 'test_len_stranger', 'LenStranger');
 
 insert into public.conversations (id, is_group) values
   ('d10000c1-0000-0000-0000-000000000001', true);
@@ -33,6 +33,26 @@ select throws_ok(
 select throws_ok(
   $$update public.profiles set username = 'ab' where id = 'd1000001-0000-0000-0000-000000000001'$$,
   '23514', null, 'username of 2 characters is rejected'
+);
+select lives_ok(
+  $$update public.profiles set username = 'a.b_1' where id = 'd1000001-0000-0000-0000-000000000001'$$,
+  'a username of lowercase letters, digits, dot and underscore passes'
+);
+select throws_ok(
+  $$update public.profiles set username = 'a-b' where id = 'd1000001-0000-0000-0000-000000000001'$$,
+  '23514', null, 'a username with a hyphen is rejected'
+);
+select throws_ok(
+  $$update public.profiles set username = 'Abc' where id = 'd1000001-0000-0000-0000-000000000001'$$,
+  '23514', null, 'a username with an uppercase letter is rejected'
+);
+select throws_ok(
+  $$update public.profiles set username = 'a b c' where id = 'd1000001-0000-0000-0000-000000000001'$$,
+  '23514', null, 'a username with a space is rejected'
+);
+select throws_ok(
+  $$select tests.create_user('d1000003-0000-0000-0000-000000000001', 'bad-name', 'BadName')$$,
+  '23514', null, 'signing up with a hyphen in the username is rejected'
 );
 
 select lives_ok(

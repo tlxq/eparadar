@@ -2,9 +2,9 @@ begin;
 
 select plan(13);
 
-select tests.create_user('a7000001-0000-0000-0000-000000000001', 'test-react-a', 'ReactA');
-select tests.create_user('a7000002-0000-0000-0000-000000000001', 'test-react-b', 'ReactB');
-select tests.create_user('a7000003-0000-0000-0000-000000000001', 'test-react-outsider', 'ReactOutsider');
+select tests.create_user('a7000001-0000-0000-0000-000000000001', 'test_react_a', 'ReactA');
+select tests.create_user('a7000002-0000-0000-0000-000000000001', 'test_react_b', 'ReactB');
+select tests.create_user('a7000003-0000-0000-0000-000000000001', 'test_react_outsider', 'ReactOutsider');
 
 insert into public.conversations (id, is_group) values
   ('a7000000-1111-0000-0000-000000000001', false),
