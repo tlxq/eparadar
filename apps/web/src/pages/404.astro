@@ -11,40 +11,29 @@ import { SITE } from '../config/site';
   canonicalPath="/404"
   robotsNoindex
 >
-  <Header narrow />
+  <Header />
   <main>
     <h1>Sidan finns inte</h1>
     <p>Länken kan vara fel, eller så har sidan flyttats.</p>
-    <a class="pill" href={SITE.routes.home}>Till startsidan</a>
+    <a class="btn" href={SITE.routes.home}>Till startsidan</a>
   </main>
   <Footer narrow />
 </BaseLayout>
 
 <style>
   main {
-    max-width: 480px;
+    max-width: 600px;
     margin: 0 auto;
     padding: 48px 24px 64px;
     line-height: 1.6;
   }
   h1 {
-    font-size: clamp(1.8rem, 4vw, 2.4rem);
-    font-weight: 800;
+    font-size: var(--h-l);
+    line-height: 1.05;
     margin: 0 0 12px;
   }
   p {
     color: var(--text);
     margin: 0 0 24px;
-  }
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    min-height: 48px;
-    padding: 0 28px;
-    border-radius: 999px;
-    background: var(--brand);
-    color: var(--brand-text);
-    font-weight: 700;
-    text-decoration: none;
   }
 </style>

@@ -3,6 +3,7 @@ import { Font } from 'astro:assets';
 import { Colors, MapColors } from '@eparadar/theme/colors';
 import { Radius } from '@eparadar/theme/radius';
 import { SITE, urlFor } from '../config/site';
+import '../styles/shared.css';
 
 interface OgProps {
   title?: string;
@@ -75,16 +76,14 @@ const cssVars = Object.fromEntries([
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href={SITE.favicon} />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <Font cssVariable="--font-fredoka" preload={[{ weight: 600 }]} />
+    <Font cssVariable="--font-barlow" preload={[{ weight: 700 }]} />
     <Font cssVariable="--font-inter" preload={[{ weight: 400 }, { weight: 700 }]} />
     <slot name="head" />
 
     <style is:global define:vars={cssVars}>
       :root {
-        --bg: var(--background);
         --bg-element: var(--background-element);
         --bg-selected: var(--background-selected);
-        --font-display: var(--font-fredoka);
         --font-body: var(--font-inter);
       }
 
@@ -94,17 +93,9 @@ const cssVars = Object.fromEntries([
 
       body {
         margin: 0;
-        background: var(--bg);
         color: var(--text);
         font-family: var(--font-body);
         -webkit-font-smoothing: antialiased;
-      }
-
-      h1,
-      h2,
-      h3 {
-        font-family: var(--font-display);
-        font-weight: 600;
       }
 
       a {
