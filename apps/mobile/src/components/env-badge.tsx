@@ -17,7 +17,6 @@ import { useTheme } from '@/hooks/use-theme';
 import { signIn } from '@/features/auth/api';
 import { APP_ENV, type AppEnv } from '@/lib/app-env';
 import { getErrorMessage } from '@/lib/errors';
-import { stopLocationSharingQuietly } from '@/lib/location-task';
 import { useAuthStore } from '@/store/auth';
 import { showToast } from '@/store/toast';
 
@@ -35,7 +34,6 @@ export function EnvBadge({ env = APP_ENV, dev = __DEV__ }: EnvBadgeProps) {
 
   async function switchTo(user: TestUser) {
     try {
-      await stopLocationSharingQuietly();
       await signIn(user.email, TEST_USER_PASSWORD);
     } catch (err) {
       showToast({

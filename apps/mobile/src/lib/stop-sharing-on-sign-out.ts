@@ -9,8 +9,11 @@ type AuthSource = {
 };
 
 export function stopSharingWhenSignedOut(auth: AuthSource): () => void {
+  let userId: string | undefined;
   const { data } = auth.onAuthStateChange((_event, session) => {
-    if (!session) void stopLocationSharingQuietly();
+    const nextId = session?.user.id;
+    if (!session || (userId !== undefined && nextId !== userId)) void stopLocationSharingQuietly();
+    userId = nextId;
   });
   return () => data.subscription.unsubscribe();
 }

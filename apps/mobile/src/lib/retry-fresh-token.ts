@@ -1,4 +1,5 @@
 const FRESH_TOKEN_RETRY_MS = 1000;
+const FUTURE_TOKEN_MESSAGE = 'JWT issued at future';
 
 async function isTokenTooFresh(response: Response): Promise<boolean> {
   if (response.status !== 401) return false;
@@ -6,7 +7,8 @@ async function isTokenTooFresh(response: Response): Promise<boolean> {
     .clone()
     .json()
     .catch(() => null);
-  return (body as { code?: unknown } | null)?.code === 'PGRST303';
+  const { code, message } = (body ?? {}) as { code?: unknown; message?: unknown };
+  return code === 'PGRST303' && message === FUTURE_TOKEN_MESSAGE;
 }
 
 export async function retryWhenTokenTooFresh(
