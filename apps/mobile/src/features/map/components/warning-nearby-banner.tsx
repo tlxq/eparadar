@@ -52,7 +52,7 @@ export function WarningNearbyBanner({ warning, top, onClose }: WarningNearbyBann
           {t('nearbyWarning.title', { title: warning.title, where })}
         </ThemedText>
         <IconButton
-          icon="close"
+          icon="x"
           variant="plain"
           size={18}
           accessibilityLabel={t('common.close')}

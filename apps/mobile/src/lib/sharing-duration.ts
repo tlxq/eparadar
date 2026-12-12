@@ -24,15 +24,15 @@ export async function chooseSharingUntil(): Promise<string | null | undefined> {
     options: [
       {
         label: t('sharing.oneHour'),
-        icon: 'time-outline',
+        icon: 'clock',
         hint: t('sharing.endsAt', { time: clockText(new Date(now + HOUR_MS)) }),
       },
       {
         label: t('sharing.eightHours'),
-        icon: 'hourglass-outline',
+        icon: 'hourglass',
         hint: t('sharing.endsAt', { time: clockText(new Date(now + 8 * HOUR_MS)) }),
       },
-      { label: t('sharing.untilOff'), icon: 'infinite-outline', hint: t('sharing.untilOffHint') },
+      { label: t('sharing.untilOff'), icon: 'infinity', hint: t('sharing.untilOffHint') },
     ],
   });
   if (index === null) return undefined;

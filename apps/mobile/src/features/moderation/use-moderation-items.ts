@@ -4,7 +4,7 @@ import { openReport, type ReportTarget } from '@/store/report-sheet';
 
 type ModerationItem = {
   label: string;
-  icon: 'flag-outline' | 'ban-outline';
+  icon: 'flag' | 'prohibit';
   destructive?: boolean;
   disabled?: boolean;
   onPress: () => void;
@@ -28,7 +28,7 @@ function reportItem(
 ): ModerationItem {
   return {
     label,
-    icon: 'flag-outline',
+    icon: 'flag',
     disabled,
     onPress: onReport ?? (() => openReport(report)),
   };
@@ -59,7 +59,7 @@ export function buildModerationItems(
   if (blockUserId) {
     items.push({
       label: options.blockLabel ?? t('common.block'),
-      icon: 'ban-outline',
+      icon: 'prohibit',
       destructive: true,
       disabled,
       onPress: async () => {

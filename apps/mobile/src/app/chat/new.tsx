@@ -148,12 +148,12 @@ export default function NewChatScreen() {
         <ErrorState message={loadError('friends')} onRetry={refetch} />
       ) : friends.length === 0 ? (
         <EmptyState
-          icon="people-outline"
+          icon="users"
           title={t('newChat.emptyTitle')}
           message={t('newChat.emptyMessage')}
           action={{
             label: t('words.addFriend'),
-            icon: 'person-add-outline',
+            icon: 'user-plus',
             onPress: () => router.replace('/friends/add'),
           }}
         />

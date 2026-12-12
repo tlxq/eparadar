@@ -32,7 +32,7 @@ export default function AddFriendScreen() {
         <View style={styles.footer}>
           <Button
             label={t('friendCode.newCode')}
-            icon="refresh"
+            icon="arrow-clockwise"
             variant="ghost"
             loading={friendCode.renewing}
             onPress={friendCode.renew}

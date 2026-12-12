@@ -144,12 +144,10 @@ export default function MeetupDetailScreen() {
   const iAmHereNow = meetup.hereNow.some((p) => p.id === userId);
   const isMine = meetup.creator_id === userId;
   const over = meetupPhase(meetup.starts_at) === 'over';
-  const rows: DetailRow[] = [
-    { icon: 'calendar-outline', text: formatMeetupTime(meetup.starts_at) },
-  ];
+  const rows: DetailRow[] = [{ icon: 'calendar-blank', text: formatMeetupTime(meetup.starts_at) }];
   if (myPosition) {
     rows.push({
-      icon: 'navigate-outline',
+      icon: 'navigation-arrow',
       text: t('meetup.fromYou', { distance: formatDistance(distanceMeters(meetup, myPosition)) }),
     });
   }
@@ -160,14 +158,14 @@ export default function MeetupDetailScreen() {
           : [
               {
                 label: t('meetup.edit'),
-                icon: 'create-outline' as const,
+                icon: 'pencil-simple' as const,
                 onPress: () =>
                   router.push({ pathname: '/meetups/edit', params: { id: meetup.id } }),
               },
             ]),
         {
           label: t('meetup.delete'),
-          icon: 'trash-outline',
+          icon: 'trash',
           destructive: true,
           disabled: deleteMeetup.isPending,
           onPress: handleDelete,
@@ -242,7 +240,8 @@ export default function MeetupDetailScreen() {
                 label={
                   meetup.isInterested ? t('meetup.youAreInterested') : t('meetup.imInterested')
                 }
-                icon={meetup.isInterested ? 'checkmark-circle' : 'add-circle-outline'}
+                icon={meetup.isInterested ? 'check-circle' : 'plus-circle'}
+                iconFilled={meetup.isInterested}
                 variant={meetup.isInterested ? 'secondary' : 'primary'}
                 onPress={() => toggleInterest.mutate(!meetup.isInterested)}
                 disabled={toggleInterest.isPending}
@@ -253,7 +252,7 @@ export default function MeetupDetailScreen() {
                 <View style={styles.action}>
                   <Button
                     label={t('words.showOnMap')}
-                    icon="map-outline"
+                    icon="map-trifold"
                     variant="secondary"
                     onPress={() =>
                       router.navigate({ pathname: '/karta', params: { meetup: meetup.id } })
@@ -263,7 +262,7 @@ export default function MeetupDetailScreen() {
                 <View style={styles.action}>
                   <Button
                     label={t('meetup.share')}
-                    icon="paper-plane-outline"
+                    icon="paper-plane-tilt"
                     variant="secondary"
                     onPress={() => setShareOpen(true)}
                   />

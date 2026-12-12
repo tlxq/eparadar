@@ -12,7 +12,7 @@ export function useBlockPerson() {
       title: title ?? (name ? t('block.title', { name }) : t('block.titleUnnamed')),
       message: name ? t('moderation.blocked', { name }) : t('moderation.blockedUnnamed'),
       confirmLabel: t('common.block'),
-      icon: 'ban-outline',
+      icon: 'prohibit',
     });
     if (!ok) return false;
     try {

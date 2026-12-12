@@ -125,12 +125,12 @@ export default function AddMembersScreen() {
         <ErrorState message={loadError('friends')} onRetry={refetch} />
       ) : candidates.length === 0 ? (
         <EmptyState
-          icon="people-outline"
+          icon="users"
           title={t('addMembers.emptyTitle')}
           message={t('addMembers.emptyMessage')}
           action={{
             label: t('words.addFriend'),
-            icon: 'person-add-outline',
+            icon: 'user-plus',
             onPress: () => router.replace('/friends/add'),
           }}
         />

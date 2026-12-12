@@ -149,7 +149,7 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
       trailing={
         <View style={styles.actions}>
           <IconButton
-            icon="chatbubble-outline"
+            icon="chat-circle"
             accessibilityLabel={t('friends.chatWith', { name: friend.display_name })}
             disabled={busy}
             onPress={() => startChat(friend.id)}
@@ -160,7 +160,7 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
             items={[
               {
                 label: t('friends.remove'),
-                icon: 'person-remove-outline',
+                icon: 'user-minus',
                 destructive: true,
                 onPress: remove,
               },

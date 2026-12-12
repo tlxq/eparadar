@@ -118,7 +118,7 @@ export function MapList({
           <ModalHeader title={t('mapList.title')} leading="close" onClose={onClose} />
           {empty ? (
             <EmptyState
-              icon="map-outline"
+              icon="map-trifold"
               title={t('mapList.emptyTitle')}
               message={t('mapList.emptyMessage')}
               action={{ label: t('common.close'), onPress: onClose }}

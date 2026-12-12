@@ -50,7 +50,7 @@ function ReportCard({ report }: { report: AdminReport }) {
       title: t('admin.removeTitle'),
       message: t('admin.removeMessage'),
       confirmLabel: t('common.delete'),
-      icon: 'trash-outline',
+      icon: 'trash',
     });
     if (!ok) return;
     remove.mutate(report.id, {
@@ -96,7 +96,7 @@ function ReportCard({ report }: { report: AdminReport }) {
       <View style={styles.actions}>
         <Button
           label={t('admin.handled')}
-          icon="checkmark"
+          icon="check"
           size="sm"
           variant="secondary"
           tone="success"
@@ -107,7 +107,7 @@ function ReportCard({ report }: { report: AdminReport }) {
         {canRemove(report.target_type) ? (
           <Button
             label={t('admin.remove')}
-            icon="trash-outline"
+            icon="trash"
             size="sm"
             variant="ghost"
             tone="danger"
@@ -149,7 +149,7 @@ export default function AdminScreen() {
             }
             ListEmptyComponent={
               <EmptyState
-                icon="shield-checkmark-outline"
+                icon="shield-check"
                 title={t('admin.emptyTitle')}
                 message={t('admin.emptyMessage')}
               />

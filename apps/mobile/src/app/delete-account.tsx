@@ -39,7 +39,7 @@ export default function DeleteAccountScreen() {
       title: t('deleteAccount.confirmTitle'),
       message: t('deleteAccount.confirmMessage'),
       confirmLabel: t('deleteAccount.confirmLabel'),
-      icon: 'warning-outline',
+      icon: 'warning',
     });
     if (!ok) return;
     setBusy(true);
@@ -90,7 +90,7 @@ export default function DeleteAccountScreen() {
             />
             <Button
               label={t('deleteAccount.delete')}
-              icon="trash-outline"
+              icon="trash"
               tone="danger"
               loading={busy}
               onPress={handleDelete}

@@ -61,7 +61,7 @@ export default function FriendsScreen() {
                 title={t('words.friends')}
                 actions={
                   <IconButton
-                    icon="person-add-outline"
+                    icon="user-plus"
                     accessibilityLabel={t('words.addFriend')}
                     onPress={() => router.push('/friends/add')}
                   />
@@ -99,17 +99,17 @@ export default function FriendsScreen() {
               <ErrorState message={loadError('friends')} onRetry={refetch} />
             ) : (
               <EmptyState
-                icon="people-outline"
+                icon="users"
                 title={t('friends.emptyTitle')}
                 message={t('friends.emptyMessage')}
                 action={{
                   label: t('words.addFriend'),
-                  icon: 'person-add-outline',
+                  icon: 'user-plus',
                   onPress: () => router.push('/friends/add'),
                 }}
                 secondaryAction={{
                   label: t('invite.action'),
-                  icon: 'share-social-outline',
+                  icon: 'share-network',
                   onPress: () => void inviteFriends(),
                 }}
               />

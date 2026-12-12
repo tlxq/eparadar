@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { useEffect } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
 
@@ -27,7 +27,7 @@ export function OfflineBar() {
       accessibilityLiveRegion="polite"
       style={[styles.pill, { backgroundColor: theme.backgroundSelected }]}
     >
-      <Ionicons name="cloud-offline-outline" size={18} color={theme.text} />
+      <Icon name="cloud-slash" size={20} color={theme.text} />
       <ThemedText type="small">{t('offline.bar')}</ThemedText>
     </View>
   );

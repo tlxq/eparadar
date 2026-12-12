@@ -74,7 +74,7 @@ function PersonSheet({
       ? [
           {
             label: t('personSheet.reportStatus'),
-            icon: 'chatbox-ellipses-outline' as const,
+            icon: 'chat-circle-dots' as const,
             hint: `”${status}”`,
             onPress: () => openReport({ type: 'status', id: personId, userId: personId, name }),
           },
@@ -98,7 +98,7 @@ function PersonSheet({
       : [
           {
             label: t('words.chat'),
-            icon: 'chatbubble-outline',
+            icon: 'chat-circle',
             disabled: busy,
             onPress: () => openChat(personId),
           },
@@ -107,7 +107,7 @@ function PersonSheet({
             : [
                 {
                   label: t('words.showOnMap'),
-                  icon: 'map-outline' as const,
+                  icon: 'map-trifold' as const,
                   disabled: !location,
                   hint: location ? undefined : t('personSheet.notSharing'),
                   onPress: () =>
@@ -119,13 +119,13 @@ function PersonSheet({
       ? [
           {
             label: t('words.accept'),
-            icon: 'checkmark-outline' as const,
+            icon: 'check' as const,
             disabled: !profile || accept.isPending,
             onPress: () => respond((input) => accept.mutate(input)),
           },
           {
             label: t('words.decline'),
-            icon: 'close-outline' as const,
+            icon: 'x' as const,
             disabled: !profile,
             onPress: () => respond(decline),
           },
@@ -133,7 +133,7 @@ function PersonSheet({
       : [
           {
             label: requested ? t('words.requestSent') : t('words.addFriend'),
-            icon: 'person-add-outline',
+            icon: 'user-plus',
             disabled: requested || !profile,
             onPress: requestFriend,
           },
@@ -141,7 +141,7 @@ function PersonSheet({
   const actions: SheetAction[] = [
     {
       label: t('personSheet.showProfile'),
-      icon: 'person-circle-outline',
+      icon: 'user-circle',
       disabled: !profile,
       onPress: () => openProfile(personId),
     },

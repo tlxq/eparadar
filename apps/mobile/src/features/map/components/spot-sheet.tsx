@@ -99,7 +99,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
   if (spot && spot.creator_id === userId) {
     actions.push({
       label: t('spotSheet.remove'),
-      icon: 'trash-outline',
+      icon: 'trash',
       destructive: true,
       onPress: () => handleDelete(spot),
     });
@@ -121,23 +121,23 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
 
   const rows: DetailRow[] = [];
   if (spot) {
-    rows.push({ icon: 'time-outline', text: formatDisappearsAt(spot.expires_at) });
+    rows.push({ icon: 'clock', text: formatDisappearsAt(spot.expires_at) });
     if (spot.kind === 'ragg') {
       rows.push({
-        icon: 'people-outline',
+        icon: 'users',
         text: hereNow > 0 ? t('spotSheet.hereNow', { count: hereNow }) : t('spotSheet.nobodyHere'),
         tone: hereNow > 0 ? 'success' : 'default',
       });
     }
     if (myPosition) {
       rows.push({
-        icon: 'navigate-outline',
+        icon: 'navigation-arrow',
         text: t('spotSheet.distance', {
           distance: formatDistance(distanceMeters(spot, myPosition)),
         }),
       });
     }
-    rows.push({ icon: 'eye-outline', text: t('spotSheet.friendsOnly') });
+    rows.push({ icon: 'eye', text: t('spotSheet.friendsOnly') });
   }
 
   return (

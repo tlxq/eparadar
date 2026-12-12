@@ -16,13 +16,13 @@ export function AddFriendPanel({
       <FriendCodeCard state={friendCode} qrSize={qrSize} />
       <Button
         label={t('words.scanCode')}
-        icon="scan-outline"
+        icon="scan"
         variant="secondary"
         onPress={() => router.push('/friends/scan')}
       />
       <Button
         label={t('onboarding.openRadar')}
-        icon="radio-outline"
+        icon="broadcast"
         variant="ghost"
         size="sm"
         onPress={() => router.push('/friends/nearby')}

@@ -114,7 +114,7 @@ export function SpotPhotoStrip({
                   items={[
                     {
                       label: t('common.report'),
-                      icon: 'flag-outline',
+                      icon: 'flag',
                       onPress: () => onReport(photo),
                     },
                   ]}

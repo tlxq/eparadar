@@ -55,9 +55,7 @@ describe('ActionSheet', () => {
         <ActionSheet
           visible
           onClose={() => calls.push('close')}
-          actions={[
-            { label: 'Ta bild', icon: 'camera-outline', onPress: () => calls.push('pick') },
-          ]}
+          actions={[{ label: 'Ta bild', icon: 'camera', onPress: () => calls.push('pick') }]}
         />,
       ),
     );
@@ -77,7 +75,7 @@ describe('ActionSheet', () => {
             {
               label: 'Varning',
               hint: 'Vägarbete, halka, gropar',
-              icon: 'warning-outline',
+              icon: 'warning',
               onPress: () => {},
             },
           ]}

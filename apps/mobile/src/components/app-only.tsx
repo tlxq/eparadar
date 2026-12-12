@@ -20,15 +20,15 @@ export function AppOnly() {
   return (
     <ScreenBackground style={styles.container}>
       <EmptyState
-        icon="phone-portrait-outline"
+        icon="device-mobile"
         title={t('web.appOnlyTitle')}
         message={t('web.appOnlyMessage')}
-        action={{ label: t('web.getApp'), icon: 'download-outline', onPress: openWebsite }}
+        action={{ label: t('web.getApp'), icon: 'download-simple', onPress: openWebsite }}
       />
       <View style={styles.back}>
         <Button
           label={signedIn ? t('web.home') : t('web.toWebsite')}
-          icon="arrow-back"
+          icon="arrow-left"
           variant="ghost"
           onPress={() => (signedIn ? router.navigate('/profile') : openWebsite())}
         />

@@ -1,5 +1,5 @@
-import type { ComponentProps } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import type { IconName } from '@eparadar/icons';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Loader } from '@/components/loader';
@@ -14,7 +14,8 @@ type ButtonProps = {
   variant?: 'primary' | 'secondary' | 'ghost';
   tone?: 'brand' | 'success' | 'danger';
   size?: 'md' | 'sm';
-  icon?: ComponentProps<typeof Ionicons>['name'];
+  icon?: IconName;
+  iconFilled?: boolean;
   accessibilityLabel?: string;
 };
 
@@ -27,6 +28,7 @@ export function Button({
   tone = 'brand',
   size = 'md',
   icon,
+  iconFilled,
   accessibilityLabel,
 }: ButtonProps) {
   const theme = useTheme();
@@ -66,7 +68,9 @@ export function Button({
         <Loader color={contentColor} />
       ) : (
         <View style={styles.content}>
-          {icon ? <Ionicons name={icon} size={small ? 16 : 18} color={contentColor} /> : null}
+          {icon ? (
+            <Icon name={icon} size={small ? 16 : 20} filled={iconFilled} color={contentColor} />
+          ) : null}
           <Text style={[styles.label, small && styles.smallLabel, { color: contentColor }]}>
             {label}
           </Text>

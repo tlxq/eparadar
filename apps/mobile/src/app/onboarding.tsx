@@ -323,7 +323,7 @@ export default function OnboardingScreen() {
         <>
           <Button
             label={t('onboarding.share')}
-            icon="location-outline"
+            icon="map-pin"
             loading={sharing}
             disabled={finishing}
             onPress={shareLocation}

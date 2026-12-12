@@ -163,7 +163,7 @@ export default function ProfileScreen() {
             title={t('profile.title')}
             actions={
               <IconButton
-                icon="settings-outline"
+                icon="gear"
                 accessibilityLabel={t('settings.title')}
                 onPress={() => router.push('/settings')}
               />
@@ -211,7 +211,7 @@ export default function ProfileScreen() {
                   <ThemedText style={styles.center}>{loadError('profile')}</ThemedText>
                   <Button
                     label={t('common.retry')}
-                    icon="refresh"
+                    icon="arrow-clockwise"
                     variant="secondary"
                     size="sm"
                     loading={profileQuery.isFetching}
@@ -261,7 +261,7 @@ export default function ProfileScreen() {
 
             <Button
               label={t('profile.edit')}
-              icon="create-outline"
+              icon="pencil-simple"
               variant="secondary"
               disabled={!profile}
               onPress={() => setEditing(true)}
@@ -278,7 +278,7 @@ export default function ProfileScreen() {
                 {CAN_ADD_CAR ? (
                   <Button
                     label={t('profile.add')}
-                    icon="add"
+                    icon="plus"
                     size="sm"
                     variant="ghost"
                     onPress={() => router.push('/cars/new')}

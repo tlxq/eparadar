@@ -93,7 +93,7 @@ export default function CarScreen() {
       ? [
           {
             label: t('car.delete'),
-            icon: 'trash-outline',
+            icon: 'trash',
             destructive: true,
             onPress: handleDelete,
           },
@@ -128,7 +128,7 @@ export default function CarScreen() {
           <ErrorState message={loadError('vehicle')} onRetry={carQuery.refetch} />
         ) : !car ? (
           <EmptyState
-            icon="car-sport-outline"
+            icon="car-profile"
             title={t('car.goneTitle')}
             message={t('car.goneMessage')}
           />
@@ -178,7 +178,7 @@ export default function CarScreen() {
               {isOwner ? (
                 <Button
                   label={t('car.edit')}
-                  icon="create-outline"
+                  icon="pencil-simple"
                   variant="secondary"
                   onPress={() =>
                     router.push({ pathname: '/cars/[id]/edit', params: { id: car.id } })
@@ -217,7 +217,7 @@ export default function CarScreen() {
                 {isOwner ? (
                   <Button
                     label={t('words.publishPost')}
-                    icon="create-outline"
+                    icon="pencil-simple"
                     size="sm"
                     variant="ghost"
                     onPress={() =>

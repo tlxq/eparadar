@@ -238,7 +238,7 @@ export function MeetupForm({
                 <ThemedText type="smallBold">{t('meetupForm.place')}</ThemedText>
                 <Button
                   label={t('meetupForm.move')}
-                  icon="move-outline"
+                  icon="arrows-out-cardinal"
                   variant="secondary"
                   onPress={handleMove}
                 />

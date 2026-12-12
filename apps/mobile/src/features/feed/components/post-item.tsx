@@ -89,7 +89,7 @@ export function PostItem({ post, onMore }: { post: Post; onMore?: () => void }) 
         </View>
         {onMore ? (
           <IconButton
-            icon="ellipsis-horizontal"
+            icon="dots-three"
             variant="plain"
             size={32}
             accessibilityLabel={t('postItem.more')}

@@ -8,7 +8,7 @@ export async function confirmSignOut() {
     title: t('settings.logOutTitle'),
     message: t('settings.logOutMessage'),
     confirmLabel: t('auth.logOut'),
-    icon: 'log-out-outline',
+    icon: 'sign-out',
   });
   if (!ok) return;
   await stopLocationSharingQuietly();

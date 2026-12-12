@@ -37,19 +37,19 @@ export function MapActionBar({
   const addItems: SheetAction[] = [
     {
       label: t('words.ragga'),
-      icon: 'sparkles-outline',
+      icon: 'sparkle',
       hint: t('map.raggaHint'),
       onPress: onPlaceRagga,
     },
     {
       label: t('words.warning'),
-      icon: 'warning-outline',
+      icon: 'warning',
       hint: t('map.warningHint'),
       onPress: onPlaceWarning,
     },
     {
       label: t('words.meet'),
-      icon: 'calendar-outline',
+      icon: 'calendar-blank',
       hint: t('map.meetHint'),
       onPress: () => setKindOpen(true),
     },

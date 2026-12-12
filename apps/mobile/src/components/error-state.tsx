@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -29,13 +29,13 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
   return (
     <View accessibilityRole="alert" style={styles.container}>
       <View style={[styles.iconTile, { backgroundColor: `${theme.danger}24` }]}>
-        <Ionicons name="cloud-offline-outline" size={30} color={theme.danger} />
+        <Icon name="cloud-slash" size={24} color={theme.danger} />
       </View>
       <ThemedText style={[styles.center, styles.message]}>{message}</ThemedText>
       <View style={styles.action}>
         <Button
           label={t('common.retry')}
-          icon="refresh"
+          icon="arrow-clockwise"
           size="sm"
           variant="secondary"
           loading={retrying}

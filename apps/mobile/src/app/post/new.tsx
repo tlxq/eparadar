@@ -189,7 +189,7 @@ export default function NewPostScreen() {
           />
           <View style={styles.removeImage}>
             <IconButton
-              icon="close"
+              icon="x"
               size={32}
               accessibilityLabel={t('composer.removePhoto')}
               onPress={() => setImageUri(null)}

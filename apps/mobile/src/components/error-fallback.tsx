@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import * as SplashScreen from 'expo-splash-screen';
 import { StyleSheet, View } from 'react-native';
 
@@ -29,7 +29,7 @@ export function ErrorFallback({ error, retry }: ErrorFallbackProps) {
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <View style={[styles.icon, { backgroundColor: `${theme.danger}1F` }]}>
-        <Ionicons name="construct-outline" size={32} color={theme.danger} />
+        <Icon name="wrench" size={24} color={theme.danger} />
       </View>
       <ThemedText type="subtitle" style={styles.center}>
         {t('crash.title')}
@@ -38,7 +38,7 @@ export function ErrorFallback({ error, retry }: ErrorFallbackProps) {
         {t('crash.body')}
       </ThemedText>
       <View style={styles.button}>
-        <Button label={t('common.retry')} icon="refresh" onPress={() => retry()} />
+        <Button label={t('common.retry')} icon="arrow-clockwise" onPress={() => retry()} />
       </View>
     </View>
   );

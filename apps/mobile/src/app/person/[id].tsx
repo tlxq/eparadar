@@ -137,7 +137,7 @@ function PersonProfile({ personId }: { personId: string }) {
     return (
       <Shell title="" menu={[]}>
         <EmptyState
-          icon="person-outline"
+          icon="user"
           title={t('person.missingTitle')}
           message={t('person.missingMessage')}
           action={{
@@ -200,7 +200,7 @@ function PersonProfile({ personId }: { personId: string }) {
                 <View style={styles.flex}>
                   <Button
                     label={t('words.chat')}
-                    icon="chatbubble-outline"
+                    icon="chat-circle"
                     loading={busy}
                     onPress={() => startChat(personId)}
                   />
@@ -208,7 +208,7 @@ function PersonProfile({ personId }: { personId: string }) {
                 <View style={styles.flex}>
                   <Button
                     label={t('words.showOnMap')}
-                    icon="map-outline"
+                    icon="map-trifold"
                     variant="secondary"
                     disabled={!location}
                     onPress={() =>
@@ -226,7 +226,7 @@ function PersonProfile({ personId }: { personId: string }) {
           ) : (
             <Button
               label={requested ? t('words.requestSent') : t('words.addFriend')}
-              icon="person-add-outline"
+              icon="user-plus"
               disabled={requested || !profile}
               onPress={requestFriend}
             />

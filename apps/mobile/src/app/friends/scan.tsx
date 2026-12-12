@@ -83,7 +83,7 @@ export default function ScanFriendCodeScreen() {
           <ModalHeader title={t('words.scanCode')} leading="close" />
           <View style={styles.permissionBody}>
             <EmptyState
-              icon="camera-outline"
+              icon="camera"
               title={t('scan.cameraTitle')}
               message={t('scan.cameraMessage')}
               action={
@@ -91,7 +91,7 @@ export default function ScanFriendCodeScreen() {
                   ? { label: t('scan.allowCamera'), icon: 'camera', onPress: requestPermission }
                   : {
                       label: t('common.openSettings'),
-                      icon: 'settings-outline',
+                      icon: 'gear',
                       onPress: () => Linking.openSettings(),
                     }
               }
@@ -110,7 +110,8 @@ export default function ScanFriendCodeScreen() {
           leading="close"
           trailing={
             <IconButton
-              icon={torch ? 'flash' : 'flash-outline'}
+              icon="lightning"
+              iconFilled={torch}
               accessibilityLabel={torch ? t('scan.torchOff') : t('scan.torchOn')}
               onPress={() => setTorch((on) => !on)}
             />

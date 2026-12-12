@@ -72,15 +72,15 @@ describe('chooseSharingUntil', () => {
 
 describe('choose', () => {
   it('cancels the open question when a new one comes', async () => {
-    const first = choose({ title: 'A', options: [{ label: 'a', icon: 'time-outline' }] });
-    const second = choose({ title: 'B', options: [{ label: 'b', icon: 'time-outline' }] });
+    const first = choose({ title: 'A', options: [{ label: 'a', icon: 'clock' }] });
+    const second = choose({ title: 'B', options: [{ label: 'b', icon: 'clock' }] });
     expect(await first).toBeNull();
     useChooseStore.getState().answer(0);
     expect(await second).toBe(0);
   });
 
   it('keeps the sheet content while it closes and answers once', async () => {
-    const pick = choose({ title: 'A', options: [{ label: 'a', icon: 'time-outline' }] });
+    const pick = choose({ title: 'A', options: [{ label: 'a', icon: 'clock' }] });
     useChooseStore.getState().hide();
     expect(useChooseStore.getState().request?.title).toBe('A');
     useChooseStore.getState().answer(0);
