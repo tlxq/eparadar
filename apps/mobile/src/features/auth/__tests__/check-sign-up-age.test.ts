@@ -27,7 +27,7 @@ describe('checkSignUpAge', () => {
     ['rate_limited', 429, 'För många försök. Vänta en stund och testa igen.'],
     ['invalid_email', 400, 'Den e-postadressen fungerar inte. Kolla den och testa igen.'],
     ['invalid_birth_date', 400, 'Det födelsedatumet fungerar inte. Välj det igen.'],
-    ['check_failed', 502, 'Kunde inte kontrollera åldern just nu. Testa igen om en stund.'],
+    ['check_failed', 502, 'Kunde inte kontrollera åldern. Testa igen om en stund.'],
   ])('maps the function error %s to its own text', async (code, status, text) => {
     mockInvoke.mockResolvedValue({
       data: null,
