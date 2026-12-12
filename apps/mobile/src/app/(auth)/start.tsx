@@ -14,7 +14,6 @@ import { NightBackdrop, type NightBackdropHandle } from '@/features/auth/compone
 import { useWideAuth } from '@/features/auth/use-wide-auth';
 import { ThemeScheme, useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
-import { tapHaptic } from '@/lib/haptics';
 
 const SHADE = [
   NightColors.shadeTop,
@@ -70,7 +69,6 @@ export default function StartScreen() {
   const go = (href: Href) => {
     if (leaving.current) return;
     leaving.current = true;
-    tapHaptic();
     backdrop.current?.flash();
     router.push(href);
   };

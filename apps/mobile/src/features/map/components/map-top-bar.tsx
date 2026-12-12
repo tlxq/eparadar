@@ -10,7 +10,6 @@ import { t } from '@/i18n';
 import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
 import { MAP_BUTTON, MapLayersButton } from '@/features/map/components/map-layers-button';
 import { useTheme } from '@/hooks/use-theme';
-import { tapHaptic } from '@/lib/haptics';
 
 type MapTopBarProps = {
   top: number;
@@ -42,7 +41,6 @@ export function MapTopBar({
         accessibilityRole="button"
         accessibilityLabel={t('mapActions.meWithStatus', { status })}
         onPress={() => {
-          tapHaptic();
           onOpenMe();
         }}
         hitSlop={4}

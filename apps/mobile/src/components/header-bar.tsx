@@ -3,9 +3,7 @@ import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Pressed, Spacing } from '@/constants/theme';
-import { useReducedMotion } from '@/hooks/use-reduced-motion';
-
-const FADE_MS = 160;
+import { useMotion } from '@/hooks/use-motion';
 
 type HeaderBarProps = {
   title?: string;
@@ -28,7 +26,7 @@ export function HeaderBar({
   left,
   right,
 }: HeaderBarProps) {
-  const reduced = useReducedMotion();
+  const { reduced, timing } = useMotion();
   const [opacity] = useState(() => new Animated.Value(titleVisible ? 1 : 0));
 
   useEffect(() => {
@@ -38,10 +36,10 @@ export function HeaderBar({
     }
     Animated.timing(opacity, {
       toValue: titleVisible ? 1 : 0,
-      duration: FADE_MS,
+      ...timing('fast'),
       useNativeDriver: true,
     }).start();
-  }, [titleVisible, reduced, opacity]);
+  }, [titleVisible, reduced, opacity, timing]);
 
   const text = (
     <View style={styles.titleRow}>

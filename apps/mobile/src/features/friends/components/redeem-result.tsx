@@ -25,7 +25,7 @@ import { getErrorMessage } from '@/lib/errors';
 import { maybeRequestNotificationPermission } from '@/lib/push-notifications';
 import { queryKeys } from '@/lib/query-keys';
 import { useUserId } from '@/hooks/use-user-id';
-import { successHaptic } from '@/lib/haptics';
+import { haptic } from '@/lib/haptics';
 
 type Copy = {
   title: string;
@@ -97,7 +97,7 @@ export function RedeemPanel({ code, onScanAgain, onDone }: Props) {
     mutationFn: (code: string) => redeemFriendCode(code),
     onSuccess: (result: RedeemResult) => {
       if (result.outcome === 'sent' || result.outcome === 'accepted') {
-        successHaptic();
+        if (result.outcome === 'accepted') haptic('friendAccepted');
         queryClient.invalidateQueries({ queryKey: queryKeys.friends(userId) });
         queryClient.invalidateQueries({ queryKey: queryKeys.friendRequests(userId) });
         queryClient.invalidateQueries({ queryKey: queryKeys.outgoingRequests(userId) });

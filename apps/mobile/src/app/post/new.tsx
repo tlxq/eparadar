@@ -26,7 +26,7 @@ import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { PhotoSource } from '@/lib/photo-source';
 import { Chip } from '@/components/chip';
-import { successHaptic } from '@/lib/haptics';
+import { haptic } from '@/lib/haptics';
 import { confirmDestructive } from '@/lib/confirm';
 import { Switch } from '@/components/switch';
 
@@ -111,7 +111,7 @@ export default function NewPostScreen() {
       }
     },
     onSuccess: (dropped) => {
-      successHaptic();
+      haptic('sent');
       published.current = true;
       queryClient.invalidateQueries({ queryKey: queryKeys.posts() });
       if (dropped === null) {

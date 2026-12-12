@@ -45,7 +45,6 @@ import { useFriends } from '@/features/friends/hooks';
 import { updateMeetup } from '@/features/meetups/api';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { useUserId } from '@/hooks/use-user-id';
-import { pressHaptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';
 import { openPerson } from '@/store/person-sheet';
 import { showToast, showUndoToast } from '@/store/toast';
@@ -386,7 +385,6 @@ export default function MapScreen() {
       } else if (msg.type === 'SPOT_TAP') {
         setSelectedSpotId(msg.id);
       } else if (msg.type === 'MAP_LONG_PRESS') {
-        pressHaptic();
         postToMap({ type: 'SHOW_DRAFT_SPOT', lat: msg.lat, lng: msg.lng });
         setHoldPoint({ lat: msg.lat, lng: msg.lng });
       } else if (msg.type === 'HEAT_IN_VIEW') {

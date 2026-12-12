@@ -74,7 +74,7 @@ Tab icons are Phosphor through `Icon` (regular, fill when active; sizes 16, 20, 
 
 - Pressables have an `accessibilityRole`, and an `accessibilityLabel` when the
   visible text does not describe the action.
-- Animations respect `useReducedMotion`. Haptics go through `lib/haptics`.
+- Animations take durations, easings and the sheet spring from `useMotion` (tokens in `packages/theme/src/motion.ts`), which also holds the reduced-motion check. Haptics go through `haptic(moment)` in `lib/haptics`.
 
 ## Where UI code goes
 

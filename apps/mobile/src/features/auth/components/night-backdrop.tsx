@@ -15,7 +15,7 @@ import { Animated, type StyleProp, StyleSheet, View, type ViewStyle } from 'reac
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { coverPoint, headlightsAt, lampRadius, type Point } from '@/features/auth/night-drive';
-import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { useMotion } from '@/hooks/use-motion';
 
 const VIDEO = require('@/assets/video/night-drive.mp4');
 export const NIGHT_POSTER = require('@/assets/video/night-drive.jpg');
@@ -64,7 +64,7 @@ function NightVideo({ clockRef }: { clockRef: Clock }) {
 }
 
 export function NightBackdrop({ ref, style }: NightBackdropProps) {
-  const reduced = useReducedMotion();
+  const { reduced } = useMotion();
   const focused = useIsFocused();
   const clockRef: Clock = useRef(null);
   const gradientId = useId();

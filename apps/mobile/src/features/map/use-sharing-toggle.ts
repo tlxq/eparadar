@@ -5,6 +5,7 @@ import { AccessibilityInfo, Linking } from 'react-native';
 import { useUserId } from '@/hooks/use-user-id';
 import { setLocationSharing, setSharingUntil } from '@/features/map/api';
 import { getErrorMessage } from '@/lib/errors';
+import { haptic } from '@/lib/haptics';
 import { enableLocationSharing, sharingStartedMessage } from '@/lib/location-sharing';
 import {
   requestBackgroundLocation,
@@ -86,6 +87,7 @@ export function useSharingToggle() {
 
   async function toggleSharing(value: boolean): Promise<void> {
     const outcome = await setSharing(value);
+    if (!outcome.failure) haptic(value ? 'sharingOn' : 'ghostOn');
     if (outcome.failure || (value && !outcome.background)) {
       showSharingOutcome(outcome, value);
       return;

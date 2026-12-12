@@ -9,7 +9,6 @@ import { Radius, Shadow, Spacing } from '@/constants/theme';
 import { roundedDistance, type NearbyWarning } from '@/features/map/use-nearby-warning';
 import { useWarningVote, WarningVoteButtons } from '@/features/map/warning-votes';
 import { useTheme } from '@/hooks/use-theme';
-import { pressHaptic } from '@/lib/haptics';
 
 const AUTO_HIDE_MS = 20000;
 
@@ -24,7 +23,6 @@ export function WarningNearbyBanner({ warning, top, onClose }: WarningNearbyBann
   const { votes, vote } = useWarningVote(warning.id, onClose);
 
   useEffect(() => {
-    pressHaptic();
     const timer = setTimeout(onClose, AUTO_HIDE_MS);
     return () => clearTimeout(timer);
   }, [warning.id, onClose]);

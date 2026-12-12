@@ -9,7 +9,6 @@ import { t } from '@/i18n';
 import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
 import { useMapFilters, type MapLayer } from '@/features/map/use-map-filters';
 import { useTheme } from '@/hooks/use-theme';
-import { tapHaptic } from '@/lib/haptics';
 
 export const MAP_BUTTON = 48;
 
@@ -46,7 +45,6 @@ export function MapLayersButton() {
         accessibilityRole="button"
         accessibilityLabel={someHidden ? t('mapFilters.openSomeHidden') : t('mapFilters.open')}
         onPress={() => {
-          tapHaptic();
           setOpen(true);
         }}
         hitSlop={4}

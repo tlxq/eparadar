@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import { t } from '@/i18n';
+import { haptic } from '@/lib/haptics';
 import { recordMeetupJoined } from '@/lib/store-rating';
 import * as Location from 'expo-location';
 import { Platform } from 'react-native';
@@ -84,6 +85,7 @@ export function useToggleInterest(meetupId: string, myUserId: string | undefined
     onSuccess: (_data, interested) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.meetupDetail(meetupId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.meetups() });
+      if (interested) haptic('joined');
       if (interested && myUserId) {
         maybeRequestNotificationPermission(myUserId, 'meetup');
         void recordMeetupJoined(meetupId);

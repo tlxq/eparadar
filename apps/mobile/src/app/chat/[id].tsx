@@ -40,7 +40,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { sendStoppedTyping, sendTyping } from '@/lib/typing';
 import { ScreenHeader } from '@/components/screen-header';
 import { openPerson } from '@/store/person-sheet';
-import { pressHaptic, tapHaptic } from '@/lib/haptics';
+import { haptic } from '@/lib/haptics';
 import { randomId } from '@/lib/random-id';
 import { showToast, showUndoToast } from '@/store/toast';
 import { activeTypists, TYPING_TTL_MS, typingLabel, useTypingStore } from '@/store/typing';
@@ -220,7 +220,6 @@ export default function ConversationScreen() {
 
   async function handleReact(message: Message, emoji: string) {
     setSelected(null);
-    tapHaptic();
     const removing = message.reactions?.some(
       (reaction) => reaction.user_id === userId && reaction.emoji === emoji,
     );
@@ -250,7 +249,6 @@ export default function ConversationScreen() {
   function handleDoubleTap(message: Message) {
     const mine = message.reactions?.find((reaction) => reaction.user_id === userId);
     if (mine?.emoji === QUICK_REACTION) {
-      tapHaptic();
       return;
     }
     handleReact(message, QUICK_REACTION);
@@ -280,7 +278,7 @@ export default function ConversationScreen() {
         : null,
     });
     setPreviewUri(null);
-    tapHaptic();
+    haptic('sent');
     deliver(draft);
   }
 
@@ -311,7 +309,7 @@ export default function ConversationScreen() {
 
   function handleRetry(message: Message) {
     removeFailed(message.id);
-    tapHaptic();
+    haptic('sent');
     deliver({ ...message, failed: false, pending: true, created_at: new Date().toISOString() });
   }
 
@@ -346,7 +344,7 @@ export default function ConversationScreen() {
       pending: true,
     };
     setBody('');
-    tapHaptic();
+    haptic('sent');
     sendStoppedTyping(id, userId, myName);
     await deliver(draft);
   }
@@ -514,14 +512,12 @@ export default function ConversationScreen() {
                 myUserId={userId}
                 onLongPress={(message) => {
                   if (message.pending) return;
-                  pressHaptic();
                   setSelected(message);
                 }}
                 onOpenImage={(url) => setViewer({ url, message: item })}
                 onDoubleTap={handleDoubleTap}
                 onToggleReaction={handleReact}
                 onShowReactors={(message) => {
-                  pressHaptic();
                   setReactorsOf(message);
                 }}
                 onRetry={handleRetry}

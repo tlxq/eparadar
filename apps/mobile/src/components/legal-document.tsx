@@ -16,7 +16,7 @@ import { ScreenBackground } from '@/components/screen-background';
 import { ScreenHeader } from '@/components/screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { useMotion } from '@/hooks/use-motion';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 
@@ -38,7 +38,7 @@ function Block({ block }: { block: LegalBlock }) {
 
 export function LegalDocumentView({ doc }: { doc: LegalDocument }) {
   const theme = useTheme();
-  const reducedMotion = useReducedMotion();
+  const { reduced: reducedMotion } = useMotion();
   const scroll = useRef<ScrollViewInstance>(null);
   const offsets = useRef(new Map<string, number>());
   const headings = useRef(new Map<string, HostInstance>());

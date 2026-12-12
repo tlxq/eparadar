@@ -77,12 +77,14 @@ screens.
 
 ## Motion
 
-- 100 ms for a press, 200 ms for a toggle, 300 ms for a panel; one easing; only fade and move.
+- Tokens in `packages/theme/src/motion.ts`, read through `useMotion` (never a reduced-motion check of its own): 150, 200
+  or 250 ms eases; sheets use one gentle spring without overshoot; under reduced motion every change is a plain 150 ms fade.
 - Press, through `Pressed` in `constants/theme`: a control dims and shrinks a little, content dims, a list row
   or sheet item fills its background.
 - The radar pulse may loop. With reduced motion, nothing moves.
-- Feel, all through `lib/haptics`: a switch ticks (iOS does it itself, `Switch` adds it on Android), an error
-  toast buzzes, send, react, post, add friend and changing tab tap. Scrolling and other navigation never vibrate.
+- Feel, all through `haptic(moment)` in `lib/haptics`, only at key moments: sharing on, ghost mode on, a sent post or
+  message, joining a Häng, a friend accepted, a pull-to-refresh catching, an error toast. Ordinary taps, switches,
+  tabs, scrolling and navigation never vibrate.
 
 ## Times
 

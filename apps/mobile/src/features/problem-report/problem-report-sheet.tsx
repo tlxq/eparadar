@@ -14,7 +14,6 @@ import { useShakeToReport } from '@/features/problem-report/use-shake-to-report'
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { getErrorMessage } from '@/lib/errors';
-import { successHaptic } from '@/lib/haptics';
 import { pickImage } from '@/lib/pick-image';
 import { type ProblemReportDraft, useProblemReportStore } from '@/store/problem-report';
 import { showToast } from '@/store/toast';
@@ -70,7 +69,6 @@ function ProblemReportSheet({
       setError(getErrorMessage(caught));
       return;
     }
-    successHaptic();
     onClose();
     showToast({ tone: 'success', message: t('problemReport.sent') });
   }
