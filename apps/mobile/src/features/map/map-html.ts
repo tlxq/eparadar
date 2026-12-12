@@ -8,10 +8,12 @@ import {
   MAP_PITCH,
   mapLightAndSky,
   mapStyleUrl,
+  markerTheme,
   NIGHT_PALETTE,
   type MapScheme,
 } from '@/features/map/map-style';
 import { MINUTE_MS } from '@/lib/time';
+import { glyphIcon, MEETUP_ICON } from '@/features/map/map-icons';
 import { t } from '@/i18n';
 
 const SWEDEN_CENTER = { lat: 62.0, lng: 15.0, zoom: 4 };
@@ -26,14 +28,13 @@ const STATUS_MAX_CHARS = 44;
 
 const NIGHT = Colors.dark;
 const MAP_BG = MapColors.background;
-const MAP_SURFACE = MapColors.surface;
 
-const ICON_MEETUP = `<svg viewBox="0 0 48 48" fill="none"><rect x="7" y="10" width="34" height="30" rx="7" fill="${MapColors.meet}" fill-opacity=".5"/><rect x="7" y="10" width="34" height="30" rx="7" stroke="${NIGHT.text}" stroke-width="3"/><path d="M16 6v8M32 6v8M7 19h34" stroke="${NIGHT.text}" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="29" r="3" fill="${NIGHT.info}"/><circle cx="29" cy="29" r="3" fill="${NIGHT.info}"/></svg>`;
-
-const ICON_PIN = `<svg viewBox="0 0 48 48" fill="none"><path d="M24 44s13-11.5 13-22a13 13 0 1 0-26 0c0 10.5 13 22 13 22Z" fill="${NIGHT.brand}" fill-opacity=".55"/><path d="M24 44s13-11.5 13-22a13 13 0 1 0-26 0c0 10.5 13 22 13 22Z" stroke="${NIGHT.text}" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="22" r="4.5" fill="${NIGHT.text}"/></svg>`;
+const ICON_PIN = glyphIcon('map-pin', 'fill', Colors.dark.brand);
+const ICON_CAM = glyphIcon('camera', 'regular', 'currentColor');
 
 export function buildMapHtml(scheme: MapScheme) {
   const isLight = scheme === 'light';
+  const M = markerTheme(scheme);
   const pageBg = isLight ? LIGHT_PALETTE.land : MAP_BG;
   return `<!DOCTYPE html>
 <html>
@@ -59,8 +60,8 @@ export function buildMapHtml(scheme: MapScheme) {
     body.placing #center-pin { display: block; }
     body.placing.moving #center-pin { transform: translate(-50%, calc(-100% - 8px)); }
     .photo-pin {
-      position: relative; width: 46px; height: 46px; border-radius: 12px; border: 2.5px solid ${NIGHT.text};
-      background: ${MAP_SURFACE}; box-shadow: 0 0 0 2px ${MAP_BG}, 0 6px 16px rgba(0,0,0,0.55); transform: rotate(-4deg);
+      position: relative; width: 46px; height: 46px; border-radius: 12px; border: 2.5px solid ${M.frame};
+      background: ${M.surface}; box-shadow: 0 0 0 2px ${M.edge}, 0 6px 16px ${M.shadow}; transform: rotate(-4deg);
     }
     .photo-pin .clip {
       position: absolute; inset: 0; border-radius: 9px; overflow: hidden;
@@ -69,11 +70,11 @@ export function buildMapHtml(scheme: MapScheme) {
     .photo-pin img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .photo-pin::after {
       content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
-      border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid ${NIGHT.text};
+      border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid ${M.frame};
     }
     .z-town .photo-pin { width: 34px; height: 34px; border-radius: 9px; border-width: 2px; }
     .z-town .photo-pin .clip { border-radius: 7px; }
-    .pdot { width: 12px; height: 12px; border-radius: 3px; background: ${NIGHT.text}; box-shadow: 0 0 0 2px ${MAP_BG}; }
+    .pdot { width: 12px; height: 12px; border-radius: 3px; background: ${M.frame}; box-shadow: 0 0 0 2px ${M.edge}; }
     .mk.person { z-index: 3; }
     .mk.me { z-index: 1; }
     .below {
@@ -81,37 +82,37 @@ export function buildMapHtml(scheme: MapScheme) {
     }
     .status-bubble {
       position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, -8px); width: max-content; max-width: 150px;
-      background: ${NIGHT.text}; color: ${NIGHT.background}; font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 12px;
-      text-align: center; line-height: 1.25; overflow-wrap: break-word; word-break: normal; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      background: ${M.bubbleBg}; color: ${M.bubbleInk}; font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 12px;
+      text-align: center; line-height: 1.25; overflow-wrap: break-word; word-break: normal; box-shadow: 0 4px 12px ${M.shadow};
     }
     .status-bubble::after {
       content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
-      border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 6px solid ${NIGHT.text};
+      border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 6px solid ${M.bubbleBg};
     }
     .bubble { position: relative; width: 48px; height: 48px; }
     .z-town .bubble { width: 34px; height: 34px; }
     .ring {
       position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--ring);
-      background: ${MAP_SURFACE}; overflow: hidden; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 0 2px ${MAP_BG}, 0 6px 16px rgba(0,0,0,0.55);
+      background: ${M.surface}; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 2px ${M.edge}, 0 6px 16px ${M.shadow};
     }
     .z-town .ring { border-width: 2.5px; }
     .ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .initials { color: ${NIGHT.text}; font-weight: 800; font-size: 15px; text-transform: uppercase; }
+    .initials { color: ${M.ink}; font-weight: 800; font-size: 15px; text-transform: uppercase; }
     .z-town .initials { font-size: 12px; }
     .dot {
       width: 14px; height: 14px; border-radius: 50%; background: var(--ring);
-      box-shadow: 0 0 0 2px ${MAP_BG}, 0 0 10px var(--ring);
+      box-shadow: 0 0 0 2px ${M.edge}, 0 0 10px var(--ring);
     }
     .dot.many {
-      width: 22px; height: 22px; background: ${NIGHT.text}; color: ${NIGHT.background}; font-size: 11px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px ${MAP_BG}, 0 4px 10px rgba(0,0,0,0.5);
+      width: 22px; height: 22px; background: ${M.ink}; color: ${M.onInk}; font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px ${M.edge}, 0 4px 10px ${M.shadow};
     }
     .label {
-      font-size: 11px; font-weight: 700; color: ${NIGHT.text};
-      text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.9);
+      font-size: 11px; font-weight: 700; color: ${M.ink};
+      text-shadow: ${M.labelShadow};
     }
-    .label .ago { color: ${NIGHT.textSecondary}; }
+    .label .ago { color: ${M.inkSoft}; }
     .is-stale .bubble, .is-stale .dot { opacity: 0.45; filter: grayscale(0.6); }
     .is-approx .bubble::before {
       content: ''; position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; transform: translate(-50%,-50%);
@@ -119,24 +120,24 @@ export function buildMapHtml(scheme: MapScheme) {
     }
     .z-town .is-approx .bubble::before { width: 84px; height: 84px; }
     .car { position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
-    .car svg { width: 46px; height: 46px; filter: drop-shadow(0 0 8px var(--ring)) drop-shadow(0 4px 8px rgba(0,0,0,0.6)); transition: transform 0.4s ease; }
+    .car svg { width: 46px; height: 46px; filter: drop-shadow(0 0 8px var(--ring)) drop-shadow(0 4px 8px ${M.shadow}); transition: transform 0.4s ease; }
     .z-town .car { width: 34px; height: 34px; }
     .z-town .car svg { width: 34px; height: 34px; }
     .me .bubble { width: 58px; height: 58px; }
     .z-town .me .bubble { width: 42px; height: 42px; }
     .z-region .me .bubble { width: 34px; height: 34px; }
-    .me .ring { box-shadow: 0 0 0 2px ${MAP_BG}, 0 0 22px 4px var(--ring), 0 6px 16px rgba(0,0,0,0.55); }
+    .me .ring { box-shadow: 0 0 0 2px ${M.edge}, 0 0 22px 4px var(--ring), 0 6px 16px ${M.shadow}; }
     .me .bubble::after {
       content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--ring);
       animation: pulse 2.4s ease-out infinite;
     }
     .me .initials { font-size: 18px; }
     .z-town .me .initials, .z-region .me .initials { font-size: 13px; }
-    .me.is-ghost .ring { border-style: dashed; opacity: 0.6; box-shadow: 0 0 0 2px ${MAP_BG}; }
+    .me.is-ghost .ring { border-style: dashed; opacity: 0.6; box-shadow: 0 0 0 2px ${M.edge}; }
     .me.is-ghost .bubble::after { display: none; }
     .pill {
-      font-size: 10.5px; font-weight: 700; color: ${NIGHT.text}; background: rgba(21,26,37,0.88);
-      border: 1px solid rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 999px; display: flex; gap: 5px; align-items: center;
+      font-size: 10.5px; font-weight: 700; color: ${M.ink}; background: ${M.pillBg};
+      border: 1px solid ${M.pillBorder}; padding: 4px 8px; border-radius: 999px; display: flex; gap: 5px; align-items: center;
     }
     @keyframes pulse { 0% { transform: scale(0.95); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
     .cluster { display: flex; align-items: center; }
@@ -144,48 +145,46 @@ export function buildMapHtml(scheme: MapScheme) {
     .z-town .cluster .ring { width: 30px; height: 30px; border-width: 2px; }
     .cluster .ring + .ring { margin-left: -12px; }
     .z-town .cluster .ring + .ring { margin-left: -10px; }
-    .cluster .more { font-weight: 800; font-size: 12px; color: ${NIGHT.background}; }
+    .cluster .more { font-weight: 800; font-size: 12px; color: ${M.onInk}; }
     .z-town .cluster .more { font-size: 11px; }
     .tile {
-      position: relative; width: 44px; height: 44px; border-radius: 14px;
-      border: 2px solid var(--kc); display: flex; align-items: center; justify-content: center;
-      background: linear-gradient(180deg, var(--kf), var(--kf2)), ${MAP_SURFACE};
-      box-shadow: 0 0 18px var(--kg), 0 6px 14px rgba(0,0,0,0.5);
+      position: relative; width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; background: var(--kc);
+      box-shadow: 0 0 0 2.5px ${M.edge}, 0 0 18px var(--kg), 0 6px 14px ${M.shadow};
     }
-    .tile svg { width: 28px; height: 28px; }
-    .z-town .tile { width: 32px; height: 32px; border-radius: 10px; border-width: 1.5px; }
-    .z-town .tile svg { width: 20px; height: 20px; }
-    .k-ragg { --kc: ${NIGHT.brand}; --kf: rgba(255,138,61,0.55); --kf2: rgba(255,138,61,0.3); --kg: rgba(255,138,61,0.55); }
-    .k-meet { --kc: ${NIGHT.info}; --kf: rgba(47,111,237,0.7); --kf2: rgba(47,111,237,0.4); --kg: rgba(47,111,237,0.6); }
-    .k-warn { --kc: ${NIGHT.warning}; --kf: rgba(245,197,24,0.42); --kf2: rgba(245,197,24,0.22); --kg: rgba(245,197,24,0.5); }
-    .kdot { width: 12px; height: 12px; border-radius: 4px; background: var(--kc); box-shadow: 0 0 0 2px ${MAP_BG}, 0 0 10px var(--kg); }
+    .tile svg { width: 100%; height: 100%; }
+    .z-town .tile { width: 32px; height: 32px; box-shadow: 0 0 0 2px ${M.edge}, 0 0 14px var(--kg), 0 4px 10px ${M.shadow}; }
+    .k-ragg { --kc: ${NIGHT.brand}; --kg: ${isLight ? 'transparent' : 'rgba(255,138,61,0.55)'}; }
+    .k-meet { --kc: ${MapColors.meet}; --kg: ${isLight ? 'transparent' : 'rgba(47,111,237,0.6)'}; }
+    .k-warn { --kc: ${NIGHT.warning}; --kg: ${isLight ? 'transparent' : 'rgba(245,197,24,0.5)'}; }
+    .kdot { width: 12px; height: 12px; border-radius: 50%; background: var(--kc); box-shadow: 0 0 0 2px ${M.edge}, 0 0 10px var(--kg); }
     .tile.live { animation: live 1.8s ease-out infinite; }
-    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.6), 0 6px 14px rgba(0,0,0,0.5); } 100% { box-shadow: 0 0 0 12px rgba(34,197,94,0), 0 6px 14px rgba(0,0,0,0.5); } }
+    @keyframes live { 0% { box-shadow: 0 0 0 2.5px ${M.edge}, 0 0 0 2.5px rgba(34,197,94,0.6), 0 6px 14px ${M.shadow}; } 100% { box-shadow: 0 0 0 2.5px ${M.edge}, 0 0 0 14px rgba(34,197,94,0), 0 6px 14px ${M.shadow}; } }
     .count {
       position: absolute; top: -8px; right: -8px; min-width: 18px; padding: 2px 5px; border-radius: 8px;
-      background: ${NIGHT.success}; color: ${MapColors.onSuccess}; font-size: 10px; font-weight: 800; text-align: center; border: 2px solid ${MAP_BG};
+      background: ${M.success}; color: ${M.onSuccess}; font-size: 10px; font-weight: 800; text-align: center; border: 2px solid ${M.edge};
     }
     .tile .timer { position: absolute; left: -8px; top: -8px; width: calc(100% + 16px); height: calc(100% + 16px); pointer-events: none; }
     .timer rect { fill: none; stroke-width: 3; stroke-linecap: round; }
-    .timer .track { stroke: rgba(255,255,255,0.22); }
-    .timer .left { stroke: ${NIGHT.text}; }
-    .timer.low .left { stroke: ${NIGHT.brand}; }
-    .pin svg { width: 46px; height: 46px; filter: drop-shadow(0 0 10px rgba(255,138,61,0.8)); }
+    .timer .track { stroke: ${M.track}; }
+    .timer .left { stroke: ${M.ink}; }
+    .timer.low .left { stroke: ${M.accent}; }
+    .pin svg { width: 46px; height: 46px; filter: drop-shadow(0 0 ${isLight ? '0' : '10px'} rgba(255,138,61,0.8)) drop-shadow(0 3px 5px ${M.shadow}); }
     .spot.is-hot::before {
       content: ''; position: absolute; left: 50%; top: 50%; width: 160px; height: 160px; transform: translate(-50%,-50%);
       border-radius: 50%; background: radial-gradient(circle, rgba(255,138,61,0.32), rgba(255,138,61,0.08) 45%, rgba(255,138,61,0) 70%);
       pointer-events: none; z-index: -1;
     }
-    .pill .cam { display: inline-flex; align-items: center; gap: 2px; color: ${NIGHT.textSecondary}; }
+    .pill .cam { display: inline-flex; align-items: center; gap: 2px; color: ${M.inkSoft}; }
     .pill .cam svg { width: 13px; height: 13px; }
-    .pill .n { background: ${NIGHT.success}; color: ${MapColors.onSuccess}; padding: 1px 5px; border-radius: 6px; font-weight: 800; }
+    .pill .n { background: ${M.success}; color: ${M.onSuccess}; padding: 1px 5px; border-radius: 6px; font-weight: 800; }
     .pill .t { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
-    .pill .when { color: ${NIGHT.brandOnSurface}; }
+    .pill .when { color: ${M.accent}; }
     .press-ring {
-      width: 64px; height: 64px; border-radius: 50%; border: 2px solid ${NIGHT.brandOnSurface}; display: flex; align-items: center; justify-content: center;
+      width: 64px; height: 64px; border-radius: 50%; border: 2px solid ${M.accent}; display: flex; align-items: center; justify-content: center;
       animation: pressGrow ${LONG_PRESS_MS}ms ease-out forwards;
     }
-    .press-ring::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: ${NIGHT.brandOnSurface}; }
+    .press-ring::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: ${M.accent}; }
     @keyframes pressGrow { from { transform: scale(0.4); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .me .bubble::after, .tile.live { animation: none; } #center-pin { transition: none; } }
   </style>
@@ -462,7 +461,7 @@ export function buildMapHtml(scheme: MapScheme) {
     const STACK_PX = { street: 46, town: 34, region: 16 };
 
     function carTop(color) {
-      return '<svg viewBox="0 0 48 48" fill="none"><rect x="13" y="5" width="22" height="38" rx="8" fill="' + color + '"/><rect x="13" y="5" width="22" height="38" rx="8" stroke="${NIGHT.text}" stroke-width="2.5"/><path d="M16.5 15.5h15l-2 6h-11zM17.5 34h13l-1.5-4.5h-10z" fill="${MAP_BG}" fill-opacity=".85"/><path d="M17 7.5h3M28 7.5h3" stroke="${MapColors.headlight}" stroke-width="2.4" stroke-linecap="round"/></svg>';
+      return '<svg viewBox="0 0 48 48" fill="none"><rect x="13" y="5" width="22" height="38" rx="8" fill="' + color + '"/><rect x="13" y="5" width="22" height="38" rx="8" stroke="${M.frame}" stroke-width="2.5"/><path d="M16.5 15.5h15l-2 6h-11zM17.5 34h13l-1.5-4.5h-10z" fill="${M.glass}" fill-opacity=".85"/><path d="M17 7.5h3M28 7.5h3" stroke="${MapColors.headlight}" stroke-width="2.4" stroke-linecap="round"/></svg>';
     }
     function faceHtml(p) {
       return p.avatarUrl
@@ -595,7 +594,7 @@ export function buildMapHtml(scheme: MapScheme) {
         const rest = g.members.length - shown.length;
         const html = step === 'region' ? '<div class="dot many">' + g.members.length + '</div>' : '<div class="cluster">' + shown.map(function (f) {
           return '<div class="ring" style="--ring:' + f.ring + '">' + faceHtml(f) + '</div>';
-        }).join('') + (rest > 0 ? '<div class="ring" style="--ring:${NIGHT.text};background:${NIGHT.text}"><span class="more">+' + rest + '</span></div>' : '') +
+        }).join('') + (rest > 0 ? '<div class="ring" style="--ring:${M.ink};background:${M.ink}"><span class="more">+' + rest + '</span></div>' : '') +
           '</div>' + (step === 'street' ? '<span class="below label">' + ${JSON.stringify(t('mapLabels.friendsHere'))}.replace('{{count}}', g.members.length) + '</span>' : '');
         const el = makeEl('mk person', html);
         const lngLat = map.unproject([g.x, g.y]);
@@ -640,8 +639,8 @@ export function buildMapHtml(scheme: MapScheme) {
       const left = item.expiresAt - Date.now();
       if (total <= 0 || left <= 0) return '';
       const share = Math.max(2, Math.min(100, Math.round((left / total) * 100)));
-      return '<svg class="timer' + (left < ${TIMER_LOW_MS} ? ' low' : '') + '" viewBox="0 0 60 60"><rect class="track" x="2" y="2" width="56" height="56" rx="18"/>' +
-        '<rect class="left" x="2" y="2" width="56" height="56" rx="18" pathLength="100" stroke-dasharray="' + share + ' 100"/></svg>';
+      return '<svg class="timer' + (left < ${TIMER_LOW_MS} ? ' low' : '') + '" viewBox="0 0 60 60"><rect class="track" x="2" y="2" width="56" height="56" rx="28"/>' +
+        '<rect class="left" x="2" y="2" width="56" height="56" rx="28" pathLength="100" stroke-dasharray="' + share + ' 100"/></svg>';
     }
     function tileHtml(kind, icon, inner, live) {
       if (step === 'region') return '<div class="kdot ' + kind + '"></div>';
@@ -654,7 +653,7 @@ export function buildMapHtml(scheme: MapScheme) {
       const chip = step === 'street'
         ? '<span class="below pill"><span class="t">' + escapeHtml(m.title) + '</span><span class="when">· ' + escapeHtml(m.time) + '</span></span>'
         : '';
-      return tileHtml('k-meet', m.icon || '${ICON_MEETUP}', count, m.hereNowCount > 0) + chip;
+      return tileHtml('k-meet', m.icon || ${JSON.stringify(MEETUP_ICON)}, count, m.hereNowCount > 0) + chip;
     }
     let meetups = [];
     function renderMeetups() {
@@ -679,7 +678,7 @@ export function buildMapHtml(scheme: MapScheme) {
 
     const spotMarkers = {};
     let spots = [];
-    const CAM_MINI = '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="3" stroke="${NIGHT.text}" stroke-width="2"/><path d="m9 7 1.5-2.5h3L15 7" stroke="${NIGHT.text}" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3" stroke="${NIGHT.brandOnSurface}" stroke-width="2"/></svg>';
+    const CAM_MINI = ${JSON.stringify(ICON_CAM)};
     function spotKindClass(sp) {
       return sp.kind === 'varning' ? 'k-warn' : 'k-ragg';
     }
