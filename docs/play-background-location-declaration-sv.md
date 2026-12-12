@@ -8,13 +8,13 @@ publicering.
 
 Frivillig platsdelning med kompisar på livekartan. Användaren kan låta sina kompisar
 se var användaren befinner sig även när epaRadar inte visas på skärmen. Funktionen används för
-att hitta varandra vid körning och på träffar, vilket är en central del av appen.
+att hitta varandra vid körning och på häng, vilket är en central del av appen.
 
 ## Varför räcker inte plats när appen används?
 
 När appen ligger i bakgrunden skulle enbart platsåtkomst medan appen används sluta uppdatera
 kompisens position. Då skulle livekartan visa en gammal eller missvisande plats just när
-användaren kör till eller är på en träff. Bakgrundsplats behövs för att uppdatera den
+användaren kör till eller är på ett häng. Bakgrundsplats behövs för att uppdatera den
 frivilligt delade positionen under dessa tillfällen.
 
 ## Hur aktiveras funktionen?
@@ -39,7 +39,7 @@ Platsen används för:
 
 - kompisarnas liveposition på kartan när platsdelning är aktiverad,
 - kartans egen position,
-- incheckning på en träff när användaren är inom 150 meter från den.
+- incheckning på ett häng när användaren är inom 150 meter från den.
 
 Platsen säljs inte och används inte för annonsering eller profilering.
 

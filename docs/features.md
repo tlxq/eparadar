@@ -36,7 +36,7 @@ screen. Screens are under `apps/mobile/src/app/`. Limits and expiry times are en
 | Posts on the map        | See where a post was made, for 24 h                                                                    | `(tabs)/karta.tsx`     |
 | Map links               | Open the map on a friend, a place or a meetup; move a meetup's pin                                     | `(tabs)/karta.tsx`     |
 
-### 3. Meetups (Träffar)
+### 3. Meetups (Häng)
 
 | Feature                    | What the user can do                                                                                                     | Screen                                 |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
@@ -131,7 +131,7 @@ screen. Screens are under `apps/mobile/src/app/`. Limits and expiry times are en
 
 | Feature | What the user can do                                                                                                                                         | Screen |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| Push    | New message (title is the group or the sender, never the text; skipped when muted), "Ny kompisförfrågan", "Ny kompis", interest in your meetup ("Din träff") | –      |
+| Push    | New message (title is the group or the sender, never the text; skipped when muted), "Ny kompisförfrågan", "Ny kompis", interest in your meetup ("Ditt häng") | –      |
 | Rules   | Follows the user's settings, skips blocked pairs, drops tokens of phones that are gone                                                                       | –      |
 
 ### 12. Admin and moderation

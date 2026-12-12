@@ -29,8 +29,8 @@
     "placeOnMap": "Sätt ut på kartan",
     "placePostOnMap": "Sätt ut inlägget på kartan",
     "mapLoading": "Laddar kartan…",
-    "ragga": "Häng",
-    "meet": "Träff",
+    "ragga": "Ställe",
+    "meet": "Häng",
     "talk": "Snack",
     "warning": "Varning",
     "vehicle": "Bil",
@@ -86,7 +86,7 @@
   "loadError": "Kunde inte ladda {{thing}}. Kolla nätet och testa igen.",
   "loadThings": {
     "reports": "rapporterna",
-    "meetups": "träffarna",
+    "meetups": "hängen",
     "friends": "polarna",
     "map": "kartan",
     "feed": "flödet",
@@ -97,7 +97,7 @@
     "posts": "inläggen",
     "messages": "meddelandena",
     "post": "inlägget",
-    "meetup": "träffen"
+    "meetup": "hänget"
   },
   "moderation": {
     "blocked": "{{name}} kan inte längre se dig eller skriva till dig.",
@@ -107,7 +107,7 @@
   },
   "web": {
     "appOnlyTitle": "Finns i appen",
-    "appOnlyMessage": "Här på webben ser du flödet, träffarna och ditt konto. Resten gör du i appen på telefonen.",
+    "appOnlyMessage": "Här på webben ser du flödet, hängen och ditt konto. Resten gör du i appen på telefonen.",
     "getApp": "Hämta appen",
     "navLabel": "Webbens huvudmeny",
     "home": "Till profilen",
@@ -119,9 +119,9 @@
     "hiddenFriends_other": "{{count}} polare delar sin plats men syns inte. Du har dolt Polare på kartan.",
     "ghostOff": "Du syns för dina polare igen.",
     "ghostOn": "Du är gömd. Ingen ser dig.",
-    "meetMoved": "Träffen är flyttad.",
+    "meetMoved": "Hänget är flyttat.",
     "webTitle": "Kartan finns i appen",
-    "webMessage": "Öppna epaRadar på din telefon för att se polare och träffar på kartan.",
+    "webMessage": "Öppna epaRadar på din telefon för att se polare och häng på kartan.",
     "locationOffTitle": "Platsen är av i telefonen",
     "locationDeniedTitle": "Appen får inte se din plats",
     "locationMessage": "Slå på den så hittar kartan dig. Polarna ser dig bara när du delar din plats.",
@@ -135,7 +135,7 @@
     "raggaHint": "Ett ställe där folk brukar hänga",
     "warningHint": "Vägarbete, halka, gropar",
     "meetHint": "Bjud in polarna hit",
-    "meetKindTitle": "Vad för träff?",
+    "meetKindTitle": "Vad för häng?",
     "statusOut": "Statusen är satt. Den syns i en timme.",
     "statusRemoved": "Statusen är borttagen.",
     "spotPlaced": "”{{name}}” ligger på kartan.",
@@ -148,11 +148,11 @@
     "friendsOut_other": "{{count}} polare ute",
     "spots_one": "{{count}} pin",
     "spots_other": "{{count}} pins",
-    "meetups_one": "{{count}} träff",
-    "meetups_other": "{{count}} träffar",
+    "meetups_one": "{{count}} häng",
+    "meetups_other": "{{count}} häng",
     "title": "Kvällen",
     "calm": "Lugnt än så länge. Bli först ut.",
-    "label": "Kvällen: {{parts}}. Öppna träffarna."
+    "label": "Kvällen: {{parts}}. Öppna hängen."
   },
   "time": {
     "weekdays": ["sön", "mån", "tis", "ons", "tors", "fre", "lör"],
@@ -313,8 +313,8 @@
       "message": "Slå på aviseringar så plingar det när någon tackar ja. Du styr dem i Inställningar."
     },
     "meetup": {
-      "title": "Få koll på träffen?",
-      "message": "Slå på aviseringar så plingar det när det händer något på träffen. Du styr dem i Inställningar."
+      "title": "Få koll på hänget?",
+      "message": "Slå på aviseringar så plingar det när det händer något på hänget. Du styr dem i Inställningar."
     }
   },
   "sharing": {
@@ -442,7 +442,7 @@
       "Alla dina inlägg och bilder",
       "Dina polare och din plats på kartan",
       "Dina chattar med en polare, och du lämnar alla grupper",
-      "Träffar du har skapat"
+      "Häng du har skapat"
     ],
     "confirmTitle": "Radera kontot för alltid?",
     "confirmMessage": "Det här går inte att ångra.",
@@ -512,10 +512,10 @@
     "title": "Kartan som lista",
     "approximate": "Ungefärlig plats",
     "emptyTitle": "Inget på kartan",
-    "emptyMessage": "Dolda lager listas inte här. Polare, häng, träffar, varningar och inlägg dyker upp när de finns på kartan."
+    "emptyMessage": "Dolda lager listas inte här. Polare, ställen, häng, varningar och inlägg dyker upp när de finns på kartan."
   },
   "mapFilters": {
-    "meets": "Träffar",
+    "meets": "Häng",
     "warnings": "Varningar",
     "show": "Visa {{what}} på kartan",
     "title": "Visa på kartan",
@@ -523,7 +523,7 @@
     "openSomeHidden": "Välj vad kartan visar, något är dolt"
   },
   "placing": {
-    "dragMeet": "Dra kartan dit träffen ska flyttas",
+    "dragMeet": "Dra kartan dit hänget ska flyttas",
     "drag": "Dra kartan så nålen hamnar rätt",
     "holdTip": "Snabbare nästa gång: håll in på kartan.",
     "moveHere": "Flytta hit",
@@ -535,7 +535,7 @@
     "preview": "Så ser du ut på kartan"
   },
   "spotComposer": {
-    "titleRagg": "Nytt häng",
+    "titleRagg": "Nytt ställe",
     "titleWarning": "Ny varning",
     "nameMissing": "Skriv ett namn, t.ex. Max-rondellen.",
     "raggaStays": "Ligger kvar i 24 timmar",
@@ -610,7 +610,7 @@
     "me": "Du, öppna din plats och status",
     "friendsHere": "{{count}} polare här",
     "warning": "Varning: {{title}}",
-    "ragga": "Häng: {{title}}"
+    "ragga": "Ställe: {{title}}"
   },
   "feed": {
     "loadFailed": "Kunde inte ladda flödet.",
@@ -700,7 +700,7 @@
     "outgoing": "Väntar på svar",
     "yours": "Dina polare · {{n}}",
     "emptyTitle": "Inga polare än",
-    "emptyMessage": "Lägg till folk du mött på en träff eller som dina polare redan känner.",
+    "emptyMessage": "Lägg till folk du mött på ett häng eller som dina polare redan känner.",
     "declineName": "Neka {{name}}",
     "requestRemoved": "Förfrågan till {{name}} är borttagen.",
     "cancelFailed": "Kunde inte avbryta förfrågan. Testa igen.",
@@ -817,7 +817,7 @@
     "noMatchMessage": "Ingen chatt matchar ”{{query}}”.",
     "clearSearch": "Rensa sökning",
     "emptyTitle": "Inga chattar än",
-    "emptyMessage": "Skriv till en polare eller starta en grupp inför nästa träff.",
+    "emptyMessage": "Skriv till en polare eller starta en grupp inför nästa häng.",
     "newChat": "Ny chatt",
     "muteTitle": "Tysta aviseringar"
   },
@@ -902,9 +902,9 @@
     "caption": "Bildtext"
   },
   "meetupCard": {
-    "open": "Öppna träffen {{title}}",
-    "cantOpen": "Kunde inte öppna träffen",
-    "goneTitle": "Träffen finns inte längre",
+    "open": "Öppna hänget {{title}}",
+    "cantOpen": "Kunde inte öppna hänget",
+    "goneTitle": "Hänget finns inte längre",
     "goneMessage": "Den kan ha tagits bort, eller så syns den bara för skaparens polare."
   },
   "messageBubble": {
@@ -930,21 +930,21 @@
     "countTyping": "{{n}} skriver…"
   },
   "meetupList": {
-    "title": "Träffar",
-    "emptyTitle": "Inga träffar just nu",
-    "emptyMessage": "Här dyker träffarna från dina polare upp. Nya träffar lägger ni ut i appen."
+    "title": "Häng",
+    "emptyTitle": "Inga häng än",
+    "emptyMessage": "Här dyker hängen från dina polare upp. Nya häng lägger ni ut i appen."
   },
   "meetup": {
-    "deleteTitle": "Radera träffen?",
-    "deleteMessage": "Träffen försvinner från kartan för alla, och det gör anmälningar och incheckningar också.",
-    "deleted": "Träffen är raderad.",
-    "loadError": "Kunde inte ladda träffen. Den kan ha tagits bort, eller så strular nätet. Testa igen.",
+    "deleteTitle": "Radera hänget?",
+    "deleteMessage": "Hänget försvinner från kartan för alla, och det gör anmälningar och incheckningar också.",
+    "deleted": "Hänget är raderat.",
+    "loadError": "Kunde inte ladda hänget. Det kan ha tagits bort, eller så strular nätet. Testa igen.",
     "fromYou": "{{distance}} från dig",
     "edit": "Redigera",
-    "delete": "Radera träffen",
+    "delete": "Radera hänget",
     "creator": "skaparen",
-    "report": "Rapportera träffen",
-    "more": "Fler val för träffen",
+    "report": "Rapportera hänget",
+    "more": "Fler val för hänget",
     "hereNowCount": "{{n}} är här nu",
     "youAreInterested": "Du är med",
     "imInterested": "Jag vill med",
@@ -952,36 +952,36 @@
     "share": "Dela",
     "hereNow": "Här nu",
     "interested": "Vill med · {{n}}",
-    "noInterestMine": "Ingen har anmält sig än. Dela träffen så blir ni fler.",
+    "noInterestMine": "Ingen har anmält sig än. Dela hänget så blir ni fler.",
     "noInterest": "Ingen har anmält sig än. Bli först.",
     "youAreHere": "Du är här nu"
   },
   "meetupForm": {
-    "newTitle": "Ny träff",
-    "pickPlaceFirst": "Välj var träffen ska vara på kartan först.",
-    "editTitle": "Redigera träff",
+    "newTitle": "Nytt häng",
+    "pickPlaceFirst": "Välj var hänget ska vara på kartan först.",
+    "editTitle": "Redigera häng",
     "place": "Plats",
     "move": "Flytta på kartan",
-    "create": "Skapa träff",
+    "create": "Skapa häng",
     "discardTitle": "Släng ändringarna?",
     "discardMessage": "Det du har skrivit försvinner.",
     "discard": "Släng",
     "keepEditing": "Fortsätt redigera",
     "moveTitle": "Spara ändringarna först?",
-    "moveMessage": "Du lämnar formuläret för att flytta träffen på kartan.",
+    "moveMessage": "Du lämnar formuläret för att flytta hänget på kartan.",
     "saveAndMove": "Spara och flytta",
-    "updated": "Träffen är uppdaterad.",
+    "updated": "Hänget är uppdaterat.",
     "weekend": "Helgen",
-    "nameMissing": "Ge träffen ett namn först.",
+    "nameMissing": "Ge hänget ett namn först.",
     "timePassed": "Den tiden har redan varit. Välj en ny.",
     "what": "Vad blir det?",
-    "name": "Namn på träffen",
+    "name": "Namn på hänget",
     "when": "När?",
     "pickTime": "Välj tid",
     "description": "Beskrivning (valfritt)",
-    "onlyCreatorEdit": "Bara den som skapade träffen kan ändra den.",
-    "onlyCreatorDelete": "Bara den som skapade träffen kan ta bort den.",
-    "created": "Träffen ligger på kartan."
+    "onlyCreatorEdit": "Bara den som skapade hänget kan ändra det.",
+    "onlyCreatorDelete": "Bara den som skapade hänget kan ta bort det.",
+    "created": "Hänget ligger på kartan."
   },
   "timePicker": {
     "day": "Dag",
@@ -996,13 +996,13 @@
   },
   "shareMeetup": {
     "text": "Häng med på {{title}}, {{time}}.",
-    "sent": "Träffen är skickad till {{name}}.",
+    "sent": "Hänget är skickat till {{name}}.",
     "title": "Dela till en chatt",
-    "who": "Bara polare till den som skapade träffen kan öppna den.",
+    "who": "Bara polare till den som skapade hänget kan öppna det.",
     "emptyTitle": "Inga chattar än",
-    "emptyMessage": "Starta en chatt med en polare först, sen kan du dela träffen.",
+    "emptyMessage": "Starta en chatt med en polare först, sen kan du dela hänget.",
     "sending": "Skickar…",
-    "sendTo": "Skicka träffen till {{name}}"
+    "sendTo": "Skicka hänget till {{name}}"
   },
   "car": {
     "standardColor": "Standard",
@@ -1120,7 +1120,7 @@
       "profile": "Profil",
       "spot": "Pin",
       "spot_photo": "Bild på pin",
-      "meetup": "Träff",
+      "meetup": "Häng",
       "status": "Status",
       "conversation": "Grupp"
     },
@@ -1130,7 +1130,7 @@
       "profile": "Varför rapporterar du personen?",
       "spot": "Varför rapporterar du ”{{name}}”?",
       "spot_photo": "Varför rapporterar du bilden?",
-      "meetup": "Varför rapporterar du träffen?",
+      "meetup": "Varför rapporterar du hänget?",
       "status": "Varför rapporterar du statusen?",
       "conversation": "Varför rapporterar du gruppens namn eller bild?"
     },
@@ -1160,8 +1160,8 @@
     "messagesHint": "När någon skriver till dig.",
     "friendRequests": "Förfrågningar från polare",
     "friendRequestsHint": "När någon vill bli polare med dig.",
-    "meets": "Träffar",
-    "meetsHint": "När någon vill med på din träff.",
+    "meets": "Häng",
+    "meetsHint": "När någon vill med på ditt häng.",
     "loadError": "Kunde inte ladda aviseringarna."
   },
   "postGrid": {

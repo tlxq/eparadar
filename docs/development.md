@@ -100,7 +100,7 @@ checked against `supabase/seed.sql`.
 There is no staging project, a deliberate choice: every PR applies all migrations to a fresh
 database in `check` instead. `mise run e2e` and `mise run pictures` always run local.
 `mise run e2e:web` builds the web app against the local stack and runs the Playwright smoke test on it
-(sign in, Profil, Flöde, Träffar and Jag vill med, a profile, Inställningar, export, an app-only route, delete a throwaway account); the nightly e2e
+(sign in, Profil, Flöde, Häng and Jag vill med, a profile, Inställningar, export, an app-only route, delete a throwaway account); the nightly e2e
 workflow runs it too. Any console error or uncaught page error fails it, except the browser's "play() request was
 interrupted by a call to pause()": expo-video's web player drops the `play()` promise, so leaving the start screen
 before its clip starts throws that, which is harmless.

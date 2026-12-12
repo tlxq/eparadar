@@ -173,7 +173,7 @@ export default {
 
       recipientIds = [meetup.creator_id];
       actorId = interest.user_id;
-      title = "Din träff";
+      title = "Ditt häng";
       body = `${interested?.display_name ?? "Någon"} vill med på ${meetup.title}`;
       kind = "meets";
       data = { type: "meetup_interest", meetupId: interest.meetup_id };

@@ -56,7 +56,7 @@ Icons are Ionicons.
   Open it after a sheet or menu has closed (`ActionSheet` and `DropdownButton` already delay
   `onPress` for that).
 - Deleting: small stuff (status, photo, reaction) goes at once with `showUndoToast` from
-  `store/toast`; your own content (inlägg, pin, träff, EPA) through a `⋯` menu, then
+  `store/toast`; your own content (inlägg, pin, häng, EPA) through a `⋯` menu, then
   `confirmDestructive`, no big red buttons; an account only on `/delete-account`.
 
 ## Text
@@ -66,7 +66,7 @@ Icons are Ionicons.
   `@/i18n` (plurals as `_one`/`_other` keys with `count`). Shared words (`Avbryt`, `Spara`,
   `Ta bort`) are under `common`, app words under `words`. Why: `docs/decisions/i18n.md`.
 - Word list (the full glossary is in `docs/ux.md`): friends are "polare", posts are "inlägg"
-  ("Dela"), the nearby feature is "Radarn", anything on the map is a "pin" (kinds "Häng", "Träff",
+  ("Dela"), the nearby feature is "Radarn", anything on the map is a "pin" (kinds "Ställe", "Häng",
   "Varning") and a sentence about one uses its name in ”…” (`spotTitle`), putting it there is
   "Sätt ut", ghost mode is "Gömd", the vehicle is "EPA" in labels and "bilen" in chatty copy.
 
