@@ -10,6 +10,10 @@ import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { deleteSpotPhoto, fetchSpotPhotos, type SpotPhoto } from '@/features/map/spots';
 import { SpotPhotoViewer } from '@/features/map/spot-photo-viewer';
+import {
+  spotPhotoReportTarget,
+  useModerationItems,
+} from '@/features/moderation/use-moderation-items';
 import { useTheme } from '@/hooks/use-theme';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
@@ -36,6 +40,7 @@ export function SpotPhotoStrip({
 }: SpotPhotoStripProps) {
   const theme = useTheme();
   const queryClient = useQueryClient();
+  const moderationItems = useModerationItems();
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const { data: photos, isLoading } = useQuery({
     queryKey: queryKeys.spotPhotos(spotId),
@@ -111,13 +116,10 @@ export function SpotPhotoStrip({
                 <DropdownButton
                   size={28}
                   accessibilityLabel={t('spotPhotos.more')}
-                  items={[
-                    {
-                      label: t('common.report'),
-                      icon: 'flag',
-                      onPress: () => onReport(photo),
-                    },
-                  ]}
+                  items={moderationItems({
+                    report: spotPhotoReportTarget(photo),
+                    onReport: () => onReport(photo),
+                  })}
                 />
               </View>
             ) : null}
@@ -137,6 +139,9 @@ export function SpotPhotoStrip({
             setViewerIndex(null);
             onReport(photo);
           }}
+          onBlock={(photo) =>
+            moderationItems({ report: spotPhotoReportTarget(photo), blockOnly: true })[0]?.onPress()
+          }
         />
       ) : null}
     </>
