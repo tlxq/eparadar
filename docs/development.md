@@ -285,8 +285,9 @@ Releases run on GitHub (`.github/workflows/release.yml`, `.github/workflows/ota.
 fallback when Actions is down or a step must be redone by hand.
 
 - Merging the release PR into master starts the release workflow. It runs only when the merged PR came from
-  release-please's branch. It checks that a green e2e covers the commit before the release (the release commit only
-  bumps versions, so `tools/e2e-green` looks at its parent), tags `vX.Y.Z` with the GitHub release
+  release-please's branch. It checks that a green e2e covers the release commit or its parent (the release commit only
+  bumps versions, so a green e2e before it counts; when none does, `gh workflow run e2e.yml --ref master` and then
+  rerun the failed job), tags `vX.Y.Z` with the GitHub release
   (`release:tag`), runs the EAS production build (`release:build-eas`) and submits it to the Play alpha track
   (`release:submit`). A person looks at the screens page and merges; nothing else is typed.
 - The over-the-air update is the `ota` workflow, started by hand from the Actions tab (**Run workflow**, pick the
