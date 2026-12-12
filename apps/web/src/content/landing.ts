@@ -4,7 +4,7 @@ export type Lang = 'sv' | 'en';
 
 export const LANDING = {
   sv: {
-    title: 'epaRadar – Se var polarna är',
+    title: 'epaRadar – Community för alla som åker EPA',
     description:
       'Livekarta och häng för dig som kör EPA eller A-traktor. Du bestämmer själv vem som ser var du är. Släpps snart till iPhone och Android.',
     ogImageAlt: 'epaRadar – livekarta för EPA och A-traktor',
@@ -16,9 +16,9 @@ export const LANDING = {
     explore: 'Utforska',
     navLabel: 'På sidan',
     nav: ['Karta', 'Häng', 'Flödet', 'Säkerhet'],
-    kicker: 'För EPA och A-traktor',
-    h1: ['Var är alla i kväll?', 'Kolla radarn.'],
-    lead: 'Se var det är drag i kväll. Sätt ut nästa häng.',
+    kicker: 'För dig som kör EPA eller A-traktor',
+    h1: ['Vart är det drag ikväll?'],
+    lead: 'Kolla vad som händer. Dra igång nästa häng.',
     note: 'Släpps snart för iPhone och Android.',
     alts: {
       hero: 'En gammal kombi på en grusväg en natt, varningstriangeln lyser',
@@ -28,17 +28,17 @@ export const LANDING = {
     },
     sections: {
       map: {
-        h: 'Se vilka som är ute.',
-        p: 'Polarna syns på kartan när de delar. Du delar bara när du vill.',
+        h: 'Radarn',
+        p: 'Se varandra. Placera ut en varning. Kolla efter häng. ',
         alt: 'Kartan med polare, platser och ett häng',
       },
       hang: {
-        h: 'Samla polarna.',
-        p: 'Välj plats och tid. Polarna ser det direkt och säger om de kommer.',
+        h: 'Styr ett event.',
+        p: 'Välj plats och tid. Se vilka som dyker upp.',
         alt: 'Ett häng med polare som kommer',
       },
       feed: {
-        h: ['Stylat bilen?', 'Dela den.'],
+        h: ['Stylat bilen?', 'Dela'],
         p: 'Bilder och chatt, bara för polarna.',
         alt: 'Flödet med bilder från polarna',
       },
@@ -54,7 +54,7 @@ export const LANDING = {
       h: 'Var först på kartan.',
       p: 'Skapa konto, så mejlar vi dig när appen släpps för iPhone och Android.',
     },
-    madeIn: 'Byggd i Sverige.',
+    madeIn: 'För dig me EPA & A-traktor.',
     legal: ['Integritetspolicy', 'Användarvillkor', 'Communityregler', 'Säkerhet', 'Radera konto'],
   },
   en: {
