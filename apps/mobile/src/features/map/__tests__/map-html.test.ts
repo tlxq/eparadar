@@ -62,10 +62,12 @@ describe('buildMapHtml marker titles', () => {
     return html.slice(start, html.indexOf('function ', start + 10));
   };
 
-  it('shows spot, warning and meetup titles in a capped chip under the marker, only at street zoom', () => {
-    expect(fn('spotHtml')).toContain("(step === 'street' ? '<span class=\"below pill\">'");
+  it('shows spot, warning and meetup titles in a capped chip under the marker, only from zoom 11.5', () => {
+    expect(fn('spotHtml')).toContain('(titlesOn ? \'<span class="below pill">\'');
     expect(fn('spotHtml')).toContain('<span class="t">\' + escapeHtml(sp.title)');
-    expect(fn('meetupHtml')).toContain("step === 'street'");
+    expect(fn('meetupHtml')).toContain('titlesOn');
+    expect(html).toContain('let titlesOn = map.getZoom() >= 11.5;');
+    expect(html).toContain('const nextTitles = map.getZoom() >= 11.5;');
     expect(fn('meetupHtml')).toContain('<span class="t">\' + escapeHtml(m.title)');
     expect(html).toMatch(/\.pill \.t \{[^}]*max-width: 120px;[^}]*text-overflow: ellipsis/);
   });
