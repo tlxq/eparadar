@@ -145,10 +145,10 @@ function RootLayout() {
               headerShown: false,
             }}
           >
-            <Stack.Protected guard={!session}>
+            <Stack.Protected guard={!session} redirectTo={{ name: '(tabs)' }}>
               <Stack.Screen name="(auth)" />
             </Stack.Protected>
-            <Stack.Protected guard={!!session}>
+            <Stack.Protected guard={!!session} redirectTo={{ name: '(auth)' }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="age" options={{ gestureEnabled: false, animation: 'fade' }} />
               <Stack.Screen
