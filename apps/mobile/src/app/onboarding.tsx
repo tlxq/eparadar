@@ -22,7 +22,7 @@ import {
   setNameAndUsername,
   type Profile,
 } from '@/features/profile/api';
-import { useProfile } from '@/features/profile/hooks';
+import { useMyCars, useProfile } from '@/features/profile/hooks';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { t } from '@/i18n';
@@ -31,7 +31,7 @@ import { enableLocationSharing, sharingStartedMessage } from '@/lib/location-sha
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 
-type Step = 'name' | 'friends' | 'location';
+type Step = 'name' | 'friends' | 'location' | 'car';
 
 const CHECK_DELAY_MS = 400;
 const LOCATION_FACTS = t('onboarding.locationFacts', { returnObjects: true });
@@ -218,6 +218,7 @@ export default function OnboardingScreen() {
   const userId = useUserId();
   const queryClient = useQueryClient();
   const { data: profile } = useProfile();
+  const { data: cars } = useMyCars();
   const [step, setStep] = useState<Step>('name');
   const [approximate, setApproximate] = useState(true);
   const [sharing, setSharing] = useState(false);
@@ -227,7 +228,11 @@ export default function OnboardingScreen() {
   const firstName = profile?.display_name.trim().split(' ')[0];
   const busy = sharing || finishing;
 
-  const previous: Partial<Record<Step, Step>> = { friends: 'name', location: 'friends' };
+  const previous: Partial<Record<Step, Step>> = {
+    friends: 'name',
+    location: 'friends',
+    car: 'location',
+  };
   const back = previous[step];
 
   useEffect(() => {
@@ -255,7 +260,7 @@ export default function OnboardingScreen() {
   async function shareLocation() {
     if (!userId || busy) return;
     if (shared) {
-      await finish();
+      setStep('car');
       return;
     }
     setSharing(true);
@@ -278,7 +283,7 @@ export default function OnboardingScreen() {
       showToast({ tone: 'info', message: t('onboarding.mapOff') });
     }
     setSharing(false);
-    await finish();
+    setStep('car');
   }
 
   const top = (
@@ -314,31 +319,62 @@ export default function OnboardingScreen() {
     );
   }
 
+  if (step === 'location') {
+    return (
+      <AuthShell
+        top={top}
+        title={t('onboarding.locationTitle')}
+        subtitle={t('onboarding.locationText')}
+        footer={
+          <>
+            <Button
+              label={t('onboarding.share')}
+              icon="map-pin"
+              loading={sharing}
+              onPress={shareLocation}
+            />
+            <Button
+              label={t('onboarding.skip')}
+              variant="ghost"
+              disabled={sharing}
+              onPress={() => setStep('car')}
+            />
+          </>
+        }
+      >
+        <LocationStep approximate={approximate} onChange={setApproximate} />
+      </AuthShell>
+    );
+  }
+
+  const hasCar = !!cars?.length;
+
   return (
     <AuthShell
       top={top}
-      title={t('onboarding.locationTitle')}
-      subtitle={t('onboarding.locationText')}
+      title={t('onboarding.carTitle')}
+      subtitle={hasCar ? t('onboarding.carAdded') : t('onboarding.carText')}
       footer={
-        <>
-          <Button
-            label={t('onboarding.share')}
-            icon="map-pin"
-            loading={sharing}
-            disabled={finishing}
-            onPress={shareLocation}
-          />
-          <Button
-            label={t('onboarding.skip')}
-            variant="ghost"
-            loading={finishing && !sharing}
-            disabled={sharing}
-            onPress={finish}
-          />
-        </>
+        hasCar ? (
+          <Button label={t('common.done')} loading={finishing} onPress={finish} />
+        ) : (
+          <>
+            <Button
+              label={t('onboarding.addCar')}
+              disabled={finishing}
+              onPress={() => router.push('/cars/new')}
+            />
+            <Button
+              label={t('onboarding.skip')}
+              variant="ghost"
+              loading={finishing}
+              onPress={finish}
+            />
+          </>
+        )
       }
     >
-      <LocationStep approximate={approximate} onChange={setApproximate} />
+      {null}
     </AuthShell>
   );
 }
