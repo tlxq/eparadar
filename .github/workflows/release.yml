@@ -63,8 +63,8 @@ jobs:
         with:
           expo_token: ${{ secrets.EXPO_TOKEN }}
           google_services_json: ${{ secrets.GOOGLE_SERVICES_JSON }}
-      - name: a green e2e covers the commit before the release (the release commit only bumps versions)
-        run: tools/e2e-green "$GITHUB_SHA^"
+      - name: a green e2e covers the release commit or the one before it (the release commit only bumps versions)
+        run: tools/e2e-green "$GITHUB_SHA" || tools/e2e-green "$GITHUB_SHA^"
       - name: tag the version and make the GitHub release
         run: mise run release:tag
       - name: EAS production build
