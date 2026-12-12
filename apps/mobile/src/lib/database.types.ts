@@ -1577,6 +1577,7 @@ export type Database = {
         Args: { p_avatar_url?: string; p_bio: string; p_display_name: string };
         Returns: undefined;
       };
+      username_available: { Args: { p_username: string }; Returns: boolean };
       vote_on_warning: {
         Args: { p_gone: boolean; p_spot_id: string };
         Returns: {

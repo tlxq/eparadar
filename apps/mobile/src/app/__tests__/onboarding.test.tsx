@@ -46,12 +46,17 @@ jest.mock('@/store/auth', () => ({
 }));
 
 jest.mock('@/features/profile/hooks', () => ({
-  useProfile: () => ({ data: { display_name: 'Kim Testsson' } }),
+  useProfile: () => ({ data: mockProfile }),
 }));
 
+let mockProfile = { id: 'user-1', display_name: 'Kim Testsson', username: 'kim_t' };
+const mockSetName = jest.fn<(userId: string, input: object) => Promise<void>>();
+const mockAvailable = jest.fn<(username: string) => Promise<boolean | null>>();
 const mockCompleteOnboarding = jest.fn<(userId: string) => Promise<void>>();
 jest.mock('@/features/profile/api', () => ({
   completeOnboarding: (userId: string) => mockCompleteOnboarding(userId),
+  setNameAndUsername: (userId: string, input: object) => mockSetName(userId, input),
+  isUsernameAvailable: (username: string) => mockAvailable(username),
 }));
 
 jest.mock('@/features/friends/components/friend-code-card', () => ({
@@ -79,7 +84,7 @@ import OnboardingScreen from '@/app/onboarding';
 import { useToastStore } from '@/store/toast';
 import { createTestQueryClient } from '@/test-utils/query-client';
 
-async function renderOnboarding() {
+async function renderNameStep() {
   return render(
     <QueryClientProvider client={createTestQueryClient()}>
       <OnboardingScreen />
@@ -87,18 +92,65 @@ async function renderOnboarding() {
   );
 }
 
+async function renderOnboarding() {
+  const screen = await renderNameStep();
+  await act(() => fireEvent.press(screen.getByText('Nästa')));
+  await screen.findByText('Välkommen, Kim. Vem kör du med?');
+  return screen;
+}
+
 beforeEach(() => {
   jest.clearAllMocks();
   useToastStore.setState({ toast: null });
+  mockProfile = { id: 'user-1', display_name: 'Kim Testsson', username: 'kim_t' };
+  mockSetName.mockResolvedValue();
+  mockAvailable.mockResolvedValue(true);
   mockCompleteOnboarding.mockResolvedValue();
   mockEnable.mockResolvedValue({ ok: true, background: false });
 });
 
 describe('OnboardingScreen', () => {
+  it('asks name and username first and saves them', async () => {
+    const screen = await renderNameStep();
+    expect(screen.getByText('Vem är du?')).toBeTruthy();
+    await act(() => fireEvent.changeText(screen.getByLabelText('Användarnamn'), ' Kim_T2 '));
+    await act(() => fireEvent.press(screen.getByText('Nästa')));
+
+    await screen.findByText('Välkommen, Kim. Vem kör du med?');
+    expect(mockSetName).toHaveBeenCalledWith('user-1', {
+      displayName: 'Kim Testsson',
+      username: 'kim_t2',
+    });
+  });
+
+  it('leaves the made-up name and username empty', async () => {
+    mockProfile = { id: 'abcdef12-0000', display_name: 'Ny användare', username: 'user_abcdef12' };
+    const screen = await renderNameStep();
+    expect(screen.getByLabelText('Visningsnamn').props.value).toBe('');
+    expect(screen.getByLabelText('Användarnamn').props.value).toBe('');
+  });
+
+  it('says when the username is taken while typing', async () => {
+    mockAvailable.mockResolvedValue(false);
+    const screen = await renderNameStep();
+    await act(() => fireEvent.changeText(screen.getByLabelText('Användarnamn'), 'kim_x'));
+
+    expect(await screen.findByText('Användarnamnet är upptaget. Testa ett annat.')).toBeTruthy();
+    expect(mockAvailable).toHaveBeenCalledWith('kim_x');
+  });
+
+  it('says the username is taken when saving loses the race', async () => {
+    mockSetName.mockRejectedValue(Object.assign(new Error('dup'), { code: '23505' }));
+    const screen = await renderNameStep();
+    await act(() => fireEvent.press(screen.getByText('Nästa')));
+
+    expect(await screen.findByText('Användarnamnet är upptaget. Testa ett annat.')).toBeTruthy();
+    expect(screen.queryByText('Välkommen, Kim. Vem kör du med?')).toBeNull();
+  });
+
   it('greets by first name and shows the code with a way to scan', async () => {
     const screen = await renderOnboarding();
 
-    expect(screen.getByText('Välkommen, Kim. Vem kör du med?')).toBeTruthy();
     expect(screen.getByText('QR')).toBeTruthy();
     await act(() => fireEvent.press(screen.getByText('Skanna kod')));
     expect(mockPush).toHaveBeenCalledWith('/friends/scan');

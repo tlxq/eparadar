@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { MINIMUM_AGE } from '@eparadar/legal';
 import { Link, router, useFocusEffect } from 'expo-router';
-import { BackHandler, Keyboard, Platform, StyleSheet } from 'react-native';
+import { BackHandler, Keyboard, Platform, StyleSheet, type TextInputInstance } from 'react-native';
 
 import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
@@ -10,58 +10,42 @@ import { Button } from '@/components/button';
 import { PasswordField } from '@/components/password-field';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import {
-  AgeCheckError,
-  checkSignUpAge,
-  isSignUpDatabaseError,
-  signUpWithProfile,
-} from '@/features/auth/api';
+import { AgeCheckError, checkSignUpAge, signUpWithBirthDate } from '@/features/auth/api';
 import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
-import {
-  MIN_PASSWORD_LENGTH,
-  displayNameError,
-  emailError,
-  normalizeUsername,
-  passwordError,
-  usernameError,
-} from '@/features/auth/validation';
+import { signUpProgress } from '@/features/auth/sign-up-steps';
+import { MIN_PASSWORD_LENGTH, emailError, passwordError } from '@/features/auth/validation';
 import { useTheme } from '@/hooks/use-theme';
 import { ageOn, birthDateError, toBirthDate, type DateParts } from '@/lib/age';
 import { phoneSaysTooYoung } from '@/lib/age-signal';
 import { getErrorMessage } from '@/lib/errors';
 
-const STEPS = ['birthDate', 'name', 'username', 'email', 'password'] as const;
-type Step = (typeof STEPS)[number];
-type Values = Record<Step, string>;
+const STEPS = ['birthDate', 'account'] as const;
+type Field = 'birthDate' | 'email' | 'password';
+type Values = Record<Field, string>;
 
-const VALIDATORS: Record<Step, (value: string) => string | null> = {
-  name: displayNameError,
-  username: usernameError,
+const VALIDATORS: Record<Field, (value: string) => string | null> = {
   birthDate: (value) => (value ? birthDateError(value) : t('birthDate.missing')),
   email: emailError,
   password: passwordError,
 };
 
-const COPY: Record<Step, { title: string; subtitle: string }> = {
-  name: { title: t('signUp.nameTitle'), subtitle: t('signUp.nameSubtitle') },
-  username: { title: t('signUp.usernameTitle'), subtitle: t('signUp.usernameSubtitle') },
+const STEP_FIELDS: Record<(typeof STEPS)[number], Field[]> = {
+  birthDate: ['birthDate'],
+  account: ['email', 'password'],
+};
+
+const COPY = {
   birthDate: { title: t('birthDate.title'), subtitle: t('birthDate.why') },
-  email: { title: t('signUp.emailTitle'), subtitle: t('signUp.emailSubtitle') },
-  password: { title: t('signUp.passwordTitle'), subtitle: t('signUp.passwordSubtitle') },
+  account: { title: t('signUp.accountTitle'), subtitle: t('signUp.accountSubtitle') },
 };
 
 export default function SignUpScreen() {
   const theme = useTheme();
   const [stepIndex, setStepIndex] = useState(0);
-  const [values, setValues] = useState<Values>({
-    name: '',
-    username: '',
-    birthDate: '',
-    email: '',
-    password: '',
-  });
+  const [values, setValues] = useState<Values>({ birthDate: '', email: '', password: '' });
   const valuesRef = useRef(values);
-  const [errors, setErrors] = useState<Partial<Record<Step, string | null>>>({});
+  const passwordRef = useRef<TextInputInstance>(null);
+  const [errors, setErrors] = useState<Partial<Record<Field, string | null>>>({});
   const [loading, setLoading] = useState(false);
   const [birthParts, setBirthParts] = useState<DateParts>(() => minimumAgeParts());
 
@@ -86,20 +70,20 @@ export default function SignUpScreen() {
     }, [goBack]),
   );
 
-  function setValue(value: string) {
-    valuesRef.current = { ...valuesRef.current, [step]: value };
+  function setValue(field: Field, value: string) {
+    valuesRef.current = { ...valuesRef.current, [field]: value };
     setValues(valuesRef.current);
-    if (errors[step]) setErrors((current) => ({ ...current, [step]: VALIDATORS[step](value) }));
+    if (errors[field]) setErrors((current) => ({ ...current, [field]: VALIDATORS[field](value) }));
   }
 
   function setBirthDate(parts: DateParts) {
     setBirthParts(parts);
-    setValue(toBirthDate(parts));
+    setValue('birthDate', toBirthDate(parts));
   }
 
-  function showError(target: Step, message: string) {
-    setErrors((current) => ({ ...current, [target]: message }));
-    setStepIndex(STEPS.indexOf(target));
+  function showError(field: Field, message: string) {
+    setErrors((current) => ({ ...current, [field]: message }));
+    setStepIndex(field === 'birthDate' ? 0 : 1);
   }
 
   function refuse() {
@@ -108,9 +92,11 @@ export default function SignUpScreen() {
 
   async function next() {
     const entered = valuesRef.current;
-    const problem = VALIDATORS[step](entered[step]);
-    setErrors((current) => ({ ...current, [step]: problem }));
-    if (problem || loading) return;
+    const problems = Object.fromEntries(
+      STEP_FIELDS[step].map((field) => [field, VALIDATORS[field](entered[field])]),
+    );
+    setErrors((current) => ({ ...current, ...problems }));
+    if (Object.values(problems).some(Boolean) || loading) return;
     if (step === 'birthDate') {
       if (ageOn(entered.birthDate) < MINIMUM_AGE || (await phoneSaysTooYoung())) {
         refuse();
@@ -130,11 +116,9 @@ export default function SignUpScreen() {
         refuse();
         return;
       }
-      const result = await signUpWithProfile({
+      const result = await signUpWithBirthDate({
         email,
         password: entered.password,
-        username: normalizeUsername(entered.username),
-        displayName: entered.name.trim(),
         birthDate: entered.birthDate,
       });
       if (result.needsConfirmation) {
@@ -145,11 +129,11 @@ export default function SignUpScreen() {
       if (err instanceof AgeCheckError) {
         const target = { invalid_birth_date: 'birthDate', invalid_email: 'email' } as const;
         showError(target[err.reason as keyof typeof target] ?? 'password', err.message);
-      } else if (isSignUpDatabaseError(err)) {
-        showError('username', t('signUp.usernameTaken'));
-      } else if (code === 'user_already_exists' || code === 'email_exists') {
-        showError('email', getErrorMessage(err));
-      } else if (code === 'email_address_invalid') {
+      } else if (
+        code === 'user_already_exists' ||
+        code === 'email_exists' ||
+        code === 'email_address_invalid'
+      ) {
         showError('email', getErrorMessage(err));
       } else {
         showError('password', getErrorMessage(err));
@@ -159,21 +143,11 @@ export default function SignUpScreen() {
     }
   }
 
-  const fieldProps = {
-    value: values[step],
-    onChangeText: setValue,
-    error: errors[step],
-    autoFocus: true,
-    returnKeyType: isLast ? ('done' as const) : ('next' as const),
-    onSubmitEditing: next,
-    submitBehavior: 'submit' as const,
-  };
-
   return (
     <AuthShell
       title={COPY[step].title}
       subtitle={COPY[step].subtitle}
-      top={<AuthTopBar onBack={goBack} step={stepIndex + 1} total={STEPS.length} />}
+      top={<AuthTopBar onBack={goBack} {...signUpProgress(step)} />}
       footer={
         <>
           {isLast ? (
@@ -201,30 +175,6 @@ export default function SignUpScreen() {
         </>
       }
     >
-      {step === 'name' ? (
-        <TextField
-          key={step}
-          label={t('signUp.displayName')}
-          autoComplete="name"
-          textContentType="name"
-          autoCapitalize="words"
-          maxLength={40}
-          {...fieldProps}
-        />
-      ) : null}
-      {step === 'username' ? (
-        <TextField
-          key={step}
-          label={t('signUp.username')}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="username-new"
-          textContentType="username"
-          maxLength={21}
-          hint={t('signUp.usernameHint')}
-          {...fieldProps}
-        />
-      ) : null}
       {step === 'birthDate' ? (
         <>
           <BirthDatePicker value={birthParts} onChange={setBirthDate} />
@@ -235,29 +185,34 @@ export default function SignUpScreen() {
             </ThemedText>
           ) : null}
         </>
-      ) : null}
-      {step === 'email' ? (
-        <TextField
-          key={step}
-          label={t('auth.email')}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="email"
-          keyboardType="email-address"
-          textContentType="emailAddress"
-          {...fieldProps}
-        />
-      ) : null}
-      {step === 'password' ? (
-        <PasswordField
-          key={step}
-          label={t('auth.password')}
-          autoComplete="new-password"
-          textContentType="newPassword"
-          hint={t('auth.passwordHint', { min: MIN_PASSWORD_LENGTH })}
-          {...fieldProps}
-        />
-      ) : null}
+      ) : (
+        <>
+          <TextField
+            label={t('auth.email')}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            autoFocus
+            nextField={passwordRef}
+            value={values.email}
+            onChangeText={(value) => setValue('email', value)}
+            error={errors.email}
+          />
+          <PasswordField
+            ref={passwordRef}
+            label={t('auth.password')}
+            autoComplete="new-password"
+            textContentType="newPassword"
+            hint={t('auth.passwordHint', { min: MIN_PASSWORD_LENGTH })}
+            value={values.password}
+            onChangeText={(value) => setValue('password', value)}
+            onSubmitEditing={next}
+            error={errors.password}
+          />
+        </>
+      )}
     </AuthShell>
   );
 }

@@ -388,18 +388,10 @@
     "testUsers": "Logga in som testanvändare"
   },
   "signUp": {
-    "nameTitle": "Vad heter du?",
-    "nameSubtitle": "Det här ser dina polare. Ditt förnamn räcker.",
-    "usernameTitle": "Välj ett användarnamn",
-    "usernameSubtitle": "Det syns som @namn på din profil.",
-    "emailTitle": "Din e-post",
-    "emailSubtitle": "Du får en kod i ett mejl för att bekräfta att det är du.",
-    "passwordTitle": "Välj ett lösenord",
-    "passwordSubtitle": "Sista steget, sen är du inne.",
-    "usernameTaken": "Användarnamnet är upptaget eller ogiltigt. Testa ett annat.",
+    "accountTitle": "Skapa ditt konto",
+    "accountSubtitle": "Du får en kod i ett mejl för att bekräfta att det är du.",
     "displayName": "Visningsnamn",
     "username": "Användarnamn",
-    "usernameHint": "3–20 tecken: a–z, siffror, punkt och understreck. Går inte att ändra senare.",
     "consentStart": "Genom att skapa ett konto godkänner du",
     "terms": "användarvillkoren",
     "and": "och",
@@ -472,7 +464,11 @@
     "approximate": "Ungefärlig plats",
     "exact": "Exakt plats",
     "approximateHint": "Polarna ser bara ett område på ca 300 m, inte exakt var du är.",
-    "exactHint": "Polarna ser exakt var du är medan du delar."
+    "exactHint": "Polarna ser exakt var du är medan du delar.",
+    "nameTitle": "Vem är du?",
+    "nameSubtitle": "Det här ser dina polare. Ditt förnamn räcker.",
+    "usernameHint": "3–20 tecken: a–z, siffror, punkt och understreck. Går inte att ändra senare.",
+    "usernameTaken": "Användarnamnet är upptaget. Testa ett annat."
   },
   "tabs": {
     "feed": "Flöde",

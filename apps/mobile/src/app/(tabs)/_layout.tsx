@@ -102,7 +102,7 @@ export default function TabsLayout() {
     return <Redirect href="/age" />;
   }
 
-  if (profile && !profile.onboarded_at && Platform.OS !== 'web') {
+  if (profile && !profile.onboarded_at) {
     return <Redirect href="/onboarding" />;
   }
 
