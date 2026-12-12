@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { FlatList, RefreshControl, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 
+import { BrandRefreshControl } from '@/components/brand-refresh-control';
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 
 import { Avatar } from '@/components/avatar';
@@ -242,7 +243,7 @@ export default function ChatListScreen() {
           }}
           contentContainerStyle={contentStyle}
           refreshControl={
-            <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
+            <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
           }
           ListHeaderComponent={
             <>

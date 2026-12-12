@@ -5,6 +5,24 @@ process.env.EXPO_PUBLIC_SUPABASE_KEY ??= 'sb_publishable_test';
 
 jest.mock('@/lib/haptics');
 
+jest.mock('react-native-reanimated', () => {
+  const { Image, View } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    __esModule: true,
+    default: { Image, View, createAnimatedComponent: <T>(component: T) => component },
+    Easing: { linear: (value: number) => value },
+    Extrapolation: { CLAMP: 'clamp' },
+    interpolate: (value: number, input: number[], output: number[]) =>
+      value <= input[0] ? output[0] : output[output.length - 1],
+    useSharedValue: (value: number) => ({ value }),
+    useAnimatedStyle: () => ({}),
+    useAnimatedProps: () => ({}),
+    withRepeat: (value: number) => value,
+    withTiming: (value: number) => value,
+    cancelAnimation: () => {},
+  };
+});
+
 jest.mock('expo-video', () => ({
   useVideoPlayer: () => ({ play: () => {}, pause: () => {}, currentTime: 0 }),
   VideoView: () => null,

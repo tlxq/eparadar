@@ -1,10 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { router } from 'expo-router';
 import {
-  ActivityIndicator,
   Platform,
   Pressable,
-  RefreshControl,
   ScrollView,
   type ScrollViewInstance,
   StyleSheet,
@@ -13,6 +11,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
+import { BrandRefreshControl } from '@/components/brand-refresh-control';
+import { Loader } from '@/components/loader';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { IconButton } from '@/components/icon-button';
@@ -155,7 +155,7 @@ export default function ProfileScreen() {
           ref={scrollRef}
           contentContainerStyle={contentStyle}
           refreshControl={
-            <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
+            <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
           }
         >
           <ScreenHeader
@@ -200,7 +200,7 @@ export default function ProfileScreen() {
                   ]}
                 >
                   {uploadingAvatar ? (
-                    <ActivityIndicator size="small" color={theme.brandText} />
+                    <Loader size={16} color={theme.brandText} />
                   ) : (
                     <Ionicons name="camera" size={16} color={theme.brandText} />
                   )}

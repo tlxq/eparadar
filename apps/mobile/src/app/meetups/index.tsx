@@ -1,7 +1,8 @@
-import { FlatList, Platform, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
+import { BrandRefreshControl } from '@/components/brand-refresh-control';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { ScreenBackground } from '@/components/screen-background';
@@ -38,7 +39,7 @@ export default function MeetupsScreen() {
           )}
           contentContainerStyle={styles.content}
           refreshControl={
-            <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
+            <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
           }
           ListHeaderComponent={
             <ScreenHeader root={Platform.OS === 'web'} title={t('meetupList.title')} />

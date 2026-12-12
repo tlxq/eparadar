@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { Loader } from '@/components/loader';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
@@ -185,9 +186,7 @@ export default function NewChatScreen() {
                   title={item.display_name}
                   subtitle={`@${item.username}`}
                   leading={leading}
-                  trailing={
-                    starting ? <ActivityIndicator color={theme.textSecondary} /> : undefined
-                  }
+                  trailing={starting ? <Loader color={theme.textSecondary} /> : undefined}
                   onPress={() => {
                     if (mutation.isPending) return;
                     setError(null);

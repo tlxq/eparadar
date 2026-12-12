@@ -1,7 +1,8 @@
 import { Children, Fragment, type ComponentProps, type ReactNode } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Loader } from '@/components/loader';
 import { Skeleton } from '@/components/skeleton';
 import { Switch } from '@/components/switch';
 import { ThemedText } from '@/components/themed-text';
@@ -58,7 +59,7 @@ export function SwitchRow({
         <ThemedText type="headline">{title}</ThemedText>
         {busyHint ? (
           <View style={styles.busyHint}>
-            <ActivityIndicator size="small" color={theme.textSecondary} />
+            <Loader color={theme.textSecondary} />
             <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
               {busyHint}
             </ThemedText>

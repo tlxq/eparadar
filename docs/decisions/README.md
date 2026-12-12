@@ -20,3 +20,4 @@ why, and what would change it.
 - [The start screen plays a stock night clip](start-screen-clip.md)
 - [Sharing is one switch in Inställningar and a pill on the map](location-toggle-in-settings.md)
 - [The website's look is night photos and the orange LGF triangle](brand-look.md)
+- [One icon set: Phosphor, and the triangle loader](icons.md)

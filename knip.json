@@ -6,6 +6,9 @@
     ".": {
       "entry": [".maestro/scripts/*.js", "tools/*.test.js"]
     },
+    "packages/icons": {
+      "ignoreDependencies": ["@phosphor-icons/core"]
+    },
     "apps/mobile": {
       "entry": ["src/**/*.web.{ts,tsx}", "metro.config.js", "scripts/*.mjs"]
     }

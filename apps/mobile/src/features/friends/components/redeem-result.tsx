@@ -1,8 +1,9 @@
+import { Loader } from '@/components/loader';
 import { t } from '@/i18n';
 import { useEffect, useRef } from 'react';
 import type { ComponentProps } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -144,7 +145,7 @@ export function RedeemPanel({ code, onScanAgain, onDone }: Props) {
         <View style={styles.body} accessibilityLiveRegion="polite">
           {!copy ? (
             <>
-              <ActivityIndicator color={theme.brandOnSurface} size="large" />
+              <Loader color={theme.brandOnSurface} size={40} />
               <ThemedText themeColor="textSecondary">{t('redeem.adding')}</ThemedText>
             </>
           ) : (

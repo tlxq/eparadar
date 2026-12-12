@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import type { IconName } from '@eparadar/icons';
 import { Redirect, Tabs } from 'expo-router';
-import { Platform } from 'react-native';
+import { Platform, type ColorValue } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { webScreenLayout } from '@/components/app-only';
+import { Icon, type IconSize } from '@/components/icon';
 import { TabBar } from '@/components/tab-bar';
 import { t } from '@/i18n';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
@@ -16,6 +17,20 @@ import { useMyBirthYear } from '@/features/profile/age';
 import { useFriendRequests } from '@/features/friends/hooks';
 import { useConversations } from '@/features/chat/hooks';
 import { useUserId } from '@/hooks/use-user-id';
+
+function TabIcon({
+  name,
+  focused,
+  size,
+  color,
+}: {
+  name: IconName;
+  focused: boolean;
+  size: number;
+  color: ColorValue;
+}) {
+  return <Icon name={name} size={size as IconSize} color={color} filled={focused} />;
+}
 
 export const unstable_settings = { initialRouteName: Platform.OS === 'web' ? 'profile' : 'karta' };
 
@@ -117,11 +132,7 @@ export default function TabsLayout() {
         options={{
           title: t('tabs.feed'),
           tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons
-              name={focused ? 'newspaper' : 'newspaper-outline'}
-              size={size}
-              color={color as string}
-            />
+            <TabIcon name="newspaper" focused={focused} size={size} color={color} />
           ),
         }}
       />
@@ -133,11 +144,7 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel:
             unreadChats > 0 ? t('tabs.chatBadge', { count: unreadChats }) : undefined,
           tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons
-              name={focused ? 'chatbubble' : 'chatbubble-outline'}
-              size={size}
-              color={color as string}
-            />
+            <TabIcon name="chat-circle" focused={focused} size={size} color={color} />
           ),
         }}
       />
@@ -146,7 +153,7 @@ export default function TabsLayout() {
         options={{
           title: t('tabs.map'),
           tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons name={focused ? 'map' : 'map-outline'} size={size} color={color as string} />
+            <TabIcon name="map-trifold" focused={focused} size={size} color={color} />
           ),
         }}
       />
@@ -158,11 +165,7 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel:
             pendingCount > 0 ? t('tabs.friendsBadge', { count: pendingCount }) : undefined,
           tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons
-              name={focused ? 'people' : 'people-outline'}
-              size={size}
-              color={color as string}
-            />
+            <TabIcon name="users" focused={focused} size={size} color={color} />
           ),
         }}
       />
@@ -171,11 +174,7 @@ export default function TabsLayout() {
         options={{
           title: t('tabs.profile'),
           tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons
-              name={focused ? 'person' : 'person-outline'}
-              size={size}
-              color={color as string}
-            />
+            <TabIcon name="user" focused={focused} size={size} color={color} />
           ),
         }}
       />

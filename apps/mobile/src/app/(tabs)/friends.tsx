@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { BrandRefreshControl } from '@/components/brand-refresh-control';
 import { EmptyState } from '@/components/empty-state';
 import { IconButton } from '@/components/icon-button';
 import { ScreenBackground } from '@/components/screen-background';
@@ -51,7 +52,7 @@ export default function FriendsScreen() {
           renderItem={({ item }) => <FriendRow friendship={item} myUserId={userId!} />}
           contentContainerStyle={contentStyle}
           refreshControl={
-            <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
+            <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
           }
           ListHeaderComponent={
             <>

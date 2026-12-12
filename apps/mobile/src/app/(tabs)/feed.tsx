@@ -1,14 +1,9 @@
 import { useMemo, useState } from 'react';
 import { router } from 'expo-router';
-import {
-  ActivityIndicator,
-  FlatList,
-  Platform,
-  RefreshControl,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { FlatList, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { BrandRefreshControl } from '@/components/brand-refresh-control';
+import { Loader } from '@/components/loader';
 import { EmptyState } from '@/components/empty-state';
 import { Fab } from '@/components/fab';
 import { ScreenBackground } from '@/components/screen-background';
@@ -79,8 +74,8 @@ export default function FeedScreen() {
           }}
           ListFooterComponent={
             isFetchingNextPage ? (
-              <ActivityIndicator
-                accessibilityLabel={t('feed.loadingMore')}
+              <Loader
+                label={t('feed.loadingMore')}
                 color={theme.textSecondary}
                 style={styles.footerSpinner}
               />
@@ -91,7 +86,7 @@ export default function FeedScreen() {
           renderItem={({ item }) => <PostItem post={item} onMore={() => setSelected(item)} />}
           contentContainerStyle={contentStyle}
           refreshControl={
-            <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
+            <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
           }
           ListHeaderComponent={
             <>

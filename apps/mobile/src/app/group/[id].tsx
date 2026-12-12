@@ -1,10 +1,11 @@
 import { useState, type ComponentProps } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 
+import { Loader } from '@/components/loader';
 import { Avatar } from '@/components/avatar';
 import { ActionSheet } from '@/components/action-sheet';
 import { photoRemoveAction, photoSourceActions } from '@/lib/photo-source';
@@ -207,7 +208,7 @@ export default function GroupInfoScreen() {
                     <ConversationAvatar conversation={conversation} myUserId={userId!} size={88} />
                     {busy === 'photo' ? (
                       <View style={[styles.photoBusy, { backgroundColor: theme.scrim }]}>
-                        <ActivityIndicator color={theme.text} />
+                        <Loader color={theme.text} />
                       </View>
                     ) : null}
                     <View style={styles.photoBadge}>

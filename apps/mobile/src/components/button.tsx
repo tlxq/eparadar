@@ -1,7 +1,8 @@
 import type { ComponentProps } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Loader } from '@/components/loader';
 import { Pressed, Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -62,7 +63,7 @@ export function Button({
       disabled={disabled || loading}
     >
       {loading ? (
-        <ActivityIndicator color={contentColor} />
+        <Loader color={contentColor} />
       ) : (
         <View style={styles.content}>
           {icon ? <Ionicons name={icon} size={small ? 16 : 18} color={contentColor} /> : null}
