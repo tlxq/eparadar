@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
-import { FlatList, Image, Modal, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
@@ -13,6 +13,7 @@ import { Chip } from '@/components/chip';
 import { EmojiPicker } from '@/components/emoji-picker';
 import { ConversationAvatar } from '@/components/conversation-avatar';
 import { IconButton } from '@/components/icon-button';
+import { ImageViewer } from '@/components/image-viewer';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { ScreenBackground } from '@/components/screen-background';
 import { ErrorState } from '@/components/error-state';
@@ -654,41 +655,24 @@ export default function ConversationScreen() {
           onCancel={() => setPreviewUri(null)}
           onSend={handleSendImage}
         />
-        <Modal
-          visible={!!viewer}
-          transparent
-          animationType="fade"
-          onRequestClose={() => setViewer(null)}
-        >
-          <View style={[styles.viewer, { backgroundColor: theme.scrim }]}>
-            {viewer ? (
-              <Image
-                source={{ uri: viewer.url }}
-                style={styles.viewerImage}
-                resizeMode="contain"
-                accessibilityLabel={t('chat.photoInChat')}
+        <ImageViewer
+          uri={viewer?.url ?? null}
+          label={t('chat.photoInChat')}
+          onClose={() => setViewer(null)}
+          actions={
+            viewer && viewer.message.sender_id !== userId ? (
+              <DropdownButton
+                accessibilityLabel={t('chat.photoMore')}
+                items={moderationItems({
+                  report: messageReportTarget(viewer.message),
+                  blockLabel: `${t('common.block')} ${viewer.message.sender?.display_name ?? t('chat.thePerson')}`,
+                  onReport: () => reportImage(viewer.message),
+                  onBlocked: () => setViewer(null),
+                })}
               />
-            ) : null}
-            <SafeAreaView style={styles.viewerClose} edges={['top']}>
-              {viewer && viewer.message.sender_id !== userId ? (
-                <DropdownButton
-                  accessibilityLabel={t('chat.photoMore')}
-                  items={moderationItems({
-                    report: messageReportTarget(viewer.message),
-                    blockLabel: `${t('common.block')} ${viewer.message.sender?.display_name ?? t('chat.thePerson')}`,
-                    onReport: () => reportImage(viewer.message),
-                    onBlocked: () => setViewer(null),
-                  })}
-                />
-              ) : null}
-              <IconButton
-                icon="close"
-                accessibilityLabel={t('chat.closePhoto')}
-                onPress={() => setViewer(null)}
-              />
-            </SafeAreaView>
-          </View>
-        </Modal>
+            ) : null
+          }
+        />
       </SafeAreaView>
     </ScreenBackground>
   );
@@ -702,15 +686,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
     gap: Spacing.half,
     flexGrow: 1,
-  },
-  viewer: { flex: 1, justifyContent: 'center' },
-  viewerImage: { width: '100%', height: '100%' },
-  viewerClose: {
-    position: 'absolute',
-    top: 0,
-    right: Spacing.three,
-    flexDirection: 'row',
-    gap: Spacing.two,
   },
   center: { textAlign: 'center' },
   loadingThread: { gap: Spacing.two, paddingTop: Spacing.two },

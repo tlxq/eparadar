@@ -19,6 +19,8 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { MapActionBar } from '@/features/map/components/map-action-bar';
 import { MapBanner } from '@/features/map/components/map-banner';
+import { MapList } from '@/features/map/components/map-list';
+import { MapListButton } from '@/features/map/components/map-list-button';
 import { MAP_BUTTON } from '@/features/map/components/map-layers-button';
 import { MapTopBar } from '@/features/map/components/map-top-bar';
 import { WarningNearbyBanner } from '@/features/map/components/warning-nearby-banner';
@@ -37,6 +39,7 @@ import { useOnceHint } from '@/features/map/use-once-hint';
 import { useMapLoadTimeout } from '@/features/map/use-map-load-timeout';
 import { hiddenFriendCount, useMapFilters, visibleLayers } from '@/features/map/use-map-filters';
 import { useMapLayers } from '@/features/map/use-map-layers';
+import { useAfterClose } from '@/features/map/use-after-close';
 import { useNearbyWarning } from '@/features/map/use-nearby-warning';
 import { useFriends } from '@/features/friends/hooks';
 import { updateMeetup } from '@/features/meetups/api';
@@ -112,6 +115,8 @@ export default function MapScreen() {
   const [statusOpen, setStatusOpen] = useState(false);
   const [composer, setComposer] = useState<{ at: LatLng; kind: SpotKind } | null>(null);
   const [selectedSpotId, setSelectedSpotId] = useState<string | null>(null);
+  const [listOpenedAt, setListOpenedAt] = useState<number | null>(null);
+  const afterListClose = useAfterClose();
   const [placing, setPlacing] = useState<Placing | null>(null);
   const [placingVibe, setPlacingVibe] = useState<MeetupVibe | null>(null);
   const [kindPoint, setKindPoint] = useState<LatLng | null>(null);
@@ -531,6 +536,32 @@ export default function MapScreen() {
             locating={locating}
           />
         )}
+        {placing ? null : (
+          <MapListButton bottom={tabBarInset} onPress={() => setListOpenedAt(Date.now())} />
+        )}
+        <MapList
+          visible={listOpenedAt !== null}
+          now={listOpenedAt ?? 0}
+          layers={shown}
+          position={devicePosition}
+          onClose={() => setListOpenedAt(null)}
+          onOpenFriend={(id) => {
+            setListOpenedAt(null);
+            afterListClose(() => openPerson(id, { fromMap: true }));
+          }}
+          onOpenSpot={(id) => {
+            setListOpenedAt(null);
+            afterListClose(() => setSelectedSpotId(id));
+          }}
+          onOpenMeetup={(id) => {
+            setListOpenedAt(null);
+            afterListClose(() => router.push(`/meetups/${id}`));
+          }}
+          onOpenPost={(id) => {
+            setListOpenedAt(null);
+            afterListClose(() => router.push(`/post/${id}`));
+          }}
+        />
         <ActionSheet
           visible={!!holdPoint}
           title={t('map.addHere')}
