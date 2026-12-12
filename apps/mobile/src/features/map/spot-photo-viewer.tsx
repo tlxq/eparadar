@@ -87,7 +87,7 @@ export function SpotPhotoViewer({
               {canReport ? (
                 <IconButton
                   icon="prohibit"
-                  accessibilityLabel={`${t('common.block')} personen`}
+                  accessibilityLabel={`${t('common.block')} ${current.author?.display_name ?? 'personen'}`}
                   onPress={() => onBlock(current)}
                 />
               ) : null}

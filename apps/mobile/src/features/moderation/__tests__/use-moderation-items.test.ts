@@ -100,4 +100,10 @@ describe('spotPhotoReportTarget', () => {
     const items = buildModerationItems({ report }, async () => true);
     expect(items.map((item) => item.label)).toEqual(['Rapportera', 'Blockera']);
   });
+
+  it('names the author when known', () => {
+    expect(
+      spotPhotoReportTarget({ id: 'p1', author_id: 'u2', author: { display_name: 'Kim' } }).name,
+    ).toBe('Kim');
+  });
 });

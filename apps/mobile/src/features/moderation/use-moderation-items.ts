@@ -47,8 +47,17 @@ export function messageReportTarget(message: {
   };
 }
 
-export function spotPhotoReportTarget(photo: { id: string; author_id: string }): ReportTarget {
-  return { type: 'spot_photo', id: photo.id, userId: photo.author_id, name: null };
+export function spotPhotoReportTarget(photo: {
+  id: string;
+  author_id: string;
+  author?: { display_name: string } | null;
+}): ReportTarget {
+  return {
+    type: 'spot_photo',
+    id: photo.id,
+    userId: photo.author_id,
+    name: photo.author?.display_name ?? null,
+  };
 }
 
 export function buildModerationItems(
