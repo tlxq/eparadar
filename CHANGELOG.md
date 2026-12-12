@@ -1,5 +1,70 @@
 # Changelog
 
+## [0.3.0](https://github.com/tlxq/eparadar/compare/v0.2.0...v0.3.0) (2026-12-12)
+
+
+### Features
+
+* **ci:** merging the release PR tags, builds and submits to the Play alpha; OTA is a button ([#350](https://github.com/tlxq/eparadar/issues/350)) ([2d16235](https://github.com/tlxq/eparadar/commit/2d162351eeb621789992e465773893b022568b79))
+* **db:** mail the owner when sign-up hits an existing email ([#322](https://github.com/tlxq/eparadar/issues/322)) ([e3d8c32](https://github.com/tlxq/eparadar/commit/e3d8c32be64c64d0d9cd6ea9087b6be239363959))
+* **mobile:** add friends only with a live scan, codes last 5 minutes ([#296](https://github.com/tlxq/eparadar/issues/296)) ([1413892](https://github.com/tlxq/eparadar/commit/14138927c1b0ab9b6997f7034d596b1abeea2830))
+* **mobile:** ask for a store rating, show what's new, invite polare ([#369](https://github.com/tlxq/eparadar/issues/369)) ([215be5d](https://github.com/tlxq/eparadar/commit/215be5d21a2d251773d7613977191e0e0d5cff73))
+* **mobile:** call meetups Häng and the hangout pin Ställe ([#364](https://github.com/tlxq/eparadar/issues/364)) ([5d89648](https://github.com/tlxq/eparadar/commit/5d89648dc8319da01a17ab59afd8ca3d46ab3d98))
+* **mobile:** change password and email in Settings ([#315](https://github.com/tlxq/eparadar/issues/315)) ([df2faa2](https://github.com/tlxq/eparadar/commit/df2faa2a183b91e3317a55a118bc6969d1632613))
+* **mobile:** edge-to-edge tab bar, round FAB, one press style, red badge, spacing on the scale ([#263](https://github.com/tlxq/eparadar/issues/263)) ([fe65a6b](https://github.com/tlxq/eparadar/commit/fe65a6ba1af94b999d0c7df667bb9891de28a813))
+* **mobile:** list view of the map for screen readers, zoomable chat photos ([#361](https://github.com/tlxq/eparadar/issues/361)) ([dd4037b](https://github.com/tlxq/eparadar/commit/dd4037b6fff97d8bb17353b96f4b6fca55417de5))
+* **mobile:** new design tokens, orange brand and Fredoka headings ([#316](https://github.com/tlxq/eparadar/issues/316)) ([d3461a6](https://github.com/tlxq/eparadar/commit/d3461a6656d15db567a18456c08ac47c37ff0a0b))
+* **mobile:** night start screen with the beetle clip and a photo header on sign-in ([#317](https://github.com/tlxq/eparadar/issues/317)) ([bd22d6c](https://github.com/tlxq/eparadar/commit/bd22d6ce4ff26150da44e76162d1aca9c85878aa))
+* **mobile:** open the feed and meetups in the web app ([#298](https://github.com/tlxq/eparadar/issues/298)) ([099b526](https://github.com/tlxq/eparadar/commit/099b526b624e0ada594bdef3b674b5721dbf6ef7))
+* **mobile:** reset the password with a code ([#312](https://github.com/tlxq/eparadar/issues/312)) ([a8a3908](https://github.com/tlxq/eparadar/commit/a8a3908295e49896c677883daab975d2e3cf2172))
+* **mobile:** sharing and Gömd in settings, own blocked screen, car form and Redigera bil ([#338](https://github.com/tlxq/eparadar/issues/338)) ([84b7600](https://github.com/tlxq/eparadar/commit/84b76001cd1e19bb6286795397529eb51a9d88c5))
+* **mobile:** show who is on the map in the friends list ([#275](https://github.com/tlxq/eparadar/issues/275)) ([e2a9fbd](https://github.com/tlxq/eparadar/commit/e2a9fbd3d631f1f7669eb598eae7b101d36cf8c8)), refs [#253](https://github.com/tlxq/eparadar/issues/253)
+* **mobile:** two-step onboarding with friends first, then location ([#320](https://github.com/tlxq/eparadar/issues/320)) ([51edfb1](https://github.com/tlxq/eparadar/commit/51edfb10acb92a5911e881221f6772e996f48486))
+* **mobile:** use the teens' words across the app and site ([#283](https://github.com/tlxq/eparadar/issues/283)) ([a6969d4](https://github.com/tlxq/eparadar/commit/a6969d4c7137127ce7623b847777fbcb263a7c7c)), refs [#282](https://github.com/tlxq/eparadar/issues/282)
+* **web:** home page on night photos and the LGF triangle, with a section menu ([#343](https://github.com/tlxq/eparadar/issues/343)) ([2480342](https://github.com/tlxq/eparadar/commit/24803423a245de7bc23013801310737704c203da))
+* **web:** landing board E with live map hero, photo band and teen copy ([#281](https://github.com/tlxq/eparadar/issues/281)) ([340c75c](https://github.com/tlxq/eparadar/commit/340c75c9df566db7a5bb0406caf47825b4917213))
+* **web:** links to the web app ([#286](https://github.com/tlxq/eparadar/issues/286)) ([496cc41](https://github.com/tlxq/eparadar/commit/496cc41af3b3aa81cb17f66340ced6dcdc4dd590))
+* **web:** move with CSS only and drop GSAP ([#280](https://github.com/tlxq/eparadar/issues/280)) ([33c24e3](https://github.com/tlxq/eparadar/commit/33c24e368a2caec14c9d0d0080ed10101aba8a9a))
+* **web:** sign up on app.eparadar.se replaces the waitlist ([#288](https://github.com/tlxq/eparadar/issues/288)) ([2c3be00](https://github.com/tlxq/eparadar/commit/2c3be00187da1fe76a114138ab9877ba6415e0aa))
+* **web:** the app's account screens on app.eparadar.se ([#285](https://github.com/tlxq/eparadar/issues/285)) ([8c13835](https://github.com/tlxq/eparadar/commit/8c138357381de345e648d937c7f8778c9b32296c))
+
+
+### Bug Fixes
+
+* **ci:** release:pr signs the release commit so the ruleset lets it merge ([#262](https://github.com/tlxq/eparadar/issues/262)) ([0974f95](https://github.com/tlxq/eparadar/commit/0974f95ae70047f55c0e923830c3919b99fd41c2))
+* **ci:** restart the emulator and retry the flow when the Maestro driver does not start ([#304](https://github.com/tlxq/eparadar/issues/304)) ([76197a5](https://github.com/tlxq/eparadar/commit/76197a5f347caab9ee948a969695a1541a897513))
+* **ci:** web smoke reads the meetup and delete words from sv.json ([#349](https://github.com/tlxq/eparadar/issues/349)) ([de954af](https://github.com/tlxq/eparadar/commit/de954af1e777e8a5eeb843f62123b7a533aff8e9))
+* **db:** demo meetup is a car meet at Tanto, not a fika ([#342](https://github.com/tlxq/eparadar/issues/342)) ([ccd0842](https://github.com/tlxq/eparadar/commit/ccd08421fac4b442c13f568fea633409c2f13369))
+* **db:** hide check-ins older than 12 hours from the select policy, note status text expiry ([#299](https://github.com/tlxq/eparadar/issues/299)) ([01cf1ff](https://github.com/tlxq/eparadar/commit/01cf1ff51c1f934f87ae443acf8fa1396434f751))
+* **db:** index foreign keys and add the messages.post_id foreign key ([#293](https://github.com/tlxq/eparadar/issues/293)) ([95bde23](https://github.com/tlxq/eparadar/commit/95bde23c3bfc09d0bed2d7ba71baa823543dec8a)), refs [#227](https://github.com/tlxq/eparadar/issues/227)
+* **db:** purge-storage hides its error detail, send-push answers 400 to a bad body ([#301](https://github.com/tlxq/eparadar/issues/301)) ([24260b3](https://github.com/tlxq/eparadar/commit/24260b366b174330b232f1228fa73f7cc2c8adf9))
+* **db:** rate limit check-sign-up-age per client IP ([#294](https://github.com/tlxq/eparadar/issues/294)) ([eb965d8](https://github.com/tlxq/eparadar/commit/eb965d8d4c2bcb8f22f31eac4fa00409fa8eef1b))
+* **deps:** override css-what to 8.1.0 (Dependabot alerts 73-75) ([#359](https://github.com/tlxq/eparadar/issues/359)) ([f58789b](https://github.com/tlxq/eparadar/commit/f58789b5c1ed1af6925e64f41d91d7836c80b4de))
+* **mobile:** block refreshes every screen, failed messages stay, errors shown ([#340](https://github.com/tlxq/eparadar/issues/340)) ([c658969](https://github.com/tlxq/eparadar/commit/c6589693d6204df1e898336ac2f4ee5894f80017))
+* **mobile:** drop friends whose sharing time has passed from the cached map list ([#278](https://github.com/tlxq/eparadar/issues/278)) ([43d542b](https://github.com/tlxq/eparadar/commit/43d542be0547fb0c3095b0b7014ff6be749eebc9))
+* **mobile:** mails and notification icon in the new look, icon script reads the tokens ([#380](https://github.com/tlxq/eparadar/issues/380)) ([7982dbe](https://github.com/tlxq/eparadar/commit/7982dbe2d073bdcf7c09d81c1b9d6fee7b32df5d)), refs [#375](https://github.com/tlxq/eparadar/issues/375)
+* **mobile:** mise run phone starts Metro before the native build ([#235](https://github.com/tlxq/eparadar/issues/235)) ([#302](https://github.com/tlxq/eparadar/issues/302)) ([8731268](https://github.com/tlxq/eparadar/commit/873126838585f8cb6434bf1109b39ae9baf7a391))
+* **mobile:** no box behind the active tab, colour shows it ([#379](https://github.com/tlxq/eparadar/issues/379)) ([e178001](https://github.com/tlxq/eparadar/commit/e1780016dd16e5a993ede47bb40db6597858ea9d))
+* **mobile:** one home per action: ghost only in the me sheet, Posta only in Flöde ([#265](https://github.com/tlxq/eparadar/issues/265)) ([9a2c97d](https://github.com/tlxq/eparadar/commit/9a2c97df5691b09df21b8e966833c1c9b083ca7e))
+* **mobile:** profil and träffar follow the screen rules ([#336](https://github.com/tlxq/eparadar/issues/336)) ([aa69ffe](https://github.com/tlxq/eparadar/commit/aa69ffe604fed5dc59dd53c81313a91f0a9f6f2a))
+* **mobile:** refetch friend pins every minute so expired sharing leaves the map ([#362](https://github.com/tlxq/eparadar/issues/362)) ([29ef5bb](https://github.com/tlxq/eparadar/commit/29ef5bb50ab9bd4871dcabbf9acfdf0fbe5eebe7))
+* **mobile:** remove the captcha ([#310](https://github.com/tlxq/eparadar/issues/310)) ([82ba39e](https://github.com/tlxq/eparadar/commit/82ba39e64af17cbcf84caeefcc5e7b50a1a6a564)), refs [#306](https://github.com/tlxq/eparadar/issues/306)
+* **mobile:** sign out quietly when the account is gone and name each auth error ([#311](https://github.com/tlxq/eparadar/issues/311)) ([9d8736c](https://github.com/tlxq/eparadar/commit/9d8736c6ff70e1dc3d5502670a2cbdb1125fde05))
+* **mobile:** signed-out web brand and back button go to eparadar.se ([#295](https://github.com/tlxq/eparadar/issues/295)) ([869ba15](https://github.com/tlxq/eparadar/commit/869ba151cae4dc64f0bc87fe38edef161c23d3b0))
+* **mobile:** start screen follow-ups: one screen per double press, a smaller band with the keyboard ([#318](https://github.com/tlxq/eparadar/issues/318)) ([c2188f1](https://github.com/tlxq/eparadar/commit/c2188f14cc52877384944d29329bca030bb45903))
+* **mobile:** the active tab pill is round on Android ([#334](https://github.com/tlxq/eparadar/issues/334)) ([c46cd42](https://github.com/tlxq/eparadar/commit/c46cd4269504e920eae7f05c501668fb2cc426eb))
+* **mobile:** the app uses the publishable key the edge functions accept ([#324](https://github.com/tlxq/eparadar/issues/324)) ([dde4c05](https://github.com/tlxq/eparadar/commit/dde4c05a9afca98f5383fff81137a188a58764ae)), refs [#323](https://github.com/tlxq/eparadar/issues/323)
+* **mobile:** the block flow reaches a request's menu through the profile ([#339](https://github.com/tlxq/eparadar/issues/339)) ([8b4f960](https://github.com/tlxq/eparadar/commit/8b4f9609a7e183138753dc719fc5fcd880f81026))
+* **mobile:** the key guard lets the OTA fingerprint read the app config without the EAS env ([#325](https://github.com/tlxq/eparadar/issues/325)) ([9984eb2](https://github.com/tlxq/eparadar/commit/9984eb2ed6c061a5017c58fad6d77d85ee5bf635))
+* **mobile:** the post flow checks the new missing-post text, the code lasts 5 minutes ([#314](https://github.com/tlxq/eparadar/issues/314)) ([62d14f1](https://github.com/tlxq/eparadar/commit/62d14f152be8758c0859ea8e3f3f554cc423ea59))
+* **mobile:** the start screen clip loops without a visible jump ([#332](https://github.com/tlxq/eparadar/issues/332)) ([43d3c92](https://github.com/tlxq/eparadar/commit/43d3c92890a0ea7f87c93aea04231029e1301d40))
+* **mobile:** the web smoke test skips the harmless play/pause race from the start screen clip ([#326](https://github.com/tlxq/eparadar/issues/326)) ([735e3fe](https://github.com/tlxq/eparadar/commit/735e3feac253406bb8a5b53ec9ee686cb6bfdac0))
+* **mobile:** time words as docs/ux.md says: "för 3 min sedan", "2 h" ([#269](https://github.com/tlxq/eparadar/issues/269)) ([6f5b8b0](https://github.com/tlxq/eparadar/commit/6f5b8b0cc77b71f02fdd91921bf4f0542a285222))
+* **mobile:** träffar reachable from the feed and Karta, kind asked once, detail and words tidy ([#337](https://github.com/tlxq/eparadar/issues/337)) ([47e4f28](https://github.com/tlxq/eparadar/commit/47e4f2823389f9c6905506046a5d698c1724f3c4))
+* **web:** every page shares og tags, icons and one footer; own 404; 44 px taps ([#341](https://github.com/tlxq/eparadar/issues/341)) ([9c89871](https://github.com/tlxq/eparadar/commit/9c898710c91bbfffbec6d610fc42521f45f69f3c))
+* **web:** let the landing page scroll natively ([#274](https://github.com/tlxq/eparadar/issues/274)) ([a6bbd50](https://github.com/tlxq/eparadar/commit/a6bbd500d39b792035c89e76821327c816a00a34)), refs [#229](https://github.com/tlxq/eparadar/issues/229)
+* **web:** name epaRadar's owner as the controller in the privacy policy ([#289](https://github.com/tlxq/eparadar/issues/289)) ([b41e924](https://github.com/tlxq/eparadar/commit/b41e924344428eb0d076b63e18c4c6d12cb16911))
+
 ## [0.2.0](https://github.com/tlxq/eparadar/compare/v0.1.0...v0.2.0) (2026-12-10)
 
 
