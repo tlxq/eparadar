@@ -361,7 +361,7 @@ without migrations or functions deploys the website at once. A newer run already
 last good deploy, so when one waits behind the Approve, GitHub drops the older queued one. Why Approve: [decisions/migrations-by-approve.md](decisions/migrations-by-approve.md).
 
 The Approve can also come from the chat: `mise run db:approve` (`tools/db-approve`) finds the one
-deploy run waiting on master, prints its commit, the migrations live lacks (from `supabase migration list --linked`) and the Edge Functions it deploys, and approves it
+deploy run waiting on master, prints its commit, the migrations live lacks and the live ones the commit lacks (renamed or removed; from `supabase migration list --linked`) and the Edge Functions it deploys, and approves it
 with Tom's `gh` login, so GitHub records him as the approver. Claude's project settings make Claude
 Code ask Tom before each `db:approve`, and deny a direct `gh api` call to `pending_deployments`. Claude
 runs it only after Tom says yes to those migrations and functions.
