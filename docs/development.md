@@ -147,7 +147,7 @@ Run every command through `mise exec --` so the pinned Node, Java and Android ve
 `mise run phone` and `mise run e2e` rebuild the dev app only when the `@expo/fingerprint` hash or the app's
 install time differs from the stamp saved on the device (`/data/local/tmp/eparadar-dev-stamp`,
 `apps/mobile/scripts/dev-build.sh`). The stamp lives on the device, so an app installed from another worktree,
-PC or EAS is rebuilt. The e2e build log is `build.log` next to the other e2e logs. `mise run phone` reaches Metro through `adb reverse`, so the phone needs no route to
+PC or EAS is rebuilt. With `DEV_BUILD_APK_DIR` set, a build is kept there as `<fingerprint>.apk` and a later run with the same fingerprint installs it instead of building; the e2e workflow keeps that folder in the Actions cache (`e2e-apk-<fingerprint>-x86_64`), so a night without native changes skips Gradle. The e2e build log is `build.log` next to the other e2e logs. `mise run phone` reaches Metro through `adb reverse`, so the phone needs no route to
 the computer's address.
 
 ### A phone that is somewhere else

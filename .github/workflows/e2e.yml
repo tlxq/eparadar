@@ -64,7 +64,17 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           npm_ci: 'true'
+      - name: Fingerprint of the native parts
+        id: fingerprint
+        run: echo "hash=$(mise exec -- bash apps/mobile/scripts/fingerprint.sh)" >> "$GITHUB_OUTPUT"
+      - name: Saved dev app for this fingerprint
+        id: apk-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/apk
+          key: e2e-apk-${{ steps.fingerprint.outputs.hash }}-x86_64
       - name: Gradle cache
+        if: steps.apk-cache.outputs.cache-hit != 'true'
         id: gradle-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -83,9 +93,16 @@ jobs:
       - name: Maestro flows on the emulator, with pictures
         env:
           THEME: ${{ matrix.theme }}
+          DEV_BUILD_APK_DIR: ${{ github.workspace }}/.cache/apk
         run: mise exec -- bash apps/mobile/scripts/pictures.sh --out /tmp/pictures --theme "$THEME" --setup
+      - name: Save the dev app
+        if: always() && steps.apk-cache.outputs.cache-hit != 'true' && hashFiles('.cache/apk/*.apk') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/apk
+          key: e2e-apk-${{ steps.fingerprint.outputs.hash }}-x86_64
       - name: Save the Gradle cache
-        if: always() && steps.gradle-cache.outputs.cache-hit != 'true'
+        if: always() && steps.apk-cache.outputs.cache-hit != 'true' && steps.gradle-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
