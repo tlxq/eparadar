@@ -2,6 +2,15 @@ import { Colors, MapColors } from '@eparadar/theme/colors';
 
 import { MAP_LABEL_SCRIPT } from '@/features/map/map-labels';
 import { MAPLIBRE_CSS, MAPLIBRE_JS } from '@/features/map/maplibre-inline.generated';
+import {
+  buildingPaint,
+  LIGHT_PALETTE,
+  MAP_PITCH,
+  mapLightAndSky,
+  mapStyleUrl,
+  NIGHT_PALETTE,
+  type MapScheme,
+} from '@/features/map/map-style';
 import { MINUTE_MS } from '@/lib/time';
 import { t } from '@/i18n';
 
@@ -14,7 +23,6 @@ const STREET_ZOOM = 13;
 const TOWN_ZOOM = 9.5;
 
 const STATUS_MAX_CHARS = 44;
-const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
 
 const NIGHT = Colors.dark;
 const MAP_BG = MapColors.background;
@@ -24,17 +32,20 @@ const ICON_MEETUP = `<svg viewBox="0 0 48 48" fill="none"><rect x="7" y="10" wid
 
 const ICON_PIN = `<svg viewBox="0 0 48 48" fill="none"><path d="M24 44s13-11.5 13-22a13 13 0 1 0-26 0c0 10.5 13 22 13 22Z" fill="${NIGHT.brand}" fill-opacity=".55"/><path d="M24 44s13-11.5 13-22a13 13 0 1 0-26 0c0 10.5 13 22 13 22Z" stroke="${NIGHT.text}" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="22" r="4.5" fill="${NIGHT.text}"/></svg>`;
 
-export const MAP_HTML = `<!DOCTYPE html>
+export function buildMapHtml(scheme: MapScheme) {
+  const isLight = scheme === 'light';
+  const pageBg = isLight ? LIGHT_PALETTE.land : MAP_BG;
+  return `<!DOCTYPE html>
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <style>${MAPLIBRE_CSS}</style>
   <style>
-    html, body, #map { height: 100%; margin: 0; padding: 0; background: ${MAP_BG}; }
+    html, body, #map { height: 100%; margin: 0; padding: 0; background: ${pageBg}; }
     body { font-family: Inter, -apple-system, Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    .maplibregl-ctrl-attrib { background: rgba(14,19,32,0.7) !important; }
-    .maplibregl-ctrl-attrib a, .maplibregl-ctrl-attrib-inner { color: ${NIGHT.textSecondary} !important; font-size: 9px; }
-    .maplibregl-ctrl-attrib-button { filter: invert(1); }
+    .maplibregl-ctrl-attrib { background: ${isLight ? 'rgba(255,255,255,0.7)' : 'rgba(14,19,32,0.7)'} !important; }
+    .maplibregl-ctrl-attrib a, .maplibregl-ctrl-attrib-inner { color: ${isLight ? Colors.light.textSecondary : NIGHT.textSecondary} !important; font-size: 9px; }
+    .maplibregl-ctrl-attrib-button { filter: ${isLight ? 'none' : 'invert(1)'}; }
     .maplibregl-ctrl-bottom-left { bottom: var(--inset-bottom, 0px); }
     body.placing .maplibregl-ctrl-bottom-left { bottom: calc(var(--inset-bottom, 0px) + 56px); }
     .mk { display: flex; align-items: center; justify-content: center; pointer-events: auto; }
@@ -189,36 +200,42 @@ export const MAP_HTML = `<!DOCTYPE html>
       window.ReactNativeWebView.postMessage(JSON.stringify(msg));
     }
 
+    const SCHEME = '${scheme}';
+    const LIGHT_PALETTE = ${JSON.stringify(LIGHT_PALETTE)};
+    const BUILDING_PAINT = ${JSON.stringify(buildingPaint(scheme))};
+    const LIGHT_AND_SKY = ${JSON.stringify(mapLightAndSky(scheme))};
+
     const map = new maplibregl.Map({
       container: 'map',
-      style: '${STYLE_URL}',
+      style: '${mapStyleUrl(scheme)}',
       center: [${SWEDEN_CENTER.lng}, ${SWEDEN_CENTER.lat}],
       zoom: ${SWEDEN_CENTER.zoom},
       attributionControl: false,
+      pitch: ${MAP_PITCH},
       maxPitch: 60,
     });
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
 
     const NIGHT_PAINT = {
-      background: { 'background-color': '${MAP_BG}' },
-      water: { 'fill-color': '#0A1626' },
-      waterway: { 'line-color': '#0A1626' },
-      landcover_wood: { 'fill-color': '#0F1D1B', 'fill-opacity': 0.8 },
-      landuse_park: { 'fill-color': '#0F1D1B' },
-      landuse_residential: { 'fill-color': '#111725', 'fill-opacity': 0.6 },
-      building: { 'fill-color': '#161C2A' },
-      highway_path: { 'line-color': '#18202F' },
-      highway_minor: { 'line-color': '#1B2334' },
-      highway_major_casing: { 'line-color': '${MAP_BG}' },
-      highway_major_inner: { 'line-color': '#2A3550' },
-      highway_major_subtle: { 'line-color': '#2A3550' },
-      highway_motorway_casing: { 'line-color': '${MAP_BG}' },
-      highway_motorway_inner: { 'line-color': '#5C3B26' },
-      highway_motorway_subtle: { 'line-color': '#5C3B26' },
-      railway: { 'line-color': '#1F2636' },
-      railway_dashline: { 'line-color': '${MAP_BG}' },
-      railway_minor: { 'line-color': '#1F2636' },
-      railway_transit: { 'line-color': '#1F2636' },
+      background: { 'background-color': '${NIGHT_PALETTE.background}' },
+      water: { 'fill-color': '${NIGHT_PALETTE.water}' },
+      waterway: { 'line-color': '${NIGHT_PALETTE.water}' },
+      landcover_wood: { 'fill-color': '${NIGHT_PALETTE.wood}', 'fill-opacity': 1 },
+      landuse_park: { 'fill-color': '${NIGHT_PALETTE.park}' },
+      landuse_residential: { 'fill-color': '${NIGHT_PALETTE.residential}', 'fill-opacity': 1 },
+      building: { 'fill-color': '${NIGHT_PALETTE.building}' },
+      highway_path: { 'line-color': '${NIGHT_PALETTE.path}' },
+      highway_minor: { 'line-color': '${NIGHT_PALETTE.minor}' },
+      highway_major_casing: { 'line-color': '${NIGHT_PALETTE.background}' },
+      highway_major_inner: { 'line-color': '${NIGHT_PALETTE.major}' },
+      highway_major_subtle: { 'line-color': '${NIGHT_PALETTE.major}' },
+      highway_motorway_casing: { 'line-color': '${NIGHT_PALETTE.background}' },
+      highway_motorway_inner: { 'line-color': '${NIGHT_PALETTE.motorway}' },
+      highway_motorway_subtle: { 'line-color': '${NIGHT_PALETTE.motorway}' },
+      railway: { 'line-color': '${NIGHT_PALETTE.rail}' },
+      railway_dashline: { 'line-color': '${NIGHT_PALETTE.background}' },
+      railway_minor: { 'line-color': '${NIGHT_PALETTE.rail}' },
+      railway_transit: { 'line-color': '${NIGHT_PALETTE.rail}' },
     };
     const DUSK_PAINT = {
       background: { 'background-color': '#161D2E' },
@@ -241,10 +258,8 @@ export const MAP_HTML = `<!DOCTYPE html>
       railway_minor: { 'line-color': '#2A3347' },
       railway_transit: { 'line-color': '#2A3347' },
       'road-glow': { 'line-opacity': 0.12 },
-      'building-3d': { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, '#1F283C', 40, '#2B3654'] },
     };
     NIGHT_PAINT['road-glow'] = { 'line-opacity': 0.3 };
-    NIGHT_PAINT['building-3d'] = { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, '#151B29', 30, '#22283A', 60, '#3A2E2A'] };
 
     function sunAltitude(ms, lat, lng) {
       const rad = Math.PI / 180;
@@ -261,7 +276,7 @@ export const MAP_HTML = `<!DOCTYPE html>
     }
     let mood = null;
     function applyMood() {
-      if (!map.isStyleLoaded()) return;
+      if (SCHEME !== 'dark' || !map.isStyleLoaded()) return;
       const c = map.getCenter();
       const next = sunAltitude(Date.now(), c.lat, c.lng) < -0.83 ? 'night' : 'dusk';
       if (next === mood) return;
@@ -295,10 +310,78 @@ export const MAP_HTML = `<!DOCTYPE html>
       });
     }
 
-    map.on('style.load', function () {
+    function hideLayers(ids) {
+      ids.forEach(function (id) {
+        if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none');
+      });
+    }
+
+    function applyLightStyle() {
+      const P = LIGHT_PALETTE;
+      const layers = map.getStyle().layers;
+      function paintWhere(test, props) {
+        layers.forEach(function (l) { if (test(l)) setPaint(l.id, props); });
+      }
+      hideLayers(['natural_earth']);
+      setPaint('background', { 'background-color': P.land });
+      setPaint('landuse_residential', { 'fill-color': P.residential, 'fill-opacity': 1 });
+      setPaint('park', { 'fill-color': P.park, 'fill-opacity': 1 });
+      setPaint('park_outline', { 'line-color': P.parkEdge, 'line-opacity': 0.6 });
+      setPaint('landcover_grass', { 'fill-color': P.park, 'fill-opacity': 0.9 });
+      setPaint('landcover_wood', { 'fill-color': P.wood, 'fill-opacity': 0.9 });
+      setPaint('landcover_wetland', { 'fill-color': P.park, 'fill-opacity': 0.5 });
+      setPaint('landcover_sand', { 'fill-color': P.sand });
+      ['landuse_pitch', 'landuse_track', 'landuse_cemetery'].forEach(function (id) {
+        setPaint(id, { 'fill-color': P.park, 'fill-opacity': 0.8 });
+      });
+      ['landuse_hospital', 'landuse_school'].forEach(function (id) {
+        setPaint(id, { 'fill-color': P.residential, 'fill-opacity': 0.6 });
+      });
+      setPaint('water', { 'fill-color': P.water });
+      ['waterway_river', 'waterway_other', 'waterway_tunnel'].forEach(function (id) {
+        setPaint(id, { 'line-color': P.water });
+      });
+      setPaint('building', { 'fill-color': P.building, 'fill-outline-color': P.buildingEdge });
+      setPaint('road_area_pattern', { 'fill-opacity': 0 });
+      paintWhere(function (l) {
+        return l.type === 'line' && l['source-layer'] === 'transportation' && l.id.endsWith('casing') && l.id.indexOf('rail') < 0;
+      }, { 'line-color': P.casing });
+      ['road_', 'bridge_', 'tunnel_'].forEach(function (prefix) {
+        ['minor', 'street', 'link', 'service_track', 'path_pedestrian'].forEach(function (kind) {
+          setPaint(prefix + kind, { 'line-color': P.road });
+        });
+        setPaint(prefix + 'secondary_tertiary', { 'line-color': P.roadMid });
+        setPaint(prefix + 'trunk_primary', { 'line-color': P.roadMajor });
+        setPaint(prefix + 'motorway', { 'line-color': P.motorway });
+        setPaint(prefix + 'motorway_link', { 'line-color': P.motorway });
+        setPaint(prefix + 'motorway_casing', { 'line-color': P.motorwayEdge });
+        setPaint(prefix + 'trunk_primary_casing', { 'line-color': P.majorEdge });
+      });
+      setPaint('road_path_pedestrian', { 'line-color': P.path });
+      paintWhere(function (l) { return /_rail(_hatching)?$/.test(l.id); }, { 'line-color': P.rail });
+      hideLayers(['poi_r20', 'poi_r7', 'poi_transit', 'road_one_way_arrow', 'road_one_way_arrow_opposite', 'highway-shield-non-us', 'highway-shield-us-interstate', 'road_shield_us', 'highway-name-path']);
+      if (map.getLayer('poi_r1')) {
+        map.setLayerZoomRange('poi_r1', 16, 24);
+        setPaint('poi_r1', { 'text-color': P.label, 'text-halo-color': P.land, 'icon-opacity': 0.8 });
+      }
+      paintWhere(function (l) {
+        return l.type === 'symbol' && /^(label_|highway-name|water|airport)/.test(l.id);
+      }, { 'text-color': P.label, 'text-halo-color': P.halo, 'text-halo-width': 1.6 });
+      paintWhere(function (l) { return l.type === 'symbol' && l.id.indexOf('water') === 0; }, { 'text-color': P.waterLabel });
+      ['boundary_3', 'boundary_2', 'boundary_disputed'].forEach(function (id) {
+        setPaint(id, { 'line-color': P.boundary });
+      });
+      if (map.getLayer('building')) map.setLayerZoomRange('building', 0, 14.5);
+      if (map.getLayer('building-3d')) {
+        map.setLayerZoomRange('building-3d', 14, 24);
+        setPaint('building-3d', BUILDING_PAINT);
+      }
+    }
+
+    function applyNightStyle() {
       Object.keys(NIGHT_PAINT).forEach(function (id) { setPaint(id, NIGHT_PAINT[id]); });
       TEXT_LAYERS.forEach(function (id) {
-        setPaint(id, { 'text-color': '${NIGHT.textSecondary}', 'text-halo-color': '${NIGHT.background}', 'text-halo-width': 1.4 });
+        setPaint(id, { 'text-color': '${NIGHT_PALETTE.label}', 'text-halo-color': '${NIGHT_PALETTE.halo}', 'text-halo-width': 1.4 });
       });
       if (map.getLayer('highway_major_casing')) {
         map.addLayer({
@@ -317,21 +400,31 @@ export const MAP_HTML = `<!DOCTYPE html>
         }, 'highway_major_casing');
       }
       if (map.getLayer('building')) {
-        map.setLayerZoomRange('building', 0, 15);
+        map.setLayerZoomRange('building', 0, 14.5);
         map.addLayer({
           id: 'building-3d',
           type: 'fill-extrusion',
           source: 'openmaptiles',
           'source-layer': 'building',
-          minzoom: 15,
-          paint: {
-            'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, '#151B29', 40, '#1F2840'],
-            'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
-            'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-            'fill-extrusion-opacity': 0.92,
-          },
+          minzoom: 14,
+          paint: BUILDING_PAINT,
         });
       }
+    }
+
+    function firstLabelLayer() {
+      if (map.getLayer('highway_name_other')) return 'highway_name_other';
+      const label = map.getStyle().layers.find(function (l) { return l.type === 'symbol'; });
+      return label ? label.id : undefined;
+    }
+
+    map.on('style.load', function () {
+      if (SCHEME === 'light') applyLightStyle();
+      else applyNightStyle();
+      try {
+        map.setLight(LIGHT_AND_SKY.light);
+        map.setSky(LIGHT_AND_SKY.sky);
+      } catch (e) {}
       map.addSource('evening-heat', { type: 'geojson', data: heatGeoJson() });
       map.addLayer({
         id: 'evening-heat',
@@ -345,7 +438,7 @@ export const MAP_HTML = `<!DOCTYPE html>
           'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(255,138,61,0)', 0.3, 'rgba(255,138,61,0.25)', 0.7, 'rgba(255,138,61,0.5)', 1, 'rgba(255,190,120,0.7)'],
           'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 15, 0.85, 17, 0],
         },
-      }, map.getLayer('highway_name_other') ? 'highway_name_other' : undefined);
+      }, firstLabelLayer());
       mood = null;
       applyMood();
     });
@@ -870,3 +963,4 @@ export const MAP_HTML = `<!DOCTYPE html>
   </script>
 </body>
 </html>`;
+}
