@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -62,7 +62,7 @@ export function EnvBadge({ env = APP_ENV, dev = __DEV__ }: EnvBadgeProps) {
           accessibilityHint={switcher ? t('testUsers.hint') : undefined}
           style={[styles.pill, { backgroundColor: theme.backgroundSelected }]}
         >
-          <Ionicons name="laptop-outline" size={12} color={theme.textSecondary} />
+          <Icon name="laptop" size={16} color={theme.textSecondary} />
           <ThemedText type="small" themeColor="textSecondary">
             {t('testUsers.badgeText')}
           </ThemedText>
@@ -75,7 +75,7 @@ export function EnvBadge({ env = APP_ENV, dev = __DEV__ }: EnvBadgeProps) {
           onClose={() => setOpen(false)}
           actions={TEST_USERS.map((user) => ({
             label: user.displayName,
-            icon: 'person-outline',
+            icon: 'user',
             disabled: user.email === email,
             hint: user.email === email ? t('testUsers.current') : `@${user.username}`,
             onPress: () => switchTo(user),

@@ -1,16 +1,15 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { Avatar } from '@/components/avatar';
 import { Chip } from '@/components/chip';
-import { GhostIcon } from '@/components/ghost-icon';
+import { GhostToggleIcon } from '@/components/ghost-toggle-icon';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
 import { MAP_BUTTON, MapLayersButton } from '@/features/map/components/map-layers-button';
 import { useTheme } from '@/hooks/use-theme';
-import { tapHaptic } from '@/lib/haptics';
 
 type MapTopBarProps = {
   top: number;
@@ -42,7 +41,6 @@ export function MapTopBar({
         accessibilityRole="button"
         accessibilityLabel={t('mapActions.meWithStatus', { status })}
         onPress={() => {
-          tapHaptic();
           onOpenMe();
         }}
         hitSlop={4}
@@ -58,23 +56,21 @@ export function MapTopBar({
           ]}
         >
           {ghost ? (
-            <GhostIcon size={16} color={theme.text} on />
+            <GhostToggleIcon size={16} color={theme.text} on />
           ) : (
             <View style={[styles.dot, { backgroundColor: theme.success }]} />
           )}
           <ThemedText type="smallBold" numberOfLines={1} style={styles.status}>
             {status}
           </ThemedText>
-          <Ionicons name="chevron-forward" size={16} color={theme.textSecondary} />
+          <Icon name="caret-right" size={16} color={theme.textSecondary} />
         </View>
       </Pressable>
       <View style={styles.right}>
         <Chip
           label={t('meetupList.title')}
           selected={false}
-          leading={(_selected, color) => (
-            <Ionicons name="calendar-outline" size={16} color={color} />
-          )}
+          leading={(_selected, color) => <Icon name="calendar-blank" size={16} color={color} />}
           onPress={() => router.push('/meetups')}
         />
         <MapLayersButton />

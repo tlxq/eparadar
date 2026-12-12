@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -95,14 +95,14 @@ function PersonRow({ person, myUserId }: { person: NearbyPerson; myUserId: strin
         <View style={styles.trailing}>
           {accepted ? (
             <View style={styles.sent}>
-              <Ionicons name="checkmark" size={16} color={theme.success} />
+              <Icon name="check" size={16} color={theme.success} />
               <ThemedText type="smallBold" themeColor="success">
                 {t('words.friends')}
               </ThemedText>
             </View>
           ) : sent ? (
             <View style={styles.sent}>
-              <Ionicons name="checkmark" size={16} color={theme.success} />
+              <Icon name="check" size={16} color={theme.success} />
               <ThemedText type="smallBold" themeColor="success">
                 {t('words.sent')}
               </ThemedText>
@@ -122,7 +122,7 @@ function PersonRow({ person, myUserId }: { person: NearbyPerson; myUserId: strin
             items={[
               {
                 label: t('nearby.ignore'),
-                icon: 'eye-off-outline',
+                icon: 'eye-slash',
                 hint: t('nearby.ignoreHint'),
                 onPress: handleIgnore,
               },
@@ -148,17 +148,17 @@ function PermissionPrompt({ blocked, onAllow }: { blocked: boolean; onAllow: () 
   return (
     <View style={styles.centerFill}>
       <EmptyState
-        icon="location-outline"
+        icon="map-pin"
         title={t('nearby.locationTitle')}
         message={t('nearby.locationMessage')}
         action={
           blocked
             ? {
                 label: t('common.openSettings'),
-                icon: 'settings-outline',
+                icon: 'gear',
                 onPress: () => Linking.openSettings(),
               }
-            : { label: t('nearby.allowLocation'), icon: 'location', onPress: onAllow }
+            : { label: t('nearby.allowLocation'), icon: 'map-pin', onPress: onAllow }
         }
       />
     </View>
@@ -198,19 +198,19 @@ export default function NearbyRadarScreen() {
         ) : timedOut ? (
           <View style={styles.centerFill} accessibilityLiveRegion="polite">
             <EmptyState
-              icon="radio-outline"
+              icon="broadcast"
               title={t('nearby.noneTitle')}
               message={t('nearby.noneMessage')}
               action={{
                 label: t('words.scanCode'),
-                icon: 'scan-outline',
+                icon: 'scan',
                 onPress: () => router.replace('/friends/scan'),
               }}
             />
             <View style={styles.retry}>
               <Button
                 label={t('nearby.searchAgain')}
-                icon="refresh"
+                icon="arrow-clockwise"
                 variant="ghost"
                 onPress={() => setTimedOut(false)}
               />
@@ -259,7 +259,7 @@ export default function NearbyRadarScreen() {
         <View style={styles.footer}>
           <Button
             label={t('nearby.showCodeInstead')}
-            icon="qr-code-outline"
+            icon="qr-code"
             variant="secondary"
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/friends/add'))}
           />

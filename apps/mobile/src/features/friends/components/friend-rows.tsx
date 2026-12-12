@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
@@ -136,7 +136,7 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
       extra={
         onMap ? (
           <View style={styles.onMap}>
-            <Ionicons name="location" size={12} color={theme.brandOnSurface} />
+            <Icon name="map-pin" size={16} color={theme.brandOnSurface} />
             <ThemedText type="caption" themeColor="brandOnSurface">
               {t('friends.onMap')}
             </ThemedText>
@@ -149,7 +149,7 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
       trailing={
         <View style={styles.actions}>
           <IconButton
-            icon="chatbubble-outline"
+            icon="chat-circle"
             accessibilityLabel={t('friends.chatWith', { name: friend.display_name })}
             disabled={busy}
             onPress={() => startChat(friend.id)}
@@ -160,7 +160,7 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
             items={[
               {
                 label: t('friends.remove'),
-                icon: 'person-remove-outline',
+                icon: 'user-minus',
                 destructive: true,
                 onPress: remove,
               },

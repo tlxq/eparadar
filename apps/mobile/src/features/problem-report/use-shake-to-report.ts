@@ -5,7 +5,6 @@ import { Platform } from 'react-native';
 import { captureScreen } from 'react-native-view-shot';
 
 import { isShake, screenName, SHAKE_COOLDOWN_MS } from '@/features/problem-report/context';
-import { tapHaptic } from '@/lib/haptics';
 import { openProblemReport, useProblemReportStore, useShakeSetting } from '@/store/problem-report';
 
 export function useShakeToReport() {
@@ -30,7 +29,6 @@ export function useShakeToReport() {
       lastShake = now;
       if (capturing || useProblemReportStore.getState().draft) return;
       capturing = true;
-      tapHaptic();
       const shakenOn = screen.current;
       captureScreen({ format: 'jpg', quality: 0.8 })
         .catch(() => null)

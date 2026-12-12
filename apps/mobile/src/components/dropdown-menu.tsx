@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
+import type { IconName } from '@eparadar/icons';
+import { Icon, nearestIconSize } from '@/components/icon';
 import {
   type HostInstance,
   Modal,
@@ -14,8 +15,6 @@ import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Overlay, Pressed, Radius, Shadow, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-
-type IconName = ComponentProps<typeof Ionicons>['name'];
 
 export type MenuItem = {
   label: string;
@@ -140,7 +139,7 @@ function DropdownMenu({
                 pressed && { backgroundColor: theme.backgroundSelected },
               ]}
             >
-              <Ionicons name={item.icon} size={20} color={color} />
+              <Icon name={item.icon} size={20} color={color} />
               <View style={styles.itemText}>
                 <ThemedText type="headline" style={{ color }} numberOfLines={1}>
                   {item.label}
@@ -177,7 +176,7 @@ export function DropdownButton({
   items,
   accessibilityLabel,
   label,
-  icon = 'ellipsis-horizontal',
+  icon = 'dots-three',
   variant = 'surface',
   size = 40,
   align = 'end',
@@ -219,11 +218,11 @@ export function DropdownButton({
         >
           {children ?? (
             <>
-              <Ionicons name={icon} size={label ? 18 : Math.round(size * 0.5)} color={color} />
+              <Icon name={icon} size={label ? 20 : nearestIconSize(size * 0.5)} color={color} />
               {label ? (
                 <>
                   <ThemedText style={[styles.triggerLabel, { color }]}>{label}</ThemedText>
-                  <Ionicons name="chevron-down" size={16} color={color} />
+                  <Icon name="caret-down" size={16} color={color} />
                 </>
               ) : null}
             </>

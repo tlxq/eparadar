@@ -45,7 +45,7 @@ const EXPLAINER = {
   message: t('sharing.explainer'),
   confirmLabel: t('common.continue'),
   cancelLabel: t('common.cancel'),
-  icon: 'location-outline',
+  icon: 'map-pin',
 } as const;
 
 const BACKGROUND_EXPLAINER = {
@@ -53,7 +53,7 @@ const BACKGROUND_EXPLAINER = {
   message: t('sharing.background'),
   confirmLabel: t('common.continue'),
   cancelLabel: t('common.notNow'),
-  icon: 'navigate-outline',
+  icon: 'navigation-arrow',
 } as const;
 
 function denied(blocked: boolean): LocationPermission {

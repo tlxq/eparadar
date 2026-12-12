@@ -1,10 +1,11 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { renderHook, waitFor } from '@testing-library/react-native';
+import { Duration, ReducedFade } from '@eparadar/theme/motion';
 import { AccessibilityInfo } from 'react-native';
 
-import { useReducedMotion } from '../use-reduced-motion';
+import { useMotion } from '../use-motion';
 
-describe('reduced motion', () => {
+describe('useMotion', () => {
   it('holds motion back until the phone says it is allowed', async () => {
     let answer: (value: boolean) => void = () => {};
     jest
@@ -12,12 +13,15 @@ describe('reduced motion', () => {
       .mockImplementation(() => new Promise<boolean>((resolve) => (answer = resolve)));
     const seen: boolean[] = [];
     const { result } = await renderHook(() => {
-      const reduced = useReducedMotion();
-      seen.push(reduced);
-      return reduced;
+      const motion = useMotion();
+      seen.push(motion.reduced);
+      return motion;
     });
     expect(seen.every(Boolean)).toBe(true);
+    expect(result.current.timing('slow').duration).toBe(ReducedFade.duration);
     answer(false);
-    await waitFor(() => expect(result.current).toBe(false));
+    await waitFor(() => expect(result.current.reduced).toBe(false));
+    expect(result.current.timing('slow').duration).toBe(Duration.slow);
+    expect(result.current.spring.overshootClamping).toBe(true);
   });
 });

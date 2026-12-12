@@ -46,7 +46,6 @@ import { useFriends } from '@/features/friends/hooks';
 import { updateMeetup } from '@/features/meetups/api';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { useUserId } from '@/hooks/use-user-id';
-import { pressHaptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';
 import { openPerson } from '@/store/person-sheet';
 import { showToast, showUndoToast } from '@/store/toast';
@@ -389,7 +388,6 @@ export default function MapScreen() {
       } else if (msg.type === 'SPOT_TAP') {
         setSelectedSpotId(msg.id);
       } else if (msg.type === 'MAP_LONG_PRESS') {
-        pressHaptic();
         postToMap({ type: 'SHOW_DRAFT_SPOT', lat: msg.lat, lng: msg.lng });
         setHoldPoint({ lat: msg.lat, lng: msg.lng });
       } else if (msg.type === 'HEAT_IN_VIEW') {
@@ -408,7 +406,7 @@ export default function MapScreen() {
     return (
       <ScreenBackground style={styles.container}>
         <SafeAreaView style={styles.safeArea}>
-          <EmptyState icon="map-outline" title={t('map.webTitle')} message={t('map.webMessage')} />
+          <EmptyState icon="map-trifold" title={t('map.webTitle')} message={t('map.webMessage')} />
         </SafeAreaView>
       </ScreenBackground>
     );
@@ -470,7 +468,7 @@ export default function MapScreen() {
         {noFriends && !noFriendsClosed && !placing ? (
           <MapBanner
             top={belowTop}
-            icon="people-outline"
+            icon="users"
             iconColor={theme.brandOnSurface}
             title={t('map.noFriendsTitle')}
             message={t('map.noFriendsMessage')}
@@ -481,7 +479,7 @@ export default function MapScreen() {
         ) : locationOff ? (
           <MapBanner
             top={belowTop}
-            icon="location-outline"
+            icon="map-pin"
             iconColor={theme.brandOnSurface}
             title={
               locationAccess === 'off' ? t('map.locationOffTitle') : t('map.locationDeniedTitle')
@@ -503,7 +501,7 @@ export default function MapScreen() {
         ) : heatHint.visible && !placing ? (
           <MapBanner
             top={belowTop}
-            icon="flame-outline"
+            icon="fire"
             iconColor={theme.brandOnSurface}
             title={t('map.heatTitle')}
             message={t('map.heatMessage')}
@@ -513,7 +511,7 @@ export default function MapScreen() {
         ) : hiddenFriends > 0 && !friendsHintClosed && !placing ? (
           <MapBanner
             top={belowTop}
-            icon="eye-off-outline"
+            icon="eye-slash"
             iconColor={theme.textSecondary}
             title={t('map.hiddenFriendsTitle')}
             message={t('map.hiddenFriends', { count: hiddenFriends })}
@@ -576,19 +574,19 @@ export default function MapScreen() {
           actions={[
             {
               label: t('words.ragga'),
-              icon: 'sparkles-outline',
+              icon: 'sparkle',
               hint: t('map.raggaHint'),
               onPress: () => addAtHoldPoint('ragg'),
             },
             {
               label: t('words.warning'),
-              icon: 'warning-outline',
+              icon: 'warning',
               hint: t('map.warningHint'),
               onPress: () => addAtHoldPoint('varning'),
             },
             {
               label: t('words.meet'),
-              icon: 'calendar-outline',
+              icon: 'calendar-blank',
               hint: t('map.meetHint'),
               onPress: () => addAtHoldPoint('meet'),
             },

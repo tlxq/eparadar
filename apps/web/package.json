@@ -16,6 +16,7 @@
     "test:ci": "node --test test/*.test.mjs"
   },
   "dependencies": {
+    "@eparadar/icons": "^0.0.0",
     "@eparadar/legal": "*",
     "@eparadar/theme": "*",
     "astro": "^7.4.1"

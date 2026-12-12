@@ -51,7 +51,7 @@ export default function MeetupsScreen() {
               <ErrorState message={loadError('meetups')} onRetry={refetch} />
             ) : (
               <EmptyState
-                icon="calendar-outline"
+                icon="calendar-blank"
                 title={t('meetupList.emptyTitle')}
                 message={t('meetupList.emptyMessage')}
               />

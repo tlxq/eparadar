@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 
 import { DetailSummary, type DetailRow } from '@/components/detail-summary';
 import { t } from '@/i18n';
@@ -28,7 +28,10 @@ import { photoSourceActions } from '@/lib/photo-source';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 import { openReport } from '@/store/report-sheet';
-import { useModerationItems } from '@/features/moderation/use-moderation-items';
+import {
+  spotPhotoReportTarget,
+  useModerationItems,
+} from '@/features/moderation/use-moderation-items';
 import { WarningVoteSection } from '@/features/map/warning-votes';
 
 const REPORT_DELAY_MS = 250;
@@ -99,7 +102,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
   if (spot && spot.creator_id === userId) {
     actions.push({
       label: t('spotSheet.remove'),
-      icon: 'trash-outline',
+      icon: 'trash',
       destructive: true,
       onPress: () => handleDelete(spot),
     });
@@ -121,23 +124,23 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
 
   const rows: DetailRow[] = [];
   if (spot) {
-    rows.push({ icon: 'time-outline', text: formatDisappearsAt(spot.expires_at) });
+    rows.push({ icon: 'clock', text: formatDisappearsAt(spot.expires_at) });
     if (spot.kind === 'ragg') {
       rows.push({
-        icon: 'people-outline',
+        icon: 'users',
         text: hereNow > 0 ? t('spotSheet.hereNow', { count: hereNow }) : t('spotSheet.nobodyHere'),
         tone: hereNow > 0 ? 'success' : 'default',
       });
     }
     if (myPosition) {
       rows.push({
-        icon: 'navigate-outline',
+        icon: 'navigation-arrow',
         text: t('spotSheet.distance', {
           distance: formatDistance(distanceMeters(spot, myPosition)),
         }),
       });
     }
-    rows.push({ icon: 'eye-outline', text: t('spotSheet.friendsOnly') });
+    rows.push({ icon: 'eye', text: t('spotSheet.friendsOnly') });
   }
 
   return (
@@ -150,8 +153,8 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
               title={spotTitle(spot)}
               kindLabel={spot.kind === 'ragg' ? t('words.ragga') : t('words.warning')}
               kindIcon={
-                <Ionicons
-                  name={spot.kind === 'ragg' ? 'sparkles-outline' : 'warning-outline'}
+                <Icon
+                  name={spot.kind === 'ragg' ? 'sparkle' : 'warning'}
                   size={16}
                   color={theme.text}
                 />
@@ -172,16 +175,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
                 spotCreatorId={spot.creator_id}
                 onReport={(photo) => {
                   onClose();
-                  setTimeout(
-                    () =>
-                      openReport({
-                        type: 'spot_photo',
-                        id: photo.id,
-                        userId: photo.author_id,
-                        name: null,
-                      }),
-                    REPORT_DELAY_MS,
-                  );
+                  setTimeout(() => openReport(spotPhotoReportTarget(photo)), REPORT_DELAY_MS);
                 }}
               />
             ) : null}

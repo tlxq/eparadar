@@ -11,7 +11,6 @@ import {
   type WarningVotes,
 } from '@/features/map/spots';
 import { getErrorMessage } from '@/lib/errors';
-import { successHaptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 import { t } from '@/i18n';
@@ -26,7 +25,6 @@ export function useWarningVote(spotId: string, onDone?: () => void) {
   const vote = useMutation({
     mutationFn: (gone: boolean) => voteOnWarning(spotId, gone),
     onSuccess: (result, gone) => {
-      successHaptic();
       queryClient.setQueryData<WarningVotes>(queryKeys.warningVotes(spotId), {
         stillThere: result.stillThere,
         gone: result.gone,
@@ -75,7 +73,8 @@ export function WarningVoteButtons({ myVote, busy, onVote }: WarningVoteButtonsP
       <View style={styles.cell}>
         <Button
           label={t('warningVotes.stillThereButton')}
-          icon={myVote === false ? 'checkmark-circle' : 'checkmark-circle-outline'}
+          icon="check-circle"
+          iconFilled={myVote === false}
           size="sm"
           variant={myVote === false ? 'primary' : 'secondary'}
           disabled={busy}
@@ -85,7 +84,8 @@ export function WarningVoteButtons({ myVote, busy, onVote }: WarningVoteButtonsP
       <View style={styles.cell}>
         <Button
           label={t('warningVotes.goneButton')}
-          icon={myVote === true ? 'close-circle' : 'close-circle-outline'}
+          icon="x-circle"
+          iconFilled={myVote === true}
           size="sm"
           variant={myVote === true ? 'primary' : 'secondary'}
           disabled={busy}

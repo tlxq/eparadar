@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -15,14 +15,14 @@ export function ConfirmSheetHost() {
   const answer = useConfirmStore((state) => state.answer);
 
   const tone = request?.destructive ? theme.danger : theme.brandOnSurface;
-  const icon = request?.icon ?? (request?.destructive ? 'trash-outline' : 'help-circle-outline');
+  const icon = request?.icon ?? (request?.destructive ? 'trash' : 'question');
 
   return (
     <Sheet visible={!!request} onClose={() => answer(false)} style={styles.sheet}>
       {request ? (
         <>
           <View style={[styles.iconTile, { backgroundColor: `${tone}24` }]}>
-            <Ionicons name={icon} size={26} color={tone} />
+            <Icon name={icon} size={24} color={tone} />
           </View>
           <ThemedText type="subtitle" accessibilityRole="header" style={styles.center}>
             {request.title}

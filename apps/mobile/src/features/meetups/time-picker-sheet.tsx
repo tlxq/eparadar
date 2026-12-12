@@ -78,7 +78,7 @@ export function TimePickerSheet({ value, onClose, onPick }: TimePickerSheetProps
         <SectionLabel>{t('timePicker.clock')}</SectionLabel>
         <View style={styles.clock}>
           <IconButton
-            icon="remove"
+            icon="minus"
             accessibilityLabel={t('timePicker.earlier')}
             onPress={() => setHour((h) => (h + 23) % 24)}
           />
@@ -86,7 +86,7 @@ export function TimePickerSheet({ value, onClose, onPick }: TimePickerSheetProps
             {clockText(picked)}
           </ThemedText>
           <IconButton
-            icon="add"
+            icon="plus"
             accessibilityLabel={t('timePicker.later')}
             onPress={() => setHour((h) => (h + 1) % 24)}
           />

@@ -1,5 +1,6 @@
-import { useState, type ComponentProps } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
+import type { IconName } from '@eparadar/icons';
+import { Icon } from '@/components/icon';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -54,7 +55,7 @@ function byRoleThenName(a: ConversationMember, b: ConversationMember) {
 
 type ActionRowProps = {
   label: string;
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
   destructive?: boolean;
   onPress: () => void;
 };
@@ -68,7 +69,7 @@ function ActionRow({ label, icon, destructive, onPress }: ActionRowProps) {
       onPress={onPress}
       leading={
         <View style={[styles.addIcon, { backgroundColor: theme.backgroundElement }]}>
-          <Ionicons name={icon} size={20} color={destructive ? theme.danger : theme.text} />
+          <Icon name={icon} size={20} color={destructive ? theme.danger : theme.text} />
         </View>
       }
     />
@@ -161,7 +162,7 @@ export default function GroupInfoScreen() {
       title: t('group.removeTitle', { name: memberName(member) }),
       message: t('group.removeMessage', { name: memberName(member) }),
       confirmLabel: t('common.remove'),
-      icon: 'person-remove-outline',
+      icon: 'user-minus',
     });
     if (!ok) return;
     setBusy(member.user_id);
@@ -285,7 +286,7 @@ export default function GroupInfoScreen() {
                     subtitle={t('group.friendsOnly')}
                     leading={
                       <View style={[styles.addIcon, { backgroundColor: theme.backgroundElement }]}>
-                        <Ionicons name="person-add-outline" size={20} color={theme.text} />
+                        <Icon name="user-plus" size={20} color={theme.text} />
                       </View>
                     }
                     onPress={() => router.push({ pathname: '/group/add-members', params: { id } })}
@@ -342,7 +343,7 @@ export default function GroupInfoScreen() {
                   />
                   <ActionRow
                     label={t('group.report')}
-                    icon="flag-outline"
+                    icon="flag"
                     onPress={() =>
                       openReport({
                         type: 'conversation',
@@ -354,7 +355,7 @@ export default function GroupInfoScreen() {
                   />
                   <ActionRow
                     label={t('words.leaveGroup')}
-                    icon="exit-outline"
+                    icon="sign-out"
                     destructive
                     onPress={handleLeave}
                   />

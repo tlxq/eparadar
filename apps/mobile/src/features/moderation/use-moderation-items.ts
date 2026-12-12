@@ -4,7 +4,7 @@ import { openReport, type ReportTarget } from '@/store/report-sheet';
 
 type ModerationItem = {
   label: string;
-  icon: 'flag-outline' | 'ban-outline';
+  icon: 'flag' | 'prohibit';
   destructive?: boolean;
   disabled?: boolean;
   onPress: () => void;
@@ -28,7 +28,7 @@ function reportItem(
 ): ModerationItem {
   return {
     label,
-    icon: 'flag-outline',
+    icon: 'flag',
     disabled,
     onPress: onReport ?? (() => openReport(report)),
   };
@@ -47,6 +47,10 @@ export function messageReportTarget(message: {
   };
 }
 
+export function spotPhotoReportTarget(photo: { id: string; author_id: string }): ReportTarget {
+  return { type: 'spot_photo', id: photo.id, userId: photo.author_id, name: null };
+}
+
 export function buildModerationItems(
   options: ModerationOptions,
   blockPerson: (userId: string, name: string | null) => Promise<boolean>,
@@ -59,7 +63,7 @@ export function buildModerationItems(
   if (blockUserId) {
     items.push({
       label: options.blockLabel ?? t('common.block'),
-      icon: 'ban-outline',
+      icon: 'prohibit',
       destructive: true,
       disabled,
       onPress: async () => {

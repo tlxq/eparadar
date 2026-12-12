@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { errorHaptic } from '@/lib/haptics';
+import { haptic } from '@/lib/haptics';
 import { showToast, showUndoToast, useToastStore, withFullStop } from '@/store/toast';
 
 describe('withFullStop', () => {
@@ -17,12 +17,12 @@ describe('withFullStop', () => {
 
 describe('showToast', () => {
   it('buzzes on an error and stays quiet otherwise', () => {
-    jest.mocked(errorHaptic).mockClear();
+    jest.mocked(haptic).mockClear();
     showToast({ message: 'Klart' });
     showToast({ tone: 'success', message: 'Sparat' });
-    expect(errorHaptic).not.toHaveBeenCalled();
+    expect(haptic).not.toHaveBeenCalled();
     showToast({ tone: 'error', message: 'Kunde inte spara' });
-    expect(errorHaptic).toHaveBeenCalledTimes(1);
+    expect(haptic).toHaveBeenCalledWith('error');
   });
 
   it('always shows a message that ends with punctuation', () => {

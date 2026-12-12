@@ -1,8 +1,8 @@
 import { Loader } from '@/components/loader';
+import type { IconName } from '@eparadar/icons';
 import { t } from '@/i18n';
 import { useEffect, useRef } from 'react';
-import type { ComponentProps } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -25,12 +25,12 @@ import { getErrorMessage } from '@/lib/errors';
 import { maybeRequestNotificationPermission } from '@/lib/push-notifications';
 import { queryKeys } from '@/lib/query-keys';
 import { useUserId } from '@/hooks/use-user-id';
-import { successHaptic } from '@/lib/haptics';
+import { haptic } from '@/lib/haptics';
 
 type Copy = {
   title: string;
   message: string;
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
   tone: 'success' | 'info' | 'error';
 };
 
@@ -40,42 +40,42 @@ function copyFor(outcome: RedeemOutcome, name: string): Copy {
       return {
         title: t('redeem.sentTitle', { name }),
         message: t('redeem.whenAccepts', { name }),
-        icon: 'checkmark',
+        icon: 'check',
         tone: 'success',
       };
     case 'accepted':
       return {
         title: t('redeem.acceptedTitle', { name }),
         message: t('redeem.acceptedMessage', { name }),
-        icon: 'people',
+        icon: 'users',
         tone: 'success',
       };
     case 'already_sent':
       return {
         title: t('redeem.alreadySentTitle'),
         message: t('redeem.whenAccepts', { name }),
-        icon: 'time-outline',
+        icon: 'clock',
         tone: 'info',
       };
     case 'already_friends':
       return {
         title: t('redeem.alreadyFriendsTitle', { name }),
         message: t('redeem.alreadyFriendsMessage'),
-        icon: 'people',
+        icon: 'users',
         tone: 'info',
       };
     case 'own_code':
       return {
         title: t('redeem.ownTitle'),
         message: t('redeem.ownMessage'),
-        icon: 'person-circle-outline',
+        icon: 'user-circle',
         tone: 'info',
       };
     case 'invalid':
       return {
         title: t('redeem.invalidTitle'),
         message: t('redeem.invalidMessage'),
-        icon: 'alert-circle-outline',
+        icon: 'warning-circle',
         tone: 'error',
       };
   }
@@ -97,7 +97,7 @@ export function RedeemPanel({ code, onScanAgain, onDone }: Props) {
     mutationFn: (code: string) => redeemFriendCode(code),
     onSuccess: (result: RedeemResult) => {
       if (result.outcome === 'sent' || result.outcome === 'accepted') {
-        successHaptic();
+        if (result.outcome === 'accepted') haptic('friendAccepted');
         queryClient.invalidateQueries({ queryKey: queryKeys.friends(userId) });
         queryClient.invalidateQueries({ queryKey: queryKeys.friendRequests(userId) });
         queryClient.invalidateQueries({ queryKey: queryKeys.outgoingRequests(userId) });
@@ -126,7 +126,7 @@ export function RedeemPanel({ code, onScanAgain, onDone }: Props) {
       ? {
           title: t('redeem.failed'),
           message: getErrorMessage(redeem.error),
-          icon: 'alert-circle-outline',
+          icon: 'warning-circle',
           tone: 'error',
         }
       : null;
@@ -159,7 +159,7 @@ export function RedeemPanel({ code, onScanAgain, onDone }: Props) {
                   />
                 ) : (
                   <View style={[styles.iconTile, { backgroundColor: theme.backgroundElement }]}>
-                    <Ionicons name={copy.icon} size={40} color={badgeColor} />
+                    <Icon name={copy.icon} size={24} color={badgeColor} />
                   </View>
                 )}
                 {result?.user_id ? (
@@ -169,7 +169,7 @@ export function RedeemPanel({ code, onScanAgain, onDone }: Props) {
                       { backgroundColor: badgeColor, borderColor: theme.background },
                     ]}
                   >
-                    <Ionicons name={copy.icon} size={16} color={theme.background} />
+                    <Icon name={copy.icon} size={16} color={theme.background} />
                   </View>
                 ) : null}
               </View>
@@ -184,13 +184,13 @@ export function RedeemPanel({ code, onScanAgain, onDone }: Props) {
         </View>
         <View style={styles.footer}>
           {failed ? (
-            <Button label={t('redeem.scanAgain')} icon="scan-outline" onPress={onScanAgain} />
+            <Button label={t('redeem.scanAgain')} icon="scan" onPress={onScanAgain} />
           ) : null}
           {canChat ? (
             <>
               <Button
                 label={t('redeem.sendMessage')}
-                icon="chatbubble-outline"
+                icon="chat-circle"
                 loading={busy}
                 onPress={() => result?.user_id && startChat(result.user_id, { replace: true })}
               />

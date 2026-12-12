@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 
 import { IconButton } from '@/components/icon-button';
 import { ThemedText } from '@/components/themed-text';
@@ -9,7 +9,6 @@ import { Radius, Shadow, Spacing } from '@/constants/theme';
 import { roundedDistance, type NearbyWarning } from '@/features/map/use-nearby-warning';
 import { useWarningVote, WarningVoteButtons } from '@/features/map/warning-votes';
 import { useTheme } from '@/hooks/use-theme';
-import { pressHaptic } from '@/lib/haptics';
 
 const AUTO_HIDE_MS = 20000;
 
@@ -24,7 +23,6 @@ export function WarningNearbyBanner({ warning, top, onClose }: WarningNearbyBann
   const { votes, vote } = useWarningVote(warning.id, onClose);
 
   useEffect(() => {
-    pressHaptic();
     const timer = setTimeout(onClose, AUTO_HIDE_MS);
     return () => clearTimeout(timer);
   }, [warning.id, onClose]);
@@ -47,12 +45,12 @@ export function WarningNearbyBanner({ warning, top, onClose }: WarningNearbyBann
       ]}
     >
       <View style={styles.head}>
-        <Ionicons name="warning" size={20} color={theme.warning} />
+        <Icon name="warning" size={20} color={theme.warning} />
         <ThemedText type="smallBold" style={styles.title} numberOfLines={1}>
           {t('nearbyWarning.title', { title: warning.title, where })}
         </ThemedText>
         <IconButton
-          icon="close"
+          icon="x"
           variant="plain"
           size={18}
           accessibilityLabel={t('common.close')}

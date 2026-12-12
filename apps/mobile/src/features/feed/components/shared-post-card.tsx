@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
@@ -36,7 +36,7 @@ export function SharedPostCard({
         delayLongPress={300}
         style={[styles.card, styles.gone, { backgroundColor: theme.backgroundElement }]}
       >
-        <Ionicons name="eye-off-outline" size={18} color={theme.textSecondary} />
+        <Icon name="eye-slash" size={20} color={theme.textSecondary} />
         <ThemedText type="caption" themeColor="textSecondary" style={styles.goneText}>
           {t('sharedPost.gone')}
         </ThemedText>

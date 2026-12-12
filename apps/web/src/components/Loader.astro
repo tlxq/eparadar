@@ -1,0 +1,100 @@
+---
+interface Props {
+  size?: number;
+  label?: string;
+  animated?: boolean;
+  class?: string;
+}
+
+const { size = 20, label, animated = true, class: className } = Astro.props;
+const strokes = [
+  { d: 'M57.6 24L80.4 63', length: 45.2 },
+  { d: 'M72.8 76L27.2 76', length: 45.6 },
+  { d: 'M19.6 63L42.4 24', length: 45.2 },
+];
+---
+
+<svg
+  class:list={['tri', { 'tri-spin': animated }, className]}
+  width={size}
+  height={size}
+  viewBox="0 0 100 100"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="17"
+  stroke-linecap="round"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  {
+    strokes.map((stroke) => (
+      <path d={stroke.d} style={`--len:${stroke.length};--gap:${stroke.length + 34}`} />
+    ))
+  }
+</svg>
+
+<style is:global>
+  .tri path {
+    stroke-dasharray: var(--len) var(--gap);
+  }
+  .tri-spin {
+    animation: tri-fade 1.2s linear infinite;
+  }
+  .tri-spin path {
+    stroke-dashoffset: var(--len);
+    animation: tri-draw-1 1.2s linear infinite;
+  }
+  .tri-spin path:nth-child(2) {
+    animation-name: tri-draw-2;
+  }
+  .tri-spin path:nth-child(3) {
+    animation-name: tri-draw-3;
+  }
+  @keyframes tri-draw-1 {
+    0% {
+      stroke-dashoffset: var(--len);
+    }
+    20%,
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes tri-draw-2 {
+    0%,
+    20% {
+      stroke-dashoffset: var(--len);
+    }
+    40%,
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes tri-draw-3 {
+    0%,
+    40% {
+      stroke-dashoffset: var(--len);
+    }
+    60%,
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes tri-fade {
+    0%,
+    78% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tri-spin,
+    .tri-spin path {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

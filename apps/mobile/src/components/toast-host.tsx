@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import {
   AccessibilityInfo,
   Animated,
@@ -58,11 +58,7 @@ export function ToastHost() {
         ? theme.success
         : theme.brandOnSurface;
   const icon =
-    toast.tone === 'error'
-      ? 'alert-circle'
-      : toast.tone === 'success'
-        ? 'checkmark-circle'
-        : 'information-circle';
+    toast.tone === 'error' ? 'warning-circle' : toast.tone === 'success' ? 'check-circle' : 'info';
 
   return (
     <View pointerEvents="box-none" style={[styles.layer, { top: insets.top + Spacing.two }]}>
@@ -81,7 +77,7 @@ export function ToastHost() {
           },
         ]}
       >
-        <Ionicons name={icon} size={22} color={toneColor} />
+        <Icon name={icon} size={24} color={toneColor} />
         <ThemedText type="small" style={styles.message}>
           {toast.message}
         </ThemedText>

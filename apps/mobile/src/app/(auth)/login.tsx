@@ -133,7 +133,7 @@ export default function LoginScreen() {
         <Button
           label={t('login.resendConfirmation')}
           variant="secondary"
-          icon="mail-outline"
+          icon="envelope-simple"
           loading={resending}
           onPress={resend}
         />

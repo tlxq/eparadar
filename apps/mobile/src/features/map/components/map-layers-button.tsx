@@ -1,6 +1,7 @@
-import { useEffect, useState, type ComponentProps } from 'react';
+import { useEffect, useState } from 'react';
+import type { IconName } from '@eparadar/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 
 import { Sheet } from '@/components/sheet';
 import { Switch } from '@/components/switch';
@@ -9,7 +10,6 @@ import { t } from '@/i18n';
 import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
 import { useMapFilters, type MapLayer } from '@/features/map/use-map-filters';
 import { useTheme } from '@/hooks/use-theme';
-import { tapHaptic } from '@/lib/haptics';
 
 export const MAP_BUTTON = 48;
 
@@ -18,12 +18,12 @@ type ThemeColor = 'text' | 'brandOnSurface' | 'info' | 'warning';
 const LAYERS: {
   layer: MapLayer;
   label: string;
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
   color: ThemeColor;
 }[] = [
-  { layer: 'friends', label: t('words.friends'), icon: 'people', color: 'text' },
-  { layer: 'ragg', label: t('words.ragga'), icon: 'sparkles', color: 'brandOnSurface' },
-  { layer: 'meets', label: t('mapFilters.meets'), icon: 'calendar', color: 'info' },
+  { layer: 'friends', label: t('words.friends'), icon: 'users', color: 'text' },
+  { layer: 'ragg', label: t('words.ragga'), icon: 'sparkle', color: 'brandOnSurface' },
+  { layer: 'meets', label: t('mapFilters.meets'), icon: 'calendar-blank', color: 'info' },
   { layer: 'warnings', label: t('mapFilters.warnings'), icon: 'warning', color: 'warning' },
 ];
 
@@ -46,7 +46,6 @@ export function MapLayersButton() {
         accessibilityRole="button"
         accessibilityLabel={someHidden ? t('mapFilters.openSomeHidden') : t('mapFilters.open')}
         onPress={() => {
-          tapHaptic();
           setOpen(true);
         }}
         hitSlop={4}
@@ -56,7 +55,7 @@ export function MapLayersButton() {
           pressed && Pressed.control,
         ]}
       >
-        <Ionicons name="layers-outline" size={22} color={theme.text} />
+        <Icon name="stack" size={24} color={theme.text} />
         {someHidden ? (
           <View
             style={[
@@ -74,9 +73,9 @@ export function MapLayersButton() {
           const on = !hidden.includes(item.layer);
           return (
             <View key={item.layer} style={styles.row}>
-              <Ionicons
+              <Icon
                 name={item.icon}
-                size={22}
+                size={24}
                 color={on ? theme[item.color] : theme.textSecondary}
               />
               <ThemedText type="headline" style={styles.label}>

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentProps, type ReactNode, type RefObject } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import {
   AccessibilityInfo,
   Platform,
@@ -133,7 +133,7 @@ export function TextField({
         <View style={styles.footer}>
           {error ? (
             <View style={styles.error} accessibilityLiveRegion="polite">
-              <Ionicons name="alert-circle" size={14} color={theme.danger} />
+              <Icon name="warning-circle" size={16} color={theme.danger} />
               <ThemedText type="error" style={styles.flex}>
                 {error}
               </ThemedText>

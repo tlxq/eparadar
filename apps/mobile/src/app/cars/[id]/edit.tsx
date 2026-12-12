@@ -30,7 +30,7 @@ export default function EditCarScreen() {
   if (!car || car.owner_id !== userId) {
     return (
       <EmptyState
-        icon="car-sport-outline"
+        icon="car-profile"
         title={t('car.missingTitle')}
         message={t('car.missingMessage')}
       />
