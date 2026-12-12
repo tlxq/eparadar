@@ -6,6 +6,7 @@ import {
   mapLightAndSky,
   mapScheme,
   mapStyleUrl,
+  markerTheme,
 } from '@/features/map/map-style';
 
 describe('mapScheme', () => {
@@ -46,5 +47,16 @@ describe('LIGHT_PALETTE', () => {
   it('has dark label text on a light halo', () => {
     expect(LIGHT_PALETTE.label).toBe('#1A1D24');
     expect(LIGHT_PALETTE.halo).toBe(LIGHT_PALETTE.land);
+  });
+});
+
+describe('markerTheme', () => {
+  it('gives light mode its own ring, shadow and ink', () => {
+    const light = markerTheme('light');
+    const dark = markerTheme('dark');
+    expect(light.ink).not.toBe(dark.ink);
+    expect(light.edge).not.toBe(dark.edge);
+    expect(light.shadow).not.toBe(dark.shadow);
+    expect(light.pillBg).not.toBe(dark.pillBg);
   });
 });

@@ -41,3 +41,16 @@ describe('buildMapHtml', () => {
     light.forEach((m) => expect(() => new Function(m[1])).not.toThrow());
   });
 });
+
+describe('buildMapHtml markers', () => {
+  it('keeps the dark marker colours out of light mode', () => {
+    const light = buildMapHtml('light');
+    expect(light).not.toContain('rgba(21,26,37,0.88)');
+    expect(light).not.toContain('rgba(0,0,0,0.55)');
+    expect(buildMapHtml('dark')).toContain('rgba(0,0,0,0.55)');
+  });
+
+  it('draws the tile as a round disc', () => {
+    expect(buildMapHtml('light')).toMatch(/\.tile \{[^}]*border-radius: 50%/);
+  });
+});
