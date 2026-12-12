@@ -216,6 +216,7 @@
 
 .lp header.top .mk {
   display: none;
+  color: var(--brand);
   width: 26px;
   height: 24px;
 }
@@ -241,8 +242,8 @@
 }
 
 .lp .chip svg {
-  width: 10px;
-  height: 10px;
+  width: 16px;
+  height: 16px;
   transition: transform 0.25s;
 }
 

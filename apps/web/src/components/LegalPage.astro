@@ -2,6 +2,7 @@
 import { sectionId, type LegalBlock, type LegalDocument } from '@eparadar/legal';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from './Header.astro';
+import Icon from './Icon.astro';
 import Footer from './Footer.astro';
 import { SITE } from '../config/site';
 
@@ -17,7 +18,7 @@ const isList = (block: LegalBlock): block is string[] => Array.isArray(block);
 
 <BaseLayout title={`${doc.title} — epaRadar`} description={description} canonicalPath={path}>
   <Header>
-    <a class="back-link" href={SITE.routes.home}>← Tillbaka</a>
+    <a class="back-link" href={SITE.routes.home}><Icon name="arrow-left" size={16} />Tillbaka</a>
   </Header>
   <main>
     <h1>{doc.title}</h1>
@@ -74,6 +75,7 @@ const isList = (block: LegalBlock): block is string[] => Array.isArray(block);
   .back-link {
     display: inline-flex;
     align-items: center;
+    gap: 8px;
     min-height: 44px;
     font-size: 15px;
     font-weight: 500;
@@ -136,6 +138,7 @@ const isList = (block: LegalBlock): block is string[] => Array.isArray(block);
   .contents a {
     display: inline-flex;
     align-items: center;
+    gap: 8px;
     min-height: 44px;
   }
   main :global(ul),
