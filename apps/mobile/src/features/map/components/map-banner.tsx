@@ -1,6 +1,6 @@
-import type { ComponentProps } from 'react';
+import type { IconName } from '@eparadar/icons';
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 
 import { Button } from '@/components/button';
 import { IconButton } from '@/components/icon-button';
@@ -10,7 +10,7 @@ import { Radius, Shadow, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type MapBannerProps = {
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
   iconColor?: string;
   title: string;
   message: string;
@@ -45,7 +45,9 @@ export function MapBanner({
         },
       ]}
     >
-      <Ionicons name={icon} size={22} color={iconColor ?? theme.brand} style={styles.icon} />
+      <View style={styles.icon}>
+        <Icon name={icon} size={24} color={iconColor ?? theme.brand} />
+      </View>
       <View style={styles.body}>
         <ThemedText type="smallBold">{title}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
@@ -59,7 +61,7 @@ export function MapBanner({
       </View>
       {onClose ? (
         <IconButton
-          icon="close"
+          icon="x"
           variant="plain"
           size={20}
           accessibilityLabel={t('common.close')}

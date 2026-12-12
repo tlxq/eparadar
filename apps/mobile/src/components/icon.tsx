@@ -5,6 +5,10 @@ import { ICONS, type IconName } from '@eparadar/icons';
 
 export type IconSize = 16 | 20 | 24;
 
+export function nearestIconSize(pixels: number): IconSize {
+  return pixels < 18 ? 16 : pixels < 22 ? 20 : 24;
+}
+
 type IconProps = {
   name: IconName;
   size: IconSize;

@@ -1,13 +1,11 @@
-import type { ComponentProps } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import type { IconName } from '@eparadar/icons';
+import { Icon } from '@/components/icon';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-
-type IconName = ComponentProps<typeof Ionicons>['name'];
 
 type EmptyStateProps = {
   icon: IconName;
@@ -23,7 +21,7 @@ export function EmptyState({ icon, title, message, action, secondaryAction }: Em
   return (
     <View style={styles.container}>
       <View style={[styles.iconTile, { backgroundColor: theme.backgroundElement }]}>
-        <Ionicons name={icon} size={30} color={theme.brandOnSurface} />
+        <Icon name={icon} size={24} color={theme.brandOnSurface} />
       </View>
       <ThemedText type="headline" style={styles.center}>
         {title}

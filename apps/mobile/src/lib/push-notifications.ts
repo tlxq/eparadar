@@ -164,7 +164,7 @@ export async function maybeRequestNotificationPermission(
     message: t(`notificationPrompt.${reason}.message`),
     confirmLabel: t('common.turnOn'),
     cancelLabel: t('common.notNow'),
-    icon: 'notifications-outline',
+    icon: 'bell',
   });
   if (!ok) return;
   const result = await Notifications.requestPermissionsAsync();

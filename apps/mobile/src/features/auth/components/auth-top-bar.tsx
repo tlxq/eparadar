@@ -23,7 +23,7 @@ export function AuthTopBar({ onBack, step, total }: AuthTopBarProps) {
         left={
           onBack ? (
             <IconButton
-              icon="chevron-back"
+              icon="caret-left"
               variant="plain"
               accessibilityLabel={t('common.back')}
               onPress={onBack}

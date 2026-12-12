@@ -103,7 +103,7 @@ export default function FeedScreen() {
               <ErrorState message={loadError('feed')} onRetry={refetch} />
             ) : !hasFriends ? (
               <EmptyState
-                icon="people-outline"
+                icon="users"
                 title={t('feed.noFriendsTitle')}
                 message={t('feed.noFriendsMessage')}
                 action={
@@ -111,14 +111,14 @@ export default function FeedScreen() {
                     ? undefined
                     : {
                         label: t('words.addFriend'),
-                        icon: 'person-add-outline',
+                        icon: 'user-plus',
                         onPress: () => router.push('/friends/add'),
                       }
                 }
               />
             ) : (
               <EmptyState
-                icon="newspaper-outline"
+                icon="newspaper"
                 title={t('feed.emptyTitle')}
                 message={t('feed.emptyMessage')}
                 action={
@@ -126,7 +126,7 @@ export default function FeedScreen() {
                     ? undefined
                     : {
                         label: t('words.postSomething'),
-                        icon: 'create-outline',
+                        icon: 'pencil-simple',
                         onPress: () => router.push('/post/new'),
                       }
                 }
@@ -138,7 +138,7 @@ export default function FeedScreen() {
       <PostActionsSheet post={selected} onClose={() => setSelected(null)} />
       {ON_WEB ? null : (
         <Fab
-          icon="create-outline"
+          icon="pencil-simple"
           accessibilityLabel={t('words.newPost')}
           onPress={() => router.push('/post/new')}
         />

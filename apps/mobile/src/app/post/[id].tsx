@@ -35,7 +35,7 @@ export default function PostScreen() {
           <ErrorState message={loadError('post')} onRetry={refetch} />
         ) : !post ? (
           <EmptyState
-            icon="eye-off-outline"
+            icon="eye-slash"
             title={t('postDetail.missingTitle')}
             message={t('postDetail.missingMessage')}
             action={{ label: t('postDetail.toFeed'), onPress: () => router.navigate('/feed') }}

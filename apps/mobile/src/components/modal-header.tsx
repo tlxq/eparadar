@@ -37,7 +37,7 @@ export function ModalHeader({
       titleVisible={titleVisible}
       left={
         leading === 'close' ? (
-          <IconButton icon="close" accessibilityLabel={t('common.close')} onPress={close} />
+          <IconButton icon="x" accessibilityLabel={t('common.close')} onPress={close} />
         ) : (
           <Button label={t('common.cancel')} variant="ghost" size="sm" onPress={close} />
         )

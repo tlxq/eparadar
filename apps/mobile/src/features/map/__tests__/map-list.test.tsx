@@ -55,7 +55,7 @@ const layers: MapListLayers = {
       lat: 59.332,
       lng: 18.06,
       title: 'Macken',
-      icon: 'sparkles',
+      icon: 'sparkle',
       hereNow: 2,
       photoCount: 0,
       expiresAt: NOW + 3_600_000,

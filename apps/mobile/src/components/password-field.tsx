@@ -16,7 +16,7 @@ export function PasswordField(props: PasswordFieldProps) {
       secureTextEntry={!visible}
       trailing={
         <IconButton
-          icon={visible ? 'eye-off-outline' : 'eye-outline'}
+          icon={visible ? 'eye-slash' : 'eye'}
           variant="plain"
           accessibilityLabel={t(visible ? 'password.hide' : 'password.show')}
           onPress={() => setVisible((value) => !value)}

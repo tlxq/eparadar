@@ -20,8 +20,8 @@ export function muteChoices(): { key: MuteChoice; label: string }[] {
 
 export function muteItem(muted: boolean, onMute: () => void, onUnmute: () => void) {
   return muted
-    ? { label: t('chatList.unmute'), icon: 'notifications-outline' as const, onPress: onUnmute }
-    : { label: t('chatList.mute'), icon: 'notifications-off-outline' as const, onPress: onMute };
+    ? { label: t('chatList.unmute'), icon: 'bell' as const, onPress: onUnmute }
+    : { label: t('chatList.mute'), icon: 'bell-slash' as const, onPress: onMute };
 }
 
 function muteUntil(choice: MuteChoice) {
@@ -60,7 +60,7 @@ export async function confirmLeaveGroup(
     title: t('chatActions.leaveTitle'),
     message: t('chatActions.leaveMessage'),
     confirmLabel: t('chatActions.leave'),
-    icon: 'exit-outline',
+    icon: 'sign-out',
   });
   if (!ok) return false;
   try {

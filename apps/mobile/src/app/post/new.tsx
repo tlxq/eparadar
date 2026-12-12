@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
@@ -189,7 +189,7 @@ export default function NewPostScreen() {
           />
           <View style={styles.removeImage}>
             <IconButton
-              icon="close"
+              icon="x"
               size={32}
               accessibilityLabel={t('composer.removePhoto')}
               onPress={() => setImageUri(null)}
@@ -199,11 +199,7 @@ export default function NewPostScreen() {
       ) : null}
 
       <View style={[styles.drop, { borderColor: theme.separator }]}>
-        <Ionicons
-          name="location-outline"
-          size={22}
-          color={place ? theme.brandOnSurface : theme.textSecondary}
-        />
+        <Icon name="map-pin" size={24} color={place ? theme.brandOnSurface : theme.textSecondary} />
         <View style={styles.dropText}>
           <ThemedText type="headline">{t('words.placeOnMap')}</ThemedText>
           <ThemedText type="caption" themeColor="textSecondary">
@@ -235,11 +231,7 @@ export default function NewPostScreen() {
                   selected={selected}
                   onPress={() => setCarId(selected ? null : car.id)}
                   leading={(isSelected, color) => (
-                    <Ionicons
-                      name={isSelected ? 'checkmark' : 'car-sport-outline'}
-                      size={16}
-                      color={color}
-                    />
+                    <Icon name={isSelected ? 'check' : 'car-profile'} size={16} color={color} />
                   )}
                 />
               );

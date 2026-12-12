@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
 import { FlatList, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -71,12 +71,9 @@ function RowMeta({ conversation, myUserId }: { conversation: Conversation; myUse
     <View style={styles.meta}>
       <View style={styles.metaTop}>
         {muted ? (
-          <Ionicons
-            name="notifications-off"
-            size={14}
-            color={theme.textSecondary}
-            accessibilityLabel={t('words.muted')}
-          />
+          <View accessible accessibilityLabel={t('words.muted')}>
+            <Icon name="bell-slash" size={16} color={theme.textSecondary} />
+          </View>
         ) : null}
         <ThemedText
           type="caption"
@@ -184,7 +181,7 @@ export default function ChatListScreen() {
           ? [
               {
                 label: t('chatList.markRead'),
-                icon: 'checkmark-done-outline' as const,
+                icon: 'checks' as const,
                 onPress: () => markRead(menuFor),
               },
             ]
@@ -193,7 +190,7 @@ export default function ChatListScreen() {
           ? [
               {
                 label: t('words.leaveGroup'),
-                icon: 'exit-outline' as const,
+                icon: 'sign-out' as const,
                 destructive: true,
                 onPress: () =>
                   confirmLeaveGroup(
@@ -249,7 +246,7 @@ export default function ChatListScreen() {
               <View style={styles.headerBlock}>
                 {hasAny ? (
                   <View style={[styles.search, { backgroundColor: theme.backgroundElement }]}>
-                    <Ionicons name="search" size={18} color={theme.textSecondary} />
+                    <Icon name="magnifying-glass" size={20} color={theme.textSecondary} />
                     <TextInput
                       value={query}
                       onChangeText={setQuery}
@@ -263,7 +260,7 @@ export default function ChatListScreen() {
                     />
                     {query ? (
                       <IconButton
-                        icon="close-circle"
+                        icon="x-circle"
                         variant="plain"
                         size={32}
                         accessibilityLabel={t('common.clearSearch')}
@@ -282,19 +279,19 @@ export default function ChatListScreen() {
               <ErrorState message={loadError('chats')} onRetry={refetch} />
             ) : hasAny ? (
               <EmptyState
-                icon="search-outline"
+                icon="magnifying-glass"
                 title={t('chatList.noMatchTitle')}
                 message={t('chatList.noMatchMessage', { query: query.trim() })}
                 action={{ label: t('common.clearSearch'), onPress: () => setQuery('') }}
               />
             ) : (
               <EmptyState
-                icon="chatbubbles-outline"
+                icon="chats-circle"
                 title={t('chatList.emptyTitle')}
                 message={t('chatList.emptyMessage')}
                 action={{
                   label: t('chatList.newChat'),
-                  icon: 'add',
+                  icon: 'plus',
                   onPress: () => router.push('/chat/new'),
                 }}
               />
@@ -303,7 +300,7 @@ export default function ChatListScreen() {
         />
       </SafeAreaView>
       <Fab
-        icon="add"
+        icon="plus"
         accessibilityLabel={t('chatList.newChat')}
         onPress={() => router.push('/chat/new')}
       />

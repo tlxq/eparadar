@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { t } from '@/i18n';
@@ -80,7 +80,7 @@ export function ReactionBar({ post }: { post: Post }) {
           pressed && Pressed.content,
         ]}
       >
-        <Ionicons name="happy-outline" size={18} color={theme.textSecondary} />
+        <Icon name="smiley" size={20} color={theme.textSecondary} />
       </Pressable>
       {people.length > 0 ? (
         <Pressable

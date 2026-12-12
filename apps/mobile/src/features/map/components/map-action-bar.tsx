@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { ThemedText } from '@/components/themed-text';
@@ -37,19 +37,19 @@ export function MapActionBar({
   const addItems: SheetAction[] = [
     {
       label: t('words.ragga'),
-      icon: 'sparkles-outline',
+      icon: 'sparkle',
       hint: t('map.raggaHint'),
       onPress: onPlaceRagga,
     },
     {
       label: t('words.warning'),
-      icon: 'warning-outline',
+      icon: 'warning',
       hint: t('map.warningHint'),
       onPress: onPlaceWarning,
     },
     {
       label: t('words.meet'),
-      icon: 'calendar-outline',
+      icon: 'calendar-blank',
       hint: t('map.meetHint'),
       onPress: () => setKindOpen(true),
     },
@@ -75,15 +75,12 @@ export function MapActionBar({
             pressed && Pressed.control,
           ]}
         >
-          <Ionicons
+          <Icon
             name={
-              locating && !following
-                ? 'ellipsis-horizontal'
-                : following
-                  ? 'navigate'
-                  : 'locate-outline'
+              locating && !following ? 'dots-three' : following ? 'navigation-arrow' : 'crosshair'
             }
-            size={22}
+            size={24}
+            filled={following}
             color={locateColor}
           />
         </Pressable>
@@ -98,7 +95,7 @@ export function MapActionBar({
             pressed && Pressed.control,
           ]}
         >
-          <Ionicons name="add" size={24} color={theme.brandText} />
+          <Icon name="plus" size={24} color={theme.brandText} />
           <ThemedText type="smallBold" style={{ color: theme.brandText }}>
             {t('words.place')}
           </ThemedText>

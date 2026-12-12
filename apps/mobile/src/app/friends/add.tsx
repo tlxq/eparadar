@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -23,7 +23,7 @@ export default function AddFriendScreen() {
         <ScrollView contentContainerStyle={styles.content}>
           <AddFriendPanel friendCode={friendCode} />
           <View style={[styles.note, { backgroundColor: theme.backgroundElement }]}>
-            <Ionicons name="shield-checkmark-outline" size={20} color={theme.brandOnSurface} />
+            <Icon name="shield-check" size={20} color={theme.brandOnSurface} />
             <ThemedText type="small" themeColor="textSecondary" style={styles.noteText}>
               {t('friendCode.note')}
             </ThemedText>
@@ -32,7 +32,7 @@ export default function AddFriendScreen() {
         <View style={styles.footer}>
           <Button
             label={t('friendCode.newCode')}
-            icon="refresh"
+            icon="arrow-clockwise"
             variant="ghost"
             loading={friendCode.renewing}
             onPress={friendCode.renew}

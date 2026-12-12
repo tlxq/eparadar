@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
@@ -87,9 +87,9 @@ export function OnMapRow({
         hitSlop={{ top: 12, bottom: 12 }}
         style={({ pressed }) => [styles.header, pressed && Pressed.content]}
       >
-        {evening ? <Ionicons name="moon" size={14} color={theme.brandOnSurface} /> : null}
+        {evening ? <Icon name="moon" size={16} color={theme.brandOnSurface} /> : null}
         <SectionLabel style={styles.headerText}>{evening?.text ?? t('feed.onMapNow')}</SectionLabel>
-        <Ionicons name="chevron-forward" size={16} color={theme.textSecondary} />
+        <Icon name="caret-right" size={16} color={theme.textSecondary} />
       </Pressable>
       {friends.length > 0 ? (
         <ScrollView

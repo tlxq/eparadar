@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 
@@ -63,16 +63,14 @@ export function MapTopBar({
           <ThemedText type="smallBold" numberOfLines={1} style={styles.status}>
             {status}
           </ThemedText>
-          <Ionicons name="chevron-forward" size={16} color={theme.textSecondary} />
+          <Icon name="caret-right" size={16} color={theme.textSecondary} />
         </View>
       </Pressable>
       <View style={styles.right}>
         <Chip
           label={t('meetupList.title')}
           selected={false}
-          leading={(_selected, color) => (
-            <Ionicons name="calendar-outline" size={16} color={color} />
-          )}
+          leading={(_selected, color) => <Icon name="calendar-blank" size={16} color={color} />}
           onPress={() => router.push('/meetups')}
         />
         <MapLayersButton />

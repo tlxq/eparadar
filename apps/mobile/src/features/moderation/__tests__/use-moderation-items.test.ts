@@ -3,6 +3,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import {
   buildModerationItems,
   messageReportTarget,
+  spotPhotoReportTarget,
 } from '@/features/moderation/use-moderation-items';
 import { useReportSheetStore } from '@/store/report-sheet';
 
@@ -89,5 +90,14 @@ describe('messageReportTarget', () => {
     expect(items.map((item) => item.label)).toEqual(['Rapportera', 'Blockera']);
     await items[1].onPress();
     expect(blockPerson).toHaveBeenCalledWith('u2', 'Kim');
+  });
+});
+
+describe('spotPhotoReportTarget', () => {
+  it('gives the photo menu both report and block', () => {
+    const report = spotPhotoReportTarget({ id: 'p1', author_id: 'u2' });
+    expect(report).toEqual({ type: 'spot_photo', id: 'p1', userId: 'u2', name: null });
+    const items = buildModerationItems({ report }, async () => true);
+    expect(items.map((item) => item.label)).toEqual(['Rapportera', 'Blockera']);
   });
 });

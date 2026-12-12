@@ -1,5 +1,5 @@
-import { useCallback, useState, type ComponentProps } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { useCallback, useState } from 'react';
+import type { IconName } from '@eparadar/icons';
 import Constants from 'expo-constants';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
@@ -44,11 +44,11 @@ const ON_PHONE = Platform.OS !== 'web';
 const POLICY_LINKS: {
   href: '/privacy' | '/terms' | '/community';
   label: string;
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
 }[] = [
-  { href: '/privacy', label: t('settings.privacy'), icon: 'shield-checkmark-outline' },
-  { href: '/community', label: t('settings.community'), icon: 'people-outline' },
-  { href: '/terms', label: t('settings.terms'), icon: 'document-text-outline' },
+  { href: '/privacy', label: t('settings.privacy'), icon: 'shield-check' },
+  { href: '/community', label: t('settings.community'), icon: 'users' },
+  { href: '/terms', label: t('settings.terms'), icon: 'file-text' },
 ];
 
 export default function SettingsScreen() {
@@ -142,7 +142,7 @@ export default function SettingsScreen() {
                 {sharingEnabled && backgroundGranted === false ? (
                   <LinkRow
                     testID="background-sharing"
-                    icon="navigate-outline"
+                    icon="navigation-arrow"
                     label={t('settings.background')}
                     role="button"
                     chevron
@@ -186,7 +186,7 @@ export default function SettingsScreen() {
               <SectionLabel style={styles.sectionLabel}>{t('settings.admin')}</SectionLabel>
               <SettingsGroup>
                 <LinkRow
-                  icon="shield-half-outline"
+                  icon="shield"
                   label={t('settings.reports')}
                   chevron
                   onPress={() => router.push('/admin')}
@@ -199,14 +199,14 @@ export default function SettingsScreen() {
           <SettingsGroup>
             <LinkRow
               testID="blocked-link"
-              icon="ban-outline"
+              icon="prohibit"
               label={t('blocked.title')}
               chevron
               onPress={() => router.push('/blocked')}
             />
             <LinkRow
               role="button"
-              icon="download-outline"
+              icon="download-simple"
               label={exporting ? t('settings.exporting') : t('settings.export')}
               busy={exporting}
               onPress={handleExport}
@@ -227,14 +227,14 @@ export default function SettingsScreen() {
             <LinkRow
               testID="invite-friends"
               role="button"
-              icon="share-social-outline"
+              icon="share-network"
               label={t('invite.action')}
               onPress={() => void inviteFriends()}
             />
             <LinkRow
               testID="problem-report"
               role="button"
-              icon="bug-outline"
+              icon="bug"
               label={t('settings.reportProblem')}
               onPress={handleProblemReport}
             />
@@ -247,24 +247,20 @@ export default function SettingsScreen() {
                 onValueChange={setShakeEnabled}
               />
             ) : null}
-            <InfoRow
-              icon="information-circle-outline"
-              label={t('settings.version')}
-              value={APP_VERSION}
-            />
+            <InfoRow icon="info" label={t('settings.version')} value={APP_VERSION} />
           </SettingsGroup>
 
           <SectionLabel style={styles.sectionLabel}>{t('settings.account')}</SectionLabel>
           <SettingsGroup>
             <LinkRow
-              icon="key-outline"
+              icon="key"
               label={t('settings.changePassword')}
               chevron
               testID="change-password"
               onPress={() => router.push('/change-password')}
             />
             <LinkRow
-              icon="mail-outline"
+              icon="envelope-simple"
               label={t('settings.changeEmail')}
               chevron
               testID="change-email"
@@ -272,7 +268,7 @@ export default function SettingsScreen() {
             />
             <LinkRow
               role="button"
-              icon="log-out-outline"
+              icon="sign-out"
               label={t('auth.logOut')}
               onPress={confirmSignOut}
             />
@@ -280,7 +276,7 @@ export default function SettingsScreen() {
           <View style={styles.dangerGroup}>
             <SettingsGroup>
               <LinkRow
-                icon="trash-outline"
+                icon="trash"
                 label={t('deleteAccount.title')}
                 danger
                 chevron

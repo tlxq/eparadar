@@ -1,5 +1,6 @@
-import type { ComponentProps, ReactNode } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import type { ReactNode } from 'react';
+import type { IconName } from '@eparadar/icons';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
@@ -8,8 +9,6 @@ import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { openPerson } from '@/store/person-sheet';
-
-type IconName = ComponentProps<typeof Ionicons>['name'];
 
 type DetailCreator = {
   id: string;
@@ -73,9 +72,9 @@ export function DetailSummary({
       <View style={styles.rows}>
         {rows.map((row) => (
           <View key={row.icon + row.text} style={styles.row}>
-            <Ionicons
+            <Icon
               name={row.icon}
-              size={18}
+              size={20}
               color={row.tone === 'success' ? theme.success : theme.textSecondary}
             />
             <ThemedText

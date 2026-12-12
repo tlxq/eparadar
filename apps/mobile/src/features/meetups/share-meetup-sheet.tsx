@@ -72,7 +72,7 @@ export function ShareMeetupSheet({ meetup, onClose }: ShareMeetupSheetProps) {
         <ErrorState message={loadError('chats')} onRetry={refetch} />
       ) : !conversations?.length || !userId ? (
         <EmptyState
-          icon="chatbubbles-outline"
+          icon="chats-circle"
           title={t('shareMeetup.emptyTitle')}
           message={t('shareMeetup.emptyMessage')}
         />

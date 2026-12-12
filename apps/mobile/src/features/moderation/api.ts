@@ -1,6 +1,4 @@
-import type { ComponentProps } from 'react';
-import type { Ionicons } from '@expo/vector-icons';
-
+import type { IconName } from '@eparadar/icons';
 import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
@@ -13,16 +11,16 @@ export type ReportReason =
 export const REPORT_REASONS: {
   key: ReportReason;
   label: string;
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
 }[] = [
-  { key: 'mobbning', label: t('report.reasons.mobbning'), icon: 'sad-outline' },
-  { key: 'hat', label: t('report.reasons.hat'), icon: 'megaphone-outline' },
-  { key: 'hot', label: t('report.reasons.hot'), icon: 'warning-outline' },
-  { key: 'sexuellt', label: t('report.reasons.sexuellt'), icon: 'eye-off-outline' },
-  { key: 'farligt', label: t('report.reasons.farligt'), icon: 'car-outline' },
-  { key: 'spam', label: t('report.reasons.spam'), icon: 'mail-unread-outline' },
-  { key: 'under15', label: t('report.reasons.under15'), icon: 'person-outline' },
-  { key: 'annat', label: t('report.reasons.annat'), icon: 'ellipsis-horizontal-circle-outline' },
+  { key: 'mobbning', label: t('report.reasons.mobbning'), icon: 'smiley-sad' },
+  { key: 'hat', label: t('report.reasons.hat'), icon: 'megaphone' },
+  { key: 'hot', label: t('report.reasons.hot'), icon: 'warning' },
+  { key: 'sexuellt', label: t('report.reasons.sexuellt'), icon: 'eye-slash' },
+  { key: 'farligt', label: t('report.reasons.farligt'), icon: 'car' },
+  { key: 'spam', label: t('report.reasons.spam'), icon: 'envelope-simple' },
+  { key: 'under15', label: t('report.reasons.under15'), icon: 'user' },
+  { key: 'annat', label: t('report.reasons.annat'), icon: 'dots-three-circle' },
 ];
 
 export async function reportContent(input: {

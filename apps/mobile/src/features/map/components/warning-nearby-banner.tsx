@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 
 import { IconButton } from '@/components/icon-button';
 import { ThemedText } from '@/components/themed-text';
@@ -45,12 +45,12 @@ export function WarningNearbyBanner({ warning, top, onClose }: WarningNearbyBann
       ]}
     >
       <View style={styles.head}>
-        <Ionicons name="warning" size={20} color={theme.warning} />
+        <Icon name="warning" size={20} color={theme.warning} />
         <ThemedText type="smallBold" style={styles.title} numberOfLines={1}>
           {t('nearbyWarning.title', { title: warning.title, where })}
         </ThemedText>
         <IconButton
-          icon="close"
+          icon="x"
           variant="plain"
           size={18}
           accessibilityLabel={t('common.close')}

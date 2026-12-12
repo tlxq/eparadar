@@ -76,7 +76,7 @@ export function WebFrame({ children }: { children: ReactNode }) {
           {signedIn ? (
             <Button
               label={t('auth.logOut')}
-              icon="log-out-outline"
+              icon="sign-out"
               variant="ghost"
               onPress={confirmSignOut}
             />

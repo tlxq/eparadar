@@ -15,6 +15,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Platform, useColorScheme } from 'react-native';
 
 import '@/lib/location-task';
+import { stopSharingWhenSignedOut } from '@/lib/stop-sharing-on-sign-out';
 
 import { webScreenLayout } from '@/components/app-only';
 import { ChooseHost } from '@/components/choose-host';
@@ -86,7 +87,12 @@ function RootLayout() {
       if (newSession) syncPushTokenIfGranted(newSession.user.id);
     });
 
-    return () => listener.subscription.unsubscribe();
+    const stopWatching = stopSharingWhenSignedOut(supabase.auth);
+
+    return () => {
+      listener.subscription.unsubscribe();
+      stopWatching();
+    };
   }, []);
 
   useEffect(() => setupNotificationResponseListener(), []);
