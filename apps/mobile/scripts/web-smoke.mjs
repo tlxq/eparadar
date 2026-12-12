@@ -200,9 +200,9 @@ try {
     await page.getByText('Hämta appen').waitFor();
   });
 
-  await check('the web frame links Flöde, Träffar and Profil', async () => {
+  await check('the web frame links Flöde, Häng and Profil', async () => {
     await page.goto(`${base}/profile`);
-    for (const name of ['Flöde', 'Träffar', 'Profil'])
+    for (const name of ['Flöde', 'Häng', 'Profil'])
       await page.getByRole('link', { name }).first().waitFor();
   });
 
@@ -231,10 +231,10 @@ try {
     }
   });
 
-  await check('Träffar lists meetups and Jag vill med works', async () => {
+  await check('Häng lists meetups and Jag vill med works', async () => {
     await page.goto(`${base}/meetups`);
     await page.getByText('Söndagsrunda').first().click();
-    await page.getByLabel('Fler val för träffen').waitFor();
+    await page.getByLabel('Fler val för hänget').waitFor();
     const { imInterested: join, youAreInterested: joined } = sv.meetup;
     const button = page.getByRole('button', { name: new RegExp(`${join}|${joined}`) }).first();
     const before = await button.textContent();

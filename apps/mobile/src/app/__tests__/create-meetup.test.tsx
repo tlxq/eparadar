@@ -36,19 +36,19 @@ describe('CreateMeetupScreen', () => {
 
   it('tells the user when no place is chosen instead of doing nothing', async () => {
     const { getByRole, getByLabelText } = await render(<CreateMeetupScreen />);
-    await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Bilträff');
-    await fireEvent.press(getByRole('button', { name: 'Skapa träff' }));
+    await fireEvent.changeText(getByLabelText('Namn på hänget'), 'Bilträff');
+    await fireEvent.press(getByRole('button', { name: 'Skapa häng' }));
     expect(mockMutate).not.toHaveBeenCalled();
     expect(useToastStore.getState().toast?.message).toBe(
-      'Välj var träffen ska vara på kartan först.',
+      'Välj var hänget ska vara på kartan först.',
     );
   });
 
   it('starts with the kind picked in Sätt ut', async () => {
     mockParams = { lat: '59', lng: '18', vibe: 'hang' };
     const { getByRole, getByLabelText } = await render(<CreateMeetupScreen />);
-    await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Bilträff');
-    await fireEvent.press(getByRole('button', { name: 'Skapa träff' }));
+    await fireEvent.changeText(getByLabelText('Namn på hänget'), 'Bilträff');
+    await fireEvent.press(getByRole('button', { name: 'Skapa häng' }));
     expect(mockMutate).toHaveBeenCalledWith(expect.objectContaining({ vibe: 'hang' }));
   });
 });

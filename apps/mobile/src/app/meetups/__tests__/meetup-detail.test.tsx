@@ -66,7 +66,7 @@ describe('meetup detail people rows', () => {
     expect(usePersonSheetStore.getState().userId).toBeNull();
   });
 
-  it('offers Jag vill med before the träff and Det var after it', async () => {
+  it('offers Jag vill med before the häng and Det var after it', async () => {
     const upcoming = await render(<MeetupScreen />, { wrapper: QueryWrapper });
     expect(upcoming.getByText('Jag vill med')).toBeTruthy();
     upcoming.unmount();

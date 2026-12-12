@@ -2,7 +2,7 @@
 
 ## Kort beskrivning
 
-EPA-communityn för bilar, kompisar, chatt och träffar nära dig.
+EPA-communityn för bilar, kompisar, chatt och häng nära dig.
 
 ## Lång beskrivning
 
@@ -18,10 +18,10 @@ nära dig.
 
 ### Ses ute
 
-- Hitta träffar på kartan och skapa egna.
-- Visa att du är intresserad av en träff.
+- Hitta häng på kartan och skapa egna.
+- Visa att du är intresserad av ett häng.
 - Se vilka som är på plats just nu.
-- Placera spots på kartan: häng, träffar och varningar.
+- Placera spots på kartan: ställen, häng och varningar.
 
 ### Plats på dina villkor
 
@@ -37,7 +37,7 @@ https://eparadar.se/integritetspolicy
 
 ## Sökord och kategoriförslag
 
-EPA, EPA-traktor, A-traktor, bilar, bilcommunity, kompisar, chatt, träffar, karta, cruising
+EPA, EPA-traktor, A-traktor, bilar, bilcommunity, kompisar, chatt, häng, träffar, karta, cruising
 
 Kategori: Socialt
 

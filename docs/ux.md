@@ -36,7 +36,7 @@ screens.
 
 - A pushed screen has the back arrow (chevron) at the top left, sign-in steps too. A tab root has none.
 - A modal with something to fill in has "Avbryt" at the top left and its verb at the top right. A modal that only
-  shows something (a code, the scanner, Radarn, a träff) has the X ("Stäng"). The button stays the same while
+  shows something (a code, the scanner, Radarn, a häng) has the X ("Stäng"). The button stays the same while
   the screen loads or fails.
 - The ⋯ next to a title opens a menu at the button (`DropdownButton`). A big button at the bottom of the screen
   opens a bottom sheet (`ActionSheet`), where the thumb already is.
@@ -107,8 +107,10 @@ The app talks like the big apps do in Swedish: short, plain, spoken.
 - No exclamation marks. No filler ("just nu", "när du vill", "när som helst").
 - Swedish quotes ”…”, an ellipsis with no space before it ("Sparar…"), "än" not "ännu", "håll in" not "håll inne".
 - "fungerar", not "funkar". Errors start "Kunde inte …", never "Det gick inte att …".
-- The words teens use (#282): "polare", "Kolla" and "Fattar" are the app's voice. "Träff", "Blockera", "är ute"
-  and "status" stay.
+- The words teens use (#282): "polare", "Kolla" and "Fattar" are the app's voice. "Blockera", "är ute" and
+  "status" stay.
+- A meetup (place, time, sign-ups) is "Häng", a neuter word: "ett häng", "hänget", plural "häng". The 24-hour
+  hangout pin is "Ställe". "träffa" as a verb and "träffar" for search hits stay.
 - "pin" only where the thing has no name yet and in counts ("Sätt ut pin", "Radera pin", "3 pins"). A sentence
   about a placed pin uses its name in ”…” ("”Macken” ligger på kartan"). Never "pinnen" or "pinen".
 

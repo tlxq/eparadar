@@ -1,22 +1,22 @@
 # The app's own screens run on the web at app.eparadar.se, minus everything that needs a place
 
 **Chosen:** the app's own screens run on the web through Expo web, on their own Vercel project at
-app.eparadar.se, in one column up to 600 px with a slim top bar and a row of links (Flöde, Träffar,
+app.eparadar.se, in one column up to 600 px with a slim top bar and a row of links (Flöde, Häng,
 Profil). Open there:
 
 - Flöde, with the posts and the reactions (the app has reactions, not comments).
-- Träffar, a list of current meetups built from the same row as the app, and the meetup screen with
+- Häng, a list of current meetups built from the same row as the app, and the meetup screen with
   "Jag vill med".
 - The profiles of other people (the page and the sheet), and the cars.
 - The account: Profil, Inställningar, export, delete account, the legal texts, sign-in and sign-up.
 
 Every other route says "Finns i appen": the map, location sharing, check-ins, chat, polare, and
-making a new post or träff. The allowlist is `apps/mobile/src/lib/web-routes.ts`. The screens are the
+making a new post or häng. The allowlist is `apps/mobile/src/lib/web-routes.ts`. The screens are the
 app's own, so the data calls, the row level security and block and report on every screen with
 other people's content are the same as on the phone; nothing new is public.
 
 Inside the open screens the web hides what would reveal where someone is: friend locations are not
-fetched, "Här nu" and the live banner on a träff are not shown, a träff's check-in is never sent,
+fetched, "Här nu" and the live banner on a häng are not shown, a häng's check-in is never sent,
 and "Visa på karta", the place button on a post, chat and share are left out. Location stays opt-in
 and friends-only, and the web never asks for it.
 

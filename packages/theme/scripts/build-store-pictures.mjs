@@ -12,7 +12,7 @@ const fonts = dirname(require.resolve('@expo-google-fonts/inter/package.json'));
 const SCREENS = [
   ['karta', 'Kompisarna på kartan'],
   ['flode', 'Se vad gänget hittar på'],
-  ['traff', 'Bestäm träff direkt'],
+  ['traff', 'Bestäm häng direkt'],
   ['chatt', 'Chatta med kompisarna'],
   ['karta-spoklage', 'Spökläge när du vill'],
   ['epa', 'Visa upp din EPA'],

@@ -1,28 +1,28 @@
 appId: com.tlxq.eparadar.dev
-name: Skapa en träff på kartan
+name: Skapa ett häng på kartan
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn: Karta
 - runFlow: ../subflows/settle-map.yaml
 - tapOn: Sätt ut på kartan
-- tapOn: Träff
+- tapOn: Häng
 - tapOn: Cruising
 - extendedWaitUntil:
     visible: Sätt ut här
     timeout: 10000
 - tapOn: Sätt ut här
 - extendedWaitUntil:
-    visible: Ny träff
+    visible: Nytt häng
     timeout: 15000
-- tapOn: Namn på träffen
-- inputText: Häng vid macken
+- tapOn: Namn på hänget
+- inputText: Kväll vid macken
 - hideKeyboard
 - takeScreenshot: ny-traff
 - tapOn:
-    text: Skapa träff
+    text: Skapa häng
     index: -1
 - extendedWaitUntil:
-    visible: Träffen ligger på kartan.
+    visible: Hänget ligger på kartan.
     timeout: 15000
-- assertNotVisible: Ny träff
+- assertNotVisible: Nytt häng
 - assertNotVisible: '.*Kunde inte.*'

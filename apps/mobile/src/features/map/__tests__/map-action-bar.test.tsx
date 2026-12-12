@@ -60,15 +60,15 @@ describe('MapActionBar', () => {
     expect(view.getByText('Sätt ut')).toBeTruthy();
   });
 
-  it('asks which kind of träff in a second step and passes the pick on', async () => {
+  it('asks which kind of häng in a second step and passes the pick on', async () => {
     jest.useFakeTimers();
     const { view, onPlaceMeet } = await renderBar();
     await fireEvent.press(view.getByLabelText('Sätt ut på kartan'));
-    await fireEvent.press(view.getByLabelText('Träff'));
+    await fireEvent.press(view.getByLabelText('Häng'));
     await act(async () => {
       await jest.advanceTimersByTimeAsync(300);
     });
-    expect(view.getByText('Vad för träff?')).toBeTruthy();
+    expect(view.getByText('Vad för häng?')).toBeTruthy();
     await fireEvent.press(view.getByLabelText('Snack'));
     await act(async () => {
       await jest.advanceTimersByTimeAsync(300);

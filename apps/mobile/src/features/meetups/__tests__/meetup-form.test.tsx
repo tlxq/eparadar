@@ -27,8 +27,8 @@ async function renderForm() {
   const onMove = jest.fn();
   const screen = await render(
     <MeetupForm
-      heading="Ny träff"
-      submitLabel="Skapa träff"
+      heading="Nytt häng"
+      submitLabel="Skapa häng"
       pending={false}
       onMove={onMove}
       onSubmit={onSubmit}
@@ -41,8 +41,8 @@ describe('MeetupForm', () => {
   it('shows the name error and focuses the field when the name is empty', async () => {
     const focus = jest.spyOn(TextInput.prototype, 'focus').mockImplementation(() => {});
     const { getByRole, getByText, onSubmit } = await renderForm();
-    await fireEvent.press(getByRole('button', { name: 'Skapa träff' }));
-    expect(getByText('Ge träffen ett namn först.')).toBeTruthy();
+    await fireEvent.press(getByRole('button', { name: 'Skapa häng' }));
+    expect(getByText('Ge hänget ett namn först.')).toBeTruthy();
     expect(focus).toHaveBeenCalled();
     expect(onSubmit).not.toHaveBeenCalled();
     focus.mockRestore();
@@ -52,8 +52,8 @@ describe('MeetupForm', () => {
     const { getByRole, getByLabelText, onSubmit } = await renderForm();
     expect(getByRole('radio', { name: 'Cruising' })).toBeTruthy();
     await fireEvent.press(getByRole('radio', { name: 'Snack' }));
-    await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Bilträff');
-    await fireEvent.press(getByRole('button', { name: 'Skapa träff' }));
+    await fireEvent.changeText(getByLabelText('Namn på hänget'), 'Bilträff');
+    await fireEvent.press(getByRole('button', { name: 'Skapa häng' }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ vibe: 'hang' }));
   });
 
@@ -67,8 +67,8 @@ describe('MeetupForm', () => {
 
   it('submits a trimmed name', async () => {
     const { getByRole, getByLabelText, onSubmit } = await renderForm();
-    await fireEvent.changeText(getByLabelText('Namn på träffen'), '  Bilträff  ');
-    await fireEvent.press(getByRole('button', { name: 'Skapa träff' }));
+    await fireEvent.changeText(getByLabelText('Namn på hänget'), '  Bilträff  ');
+    await fireEvent.press(getByRole('button', { name: 'Skapa häng' }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ title: 'Bilträff' }));
   });
 
@@ -86,13 +86,13 @@ describe('MeetupForm', () => {
     it('does not guard an untouched form and guards a changed one', async () => {
       const { getByLabelText } = await renderForm();
       expect(lastPrevent()[0]).toBe(false);
-      await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Bilträff');
+      await fireEvent.changeText(getByLabelText('Namn på hänget'), 'Bilträff');
       expect(lastPrevent()[0]).toBe(true);
     });
 
     it('asks before discarding and lets go on yes', async () => {
       const { getByLabelText } = await renderForm();
-      await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Bilträff');
+      await fireEvent.changeText(getByLabelText('Namn på hänget'), 'Bilträff');
       const action = { type: 'GO_BACK' };
       await act(async () => {
         lastPrevent()[1]({ data: { action } });
@@ -107,8 +107,8 @@ describe('MeetupForm', () => {
 
     it('goes back without asking after a save', async () => {
       const { getByRole, getByLabelText } = await renderForm();
-      await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Bilträff');
-      await fireEvent.press(getByRole('button', { name: 'Skapa träff' }));
+      await fireEvent.changeText(getByLabelText('Namn på hänget'), 'Bilträff');
+      await fireEvent.press(getByRole('button', { name: 'Skapa häng' }));
       expect(mockBack).toHaveBeenCalledTimes(1);
       const action = { type: 'GO_BACK' };
       await act(async () => {
@@ -127,7 +127,7 @@ describe('MeetupForm', () => {
 
     it('saves first when moving with unsaved changes', async () => {
       const { getByRole, getByLabelText, onMove, onSubmit } = await renderForm();
-      await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Bilträff');
+      await fireEvent.changeText(getByLabelText('Namn på hänget'), 'Bilträff');
       void fireEvent.press(getByRole('button', { name: 'Flytta på kartan' }));
       await waitFor(() => expect(useConfirmStore.getState().request).not.toBeNull());
       expect(onMove).not.toHaveBeenCalled();
@@ -142,7 +142,7 @@ describe('MeetupForm', () => {
 
     it('stays on the form when the move question is cancelled', async () => {
       const { getByRole, getByLabelText, onMove, onSubmit } = await renderForm();
-      await fireEvent.changeText(getByLabelText('Namn på träffen'), 'Bilträff');
+      await fireEvent.changeText(getByLabelText('Namn på hänget'), 'Bilträff');
       void fireEvent.press(getByRole('button', { name: 'Flytta på kartan' }));
       await waitFor(() => expect(useConfirmStore.getState().request).not.toBeNull());
       await act(async () => {
