@@ -26,3 +26,6 @@ name: Skapa ett häng på kartan
     timeout: 15000
 - assertNotVisible: Nytt häng
 - assertNotVisible: '.*Kunde inte.*'
+- extendedWaitUntil:
+    visible: Bjud in polare
+    timeout: 10000

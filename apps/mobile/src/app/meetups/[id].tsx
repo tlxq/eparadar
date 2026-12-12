@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
@@ -27,6 +27,8 @@ import {
   useMeetupDetail,
   useToggleInterest,
 } from '@/features/meetups/hooks';
+import { InviteCard } from '@/features/meetups/invite-card';
+import { InviteMeetupSheet } from '@/features/meetups/invite-meetup-sheet';
 import { ShareMeetupSheet } from '@/features/meetups/share-meetup-sheet';
 import { formatMeetupTime, meetupPhase } from '@/features/meetups/time';
 import { openProfile } from '@/store/person-sheet';
@@ -81,7 +83,7 @@ function PeopleSection({
 export default function MeetupDetailScreen() {
   const theme = useTheme();
   const reveal = useHeaderReveal(TITLE_REVEAL_Y);
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, invite } = useLocalSearchParams<{ id: string; invite?: string }>();
   const userId = useUserId();
 
   const { data: meetup, isLoading, isError, refetch } = useMeetupDetail(id, userId);
@@ -89,8 +91,18 @@ export default function MeetupDetailScreen() {
   const deleteMeetup = useDeleteMeetup();
   const moderationItems = useModerationItems();
   const [shareOpen, setShareOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const autoInviteDone = useRef(false);
   useAutoCheckIn(id);
   const myPosition = useLastKnownPosition();
+
+  const openInviteNow = invite === '1' && !!meetup && meetup.creator_id === userId && !ON_WEB;
+  useEffect(() => {
+    if (openInviteNow && !autoInviteDone.current) {
+      autoInviteDone.current = true;
+      setInviteOpen(true);
+    }
+  }, [openInviteNow]);
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/meetups'));
 
@@ -229,7 +241,28 @@ export default function MeetupDetailScreen() {
             description={meetup.description}
           />
 
+          {!isMine && !over && meetup.myInvite === 'invited' && !meetup.isInterested ? (
+            <InviteCard
+              meetupId={meetup.id}
+              creatorId={meetup.creator_id}
+              creatorName={meetup.creator?.display_name ?? t('meetup.creator')}
+              myUserId={userId}
+              onBlocked={() =>
+                router.canDismiss()
+                  ? router.dismiss()
+                  : router.replace(ON_WEB ? '/meetups' : '/karta')
+              }
+            />
+          ) : null}
+
           <View style={styles.actions}>
+            {isMine && !over && !ON_WEB ? (
+              <Button
+                label={t('meetupInvite.button')}
+                icon="user-plus"
+                onPress={() => setInviteOpen(true)}
+              />
+            ) : null}
             {!isMine && over ? (
               <ThemedText type="smallBold" themeColor="textSecondary">
                 {t('meetup.wasThere')}
@@ -282,6 +315,13 @@ export default function MeetupDetailScreen() {
           />
         </ScrollView>
       </SafeAreaView>
+      {inviteOpen && !ON_WEB ? (
+        <InviteMeetupSheet
+          meetupId={meetup.id}
+          invitedIds={meetup.invitedIds}
+          onClose={() => setInviteOpen(false)}
+        />
+      ) : null}
       {shareOpen && !ON_WEB ? (
         <ShareMeetupSheet meetup={meetup} onClose={() => setShareOpen(false)} />
       ) : null}

@@ -50,6 +50,7 @@ type MeetupFormProps = {
   initial?: MeetupFormValues;
   initialVibe?: MeetupVibe;
   onMove?: () => void;
+  onSaved?: () => void;
   onSubmit: (values: MeetupFormValues) => Promise<boolean>;
 };
 
@@ -68,6 +69,7 @@ export function MeetupForm({
   initial,
   initialVibe,
   onMove,
+  onSaved,
   onSubmit,
 }: MeetupFormProps) {
   const theme = useTheme();
@@ -140,6 +142,7 @@ export function MeetupForm({
     if (!saved) return;
     leaving.current = true;
     if (thenMove && onMove) onMove();
+    else if (onSaved) onSaved();
     else router.back();
   };
 

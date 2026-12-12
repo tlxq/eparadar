@@ -1,6 +1,8 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useRef } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
 
 import { t } from '@/i18n';
+import { useFriends } from '@/features/friends/hooks';
 import { useCreateMeetup } from '@/features/meetups/hooks';
 import { MEETUP_VIBES, type MeetupVibe } from '@/features/map/map-icons';
 import { MeetupForm } from '@/features/meetups/meetup-form';
@@ -12,6 +14,8 @@ export default function CreateMeetupScreen() {
   const { lat, lng, vibe } = useLocalSearchParams<{ lat: string; lng: string; vibe?: string }>();
   const initialVibe = MEETUP_VIBES.find((item) => item.key === vibe)?.key as MeetupVibe | undefined;
   const createMeetup = useCreateMeetup();
+  const { data: friends } = useFriends();
+  const createdId = useRef<string | null>(null);
 
   return (
     <MeetupForm
@@ -19,6 +23,16 @@ export default function CreateMeetupScreen() {
       submitLabel={t('meetupForm.create')}
       pending={createMeetup.isPending}
       initialVibe={initialVibe}
+      onSaved={() => {
+        if (createdId.current && friends?.length) {
+          router.replace({
+            pathname: '/meetups/[id]',
+            params: { id: createdId.current, invite: '1' },
+          });
+        } else {
+          router.back();
+        }
+      }}
       onSubmit={async (values) => {
         if (!userId) return false;
         if (!lat || !lng) {
@@ -26,7 +40,7 @@ export default function CreateMeetupScreen() {
           return false;
         }
         try {
-          await createMeetup.mutateAsync({
+          const created = await createMeetup.mutateAsync({
             creatorId: userId,
             title: values.title,
             vibe: values.vibe,
@@ -35,6 +49,7 @@ export default function CreateMeetupScreen() {
             lng: parseFloat(lng),
             startsAt: values.startsAt.toISOString(),
           });
+          createdId.current = created.id;
           return true;
         } catch {
           return false;

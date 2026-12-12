@@ -1,6 +1,6 @@
 begin;
 
-select plan(20);
+select plan(21);
 
 select tests.create_user('ab000001-0000-0000-0000-000000000001', 'test_auth_alice', 'Alice');
 select tests.create_user('ab000002-0000-0000-0000-000000000002', 'test_auth_bob', 'Bob');
@@ -64,6 +64,13 @@ select throws_ok(
   '42501',
   null,
   'a logged-out caller reads no meetup interest'
+);
+
+select throws_ok(
+  $$select count(*) from public.meetup_invites$$,
+  '42501',
+  null,
+  'a logged-out caller reads no meetup invites'
 );
 
 select throws_ok(

@@ -25,7 +25,11 @@ type MeetupDetail = Meetup & {
   interested: Pick<Profile, 'id' | 'display_name' | 'avatar_url'>[];
   hereNow: Pick<Profile, 'id' | 'display_name' | 'avatar_url'>[];
   isInterested: boolean;
+  myInvite: MeetupInviteStatus | null;
+  invitedIds: string[];
 };
+
+type MeetupInviteStatus = 'invited' | 'going' | 'declined';
 
 export async function fetchMeetups(): Promise<Meetup[]> {
   const cutoff = new Date(Date.now() - RECENT_PAST_HOURS * HOUR_MS).toISOString();
@@ -41,29 +45,31 @@ export async function fetchMeetups(): Promise<Meetup[]> {
 export async function fetchMeetupDetail(meetupId: string, myUserId: string): Promise<MeetupDetail> {
   const hereCutoff = new Date(Date.now() - HERE_NOW_WINDOW_MINUTES * MINUTE_MS).toISOString();
 
-  const [meetupRes, creatorRes, interestedRes, hereNowRes, myInterestRes] = await Promise.all([
-    supabase.from('meetups_with_stats').select('*').eq('id', meetupId).single(),
-    supabase
-      .from('meetups')
-      .select(`creator:profiles!meetups_creator_id_fkey(${PROFILE_CARD_NO_USERNAME})`)
-      .eq('id', meetupId)
-      .single(),
-    supabase
-      .from('meetup_interests')
-      .select(`profile:profiles(${PROFILE_CARD_NO_USERNAME})`)
-      .eq('meetup_id', meetupId),
-    supabase
-      .from('meetup_checkins')
-      .select(`profile:profiles(${PROFILE_CARD_NO_USERNAME})`)
-      .eq('meetup_id', meetupId)
-      .gte('checked_in_at', hereCutoff),
-    supabase
-      .from('meetup_interests')
-      .select('user_id')
-      .eq('meetup_id', meetupId)
-      .eq('user_id', myUserId)
-      .maybeSingle(),
-  ]);
+  const [meetupRes, creatorRes, interestedRes, hereNowRes, myInterestRes, invitesRes] =
+    await Promise.all([
+      supabase.from('meetups_with_stats').select('*').eq('id', meetupId).single(),
+      supabase
+        .from('meetups')
+        .select(`creator:profiles!meetups_creator_id_fkey(${PROFILE_CARD_NO_USERNAME})`)
+        .eq('id', meetupId)
+        .single(),
+      supabase
+        .from('meetup_interests')
+        .select(`profile:profiles(${PROFILE_CARD_NO_USERNAME})`)
+        .eq('meetup_id', meetupId),
+      supabase
+        .from('meetup_checkins')
+        .select(`profile:profiles(${PROFILE_CARD_NO_USERNAME})`)
+        .eq('meetup_id', meetupId)
+        .gte('checked_in_at', hereCutoff),
+      supabase
+        .from('meetup_interests')
+        .select('user_id')
+        .eq('meetup_id', meetupId)
+        .eq('user_id', myUserId)
+        .maybeSingle(),
+      supabase.from('meetup_invites').select('invitee_id, status').eq('meetup_id', meetupId),
+    ]);
 
   if (meetupRes.error) {
     console.error('[fetchMeetupDetail] meetup', meetupRes.error);
@@ -86,8 +92,17 @@ export async function fetchMeetupDetail(meetupId: string, myUserId: string): Pro
     throw myInterestRes.error;
   }
 
+  if (invitesRes.error) {
+    console.error('[fetchMeetupDetail] invites', invitesRes.error);
+    throw invitesRes.error;
+  }
+  const invites = invitesRes.data ?? [];
+  const mine = invites.find((row) => row.invitee_id === myUserId);
+
   return {
     ...(meetupRes.data as Meetup),
+    myInvite: (mine?.status as MeetupInviteStatus | undefined) ?? null,
+    invitedIds: invites.map((row) => row.invitee_id),
     creator: creatorRes.data.creator as MeetupDetail['creator'],
     interested: (interestedRes.data ?? [])
       .map((row) => row.profile)
@@ -173,6 +188,23 @@ export async function setInterested(
       .eq('user_id', userId);
     if (error) throw error;
   }
+}
+
+export async function inviteToMeetup(meetupId: string, inviteeIds: string[]): Promise<number> {
+  const { data, error } = await supabase.rpc('invite_to_meetup', {
+    p_meetup_id: meetupId,
+    p_invitee_ids: inviteeIds,
+  });
+  if (error) throw error;
+  return data ?? 0;
+}
+
+export async function answerMeetupInvite(meetupId: string, going: boolean): Promise<void> {
+  const { error } = await supabase.rpc('answer_meetup_invite', {
+    p_meetup_id: meetupId,
+    p_going: going,
+  });
+  if (error) throw error;
 }
 
 export async function checkInAtMeetup(
