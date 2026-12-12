@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { ScrollView, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useNavigation } from 'expo-router';
+import { router } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
 
 import { Button } from '@/components/button';
@@ -93,7 +93,6 @@ export function MeetupForm({
   const [titleError, setTitleError] = useState<string | null>(null);
   const [timeError, setTimeError] = useState<string | null>(null);
 
-  const navigation = useNavigation();
   const [baseline] = useState(() => ({
     vibe,
     title,
@@ -107,9 +106,9 @@ export function MeetupForm({
     description !== baseline.description ||
     time.date.getTime() !== baseline.time;
 
-  usePreventRemove(dirty, ({ data }) => {
+  usePreventRemove(dirty, ({ repeat }) => {
     if (leaving.current) {
-      navigation.dispatch(data.action);
+      repeat();
       return;
     }
     confirmDestructive({
@@ -118,7 +117,7 @@ export function MeetupForm({
       confirmLabel: t('meetupForm.discard'),
       cancelLabel: t('meetupForm.keepEditing'),
     }).then((ok) => {
-      if (ok) navigation.dispatch(data.action);
+      if (ok) repeat();
     });
   });
 

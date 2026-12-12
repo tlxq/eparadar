@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
-import { router, useLocalSearchParams, useNavigation } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
 import { Image, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -44,13 +44,12 @@ export default function NewPostScreen() {
   const [place, setPlace] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const published = useRef(false);
-  const navigation = useNavigation();
 
   const dirty = !!body.trim() || !!imageUri;
 
-  usePreventRemove(dirty, ({ data }) => {
+  usePreventRemove(dirty, ({ repeat }) => {
     if (published.current) {
-      navigation.dispatch(data.action);
+      repeat();
       return;
     }
     confirmDestructive({
@@ -59,7 +58,7 @@ export default function NewPostScreen() {
       confirmLabel: t('composer.discard'),
       cancelLabel: t('composer.keepWriting'),
     }).then((ok) => {
-      if (ok) navigation.dispatch(data.action);
+      if (ok) repeat();
     });
   });
 

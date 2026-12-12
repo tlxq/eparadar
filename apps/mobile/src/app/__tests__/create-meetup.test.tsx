@@ -11,7 +11,6 @@ jest.mock('@/hooks/use-color-scheme', () => ({
 jest.mock('expo-router', () => ({
   router: { back: jest.fn() },
   useLocalSearchParams: () => mockParams,
-  useNavigation: () => ({ dispatch: jest.fn() }),
 }));
 jest.mock('expo-router/react-navigation', () => ({
   usePreventRemove: jest.fn(),
