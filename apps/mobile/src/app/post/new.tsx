@@ -11,6 +11,7 @@ import { Button } from '@/components/button';
 import { FormScreen } from '@/components/form-screen';
 import { IconButton } from '@/components/icon-button';
 import { SectionLabel } from '@/components/section-label';
+import { CharacterCount } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Radius, Spacing, Typography } from '@/constants/theme';
@@ -30,7 +31,6 @@ import { confirmDestructive } from '@/lib/confirm';
 import { Switch } from '@/components/switch';
 
 const MAX_LENGTH = 500;
-const SHOW_COUNT_FROM = 450;
 
 export default function NewPostScreen() {
   const theme = useTheme();
@@ -146,9 +146,9 @@ export default function NewPostScreen() {
               accessibilityLabel={t('composer.addPhoto')}
               onPress={() => handlePickImage('library')}
             />
-            <ThemedText type="caption" themeColor="textSecondary" style={styles.counter}>
-              {body.length >= SHOW_COUNT_FROM ? `${body.length}/${MAX_LENGTH}` : ''}
-            </ThemedText>
+            <View style={styles.counter}>
+              <CharacterCount length={body.length} max={MAX_LENGTH} />
+            </View>
             <Button
               label={t('words.publishPost')}
               size="sm"
@@ -274,5 +274,5 @@ const styles = StyleSheet.create({
   dropText: { flex: 1, gap: Spacing.half },
   chips: { gap: Spacing.two },
   footerRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  counter: { flex: 1, textAlign: 'right' },
+  counter: { flex: 1, alignItems: 'flex-end' },
 });

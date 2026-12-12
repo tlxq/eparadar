@@ -76,6 +76,7 @@ export function SpotComposer({
           maxLength={40}
           autoFocus
           error={error}
+          onSubmitEditing={() => !saving && handleSubmit()}
         />
       ) : (
         <View style={styles.section}>

@@ -2,12 +2,12 @@ begin;
 
 select plan(23);
 
-select tests.create_user('c7000001-0000-0000-0000-000000000001', 'test-code-owner', 'CodeOwner');
-select tests.create_user('c7000002-0000-0000-0000-000000000001', 'test-code-scanner', 'CodeScanner');
-select tests.create_user('c7000003-0000-0000-0000-000000000001', 'test-code-blocked', 'CodeBlocked');
-select tests.create_user('c7000004-0000-0000-0000-000000000001', 'test-code-friend', 'CodeFriend');
-select tests.create_user('c7000005-0000-0000-0000-000000000001', 'test-code-guesser', 'CodeGuesser');
-select tests.create_user('c7000006-0000-0000-0000-000000000001', 'test-code-late', 'CodeLate');
+select tests.create_user('c7000001-0000-0000-0000-000000000001', 'test_code_owner', 'CodeOwner');
+select tests.create_user('c7000002-0000-0000-0000-000000000001', 'test_code_scanner', 'CodeScanner');
+select tests.create_user('c7000003-0000-0000-0000-000000000001', 'test_code_blocked', 'CodeBlocked');
+select tests.create_user('c7000004-0000-0000-0000-000000000001', 'test_code_friend', 'CodeFriend');
+select tests.create_user('c7000005-0000-0000-0000-000000000001', 'test_code_guesser', 'CodeGuesser');
+select tests.create_user('c7000006-0000-0000-0000-000000000001', 'test_code_late', 'CodeLate');
 
 insert into public.friendships (requester_id, addressee_id, status, blocked_by) values
   ('c7000001-0000-0000-0000-000000000001', 'c7000003-0000-0000-0000-000000000001', 'blocked', 'c7000001-0000-0000-0000-000000000001');

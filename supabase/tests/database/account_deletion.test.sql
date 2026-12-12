@@ -2,9 +2,9 @@ begin;
 
 select plan(10);
 
-select tests.create_user('a9000001-0000-0000-0000-000000000001', 'test-delacc-x', 'DelAccX');
-select tests.create_user('a9000002-0000-0000-0000-000000000001', 'test-delacc-y', 'DelAccY');
-select tests.create_user('a9000003-0000-0000-0000-000000000001', 'test-delacc-z', 'DelAccZ');
+select tests.create_user('a9000001-0000-0000-0000-000000000001', 'test_delacc_x', 'DelAccX');
+select tests.create_user('a9000002-0000-0000-0000-000000000001', 'test_delacc_y', 'DelAccY');
+select tests.create_user('a9000003-0000-0000-0000-000000000001', 'test_delacc_z', 'DelAccZ');
 
 insert into public.conversations (id, is_group, name) values
   ('a9000000-1111-0000-0000-000000000001', false, null),

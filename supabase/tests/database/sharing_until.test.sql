@@ -2,11 +2,11 @@ begin;
 
 select plan(14);
 
-select tests.create_user('5a000001-0000-0000-0000-000000000001', 'test-until-alice', 'Alice');
-select tests.create_user('5b000002-0000-0000-0000-000000000002', 'test-until-bob', 'Bob');
-select tests.create_user('5c000003-0000-0000-0000-000000000003', 'test-until-carol', 'Carol');
-select tests.create_user('5d000004-0000-0000-0000-000000000004', 'test-until-dan', 'Dan');
-select tests.create_user('5e000005-0000-0000-0000-000000000005', 'test-until-eve', 'Eve');
+select tests.create_user('5a000001-0000-0000-0000-000000000001', 'test_until_alice', 'Alice');
+select tests.create_user('5b000002-0000-0000-0000-000000000002', 'test_until_bob', 'Bob');
+select tests.create_user('5c000003-0000-0000-0000-000000000003', 'test_until_carol', 'Carol');
+select tests.create_user('5d000004-0000-0000-0000-000000000004', 'test_until_dan', 'Dan');
+select tests.create_user('5e000005-0000-0000-0000-000000000005', 'test_until_eve', 'Eve');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('5a000001-0000-0000-0000-000000000001', '5b000002-0000-0000-0000-000000000002', 'accepted'),

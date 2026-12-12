@@ -2,10 +2,10 @@ begin;
 
 select plan(9);
 
-select tests.create_user('e9000001-0000-0000-0000-000000000001', 'test-read-a', 'ReadA');
-select tests.create_user('e9000002-0000-0000-0000-000000000001', 'test-read-b', 'ReadB');
-select tests.create_user('e9000003-0000-0000-0000-000000000001', 'test-read-c', 'ReadC');
-select tests.create_user('e9000004-0000-0000-0000-000000000001', 'test-read-outsider', 'ReadOutsider');
+select tests.create_user('e9000001-0000-0000-0000-000000000001', 'test_read_a', 'ReadA');
+select tests.create_user('e9000002-0000-0000-0000-000000000001', 'test_read_b', 'ReadB');
+select tests.create_user('e9000003-0000-0000-0000-000000000001', 'test_read_c', 'ReadC');
+select tests.create_user('e9000004-0000-0000-0000-000000000001', 'test_read_outsider', 'ReadOutsider');
 
 insert into public.conversations (id, is_group, name) values
   ('e9000000-1111-0000-0000-000000000001', true, 'Lästest');

@@ -32,9 +32,9 @@ select has_index('public', 'spot_photos', 'spot_photos_author_id_idx', 'author_i
 
 select fk_ok('public', 'messages', 'post_id', 'public', 'posts', 'id', 'messages.post_id points at posts.id');
 
-select tests.create_user('68f10001-0000-0000-0000-000000000001', 'test-fk-alice', 'FkAlice');
-select tests.create_user('68f10002-0000-0000-0000-000000000001', 'test-fk-bob', 'FkBob');
-select tests.create_user('68f10003-0000-0000-0000-000000000001', 'test-fk-carol', 'FkCarol');
+select tests.create_user('68f10001-0000-0000-0000-000000000001', 'test_fk_alice', 'FkAlice');
+select tests.create_user('68f10002-0000-0000-0000-000000000001', 'test_fk_bob', 'FkBob');
+select tests.create_user('68f10003-0000-0000-0000-000000000001', 'test_fk_carol', 'FkCarol');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('68f10001-0000-0000-0000-000000000001', '68f10002-0000-0000-0000-000000000001', 'accepted');

@@ -2,10 +2,10 @@ begin;
 
 select plan(18);
 
-select tests.create_user('68f00001-0000-0000-0000-000000000001', 'test-feed-alice', 'FeedAlice');
-select tests.create_user('68f00002-0000-0000-0000-000000000001', 'test-feed-bob', 'FeedBob');
-select tests.create_user('68f00003-0000-0000-0000-000000000001', 'test-feed-carol', 'FeedCarol');
-select tests.create_user('68f00004-0000-0000-0000-000000000001', 'test-feed-dave', 'FeedDave');
+select tests.create_user('68f00001-0000-0000-0000-000000000001', 'test_feed_alice', 'FeedAlice');
+select tests.create_user('68f00002-0000-0000-0000-000000000001', 'test_feed_bob', 'FeedBob');
+select tests.create_user('68f00003-0000-0000-0000-000000000001', 'test_feed_carol', 'FeedCarol');
+select tests.create_user('68f00004-0000-0000-0000-000000000001', 'test_feed_dave', 'FeedDave');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('68f00001-0000-0000-0000-000000000001', '68f00002-0000-0000-0000-000000000001', 'accepted'),

@@ -2,9 +2,9 @@ begin;
 
 select plan(10);
 
-select tests.create_user('c1000001-0000-0000-0000-000000000001', 'test-purge-old', 'PurgeOld');
-select tests.create_user('c1000002-0000-0000-0000-000000000001', 'test-purge-new', 'PurgeNew');
-select tests.create_user('c1000003-0000-0000-0000-000000000001', 'test-purge-ok', 'PurgeOk');
+select tests.create_user('c1000001-0000-0000-0000-000000000001', 'test_purge_old', 'PurgeOld');
+select tests.create_user('c1000002-0000-0000-0000-000000000001', 'test_purge_new', 'PurgeNew');
+select tests.create_user('c1000003-0000-0000-0000-000000000001', 'test_purge_ok', 'PurgeOk');
 
 update auth.users set created_at = now() - interval '8 days' where id = 'c1000001-0000-0000-0000-000000000001';
 update auth.users set created_at = now() - interval '6 days' where id = 'c1000002-0000-0000-0000-000000000001';

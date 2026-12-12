@@ -10,6 +10,7 @@ import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { Avatar } from '@/components/avatar';
 import { ConversationAvatar } from '@/components/conversation-avatar';
 import { EmptyState } from '@/components/empty-state';
+import { IconButton } from '@/components/icon-button';
 import { Fab } from '@/components/fab';
 import { ListRow } from '@/components/list-row';
 import { ScreenBackground } from '@/components/screen-background';
@@ -257,8 +258,19 @@ export default function ChatListScreen() {
                       placeholderTextColor={theme.textSecondary}
                       accessibilityLabel={t('chatList.search')}
                       returnKeyType="search"
+                      autoCapitalize="none"
+                      autoCorrect={false}
                       style={[styles.searchInput, { color: theme.text }]}
                     />
+                    {query ? (
+                      <IconButton
+                        icon="close-circle"
+                        variant="plain"
+                        size={32}
+                        accessibilityLabel={t('common.clearSearch')}
+                        onPress={() => setQuery('')}
+                      />
+                    ) : null}
                   </View>
                 ) : null}
               </View>
@@ -274,7 +286,7 @@ export default function ChatListScreen() {
                 icon="search-outline"
                 title={t('chatList.noMatchTitle')}
                 message={t('chatList.noMatchMessage', { query: query.trim() })}
-                action={{ label: t('chatList.clearSearch'), onPress: () => setQuery('') }}
+                action={{ label: t('common.clearSearch'), onPress: () => setQuery('') }}
               />
             ) : (
               <EmptyState

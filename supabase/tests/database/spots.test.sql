@@ -2,10 +2,10 @@ begin;
 
 select plan(11);
 
-select tests.create_user('a3000000-0000-0000-0000-000000000031', 'test-spot-alice', 'Alice');
-select tests.create_user('b3000000-0000-0000-0000-000000000032', 'test-spot-bob', 'Bob');
-select tests.create_user('c3000000-0000-0000-0000-000000000033', 'test-spot-carol', 'Carol');
-select tests.create_user('d3000000-0000-0000-0000-000000000034', 'test-spot-dan', 'Dan');
+select tests.create_user('a3000000-0000-0000-0000-000000000031', 'test_spot_alice', 'Alice');
+select tests.create_user('b3000000-0000-0000-0000-000000000032', 'test_spot_bob', 'Bob');
+select tests.create_user('c3000000-0000-0000-0000-000000000033', 'test_spot_carol', 'Carol');
+select tests.create_user('d3000000-0000-0000-0000-000000000034', 'test_spot_dan', 'Dan');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('a3000000-0000-0000-0000-000000000031', 'b3000000-0000-0000-0000-000000000032', 'accepted');

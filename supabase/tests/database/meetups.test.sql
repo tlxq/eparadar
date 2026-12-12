@@ -2,9 +2,9 @@ begin;
 
 select plan(12);
 
-select tests.create_user('d9000000-0000-0000-0000-000000000021', 'test-meetup-alice', 'Alice');
-select tests.create_user('e9000000-0000-0000-0000-000000000022', 'test-meetup-bob', 'Bob');
-select tests.create_user('c9000000-0000-0000-0000-000000000023', 'test-meetup-carol', 'Carol');
+select tests.create_user('d9000000-0000-0000-0000-000000000021', 'test_meetup_alice', 'Alice');
+select tests.create_user('e9000000-0000-0000-0000-000000000022', 'test_meetup_bob', 'Bob');
+select tests.create_user('c9000000-0000-0000-0000-000000000023', 'test_meetup_carol', 'Carol');
 
 insert into public.meetups (id, creator_id, title, vibe, lat, lng, starts_at) values
   ('f2000000-0000-0000-0000-000000000001', 'd9000000-0000-0000-0000-000000000021', 'Cruising', 'cruising', 59.3000, 18.1000, now()),

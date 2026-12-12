@@ -155,17 +155,18 @@ export function EditProfileSheet({ profile, visible, onClose }: EditProfileSheet
         maxLength={40}
         error={error}
         autoFocus
+        autoComplete="name"
+        autoCapitalize="words"
+        onSubmitEditing={handleSave}
       />
       <TextField
         label={t('editProfile.bio')}
         value={bio}
         onChangeText={setBio}
         multiline
+        optional
         maxLength={160}
       />
-      <ThemedText type="caption" themeColor="textSecondary" style={styles.counter}>
-        {bio.length}/160
-      </ThemedText>
     </FormSheet>
   );
 }
@@ -184,5 +185,4 @@ const styles = StyleSheet.create({
   carDot: { width: 10, height: 10, borderRadius: Radius.pill },
   flex: { flexShrink: 1 },
   carText: { padding: Spacing.twoHalf, gap: Spacing.half },
-  counter: { alignSelf: 'flex-end', marginTop: -Spacing.two },
 });

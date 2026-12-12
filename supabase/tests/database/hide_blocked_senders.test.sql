@@ -2,10 +2,10 @@ begin;
 
 select plan(12);
 
-select tests.create_user('a8000001-0000-0000-0000-000000000001', 'test-hide-owner', 'HideOwner');
-select tests.create_user('a8000002-0000-0000-0000-000000000001', 'test-hide-friend', 'HideFriend');
-select tests.create_user('a8000003-0000-0000-0000-000000000001', 'test-hide-pest', 'HidePest');
-select tests.create_user('a8000004-0000-0000-0000-000000000001', 'test-hide-stranger', 'HideStranger');
+select tests.create_user('a8000001-0000-0000-0000-000000000001', 'test_hide_owner', 'HideOwner');
+select tests.create_user('a8000002-0000-0000-0000-000000000001', 'test_hide_friend', 'HideFriend');
+select tests.create_user('a8000003-0000-0000-0000-000000000001', 'test_hide_pest', 'HidePest');
+select tests.create_user('a8000004-0000-0000-0000-000000000001', 'test_hide_stranger', 'HideStranger');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('a8000001-0000-0000-0000-000000000001', 'a8000002-0000-0000-0000-000000000001', 'accepted');

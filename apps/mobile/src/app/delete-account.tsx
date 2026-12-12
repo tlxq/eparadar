@@ -10,7 +10,7 @@ import { Button } from '@/components/button';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { ScreenBackground } from '@/components/screen-background';
 import { ScreenHeader } from '@/components/screen-header';
-import { TextField } from '@/components/text-field';
+import { PasswordField } from '@/components/password-field';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -30,6 +30,10 @@ export default function DeleteAccountScreen() {
   const [busy, setBusy] = useState(false);
 
   async function handleDelete() {
+    if (!password) {
+      setError(t('login.passwordMissing'));
+      return;
+    }
     setError(null);
     const ok = await confirmDestructive({
       title: t('deleteAccount.confirmTitle'),
@@ -71,22 +75,24 @@ export default function DeleteAccountScreen() {
             <ThemedText type="small" themeColor="textSecondary">
               {t('deleteAccount.groupMessages')}
             </ThemedText>
-            <TextField
+            <PasswordField
               label={t('auth.password')}
               value={password}
-              onChangeText={setPassword}
-              secureTextEntry
+              onChangeText={(text) => {
+                setPassword(text);
+                if (error) setError(null);
+              }}
               autoComplete="current-password"
               textContentType="password"
               error={error}
-              onSubmitEditing={() => password && handleDelete()}
+              returnKeyType="done"
+              onSubmitEditing={handleDelete}
             />
             <Button
               label={t('deleteAccount.delete')}
               icon="trash-outline"
               tone="danger"
               loading={busy}
-              disabled={!password}
               onPress={handleDelete}
             />
             <Button

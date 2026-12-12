@@ -12,6 +12,7 @@ import { ErrorState } from '@/components/error-state';
 import { FormScreen } from '@/components/form-screen';
 import { ListRow } from '@/components/list-row';
 import { SkeletonList } from '@/components/skeleton';
+import { SearchField } from '@/components/search-field';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { loadError, t } from '@/i18n';
@@ -111,6 +112,7 @@ export default function NewChatScreen() {
               label={t('newChat.groupName')}
               value={groupName}
               onChangeText={setGroupName}
+              optional
               maxLength={40}
             />
             {error ? <ThemedText type="error">{error}</ThemedText> : null}
@@ -132,10 +134,9 @@ export default function NewChatScreen() {
       }
     >
       {friends.length > 5 ? (
-        <TextField
+        <SearchField
           label={t('newChat.to')}
           placeholder={t('words.searchFriends')}
-          autoCapitalize="none"
           value={query}
           onChangeText={setQuery}
         />

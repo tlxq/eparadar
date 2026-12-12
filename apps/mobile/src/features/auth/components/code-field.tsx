@@ -1,6 +1,6 @@
 import { t } from '@/i18n';
 import { TextField } from '@/components/text-field';
-import { MAX_CODE_LENGTH } from '@/features/auth/api';
+import { CODE_LENGTH } from '@/features/auth/api';
 
 type CodeFieldProps = {
   value: string;
@@ -15,12 +15,13 @@ export function CodeField({ value, onChange, onSubmit, error, testID }: CodeFiel
     <TextField
       label={t('checkEmail.code')}
       value={value}
-      onChangeText={(text) => onChange(text.replace(/\D/g, '').slice(0, MAX_CODE_LENGTH))}
+      onChangeText={(text) => onChange(text.replace(/\D/g, '').slice(0, CODE_LENGTH))}
       error={error}
       keyboardType="number-pad"
       autoComplete="one-time-code"
       textContentType="oneTimeCode"
-      maxLength={MAX_CODE_LENGTH}
+      maxLength={CODE_LENGTH}
+      counter={false}
       returnKeyType="done"
       onSubmitEditing={onSubmit}
       testID={testID}

@@ -3,7 +3,7 @@ begin;
 select plan(30);
 
 insert into auth.users (id, email, raw_user_meta_data) values
-  ('a9000001-0000-0000-0000-000000000001', 'age-alice@example.test', jsonb_build_object('username', 'test-age-alice', 'display_name', 'Alice', 'birth_date', (current_date - interval '16 years')::date::text)),
+  ('a9000001-0000-0000-0000-000000000001', 'age-alice@example.test', jsonb_build_object('username', 'test_age_alice', 'display_name', 'Alice', 'birth_date', (current_date - interval '16 years')::date::text)),
   ('a9000002-0000-0000-0000-000000000002', 'age-bob@example.test', null),
   ('a9000003-0000-0000-0000-000000000003', 'age-carol@example.test', null),
   ('a9000006-0000-0000-0000-000000000006', 'age-dan@example.test', null);
@@ -11,9 +11,9 @@ insert into auth.users (id, email, raw_user_meta_data) values
 insert into public.age_refusals (email_hash) values (public.hash_email('age-refused@example.test'));
 
 insert into public.profiles (id, username, display_name) values
-  ('a9000002-0000-0000-0000-000000000002', 'test-age-bob', 'Bob'),
-  ('a9000003-0000-0000-0000-000000000003', 'test-age-carol', 'Carol'),
-  ('a9000006-0000-0000-0000-000000000006', 'test-age-dan', 'Dan')
+  ('a9000002-0000-0000-0000-000000000002', 'test_age_bob', 'Bob'),
+  ('a9000003-0000-0000-0000-000000000003', 'test_age_carol', 'Carol'),
+  ('a9000006-0000-0000-0000-000000000006', 'test_age_dan', 'Dan')
 on conflict (id) do update set username = excluded.username, display_name = excluded.display_name;
 
 insert into public.friendships (requester_id, addressee_id, status) values
@@ -62,7 +62,7 @@ select throws_ok(
 );
 
 insert into auth.users (id, email, raw_user_meta_data) values
-  ('a9000008-0000-0000-0000-000000000008', 'age-oldapp@example.test', jsonb_build_object('username', 'test-age-oldapp', 'display_name', 'Gammal', 'birth_year', '1990'));
+  ('a9000008-0000-0000-0000-000000000008', 'age-oldapp@example.test', jsonb_build_object('username', 'test_age_oldapp', 'display_name', 'Gammal', 'birth_year', '1990'));
 
 select is(
   (select birth_year::int from public.user_ages where user_id = 'a9000008-0000-0000-0000-000000000008'),

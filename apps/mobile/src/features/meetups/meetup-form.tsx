@@ -33,7 +33,6 @@ const TIME_OPTIONS: { value: QuickTimeOption; label: string }[] = [
 ];
 
 const DESCRIPTION_MAX = 300;
-const DESCRIPTION_COUNT_FROM = 250;
 
 type MeetupFormValues = {
   vibe: MeetupVibe;
@@ -190,6 +189,7 @@ export function MeetupForm({
               }}
               maxLength={60}
               error={titleError}
+              onSubmitEditing={() => !pending && handleSubmit()}
             />
 
             <View style={styles.section}>
@@ -230,11 +230,7 @@ export function MeetupForm({
               onChangeText={setDescription}
               maxLength={DESCRIPTION_MAX}
               multiline
-              hint={
-                description.length >= DESCRIPTION_COUNT_FROM
-                  ? `${description.length}/${DESCRIPTION_MAX}`
-                  : undefined
-              }
+              optional
             />
 
             {onMove ? (

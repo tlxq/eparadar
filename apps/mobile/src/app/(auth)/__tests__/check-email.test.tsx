@@ -45,14 +45,17 @@ describe('check-email', () => {
   it('confirms the e-mail with the code', async () => {
     mockVerify.mockResolvedValue(undefined);
     const screen = await render(<CheckEmailScreen />);
-    await fireEvent.changeText(screen.getByLabelText('Kod'), '123456');
+    await fireEvent.changeText(screen.getByLabelText('Kod'), '12345678');
     await fireEvent.press(screen.getByText('Bekräfta'));
-    await waitFor(() => expect(mockVerify).toHaveBeenCalledWith('kim@example.com', '123456'));
+    await waitFor(() => expect(mockVerify).toHaveBeenCalledWith('kim@example.com', '12345678'));
   });
 
-  it('accepts an 8-digit code and refuses 7 digits', async () => {
+  it('accepts an 8-digit code and refuses 6 or 7 digits', async () => {
     mockVerify.mockResolvedValue(undefined);
     const screen = await render(<CheckEmailScreen />);
+    await fireEvent.changeText(screen.getByLabelText('Kod'), '123456');
+    await fireEvent.press(screen.getByText('Bekräfta'));
+    expect(screen.getByText('Skriv hela koden från mejlet.')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Kod'), '1234567');
     await fireEvent.press(screen.getByText('Bekräfta'));
     expect(screen.getByText('Skriv hela koden från mejlet.')).toBeTruthy();
@@ -66,7 +69,7 @@ describe('check-email', () => {
       new Error('Koden stämmer inte eller har gått ut. Be om en ny kod.'),
     );
     const screen = await render(<CheckEmailScreen />);
-    await fireEvent.changeText(screen.getByLabelText('Kod'), '000000');
+    await fireEvent.changeText(screen.getByLabelText('Kod'), '00000000');
     await fireEvent.press(screen.getByText('Bekräfta'));
     expect(await screen.findByText(/Koden stämmer inte/)).toBeTruthy();
   });

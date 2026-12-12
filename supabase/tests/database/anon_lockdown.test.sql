@@ -2,8 +2,8 @@ begin;
 
 select plan(9);
 
-select tests.create_user('ad000001-0000-0000-0000-000000000001', 'test-anon-alice', 'AnonAlice');
-select tests.create_user('ad000002-0000-0000-0000-000000000002', 'test-anon-bob', 'AnonBob');
+select tests.create_user('ad000001-0000-0000-0000-000000000001', 'test_anon_alice', 'AnonAlice');
+select tests.create_user('ad000002-0000-0000-0000-000000000002', 'test_anon_bob', 'AnonBob');
 
 select is(
   (select count(*)::int from pg_class c

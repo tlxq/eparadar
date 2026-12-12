@@ -2,10 +2,10 @@ begin;
 
 select plan(10);
 
-select tests.create_user('fe000001-0000-0000-0000-000000000001', 'test-fo-me', 'FoMe');
-select tests.create_user('fe000002-0000-0000-0000-000000000001', 'test-fo-friend', 'FoFriend');
-select tests.create_user('fe000003-0000-0000-0000-000000000001', 'test-fo-stranger', 'FoStranger');
-select tests.create_user('fe000004-0000-0000-0000-000000000001', 'test-fo-blocked', 'FoBlocked');
+select tests.create_user('fe000001-0000-0000-0000-000000000001', 'test_fo_me', 'FoMe');
+select tests.create_user('fe000002-0000-0000-0000-000000000001', 'test_fo_friend', 'FoFriend');
+select tests.create_user('fe000003-0000-0000-0000-000000000001', 'test_fo_stranger', 'FoStranger');
+select tests.create_user('fe000004-0000-0000-0000-000000000001', 'test_fo_blocked', 'FoBlocked');
 
 insert into public.friendships (requester_id, addressee_id, status, blocked_by) values
   ('fe000001-0000-0000-0000-000000000001', 'fe000002-0000-0000-0000-000000000001', 'accepted', null),

@@ -56,12 +56,12 @@ describe('MeetupForm', () => {
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ vibe: 'hang' }));
   });
 
-  it('shows the description counter only from 250 characters', async () => {
+  it('shows the description counter only from 240 characters', async () => {
     const { getByLabelText, queryByText } = await renderForm();
-    await fireEvent.changeText(getByLabelText('Beskrivning (valfritt)'), 'a'.repeat(249));
-    expect(queryByText('249/300')).toBeNull();
-    await fireEvent.changeText(getByLabelText('Beskrivning (valfritt)'), 'a'.repeat(250));
-    expect(queryByText('250/300')).toBeTruthy();
+    await fireEvent.changeText(getByLabelText('Beskrivning (valfritt)'), 'a'.repeat(239));
+    expect(queryByText('239/300')).toBeNull();
+    await fireEvent.changeText(getByLabelText('Beskrivning (valfritt)'), 'a'.repeat(240));
+    expect(queryByText('240/300')).toBeTruthy();
   });
 
   it('submits a trimmed name', async () => {

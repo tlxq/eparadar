@@ -2,9 +2,9 @@ begin;
 
 select plan(4);
 
-select tests.create_user('aaaaaaaa-0000-0000-0000-0000000000a1', 'test-limit-alice', 'Alice');
-select tests.create_user('bbbbbbbb-0000-0000-0000-0000000000b2', 'test-limit-bob', 'Bob');
-select tests.create_user('cccccccc-0000-0000-0000-0000000000c3', 'test-limit-carol', 'Carol');
+select tests.create_user('aaaaaaaa-0000-0000-0000-0000000000a1', 'test_limit_alice', 'Alice');
+select tests.create_user('bbbbbbbb-0000-0000-0000-0000000000b2', 'test_limit_bob', 'Bob');
+select tests.create_user('cccccccc-0000-0000-0000-0000000000c3', 'test_limit_carol', 'Carol');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('aaaaaaaa-0000-0000-0000-0000000000a1', 'bbbbbbbb-0000-0000-0000-0000000000b2', 'accepted');

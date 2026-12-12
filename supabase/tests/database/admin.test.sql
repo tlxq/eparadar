@@ -2,10 +2,10 @@ begin;
 
 select plan(37);
 
-select tests.create_user('ad000001-0000-0000-0000-000000000001', 'test-adm-owner', 'Owner');
-select tests.create_user('ad000002-0000-0000-0000-000000000002', 'test-adm-friend', 'Friend');
-select tests.create_user('ad000003-0000-0000-0000-000000000003', 'test-adm-stranger', 'Stranger');
-select tests.create_user('ad000004-0000-0000-0000-000000000004', 'test-adm-admin', 'Admin');
+select tests.create_user('ad000001-0000-0000-0000-000000000001', 'test_adm_owner', 'Owner');
+select tests.create_user('ad000002-0000-0000-0000-000000000002', 'test_adm_friend', 'Friend');
+select tests.create_user('ad000003-0000-0000-0000-000000000003', 'test_adm_stranger', 'Stranger');
+select tests.create_user('ad000004-0000-0000-0000-000000000004', 'test_adm_admin', 'Admin');
 
 insert into public.friendships (requester_id, addressee_id, status) values
   ('ad000001-0000-0000-0000-000000000001', 'ad000002-0000-0000-0000-000000000002', 'accepted');
@@ -109,7 +109,7 @@ select is(public.is_admin(), true, 'the admin is admin');
 select is((select count(*)::int from public.admin_open_reports()), 3, 'the admin lists all open reports');
 select is(
   (select reported_username from public.admin_open_reports() where id = 'ad0000f1-0000-0000-0000-000000000001'),
-  'test-adm-owner',
+  'test_adm_owner',
   'the list shows who was reported'
 );
 select is((select count(*)::int from public.posts where id = 'ad0000b1-0000-0000-0000-000000000001'), 0,
