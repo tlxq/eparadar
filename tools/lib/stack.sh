@@ -52,6 +52,9 @@ functions_up() {
 
 start_supabase() {
   local skip=()
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then
+    sudo -n sysctl -qw net.ipv4.ip_local_reserved_ports=54320-54329
+  fi
   if [ -n "${CI:-}" ]; then
     case "${1:-app}" in
       db) skip=(-x "studio,imgproxy,logflare,vector,edge-runtime,mailpit,realtime,postgres-meta,supavisor") ;;
