@@ -17,7 +17,6 @@ import { useTheme } from '@/hooks/use-theme';
 import { deleteAccount } from '@/features/auth/api';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
-import { stopLocationSharingQuietly } from '@/lib/location-task';
 import { showToast } from '@/store/toast';
 
 const WHAT_GOES = t('deleteAccount.whatGoes', { returnObjects: true });
@@ -44,7 +43,6 @@ export default function DeleteAccountScreen() {
     if (!ok) return;
     setBusy(true);
     try {
-      await stopLocationSharingQuietly();
       await deleteAccount(password);
       queryClient.clear();
       showToast({ message: t('deleteAccount.deleted') });

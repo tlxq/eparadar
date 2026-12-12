@@ -1,7 +1,6 @@
 import { signOut } from '@/features/auth/api';
 import { t } from '@/i18n';
 import { confirmDestructive } from '@/lib/confirm';
-import { stopLocationSharingQuietly } from '@/lib/location-task';
 
 export async function confirmSignOut() {
   const ok = await confirmDestructive({
@@ -11,6 +10,5 @@ export async function confirmSignOut() {
     icon: 'sign-out',
   });
   if (!ok) return;
-  await stopLocationSharingQuietly();
   await signOut();
 }
