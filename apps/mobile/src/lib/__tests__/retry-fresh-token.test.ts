@@ -18,7 +18,9 @@ describe('retryWhenTokenTooFresh', () => {
     for (const response of [
       reply(200, []),
       reply(401, { code: 'PGRST301' }),
-      reply(403, { code: 'PGRST303' }),
+      reply(403, { code: 'PGRST303', message: 'JWT issued at future' }),
+      reply(401, { code: 'PGRST303', message: 'JWT expired' }),
+      reply(401, { code: 'PGRST303' }),
       new Response('nope', { status: 401 }),
     ]) {
       expect(await retryWhenTokenTooFresh(response, retry, 0)).toBe(response);
