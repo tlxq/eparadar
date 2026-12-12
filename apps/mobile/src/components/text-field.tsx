@@ -1,6 +1,12 @@
-import { useState, type ReactNode, type Ref, type RefObject } from 'react';
+import { useState, type ComponentProps, type ReactNode, type RefObject } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import {
+  StyleSheet,
+  TextInput,
+  View,
+  type TextInputInstance,
+  type TextInputProps,
+} from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing, Typography } from '@/constants/theme';
@@ -11,8 +17,8 @@ type TextFieldProps = TextInputProps & {
   error?: string | null;
   hint?: string;
   trailing?: ReactNode;
-  ref?: Ref<TextInput>;
-  nextField?: RefObject<TextInput | null>;
+  ref?: ComponentProps<typeof TextInput>['ref'];
+  nextField?: RefObject<TextInputInstance | null>;
 };
 
 export function TextField({

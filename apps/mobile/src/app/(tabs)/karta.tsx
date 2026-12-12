@@ -62,7 +62,7 @@ export default function MapScreen() {
   const focused = useIsFocused();
   const tabBarInset = useTabBarInset();
   const userId = useUserId();
-  const webviewRef = useRef<WebView>(null);
+  const webviewRef = useRef<WebView<object>>(null);
   const queryClient = useQueryClient();
   const theme = useTheme();
   const insets = useSafeAreaInsets();

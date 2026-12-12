@@ -84,7 +84,7 @@ export default function FeedScreen() {
                 color={theme.textSecondary}
                 style={styles.footerSpinner}
               />
-            ) : null
+            ) : undefined
           }
           onEndReachedThreshold={0.5}
           keyExtractor={(item) => item.id}

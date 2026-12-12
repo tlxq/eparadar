@@ -3,6 +3,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   View,
   type NativeScrollEvent,
@@ -28,7 +29,7 @@ type WheelPickerProps = {
 
 export function WheelPicker({ label, items, index, onChange, testID, flex = 1 }: WheelPickerProps) {
   const theme = useTheme();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const shownIndex = useRef(index);
   const webSettle = useRef<ReturnType<typeof setTimeout>>(undefined);
 

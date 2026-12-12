@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render } from '@testing-library/react-native';
 import { createRef } from 'react';
-import type { TextInput } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 
 jest.mock('@/hooks/use-color-scheme', () => ({
   useColorScheme: () => 'light',
@@ -11,7 +11,7 @@ import { TextField } from '@/components/text-field';
 
 describe('TextField', () => {
   it('moves focus to the next field on Enter', async () => {
-    const nextRef = createRef<TextInput>();
+    const nextRef = createRef<TextInputInstance>();
     const focus = jest.fn();
     const onSubmitEditing = jest.fn();
 

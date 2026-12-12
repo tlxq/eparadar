@@ -1,6 +1,14 @@
 import { useMemo, useRef, type ReactNode } from 'react';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -66,7 +74,7 @@ function PersonProfile({ personId }: { personId: string }) {
   const theme = useTheme();
   const moderationItems = useModerationItems();
   const sendRequest = useSendFriendRequest();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const offsets = useRef<Record<Section, number>>({ cars: 0, mutual: 0, posts: 0 });
   const { startChat, busy } = useStartChat();
   const reveal = useHeaderReveal(TITLE_REVEAL_Y);

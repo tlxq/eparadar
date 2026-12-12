@@ -1,4 +1,4 @@
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -9,7 +9,7 @@ import {
 } from '@expo-google-fonts/inter';
 import { Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { Platform, useColorScheme } from 'react-native';
@@ -36,7 +36,7 @@ import { queryClient } from '@/lib/queryClient';
 import { applySession } from '@/lib/session-change';
 import { recordAppDay } from '@/lib/store-rating';
 import { useWhatsNew } from '@/lib/whats-new';
-import { clearWebReturn } from '@/lib/web-return';
+import { clearWebReturn, signedInHome } from '@/lib/web-return';
 import {
   setNotificationNavigationReady,
   setupNotificationResponseListener,
@@ -94,6 +94,15 @@ function RootLayout() {
   useAuthLinks();
   const storeLink = useStoreLinkIfTooOld();
 
+  const router = useRouter();
+  const wasSignedIn = useRef<boolean | null>(null);
+  const signedIn = !!session;
+  useEffect(() => {
+    if (initializing) return;
+    if (wasSignedIn.current === false && signedIn) router.replace(signedInHome());
+    wasSignedIn.current = signedIn;
+  }, [initializing, signedIn, router]);
+
   const ready = !initializing && fontsLoaded && !!session;
   const whatsNew = useWhatsNew(ready);
   useEffect(() => {
@@ -136,10 +145,10 @@ function RootLayout() {
               headerShown: false,
             }}
           >
-            <Stack.Protected guard={!session}>
+            <Stack.Protected guard={!session} redirectTo={{ name: '(tabs)' }}>
               <Stack.Screen name="(auth)" />
             </Stack.Protected>
-            <Stack.Protected guard={!!session}>
+            <Stack.Protected guard={!!session} redirectTo={{ name: '(auth)' }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="age" options={{ gestureEnabled: false, animation: 'fade' }} />
               <Stack.Screen

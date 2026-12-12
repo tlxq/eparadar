@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Image, Pressable, StyleSheet, View, type TextInput } from 'react-native';
+import { Image, Pressable, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Button } from '@/components/button';
@@ -36,9 +36,9 @@ export function CarForm({ car }: { car?: Car }) {
   const theme = useTheme();
   const userId = useUserId();
   const queryClient = useQueryClient();
-  const modelRef = useRef<TextInput>(null);
-  const yearRef = useRef<TextInput>(null);
-  const nicknameRef = useRef<TextInput>(null);
+  const modelRef = useRef<TextInputInstance>(null);
+  const yearRef = useRef<TextInputInstance>(null);
+  const nicknameRef = useRef<TextInputInstance>(null);
   const [make, setMake] = useState(car?.make ?? '');
   const [model, setModel] = useState(car?.model ?? '');
   const [year, setYear] = useState(car?.year ? String(car.year) : '');

@@ -586,7 +586,7 @@ export default function ConversationScreen() {
                     {t('chat.noMessages')}
                   </ThemedText>
                 </View>
-              ) : null
+              ) : undefined
             }
           />
           <View style={styles.composer}>

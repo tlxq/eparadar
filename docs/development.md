@@ -52,7 +52,7 @@ eval "$(mise env)"
 yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006"
 ```
 
-These versions belong to Expo SDK 57 (React Native 0.86). After an Expo upgrade,
+These versions belong to Expo SDK 58 (React Native 0.88). After an Expo upgrade,
 `cd apps/mobile/android && ./gradlew :app:assembleDebug --dry-run` stops at once and names the
 versions it wants. The first build takes about 15 minutes, later ones a minute or two.
 `apps/mobile/android` is generated (`npx expo prebuild --platform android --no-install`) and stays

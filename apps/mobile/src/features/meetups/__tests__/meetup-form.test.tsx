@@ -11,11 +11,10 @@ jest.mock('@/hooks/use-color-scheme', () => ({
 
 const mockBack = jest.fn();
 const mockPrevent = jest.fn();
-const mockDispatch = jest.fn();
+const mockRepeat = jest.fn();
 
 jest.mock('expo-router', () => ({
   router: { back: () => mockBack() },
-  useNavigation: () => ({ dispatch: mockDispatch }),
 }));
 jest.mock('expo-router/react-navigation', () => ({
   usePreventRemove: (prevent: boolean, callback: unknown) => mockPrevent(prevent, callback),
@@ -76,7 +75,7 @@ describe('MeetupForm', () => {
     beforeEach(() => {
       mockBack.mockClear();
       mockPrevent.mockClear();
-      mockDispatch.mockClear();
+      mockRepeat.mockClear();
       useConfirmStore.setState({ request: null });
     });
 
@@ -95,14 +94,14 @@ describe('MeetupForm', () => {
       await fireEvent.changeText(getByLabelText('Namn på hänget'), 'Bilträff');
       const action = { type: 'GO_BACK' };
       await act(async () => {
-        lastPrevent()[1]({ data: { action } });
+        lastPrevent()[1]({ data: { action }, repeat: mockRepeat });
       });
       expect(useConfirmStore.getState().request?.title).toBe('Släng ändringarna?');
-      expect(mockDispatch).not.toHaveBeenCalled();
+      expect(mockRepeat).not.toHaveBeenCalled();
       await act(async () => {
         useConfirmStore.getState().answer(true);
       });
-      expect(mockDispatch).toHaveBeenCalledWith(action);
+      expect(mockRepeat).toHaveBeenCalledTimes(1);
     });
 
     it('goes back without asking after a save', async () => {
@@ -112,10 +111,10 @@ describe('MeetupForm', () => {
       expect(mockBack).toHaveBeenCalledTimes(1);
       const action = { type: 'GO_BACK' };
       await act(async () => {
-        lastPrevent()[1]({ data: { action } });
+        lastPrevent()[1]({ data: { action }, repeat: mockRepeat });
       });
       expect(useConfirmStore.getState().request).toBeNull();
-      expect(mockDispatch).toHaveBeenCalledWith(action);
+      expect(mockRepeat).toHaveBeenCalledTimes(1);
     });
 
     it('moves straight away when nothing is changed', async () => {

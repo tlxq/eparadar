@@ -55,7 +55,7 @@ describe('fetchStoreLinkIfTooOld', () => {
     mockApplicationId = 'com.tlxq.eparadar';
     mockBuild = '9';
     fetchMock.mockReset();
-    global.fetch = fetchMock;
+    global.fetch = fetchMock as typeof fetch;
   });
 
   it('reads the file on the website', async () => {

@@ -16,7 +16,8 @@ function props(index: number): BottomTabBarProps {
       a: { options: { title: 'A', tabBarIcon: () => <View testID="icon-a" /> } },
       b: { options: { title: 'B', tabBarIcon: () => <View testID="icon-b" /> } },
     },
-    navigation: { emit: jest.fn(() => ({ defaultPrevented: false })), navigate: jest.fn() },
+    emitter: { emit: jest.fn(() => ({ defaultPrevented: false })) },
+    navigateToTab: jest.fn(),
   } as unknown as BottomTabBarProps;
 }
 

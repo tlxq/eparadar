@@ -1,6 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 
 import { PUSH_CHANNELS, setupPushChannels } from '@/lib/push-notifications';
 
@@ -21,7 +22,7 @@ describe('push channels', () => {
     expect(PUSH_CHANNELS.map((c) => c.id).sort()).toEqual(['friend_requests', 'meets', 'messages']);
     expect(PUSH_CHANNELS.find((c) => c.id === 'messages')).toMatchObject({
       name: 'Meddelanden',
-      importance: Notifications.AndroidImportance.HIGH,
+      importance: AndroidImportance.HIGH,
     });
   });
 

@@ -17,6 +17,8 @@ import { useFriendRequests } from '@/features/friends/hooks';
 import { useConversations } from '@/features/chat/hooks';
 import { useUserId } from '@/hooks/use-user-id';
 
+export const unstable_settings = { initialRouteName: Platform.OS === 'web' ? 'profile' : 'karta' };
+
 const tabsScreenLayout = webScreenLayout('tabs');
 
 export default function TabsLayout() {
@@ -110,7 +112,6 @@ export default function TabsLayout() {
       screenLayout={tabsScreenLayout}
       screenOptions={{ headerShown: false }}
     >
-      <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen
         name="feed"
         options={{
@@ -119,7 +120,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'newspaper' : 'newspaper-outline'}
               size={size}
-              color={color}
+              color={color as string}
             />
           ),
         }}
@@ -135,7 +136,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'chatbubble' : 'chatbubble-outline'}
               size={size}
-              color={color}
+              color={color as string}
             />
           ),
         }}
@@ -145,7 +146,7 @@ export default function TabsLayout() {
         options={{
           title: t('tabs.map'),
           tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons name={focused ? 'map' : 'map-outline'} size={size} color={color} />
+            <Ionicons name={focused ? 'map' : 'map-outline'} size={size} color={color as string} />
           ),
         }}
       />
@@ -157,7 +158,11 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel:
             pendingCount > 0 ? t('tabs.friendsBadge', { count: pendingCount }) : undefined,
           tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons name={focused ? 'people' : 'people-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'people' : 'people-outline'}
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />
@@ -166,7 +171,11 @@ export default function TabsLayout() {
         options={{
           title: t('tabs.profile'),
           tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'person' : 'person-outline'}
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />
