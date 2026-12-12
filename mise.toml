@@ -117,6 +117,11 @@ run = "tools/live-guard supabase functions deploy"
 description = "Maestro flows with pictures in dark and light mode into ~/.local/share/eparadar/pictures/<branch>/, to write a flow or chase a failure; the e2e workflow takes the pictures that are compared"
 run = "tools/quiet pictures bash apps/mobile/scripts/pictures.sh"
 
+[tasks."pictures:open"]
+description = "Downloads the picture page of an e2e run (default the newest of this branch that has one) into ~/.local/share/eparadar/pictures/ci-<run id>/ and opens it"
+usage = 'arg "[run-id]" help="e2e run id, from the run summary or gh run list"'
+run = "tools/pictures-open ${usage_run_id:-}"
+
 [tasks."pictures:web"]
 description = "Builds the website and shoots every page full-page at phone (390) and desktop (1440) width with Playwright, with an index page in ~/.local/share/eparadar/pictures/web/<branch>/"
 run = "tools/quiet pictures-web tools/pictures-web"

@@ -125,7 +125,8 @@ branch meets `against` (default `master`; the night's master run is the next one
 before/after page as the artifact `picture-page`; the run's summary gives the count and the download
 command. `gh workflow run e2e.yml --ref <branch>` runs it for a design PR; `-f against=<tag>` compares with
 a release, `-f against=<branch>` with an earlier run of the same branch. `pictures.sh --compare BEFORE AFTER`
-builds the same page from two folders on the desk.
+builds the same page from two folders on the desk. `mise run pictures:open [run-id]` downloads the page of a run (default the newest one of this
+branch that has it) into `~/.local/share/eparadar/pictures/ci-<run id>/` and opens it.
 
 `mise run pictures:web` builds the website and shoots every page it built (found in the build output,
 so new pages and `en/` are included) full-page at 390 and 1440 px wide with Playwright. It serves the
