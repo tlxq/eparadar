@@ -28,7 +28,7 @@ insert into public.spots (id, creator_id, kind, name, lat, lng) values
 
 insert into public.spot_photos (id, spot_id, author_id, path) values
   ('6e0000e1-0000-0000-0000-000000000001', '6e0000a1-0000-0000-0000-000000000001',
-   '6e000001-0000-0000-0000-000000000001', '6e0000a1-0000-0000-0000-000000000001/alice.jpg');
+   '6e000001-0000-0000-0000-000000000001', '6e0000a1-0000-0000-0000-000000000001/6e000001-0000-0000-0000-000000000001-alice.jpg');
 
 select tests.login_anon();
 
