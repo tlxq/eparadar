@@ -62,4 +62,7 @@ name: Skapa ett konto och kom igång
 - extendedWaitUntil:
     visible: Inga polare än
     timeout: 15000
+- extendedWaitUntil:
+    notVisible: Laddar kartan…
+    timeout: 30000
 - takeScreenshot: karta-inga-polare
