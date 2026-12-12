@@ -30,7 +30,7 @@ export const LANDING = {
       map: {
         h: 'Se vilka som är ute.',
         p: 'Polarna syns på kartan när de delar. Du delar bara när du vill.',
-        alt: 'Dina polare och en förfrågan att acceptera eller neka',
+        alt: 'Kartan med polare, platser och ett häng',
       },
       hang: {
         h: 'Samla polarna.',
@@ -84,7 +84,7 @@ export const LANDING = {
       map: {
         h: 'See who’s out.',
         p: 'Your friends show up on the map when they share. You only share when you want to.',
-        alt: 'The friends list with a request to accept or decline',
+        alt: 'The map with friends, places and a hangout',
       },
       hang: {
         h: 'Get everyone there.',
