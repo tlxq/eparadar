@@ -38,6 +38,7 @@ choices is an `ActionSheet`.
 A form shows the chosen value, not every option: one `ListRow` with the current value, and a tap opens an
 `ActionSheet` or a `Sheet` with the choices. When the app can pick a good default (the ring colour from the car
 photo), it does, and the row only changes it.
+Editing follows `docs/ux.md` (Fields): one thing is a `FormSheet` (title, Avbryt, Spara, the field with `autoFocus`), many fields or steps are a pushed screen. No inline edit mode on a screen.
 
 Tab icons are Phosphor through `Icon` (regular, fill when active; sizes 16, 20, 24; `docs/decisions/icons.md`). A new icon is added to `names.json`, never as another icon set. Waiting spinners are `Loader`.
 
