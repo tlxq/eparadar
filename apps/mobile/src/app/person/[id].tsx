@@ -3,7 +3,6 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import {
   Platform,
   Pressable,
-  RefreshControl,
   ScrollView,
   type ScrollViewInstance,
   StyleSheet,
@@ -13,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 
+import { BrandRefreshControl } from '@/components/brand-refresh-control';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { DropdownButton, type MenuItem } from '@/components/dropdown-menu';
@@ -156,7 +156,9 @@ function PersonProfile({ personId }: { personId: string }) {
         onScroll={reveal.onScroll}
         scrollEventThrottle={reveal.scrollEventThrottle}
         contentContainerStyle={styles.scroll}
-        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />}
+        refreshControl={
+          <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
+        }
       >
         <View style={styles.padded}>
           <View style={styles.hero}>

@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 
+import { BrandRefreshControl } from '@/components/brand-refresh-control';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { DropdownButton, type MenuItem } from '@/components/dropdown-menu';
@@ -137,7 +138,7 @@ export default function CarScreen() {
             scrollEventThrottle={reveal.scrollEventThrottle}
             contentContainerStyle={styles.scroll}
             refreshControl={
-              <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
+              <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
             }
           >
             <View style={styles.padded}>

@@ -36,7 +36,7 @@ Use what exists in `apps/mobile/src/components` before building something new: `
 A new bottom sheet is built on `Sheet` (dim background, handle, safe-area padding); a list of
 choices is an `ActionSheet`.
 
-Icons are Ionicons.
+Tab icons are Phosphor through `Icon` (regular, fill when active; sizes 16, 20, 24; `docs/decisions/icons.md`); the rest are Ionicons until they move (#366). Waiting spinners are `Loader`.
 
 ## Swedish text
 

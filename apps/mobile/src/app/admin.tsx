@@ -1,6 +1,7 @@
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BrandRefreshControl } from '@/components/brand-refresh-control';
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
@@ -139,7 +140,7 @@ export default function AdminScreen() {
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.content}
             refreshControl={
-              <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
+              <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
             }
             ListHeaderComponent={
               <ThemedText type="small" themeColor="textSecondary" style={styles.intro}>

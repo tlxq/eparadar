@@ -62,7 +62,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
             ]}
           >
             <View style={styles.icon}>
-              {options.tabBarIcon?.({ focused, color, size: 22 })}
+              {options.tabBarIcon?.({ focused, color, size: 24 })}
               {badge !== undefined ? (
                 <View
                   importantForAccessibility="no-hide-descendants"

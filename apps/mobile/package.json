@@ -4,6 +4,7 @@
   "main": "expo-router/entry",
   "version": "0.3.1",
   "dependencies": {
+    "@eparadar/icons": "*",
     "@eparadar/legal": "*",
     "@eparadar/theme": "*",
     "@expo-google-fonts/fredoka": "^0.4.1",

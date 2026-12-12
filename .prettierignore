@@ -2,3 +2,4 @@ supabase/functions/
 apps/mobile/src/features/map/maplibre-inline.generated.ts
 CHANGELOG.md
 .release-please-manifest.json
+packages/icons/src/paths.ts

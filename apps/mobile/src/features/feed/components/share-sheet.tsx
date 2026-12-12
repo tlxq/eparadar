@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 
+import { Loader } from '@/components/loader';
 import { t } from '@/i18n';
 import { ActionSheet } from '@/components/action-sheet';
 import { ConversationAvatar } from '@/components/conversation-avatar';
@@ -91,9 +92,7 @@ export function ShareSheetHost() {
                   <ThemedText type="headline" numberOfLines={1} style={styles.title}>
                     {title}
                   </ThemedText>
-                  {sendingTo === conversation.id ? (
-                    <ActivityIndicator color={theme.textSecondary} />
-                  ) : null}
+                  {sendingTo === conversation.id ? <Loader color={theme.textSecondary} /> : null}
                 </Pressable>
               );
             })
