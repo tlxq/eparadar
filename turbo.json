@@ -29,7 +29,13 @@
       ]
     },
     "//#test:tools": {
-      "inputs": ["tools/**", "apps/mobile/scripts/**"]
+      "inputs": [
+        "tools/**",
+        "apps/mobile/scripts/**",
+        "supabase/templates/**",
+        "packages/theme/src/**",
+        "apps/mobile/app.json"
+      ]
     },
     "//#lint:sh": {
       "inputs": ["tools/**", "apps/mobile/scripts/**"]

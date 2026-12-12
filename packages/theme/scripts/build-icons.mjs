@@ -2,12 +2,14 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { Colors } from '../src/colors.ts';
 
-const BACKGROUND = '#0B0E14';
+const BACKGROUND = Colors.dark.background;
 const DEV_BACKGROUND = '#0B2A14';
-const ORANGE = '#FF8A3D';
-const ORANGE_ON_WHITE = '#B35214';
-const TEXT = '#F4F6F9';
+const ORANGE = Colors.dark.brand;
+const ORANGE_ON_WHITE = Colors.light.brandOnSurface;
+const TEXT = Colors.dark.text;
+const IN_NOTIFICATION = 0.84;
 const IN_TILE = 0.66;
 const IN_ADAPTIVE = 0.44;
 
@@ -83,6 +85,11 @@ await Promise.all([
     mobile('android-icon-monochrome.png'),
   ),
   png(square(paint(mark, ORANGE), { scale: IN_TILE }), 1024, mobile('splash-icon.png')),
+  png(
+    square(paint(small, '#FFFFFF'), { scale: IN_NOTIFICATION }),
+    96,
+    mobile('notification-icon.png'),
+  ),
   sharp(Buffer.from(featureGraphic()))
     .png()
     .toFile(here('../../../docs/assets/feature-graphic.png')),
