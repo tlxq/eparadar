@@ -683,9 +683,10 @@ export function buildMapHtml(scheme: MapScheme) {
       return sp.kind === 'varning' ? 'k-warn' : 'k-ragg';
     }
     function spotHtml(sp) {
+      const title = '<span class="t">' + escapeHtml(sp.title) + '</span>';
       const chip = sp.kind === 'varning'
-        ? escapeHtml(sp.title)
-        : escapeHtml(sp.title) + (sp.photoCount > 0 ? ' <span class="cam">' + CAM_MINI + sp.photoCount + '</span>' : '') +
+        ? title
+        : title + (sp.photoCount > 0 ? ' <span class="cam">' + CAM_MINI + sp.photoCount + '</span>' : '') +
           (sp.hereNow > 0 ? ' <span class="n">' + sp.hereNow + '</span>' : '');
       return tileHtml(spotKindClass(sp), sp.icon, timerHtml(sp), false) +
         (step === 'street' ? '<span class="below pill">' + chip + '</span>' : '');
