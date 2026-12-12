@@ -12,7 +12,6 @@ import { useProfile } from '@/features/profile/hooks';
 import { useUserId } from '@/hooks/use-user-id';
 import { fetchPost, type Post, type PostReaction } from '@/features/feed/api';
 import { getErrorMessage } from '@/lib/errors';
-import { pressHaptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';
 import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
 import { showToast, showUndoToast } from '@/store/toast';
@@ -53,7 +52,6 @@ export function usePostReaction() {
   return useCallback(
     async (post: Post, emoji: string) => {
       if (!userId) return;
-      pressHaptic();
       const mine = post.reactions.some((r) => r.user_id === userId && r.emoji === emoji);
       if (mine) {
         patchPosts(queryClient, post.id, (p) => ({

@@ -6,7 +6,6 @@ import { ThemedText } from '@/components/themed-text';
 import { Pressed, Radius, Spacing, Typography } from '@/constants/theme';
 import { useTabItemHeight } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
-import { tapHaptic } from '@/lib/haptics';
 
 export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const theme = useTheme();
@@ -42,7 +41,6 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
             canPreventDefault: true,
           });
           if (!focused && !event.defaultPrevented) {
-            tapHaptic();
             navigateToTab(route.key);
           }
         }

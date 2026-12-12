@@ -5,7 +5,6 @@ import { Animated } from 'react-native';
 
 import StartScreen from '@/app/(auth)/start';
 import { t } from '@/i18n';
-import { tapHaptic } from '@/lib/haptics';
 
 const mockPush = jest.fn();
 let mockReduced = false;
@@ -41,7 +40,7 @@ jest.mock('react-native-svg', () => {
   };
 });
 jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'light' }));
-jest.mock('@/hooks/use-reduced-motion', () => ({ useReducedMotion: () => mockReduced }));
+jest.mock('@/hooks/use-motion', () => ({ useMotion: () => ({ reduced: mockReduced }) }));
 
 describe('StartScreen', () => {
   beforeEach(() => {
@@ -55,7 +54,6 @@ describe('StartScreen', () => {
     const sequence = jest.spyOn(Animated, 'sequence');
     await render(<StartScreen />);
     fireEvent.press(screen.getByText(t('auth.signUp')));
-    expect(tapHaptic).toHaveBeenCalled();
     expect(sequence).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith('/(auth)/sign-up');
   });

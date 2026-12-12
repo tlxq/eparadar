@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { Avatar } from '@/components/avatar';
-import { GhostIcon } from '@/components/ghost-icon';
+import { GhostToggleIcon } from '@/components/ghost-toggle-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import type { Profile } from '@/features/profile/api';
@@ -47,7 +47,7 @@ export function MeSheet({ visible, profile, location, onClose, onStatus }: MeShe
   const actions: SheetAction[] = [
     {
       label: ghost ? t('meSheet.ghostTurnOff') : t('meSheet.ghostTurnOn'),
-      icon: (color) => <GhostIcon size={22} color={color} on={ghost} />,
+      icon: (color) => <GhostToggleIcon size={24} color={color} on={ghost} />,
       hint: ghost ? t('meSheet.ghostTurnOffHint') : t('meSheet.ghostTurnOnHint'),
       disabled: busy,
       onPress: () => toggleSharing(ghost),

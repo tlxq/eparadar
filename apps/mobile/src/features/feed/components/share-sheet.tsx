@@ -16,7 +16,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { conversationTitle } from '@/features/chat/api';
 import { getErrorMessage } from '@/lib/errors';
-import { successHaptic } from '@/lib/haptics';
+import { haptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';
 import { useSharePostStore } from '@/store/share-post';
 import { showToast } from '@/store/toast';
@@ -35,7 +35,7 @@ export function ShareSheetHost() {
     setSendingTo(conversationId);
     try {
       await sharePostToChat({ conversationId, senderId: userId, postId });
-      successHaptic();
+      haptic('sent');
       queryClient.invalidateQueries({ queryKey: queryKeys.messages(conversationId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.conversations(userId) });
       onClose();

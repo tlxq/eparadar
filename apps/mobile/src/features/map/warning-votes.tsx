@@ -11,7 +11,6 @@ import {
   type WarningVotes,
 } from '@/features/map/spots';
 import { getErrorMessage } from '@/lib/errors';
-import { successHaptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 import { t } from '@/i18n';
@@ -26,7 +25,6 @@ export function useWarningVote(spotId: string, onDone?: () => void) {
   const vote = useMutation({
     mutationFn: (gone: boolean) => voteOnWarning(spotId, gone),
     onSuccess: (result, gone) => {
-      successHaptic();
       queryClient.setQueryData<WarningVotes>(queryKeys.warningVotes(spotId), {
         stillThere: result.stillThere,
         gone: result.gone,

@@ -17,7 +17,7 @@ import {
 import { useUndoableRemoval } from '@/features/friends/use-undoable-removal';
 import { useUserId } from '@/hooks/use-user-id';
 import { getErrorMessage } from '@/lib/errors';
-import { successHaptic } from '@/lib/haptics';
+import { haptic } from '@/lib/haptics';
 import { maybeRequestNotificationPermission } from '@/lib/push-notifications';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
@@ -85,7 +85,6 @@ export function useSendFriendRequest() {
     mutationFn: ({ userId: targetUserId }: { userId: string; name: string }) =>
       sendFriendRequest(targetUserId),
     onSuccess: (row, { name }) => {
-      successHaptic();
       queryClient.invalidateQueries({ queryKey: queryKeys.allNearby(userId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.outgoingRequests(userId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.friends(userId) });
@@ -108,7 +107,7 @@ export function useAcceptFriendRequest() {
     onSuccess: (_data, { name }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.friends(userId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.friendRequests(userId) });
-      successHaptic();
+      haptic('friendAccepted');
       showToast({ tone: 'success', message: t('friends.nowFriends', { name }) });
       if (userId) maybeRequestNotificationPermission(userId, 'friend_accepted');
     },

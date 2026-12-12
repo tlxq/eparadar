@@ -30,7 +30,6 @@ import {
 } from '@/features/chat/api';
 import { isMuted, isUnread, readersOf } from '@/lib/chat-state';
 import { getErrorMessage } from '@/lib/errors';
-import { pressHaptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 import { confirmLeaveGroup, muteConversation, muteItem } from '@/features/chat/actions';
@@ -232,7 +231,6 @@ export default function ChatListScreen() {
                 trailing={<RowMeta conversation={item} myUserId={userId!} />}
                 onPress={() => router.push(`/chat/${item.id}`)}
                 onLongPress={() => {
-                  pressHaptic();
                   setMenuFor(item);
                 }}
               />

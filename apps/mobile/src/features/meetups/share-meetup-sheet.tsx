@@ -16,7 +16,7 @@ import { formatMeetupTime } from '@/features/meetups/time';
 import { useUserId } from '@/hooks/use-user-id';
 import { conversationTitle, sendMessage, type Conversation } from '@/features/chat/api';
 import { getErrorMessage } from '@/lib/errors';
-import { successHaptic } from '@/lib/haptics';
+import { haptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 import { loadError, t } from '@/i18n';
@@ -46,7 +46,7 @@ export function ShareMeetupSheet({ meetup, onClose }: ShareMeetupSheetProps) {
         body: meetupShareText(meetup),
         meetupId: meetup.id,
       });
-      successHaptic();
+      haptic('sent');
       queryClient.invalidateQueries({ queryKey: queryKeys.messages(conversation.id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.conversations(userId) });
       showToast({

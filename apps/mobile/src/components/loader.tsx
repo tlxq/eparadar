@@ -14,7 +14,7 @@ import Svg, { Path } from 'react-native-svg';
 import { useEffect } from 'react';
 
 import { t } from '@/i18n';
-import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { useMotion } from '@/hooks/use-motion';
 import { useTheme } from '@/hooks/use-theme';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -72,7 +72,7 @@ function Stroke({ d, length, index, color, progress, still }: StrokeProps) {
 
 export function Loader({ size = 20, color, label, style, testID }: LoaderProps) {
   const theme = useTheme();
-  const reducedMotion = useReducedMotion();
+  const { reduced: reducedMotion } = useMotion();
   const progress = useSharedValue(0);
   const stroke = color ?? theme.brandOnSurface;
 

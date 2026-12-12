@@ -11,7 +11,6 @@ import { REPORT_REASONS, reportContent, type ReportReason } from '@/features/mod
 import { useBlockPerson } from '@/features/moderation/use-block-person';
 import { useTheme } from '@/hooks/use-theme';
 import { getErrorMessage } from '@/lib/errors';
-import { successHaptic } from '@/lib/haptics';
 import { useReportSheetStore, type ReportTarget } from '@/store/report-sheet';
 import { showToast } from '@/store/toast';
 
@@ -90,7 +89,6 @@ function ReportSheet({
       showToast({ tone: 'error', message: getErrorMessage(error) });
       return;
     }
-    successHaptic();
     onClose();
     showToast({
       tone: 'success',

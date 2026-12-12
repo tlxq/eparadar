@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
-import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { useMotion } from '@/hooks/use-motion';
 import { useTheme } from '@/hooks/use-theme';
 
 type SkeletonProps = {
@@ -26,7 +26,7 @@ export function Skeleton({
   style,
 }: SkeletonProps) {
   const theme = useTheme();
-  const reducedMotion = useReducedMotion();
+  const { reduced: reducedMotion } = useMotion();
   const [opacity] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
