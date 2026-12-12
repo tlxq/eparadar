@@ -117,15 +117,6 @@
   transform: translate3d(0, calc(var(--p) * -300vh), 0);
 }
 
-.lp .l4 {
-  left: 58vw;
-  top: 260vh;
-  width: 10px;
-  height: 10px;
-  opacity: 0.5;
-  transform: translate3d(0, calc(var(--p) * -330vh), 0);
-}
-
 .lp .l5 {
   left: 6vw;
   top: 300vh;
@@ -570,6 +561,13 @@
 
 .lp .pin-step.shot {
   justify-content: flex-end;
+}
+
+@media (min-width: 861px) {
+  .lp .pin-step:first-child {
+    position: sticky;
+    top: 15svh;
+  }
 }
 
 .lp .wide {
