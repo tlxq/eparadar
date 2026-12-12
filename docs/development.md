@@ -224,6 +224,9 @@ RealVisXL V5.0, run on the desk), because the model can't draw night or the LGF 
   columns needs `replica identity full` (as `friendships`, `locations` and `meetup_checkins` have).
 - `delete from storage.objects` is stopped by Supabase's `protect_delete()` trigger. Remove test
   uploads through the Storage API.
+- Supabase's ports (54320–54329) sit inside Linux's range for outgoing ports, so on a GitHub runner
+  a random connection can take one first ("failed to bind host port ... address already in use").
+  `start_supabase` (`tools/lib/stack.sh`) reserves them on GitHub Actions before it starts the stack.
 - Writing database tests: [supabase/tests/README.md](../supabase/tests/README.md).
 
 **Driving the app with mobile-mcp** (`.mcp.json`; it drives whatever `adb devices` lists and never
