@@ -10,7 +10,7 @@ A-traktor cars: add friends, share where you are with them only, and plan meetup
 
 <!-- Screenshots: from the demo data (made-up people around Södermalm), made by `mise run pictures`. -->
 <p align="center">
-  <img src="docs/assets/screenshots/karta.png" alt="Kartan med kompisar, spots och ett häng" width="30%">
+  <img src="docs/assets/screenshots/karta.png" alt="Kartan med polare, platser och ett häng" width="30%">
   <img src="docs/assets/screenshots/flode.png" alt="Flödet med kompisar ute just nu" width="30%">
   <img src="docs/assets/screenshots/chatt.png" alt="En chatt mellan två kompisar" width="30%">
 </p>
