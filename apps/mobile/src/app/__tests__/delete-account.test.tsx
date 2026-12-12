@@ -18,7 +18,6 @@ jest.mock('expo-router', () => ({
   },
 }));
 jest.mock('@/features/auth/api', () => ({ deleteAccount: jest.fn() }));
-jest.mock('@/lib/location-task', () => ({ stopLocationSharingQuietly: jest.fn() }));
 
 import DeleteAccountScreen from '@/app/delete-account';
 import { QueryWrapper } from '@/test-utils/query-client';
