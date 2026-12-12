@@ -1,0 +1,25 @@
+---
+import { ICONS, type IconName } from '@eparadar/icons';
+
+interface Props {
+  name: IconName;
+  size?: 16 | 20 | 24;
+  filled?: boolean;
+  class?: string;
+}
+
+const { name, size = 20, filled = false, class: className } = Astro.props;
+const shapes = ICONS[name][filled ? 'fill' : 'regular'];
+---
+
+<svg
+  class={className}
+  width={size}
+  height={size}
+  viewBox="0 0 256 256"
+  fill="currentColor"
+  aria-hidden="true"
+  focusable="false"
+>
+  {shapes.map((shape) => <path d={shape.d} />)}
+</svg>

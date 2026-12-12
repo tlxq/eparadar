@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Loader from '../components/Loader.astro';
 import { SITE } from '../config/site';
 ---
 
@@ -21,7 +22,10 @@ import { SITE } from '../config/site';
     <section data-show="ready" aria-labelledby="h-ready">
       <h1 id="h-ready" tabindex="-1">Bekräfta din e-post</h1>
       <p>Tryck på knappen så är ditt epaRadar-konto klart.</p>
-      <button class="btn" id="confirm-button" type="button">Bekräfta e-post</button>
+      <button class="btn" id="confirm-button" type="button">
+        <span class="wait" hidden><Loader size={20} /></span>
+        <span id="confirm-label">Bekräfta e-post</span>
+      </button>
       <p class="error" id="confirm-error" role="alert"></p>
     </section>
     <section data-show="done" aria-labelledby="h-done">
@@ -46,6 +50,8 @@ import { SITE } from '../config/site';
 <script>
   const root = document.getElementById('confirm') as HTMLElement;
   const button = document.getElementById('confirm-button') as HTMLButtonElement;
+  const label = document.getElementById('confirm-label') as HTMLElement;
+  const wait = button.querySelector('.wait') as HTMLElement;
   const error = document.getElementById('confirm-error') as HTMLElement;
   const openApp = document.getElementById('open-app') as HTMLElement;
   const params = new URLSearchParams(location.search);
@@ -62,7 +68,8 @@ import { SITE } from '../config/site';
 
   button.addEventListener('click', async () => {
     button.disabled = true;
-    button.textContent = 'Bekräftar…';
+    label.textContent = 'Bekräftar…';
+    wait.hidden = false;
     error.textContent = '';
     try {
       const response = await fetch(root.dataset.endpoint as string, {
@@ -80,7 +87,8 @@ import { SITE } from '../config/site';
     } catch {
       error.textContent = 'Kunde inte bekräfta. Kolla nätet. Testa igen.';
       button.disabled = false;
-      button.textContent = 'Bekräfta e-post';
+      label.textContent = 'Bekräfta e-post';
+      wait.hidden = true;
     }
   });
 </script>
@@ -116,6 +124,13 @@ import { SITE } from '../config/site';
     color: var(--brand-on-surface);
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+  .wait {
+    display: inline-flex;
+    margin-right: 8px;
+  }
+  .wait[hidden] {
+    display: none;
   }
   .error {
     color: var(--danger);
