@@ -43,11 +43,9 @@ export async function checkSignUpAge(email: string, birthDate: string): Promise<
   return (data as { allowed?: boolean } | null)?.allowed === true;
 }
 
-export async function signUpWithProfile(input: {
+export async function signUpWithBirthDate(input: {
   email: string;
   password: string;
-  username: string;
-  displayName: string;
   birthDate: string;
 }): Promise<SignUpResult> {
   const { data, error } = await supabase.auth.signUp({
@@ -55,11 +53,7 @@ export async function signUpWithProfile(input: {
     password: input.password,
     options: {
       emailRedirectTo: authRedirectUrl(),
-      data: {
-        username: input.username,
-        display_name: input.displayName,
-        birth_date: input.birthDate,
-      },
+      data: { birth_date: input.birthDate },
     },
   });
   if (error) throw error;
@@ -156,12 +150,6 @@ export function isUnconfirmedEmailError(err: unknown): boolean {
     code === 'email_not_confirmed' ||
     (typeof message === 'string' && /email not confirmed/i.test(message))
   );
-}
-
-export function isSignUpDatabaseError(err: unknown): boolean {
-  if (!err || typeof err !== 'object') return false;
-  const { message } = err as { message?: unknown };
-  return typeof message === 'string' && /database error saving new user/i.test(message);
 }
 
 export function authParams(url: string): Record<string, string> {

@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 jest.mock('@/lib/supabase', () => ({ supabase: { auth: {} } }));
 
-import { authParams, isSignUpDatabaseError, isUnconfirmedEmailError } from '@/features/auth/api';
+import { authParams, isUnconfirmedEmailError } from '@/features/auth/api';
 
 describe('authParams', () => {
   it('reads tokens from the fragment', () => {
@@ -31,10 +31,5 @@ describe('auth error helpers', () => {
     expect(isUnconfirmedEmailError({ code: 'email_not_confirmed' })).toBe(true);
     expect(isUnconfirmedEmailError(new Error('Email not confirmed'))).toBe(true);
     expect(isUnconfirmedEmailError({ code: 'invalid_credentials' })).toBe(false);
-  });
-
-  it('spots a failed profile insert at sign-up', () => {
-    expect(isSignUpDatabaseError(new Error('Database error saving new user'))).toBe(true);
-    expect(isSignUpDatabaseError(new Error('Invalid login credentials'))).toBe(false);
   });
 });

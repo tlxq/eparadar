@@ -20,21 +20,12 @@ name: Skapa ett konto och kom igång
           duration: 600
 - tapOn: År 2009
 - tapOn: Nästa
-- assertVisible: Vad heter du\?
-- tapOn: Visningsnamn
-- inputText: Kim Test
-- tapOn: Nästa
-- assertVisible: Välj ett användarnamn
-- tapOn: Användarnamn
-- inputText: ${output.username}
-- tapOn: Nästa
-- assertVisible: Din e-post
+- assertVisible: Skapa ditt konto
 - tapOn: E-post
 - inputText: ${output.email}
-- tapOn: Nästa
-- assertVisible: Välj ett lösenord
 - tapOn: Lösenord
 - inputText: hemligt123
+- takeScreenshot: registrering-konto
 - tapOn: Skapa konto
 - extendedWaitUntil:
     visible: Kolla mejlen
@@ -50,8 +41,17 @@ name: Skapa ett konto och kom igång
 - inputText: ${output.code}
 - tapOn: Bekräfta
 - extendedWaitUntil:
-    visible: Välkommen, Kim\. Vem kör du med\?
+    visible: Vem är du\?
     timeout: 30000
+- tapOn: Visningsnamn
+- inputText: Kim Test
+- tapOn: Användarnamn
+- inputText: ${output.username}
+- takeScreenshot: onboarding-namn
+- tapOn: Nästa
+- extendedWaitUntil:
+    visible: Välkommen, Kim\. Vem kör du med\?
+    timeout: 15000
 - assertVisible: Skanna kod
 - takeScreenshot: onboarding-kompisar
 - tapOn: Nästa

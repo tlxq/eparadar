@@ -11,6 +11,7 @@ import { CodeField } from '@/features/auth/components/code-field';
 import { MailSentCard } from '@/features/auth/components/mail-sent-card';
 import { ResendButton } from '@/features/auth/components/resend-button';
 import { useResend } from '@/features/auth/use-resend';
+import { signUpProgress } from '@/features/auth/sign-up-steps';
 import { getErrorMessage } from '@/lib/errors';
 
 export default function CheckEmailScreen() {
@@ -59,7 +60,7 @@ export default function CheckEmailScreen() {
     <AuthShell
       title={t('auth.checkMail')}
       subtitle={t('checkEmail.subtitle')}
-      top={<AuthTopBar onBack={toLogin} />}
+      top={<AuthTopBar onBack={toLogin} {...(signUp === '1' ? signUpProgress('code') : {})} />}
       footer={
         <>
           <Button

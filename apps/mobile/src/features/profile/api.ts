@@ -42,6 +42,23 @@ export async function completeOnboarding(userId: string): Promise<void> {
   if (error) throw error;
 }
 
+export async function setNameAndUsername(
+  userId: string,
+  input: { displayName: string; username: string },
+): Promise<void> {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ display_name: input.displayName, username: input.username })
+    .eq('id', userId);
+  if (error) throw error;
+}
+
+export async function isUsernameAvailable(username: string): Promise<boolean | null> {
+  const { data, error } = await supabase.rpc('username_available', { p_username: username });
+  if (error) throw error;
+  return data;
+}
+
 export async function updateProfile(input: {
   displayName: string;
   bio: string | null;

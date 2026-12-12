@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 
 const mockReplace = jest.fn();
+const mockSignUp = jest.fn(async (..._args: unknown[]) => undefined);
 
 jest.mock('expo-router', () => ({
   Link: ({ children }: { children: unknown }) => children,
@@ -14,9 +15,9 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('@/lib/age-signal', () => ({ phoneSaysTooYoung: async () => false }));
 jest.mock('@/features/auth/api', () => ({
+  AgeCheckError: class AgeCheckError extends Error {},
   checkSignUpAge: async () => true,
-  isSignUpDatabaseError: () => false,
-  signUpWithProfile: jest.fn(),
+  signUpWithBirthDate: (...args: unknown[]) => mockSignUp(...args),
 }));
 
 import SignUpScreen from '@/app/(auth)/sign-up';
@@ -32,30 +33,30 @@ describe('sign-up', () => {
     await fireEvent.press(screen.getByLabelText(`År ${year}`));
   }
 
-  it('asks the birth date before name, e-mail and password', async () => {
+  it('asks the birth date before the account', async () => {
     const screen = await render(<SignUpScreen />);
     expect(screen.getByText('Födelsedatum')).toBeTruthy();
     await pickBirthDate(screen, '2009');
     await fireEvent.press(screen.getByText('Nästa'));
-    expect(await screen.findByText('Vad heter du?')).toBeTruthy();
+    expect(await screen.findByText('Skapa ditt konto')).toBeTruthy();
+    expect(screen.getByLabelText('E-post')).toBeTruthy();
   });
 
-  it('does not keep a stale username error when submitting right after typing', async () => {
+  it('does not keep a stale password error when submitting right after typing', async () => {
     const screen = await render(<SignUpScreen />);
     await pickBirthDate(screen, '2009');
     await fireEvent.press(screen.getByText('Nästa'));
-    await fireEvent.changeText(await screen.findByLabelText('Visningsnamn'), 'Kim');
-    await fireEvent.press(screen.getByText('Nästa'));
-    const field = await screen.findByLabelText('Användarnamn');
-    await fireEvent.changeText(field, 'ab');
-    await fireEvent.press(screen.getByText('Nästa'));
-    expect(screen.getByText('Minst 3 tecken.')).toBeTruthy();
+    await fireEvent.changeText(await screen.findByLabelText('E-post'), 'kim@example.com');
+    const field = screen.getByLabelText('Lösenord');
+    await fireEvent.changeText(field, 'kort');
+    await fireEvent.press(screen.getByText('Skapa konto'));
+    expect(screen.getByText(/Du har 4/)).toBeTruthy();
     await act(async () => {
-      field.props.onChangeText('kim_test');
+      field.props.onChangeText('ett-langt-losenord-1');
       field.props.onSubmitEditing();
     });
-    expect(screen.queryByText('Minst 3 tecken.')).toBeNull();
-    expect(await screen.findByText('Din e-post')).toBeTruthy();
+    expect(screen.queryByText(/Du har 4/)).toBeNull();
+    await waitFor(() => expect(mockSignUp).toHaveBeenCalled());
   });
 
   it('shows the age under the wheels once a date is picked', async () => {

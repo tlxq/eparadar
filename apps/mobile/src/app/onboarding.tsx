@@ -1,19 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { BackHandler, Platform, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
 import { SectionLabel } from '@/components/section-label';
+import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
+import { signUpProgress } from '@/features/auth/sign-up-steps';
+import { displayNameError, normalizeUsername, usernameError } from '@/features/auth/validation';
 import { AddFriendPanel } from '@/features/friends/components/add-friend-panel';
 import { useFriendCode } from '@/features/friends/components/friend-code-card';
-import { completeOnboarding } from '@/features/profile/api';
+import {
+  completeOnboarding,
+  isUsernameAvailable,
+  setNameAndUsername,
+  type Profile,
+} from '@/features/profile/api';
 import { useProfile } from '@/features/profile/hooks';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
@@ -23,11 +31,130 @@ import { enableLocationSharing, sharingStartedMessage } from '@/lib/location-sha
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 
-type Step = 'friends' | 'location';
+type Step = 'name' | 'friends' | 'location';
 
-const STEPS: Step[] = ['friends', 'location'];
+const CHECK_DELAY_MS = 400;
 const LOCATION_FACTS = t('onboarding.locationFacts', { returnObjects: true });
 const QR_SIZE = 160;
+
+function chosenName(profile: Profile | null | undefined) {
+  const picked = profile && profile.username !== `user_${profile.id.slice(0, 8)}`;
+  if (!picked) return { displayName: '', username: '' };
+  return { displayName: profile.display_name, username: profile.username };
+}
+
+function useUsernameTaken(input: string) {
+  const [checked, setChecked] = useState<{ username: string; taken: boolean } | null>(null);
+  const username = normalizeUsername(input);
+  const valid = !usernameError(username);
+
+  useEffect(() => {
+    if (!valid) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      isUsernameAvailable(username)
+        .then((available) => {
+          if (active) setChecked({ username, taken: available === false });
+        })
+        .catch(() => undefined);
+    }, CHECK_DELAY_MS);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [username, valid]);
+
+  const taken = valid && checked?.username === username && checked.taken;
+  const markTaken = () => setChecked({ username, taken: true });
+  return [taken, markTaken] as const;
+}
+
+function NameStep({ top, onDone }: { top: ReactNode; onDone: () => Promise<void> }) {
+  const userId = useUserId();
+  const queryClient = useQueryClient();
+  const { data: profile } = useProfile();
+  const usernameRef = useRef<TextInputInstance>(null);
+  const [values, setValues] = useState(() => chosenName(profile));
+  const [errors, setErrors] = useState<{ name?: string | null; username?: string | null }>({});
+  const [saving, setSaving] = useState(false);
+  const [taken, markTaken] = useUsernameTaken(values.username);
+  const [filledFor, setFilledFor] = useState(profile?.id);
+
+  if (profile && filledFor !== profile.id) {
+    setFilledFor(profile.id);
+    setValues(chosenName(profile));
+  }
+
+  function setName(displayName: string) {
+    setValues((current) => ({ ...current, displayName }));
+    if (errors.name) setErrors((current) => ({ ...current, name: displayNameError(displayName) }));
+  }
+
+  function setUsername(username: string) {
+    setValues((current) => ({ ...current, username }));
+    if (errors.username) {
+      setErrors((current) => ({ ...current, username: usernameError(username) }));
+    }
+  }
+
+  async function save() {
+    const problems = {
+      name: displayNameError(values.displayName),
+      username: usernameError(values.username),
+    };
+    setErrors(problems);
+    if (problems.name || problems.username || taken || !userId || saving) return;
+    setSaving(true);
+    try {
+      await setNameAndUsername(userId, {
+        displayName: values.displayName.trim(),
+        username: normalizeUsername(values.username),
+      });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.profile(userId) });
+      await onDone();
+    } catch (error) {
+      if ((error as { code?: unknown } | null)?.code === '23505') markTaken();
+      else showToast({ tone: 'error', message: getErrorMessage(error) });
+    }
+    setSaving(false);
+  }
+
+  return (
+    <AuthShell
+      top={top}
+      title={t('onboarding.nameTitle')}
+      subtitle={t('onboarding.nameSubtitle')}
+      footer={<Button label={t('common.next')} loading={saving} onPress={save} />}
+    >
+      <TextField
+        label={t('signUp.displayName')}
+        autoComplete="name"
+        textContentType="name"
+        autoCapitalize="words"
+        autoFocus
+        maxLength={40}
+        nextField={usernameRef}
+        value={values.displayName}
+        onChangeText={setName}
+        error={errors.name}
+      />
+      <TextField
+        ref={usernameRef}
+        label={t('signUp.username')}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="username-new"
+        textContentType="username"
+        maxLength={21}
+        hint={t('onboarding.usernameHint')}
+        value={values.username}
+        onChangeText={setUsername}
+        onSubmitEditing={save}
+        error={errors.username ?? (taken ? t('onboarding.usernameTaken') : null)}
+      />
+    </AuthShell>
+  );
+}
 
 function FriendsStep() {
   const friendCode = useFriendCode();
@@ -91,7 +218,7 @@ export default function OnboardingScreen() {
   const userId = useUserId();
   const queryClient = useQueryClient();
   const { data: profile } = useProfile();
-  const [step, setStep] = useState<Step>('friends');
+  const [step, setStep] = useState<Step>('name');
   const [approximate, setApproximate] = useState(true);
   const [sharing, setSharing] = useState(false);
   const [finishing, setFinishing] = useState(false);
@@ -100,14 +227,17 @@ export default function OnboardingScreen() {
   const firstName = profile?.display_name.trim().split(' ')[0];
   const busy = sharing || finishing;
 
+  const previous: Partial<Record<Step, Step>> = { friends: 'name', location: 'friends' };
+  const back = previous[step];
+
   useEffect(() => {
-    if (step !== 'location') return;
+    if (!back) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (!busy) setStep('friends');
+      if (!busy) setStep(back);
       return true;
     });
     return () => sub.remove();
-  }, [step, busy]);
+  }, [back, busy]);
 
   async function finish() {
     if (!userId || finishing) return;
@@ -153,11 +283,19 @@ export default function OnboardingScreen() {
 
   const top = (
     <AuthTopBar
-      onBack={step === 'location' && !busy ? () => setStep('friends') : undefined}
-      step={STEPS.indexOf(step) + 1}
-      total={STEPS.length}
+      onBack={back && !busy ? () => setStep(back) : undefined}
+      {...signUpProgress(step)}
     />
   );
+
+  if (step === 'name') {
+    return (
+      <NameStep
+        top={top}
+        onDone={Platform.OS === 'web' ? finish : async () => setStep('friends')}
+      />
+    );
+  }
 
   if (step === 'friends') {
     return (
