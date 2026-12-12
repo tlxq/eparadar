@@ -13,6 +13,9 @@ screens.
 - A placeholder only in search boxes ("Sök i chattar") and the message and post boxes ("Skriv ett meddelande…", "Vad händer med kärran?"), like the big apps' composers. Never an
   example value (a name, a car, a year, an email). A hint goes below the field when one is needed. The lint
   stops a placeholder outside those files (`apps/mobile/eslint.config.js`).
+- A form shows the chosen value, not every option: one row with the current value, a tap opens a sheet with the
+  choices. When the app can pick a good default (the ring colour from the car photo), it does, and the row only
+  changes it. The parts: `.claude/rules/design.md`.
 
 ## Tap size
 
