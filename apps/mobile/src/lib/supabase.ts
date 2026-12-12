@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
 import { signOutWhenAccountGone } from '@/lib/account-gone';
+import { waitForFreshToken } from '@/lib/fresh-token-wait';
 import type { Database } from '@/lib/database.types';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -20,6 +21,7 @@ function isSignOutRequest(input: RequestInfo | URL) {
 }
 
 const fetchAndWatchAccount = async (input: RequestInfo | URL, init?: RequestInit) => {
+  await waitForFreshToken(input, init);
   const response = await fetch(input, init);
   if (!response.ok && !isSignOutRequest(input)) {
     signOutWhenAccountGone(response.clone(), {
