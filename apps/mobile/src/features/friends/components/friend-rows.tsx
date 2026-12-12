@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
@@ -136,7 +136,7 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
       extra={
         onMap ? (
           <View style={styles.onMap}>
-            <Ionicons name="location" size={12} color={theme.brandOnSurface} />
+            <Icon name="map-pin" size={16} color={theme.brandOnSurface} />
             <ThemedText type="caption" themeColor="brandOnSurface">
               {t('friends.onMap')}
             </ThemedText>

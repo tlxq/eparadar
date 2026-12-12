@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { BrandRefreshControl } from '@/components/brand-refresh-control';
 import { Loader } from '@/components/loader';
 import { Avatar } from '@/components/avatar';
@@ -202,7 +202,7 @@ export default function ProfileScreen() {
                   {uploadingAvatar ? (
                     <Loader size={16} color={theme.brandText} />
                   ) : (
-                    <Ionicons name="camera" size={16} color={theme.brandText} />
+                    <Icon name="camera" size={16} color={theme.brandText} />
                   )}
                 </View>
               </Pressable>
@@ -310,7 +310,7 @@ export default function ProfileScreen() {
                 pressed && Pressed.content,
               ]}
             >
-              <Ionicons name="car-sport-outline" size={28} color={theme.brandOnSurface} />
+              <Icon name="car-profile" size={24} color={theme.brandOnSurface} />
               <ThemedText type="smallBold">{t('profile.firstCar')}</ThemedText>
               <ThemedText type="caption" themeColor="textSecondary" style={styles.center}>
                 {t('profile.firstCarHint')}

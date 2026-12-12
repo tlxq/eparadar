@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -95,14 +95,14 @@ function PersonRow({ person, myUserId }: { person: NearbyPerson; myUserId: strin
         <View style={styles.trailing}>
           {accepted ? (
             <View style={styles.sent}>
-              <Ionicons name="checkmark" size={16} color={theme.success} />
+              <Icon name="check" size={16} color={theme.success} />
               <ThemedText type="smallBold" themeColor="success">
                 {t('words.friends')}
               </ThemedText>
             </View>
           ) : sent ? (
             <View style={styles.sent}>
-              <Ionicons name="checkmark" size={16} color={theme.success} />
+              <Icon name="check" size={16} color={theme.success} />
               <ThemedText type="smallBold" themeColor="success">
                 {t('words.sent')}
               </ThemedText>

@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 
 import { BrandRefreshControl } from '@/components/brand-refresh-control';
 import { Avatar } from '@/components/avatar';
@@ -374,7 +374,7 @@ function PersonProfile({ personId }: { personId: string }) {
             style={[styles.locked, { backgroundColor: theme.backgroundElement }]}
             accessibilityRole="text"
           >
-            <Ionicons name="lock-closed-outline" size={22} color={theme.textSecondary} />
+            <Icon name="lock" size={24} color={theme.textSecondary} />
             <View style={styles.flex}>
               <ThemedText type="smallBold">{t('person.notFriendsTitle')}</ThemedText>
               <ThemedText type="caption" themeColor="textSecondary">

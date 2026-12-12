@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 
 import { ThemedText } from '@/components/themed-text';
 import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
@@ -30,7 +30,7 @@ export function MapListButton({ bottom, onPress }: MapListButtonProps) {
         pressed && Pressed.control,
       ]}
     >
-      <Ionicons name="list" size={22} color={theme.text} />
+      <Icon name="list" size={24} color={theme.text} />
       <ThemedText type="smallBold">{t('mapList.open')}</ThemedText>
     </Pressable>
   );

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { ThemedText } from '@/components/themed-text';
@@ -75,15 +75,12 @@ export function MapActionBar({
             pressed && Pressed.control,
           ]}
         >
-          <Ionicons
+          <Icon
             name={
-              locating && !following
-                ? 'ellipsis-horizontal'
-                : following
-                  ? 'navigate'
-                  : 'locate-outline'
+              locating && !following ? 'dots-three' : following ? 'navigation-arrow' : 'crosshair'
             }
-            size={22}
+            size={24}
+            filled={following}
             color={locateColor}
           />
         </Pressable>
@@ -98,7 +95,7 @@ export function MapActionBar({
             pressed && Pressed.control,
           ]}
         >
-          <Ionicons name="add" size={24} color={theme.brandText} />
+          <Icon name="plus" size={24} color={theme.brandText} />
           <ThemedText type="smallBold" style={{ color: theme.brandText }}>
             {t('words.place')}
           </ThemedText>

@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 
 import { BrandRefreshControl } from '@/components/brand-refresh-control';
 import { Avatar } from '@/components/avatar';
@@ -158,7 +158,7 @@ export default function CarScreen() {
                     accessibilityLabel={t('car.photoOf', { name })}
                   />
                 ) : (
-                  <Ionicons name="car-sport-outline" size={72} color={theme.textSecondary} />
+                  <Icon name="car-profile" size={24} color={theme.textSecondary} />
                 )}
               </View>
               <View style={styles.titleBlock}>
@@ -209,7 +209,7 @@ export default function CarScreen() {
                       {ownerName}
                     </ThemedText>
                   </View>
-                  <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
+                  <Icon name="caret-right" size={20} color={theme.textSecondary} />
                 </Pressable>
               )}
               <View style={styles.sectionHeader}>

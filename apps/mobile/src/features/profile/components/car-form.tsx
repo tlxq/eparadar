@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
 import { Image, Pressable, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -139,7 +139,7 @@ export function CarForm({ car }: { car?: Car }) {
           <>
             <Image source={{ uri: shownPhoto }} style={StyleSheet.absoluteFill} />
             <View style={[styles.photoBadge, { backgroundColor: theme.scrimSurface }]}>
-              <Ionicons name="camera" size={14} color={theme.onScrim} />
+              <Icon name="camera" size={16} color={theme.onScrim} />
               <ThemedText type="caption" style={{ color: theme.onScrim }}>
                 {t('carForm.changePhoto')}
               </ThemedText>
@@ -147,7 +147,7 @@ export function CarForm({ car }: { car?: Car }) {
           </>
         ) : (
           <>
-            <Ionicons name="camera-outline" size={32} color={theme.brandOnSurface} />
+            <Icon name="camera" size={24} color={theme.brandOnSurface} />
             <ThemedText type="smallBold">{t('carForm.addPhoto')}</ThemedText>
             <ThemedText type="caption" themeColor="textSecondary">
               {t('carForm.photoHint')}
