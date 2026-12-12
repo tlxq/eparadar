@@ -20,20 +20,15 @@ function props(index: number): BottomTabBarProps {
   } as unknown as BottomTabBarProps;
 }
 
-function pillStyle(view: Awaited<ReturnType<typeof render>>, id: string) {
+function iconBoxStyle(view: Awaited<ReturnType<typeof render>>, id: string) {
   return StyleSheet.flatten(view.getByTestId(id).parent?.props.style);
 }
 
 describe('TabBar', () => {
-  it('gives every pill a background and a radius of half its height', async () => {
+  it('shows the active tab by colour only, with no box behind the icon', async () => {
     const view = await render(<TabBar {...props(0)} />);
-    const active = pillStyle(view, 'icon-a');
-    const idle = pillStyle(view, 'icon-b');
-
-    expect(active.backgroundColor).not.toBe('transparent');
-    expect(idle.backgroundColor).toBe('transparent');
-    expect(active.borderRadius).toBe((active.height as number) / 2);
-    expect(idle.borderRadius).toBe(active.borderRadius);
+    expect(iconBoxStyle(view, 'icon-a').backgroundColor).toBeUndefined();
+    expect(iconBoxStyle(view, 'icon-b').backgroundColor).toBeUndefined();
   });
 
   it('marks the focused tab as selected', async () => {
