@@ -28,7 +28,10 @@ import { photoSourceActions } from '@/lib/photo-source';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 import { openReport } from '@/store/report-sheet';
-import { useModerationItems } from '@/features/moderation/use-moderation-items';
+import {
+  spotPhotoReportTarget,
+  useModerationItems,
+} from '@/features/moderation/use-moderation-items';
 import { WarningVoteSection } from '@/features/map/warning-votes';
 
 const REPORT_DELAY_MS = 250;
@@ -172,16 +175,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
                 spotCreatorId={spot.creator_id}
                 onReport={(photo) => {
                   onClose();
-                  setTimeout(
-                    () =>
-                      openReport({
-                        type: 'spot_photo',
-                        id: photo.id,
-                        userId: photo.author_id,
-                        name: null,
-                      }),
-                    REPORT_DELAY_MS,
-                  );
+                  setTimeout(() => openReport(spotPhotoReportTarget(photo)), REPORT_DELAY_MS);
                 }}
               />
             ) : null}
