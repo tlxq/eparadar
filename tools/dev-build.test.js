@@ -16,13 +16,15 @@ const device = () => {
   return dir;
 };
 
-const app = (phone = device()) => {
+const app = (phone = device(), saved = '') => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dev-build-'));
   made.push(dir);
   fs.mkdirSync(path.join(dir, 'scripts'));
   fs.mkdirSync(path.join(dir, 'assets'));
   fs.mkdirSync(path.join(dir, 'bin'));
-  fs.copyFileSync(path.join(scripts, 'dev-build.sh'), path.join(dir, 'scripts', 'dev-build.sh'));
+  for (const f of ['dev-build.sh', 'fingerprint.sh']) {
+    fs.copyFileSync(path.join(scripts, f), path.join(dir, 'scripts', f));
+  }
   fs.writeFileSync(path.join(dir, 'app.json'), '{}');
   fs.writeFileSync(path.join(dir, 'assets', 'icon.png'), 'x');
   const stub = (name, body) => {
@@ -38,6 +40,7 @@ const app = (phone = device()) => {
       '  "shell dumpsys package com.tlxq.eparadar.dev") [ -f "$DEVICE/updated" ] && echo "    lastUpdateTime=$(cat "$DEVICE/updated")" ;;',
       '  "shell cat /data/local/tmp/eparadar-dev-stamp 2>/dev/null") cat "$DEVICE/stamp" 2>/dev/null ;;',
       '  "shell cat > /data/local/tmp/eparadar-dev-stamp") cat >"$DEVICE/stamp" ;;',
+      '  "install -r -d "*) echo "$4" >"$APP/installed"; date +%s%N >"$DEVICE/updated" ;;',
       'esac',
     ].join('\n'),
   );
@@ -48,7 +51,7 @@ const app = (phone = device()) => {
       'case "$1 $2" in',
       '  "@expo/fingerprint .") printf \'{"hash":"%s"}\' "$(cat "$APP/fingerprint")" ;;',
       '  "expo prebuild") mkdir -p android ;;',
-      '  "expo run:android") [ -f "$APP/fail" ] && exit 1; date +%s%N >"$DEVICE/updated"; echo BUILD SUCCESSFUL ;;',
+      '  "expo run:android") [ -f "$APP/fail" ] && exit 1; date +%s%N >"$DEVICE/updated"; mkdir -p android/app/build/outputs/apk/debug; cat "$APP/fingerprint" >android/app/build/outputs/apk/debug/app-debug.apk; echo BUILD SUCCESSFUL ;;',
       'esac',
     ].join('\n'),
   );
@@ -60,6 +63,7 @@ const app = (phone = device()) => {
         APP: dir,
         DEVICE: phone,
         ANDROID_SERIAL: 'emulator-5554',
+        DEV_BUILD_APK_DIR: saved,
         PATH: `${dir}/bin:${process.env.PATH}`,
       },
       encoding: 'utf8',
@@ -71,7 +75,11 @@ const app = (phone = device()) => {
     return calls.split('\n').filter((c) => c.startsWith('expo'));
   };
   const fingerprint = (hash) => fs.writeFileSync(path.join(dir, 'fingerprint'), hash);
-  return { dir, run, fingerprint, phone };
+  const installed = () =>
+    fs.existsSync(path.join(dir, 'installed'))
+      ? fs.readFileSync(path.join(dir, 'installed'), 'utf8').trim()
+      : '';
+  return { dir, run, fingerprint, phone, installed };
 };
 
 test('a device without the dev app gets android generated and the app built', () => {
@@ -150,6 +158,48 @@ test('--log takes the build output and leaves the status lines', () => {
   const log = path.join(a.dir, 'build.log');
   a.run('eparadar_play', '--log', log);
   assert.match(fs.readFileSync(log, 'utf8'), /BUILD SUCCESSFUL/);
+});
+
+test('a saved app for the fingerprint is installed without a build', () => {
+  const saved = device();
+  fs.writeFileSync(path.join(saved, 'one.apk'), 'one');
+  const a = app(device(), saved);
+  a.fingerprint('one');
+  assert.deepStrictEqual(a.run('eparadar_play'), []);
+  assert.strictEqual(a.installed(), path.join(saved, 'one.apk'));
+  assert.deepStrictEqual(a.run('eparadar_play'), []);
+});
+
+test('a build saves the app under its fingerprint', () => {
+  const saved = device();
+  const a = app(device(), saved);
+  a.fingerprint('one');
+  a.run('eparadar_play');
+  assert.strictEqual(fs.readFileSync(path.join(saved, 'one.apk'), 'utf8'), 'one');
+});
+
+test('a saved app for another fingerprint is not used', () => {
+  const saved = device();
+  fs.writeFileSync(path.join(saved, 'old.apk'), 'old');
+  const a = app(device(), saved);
+  a.fingerprint('one');
+  assert.deepStrictEqual(a.run('eparadar_play'), [
+    'expo prebuild --platform android --no-install --clean',
+    'expo run:android --no-bundler --device eparadar_play',
+  ]);
+  assert.strictEqual(a.installed(), '');
+});
+
+test('--build builds even with a saved app', () => {
+  const saved = device();
+  fs.writeFileSync(path.join(saved, 'one.apk'), 'one');
+  const a = app(device(), saved);
+  a.fingerprint('one');
+  assert.deepStrictEqual(
+    a.run('eparadar_play', '--build').at(-1),
+    'expo run:android --no-bundler --device eparadar_play',
+  );
+  assert.strictEqual(a.installed(), '');
 });
 
 for (const script of ['phone.sh', 'e2e.sh']) {

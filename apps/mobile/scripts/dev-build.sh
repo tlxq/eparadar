@@ -31,7 +31,7 @@ installed_at() {
   grep -m1 -o 'lastUpdateTime=[^[:cntrl:]]*' < <(adb shell dumpsys package "$PACKAGE" 2>/dev/null) || true
 }
 
-fingerprint="$(npx @expo/fingerprint . | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).hash))')"
+fingerprint="$(bash scripts/fingerprint.sh)"
 installed="$(adb shell pm path "$PACKAGE" 2>/dev/null || true)"
 previous="$(adb shell "cat $DEVICE_STAMP 2>/dev/null" 2>/dev/null | tr -d '\r' || true)"
 installed_now="$(installed_at)"
@@ -65,6 +65,19 @@ if [ "$force_build" = 0 ] && [ "$need_prebuild" = 0 ] && [ -n "$installed" ] && 
   exit 0
 fi
 
+save_stamp() {
+  printf '%s' "$fingerprint $(installed_at)" | adb shell "cat > $DEVICE_STAMP" || echo "Could not save the build stamp on the device; the next run rebuilds." >&2
+}
+
+saved_apk=""
+[ -z "${DEV_BUILD_APK_DIR:-}" ] || saved_apk="$DEV_BUILD_APK_DIR/$fingerprint.apk"
+if [ "$force_build" = 0 ] && [ -n "$saved_apk" ] && [ -f "$saved_apk" ]; then
+  echo "Installing the saved build of these native parts..."
+  logged adb install -r -d "$saved_apk"
+  save_stamp
+  exit 0
+fi
+
 if [ "$need_prebuild" = 1 ]; then
   echo "The native config changed, generating the android folder..."
   logged npx expo prebuild --platform android --no-install --clean
@@ -72,4 +85,8 @@ if [ "$need_prebuild" = 1 ]; then
 fi
 echo "Native parts changed, building the app..."
 logged npx expo run:android --no-bundler --device "$name"
-printf '%s' "$fingerprint $(installed_at)" | adb shell "cat > $DEVICE_STAMP" || echo "Could not save the build stamp on the device; the next run rebuilds." >&2
+save_stamp
+if [ -n "$saved_apk" ]; then
+  mkdir -p "$DEV_BUILD_APK_DIR"
+  cp android/app/build/outputs/apk/debug/app-debug.apk "$saved_apk"
+fi
