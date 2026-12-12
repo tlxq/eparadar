@@ -34,7 +34,6 @@ type NightBackdropProps = {
 type Clock = RefObject<(() => number) | null>;
 
 function NightVideo({ clockRef }: { clockRef: Clock }) {
-  const focused = useIsFocused();
   const [ready, setReady] = useState(false);
   const player = useVideoPlayer(VIDEO, (created) => {
     created.loop = true;
@@ -43,9 +42,8 @@ function NightVideo({ clockRef }: { clockRef: Clock }) {
   });
 
   useEffect(() => {
-    if (focused) player.play();
-    else player.pause();
-  }, [focused, player]);
+    player.play();
+  }, [player]);
 
   useEffect(() => {
     clockRef.current = () => player.currentTime;
@@ -67,6 +65,7 @@ function NightVideo({ clockRef }: { clockRef: Clock }) {
 
 export function NightBackdrop({ ref, style }: NightBackdropProps) {
   const reduced = useReducedMotion();
+  const focused = useIsFocused();
   const clockRef: Clock = useRef(null);
   const gradientId = useId();
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -98,7 +97,7 @@ export function NightBackdrop({ ref, style }: NightBackdropProps) {
       onLayout={(event) => setSize(event.nativeEvent.layout)}
     >
       <Image source={NIGHT_POSTER} contentFit="cover" style={StyleSheet.absoluteFill} />
-      {reduced ? null : <NightVideo clockRef={clockRef} />}
+      {reduced || !focused ? null : <NightVideo clockRef={clockRef} />}
       <Animated.View testID="night-flash" style={[StyleSheet.absoluteFill, { opacity: glow }]}>
         <View style={[StyleSheet.absoluteFill, { backgroundColor: NightColors.warm }]} />
         {size.width > 0 ? (

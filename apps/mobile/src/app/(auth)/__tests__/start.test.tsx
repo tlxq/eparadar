@@ -10,10 +10,11 @@ import { tapHaptic } from '@/lib/haptics';
 const mockPush = jest.fn();
 let mockReduced = false;
 let mockWide = false;
+let mockFocused = true;
 
 jest.mock('expo-router', () => ({
   router: { push: (...args: unknown[]) => mockPush(...args) },
-  useIsFocused: () => true,
+  useIsFocused: () => mockFocused,
   useFocusEffect: (effect: () => void) => {
     const { useEffect } = jest.requireActual<typeof import('react')>('react');
     useEffect(effect, [effect]);
@@ -47,6 +48,7 @@ describe('StartScreen', () => {
     jest.clearAllMocks();
     mockReduced = false;
     mockWide = false;
+    mockFocused = true;
   });
 
   it('flashes the headlights and opens sign-up', async () => {
@@ -75,6 +77,12 @@ describe('StartScreen', () => {
   it('plays the clip when motion is on', async () => {
     await render(<StartScreen />);
     expect(screen.getByTestId('night-video')).toBeTruthy();
+  });
+
+  it('drops the clip while another screen is on top', async () => {
+    mockFocused = false;
+    await render(<StartScreen />);
+    expect(screen.queryByTestId('night-video')).toBeNull();
   });
 
   it('shows the still and skips the flash under reduced motion', async () => {
