@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
+import { Platform, StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 
 import { Fonts, ThemeColor, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -31,8 +31,29 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
   };
   const resolvedColor = themeColor ?? colorOverride[type] ?? 'text';
 
-  return <Text style={[{ color: theme[resolvedColor] }, styles[type], style]} {...rest} />;
+  const heading = type === 'title' || type === 'subtitle' || type === 'headline';
+
+  return (
+    <Text
+      textBreakStrategy="balanced"
+      lineBreakStrategyIOS="standard"
+      style={[
+        { color: theme[resolvedColor] },
+        Platform.OS === 'web' && (heading ? wrap.balance : wrap.pretty),
+        styles[type],
+        style,
+      ]}
+      {...rest}
+    />
+  );
 }
+
+type WebTextStyle = TextStyle & { textWrap?: 'balance' | 'pretty' };
+
+const wrap: Record<'balance' | 'pretty', WebTextStyle> = {
+  balance: { textWrap: 'balance' },
+  pretty: { textWrap: 'pretty' },
+};
 
 const styles = StyleSheet.create({
   default: Typography.body,
