@@ -22,7 +22,8 @@
   at most once per address every 10 minutes (`claim_existing_account_mail`), sent after the reply. A failed send still uses up the 10 minutes; it needs `RESEND_API_KEY`, which the auth functions already share.
 - Change a live auth setting: edit `[remotes.production]`, run
   `supabase config diff --project-ref irdwhxbruxdbjfsmwcnp` (read-only), get Tom's OK on the diff,
-  then `supabase config push --project-ref irdwhxbruxdbjfsmwcnp`. `config push` always writes;
-  it is never a dry run.
-- Twilio SMS is still on in the live project but unused (phone sign-in is off). `config push` can't
-  turn it off; the dashboard can.
+  then `SUPABASE_AUTH_SMTP_PASS="$(cat ~/.config/eparadar/resend-smtp-key)" supabase config push
+--project-ref irdwhxbruxdbjfsmwcnp`. Without that variable the push sends an empty SMTP password
+  and live mail stops. `config push` always writes; it is never a dry run.
+- Phone sign-in is off on live. Twilio stays the chosen SMS provider there, which `config push`
+  can't change, so `config diff` always shows `auth.sms.twilio.enabled`; nothing sends SMS.
