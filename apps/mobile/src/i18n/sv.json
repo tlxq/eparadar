@@ -141,6 +141,7 @@
     "warningHint": "Vägarbete, halka, gropar",
     "meetHint": "Bjud in polarna hit",
     "meetKindTitle": "Vad för häng?",
+    "warningKindTitle": "Vad varnar du för?",
     "statusOut": "Statusen är satt. Den syns i en timme.",
     "statusRemoved": "Statusen är borttagen.",
     "spotPlaced": "”{{name}}” ligger på kartan.",
@@ -537,12 +538,9 @@
   },
   "spotComposer": {
     "titleRagg": "Nytt ställe",
-    "titleWarning": "Ny varning",
     "nameMissing": "Skriv ett namn, t.ex. Max-rondellen.",
     "raggaStays": "Ligger kvar i 24 timmar",
-    "warningGone": "Försvinner efter 2 timmar",
     "name": "Namn",
-    "whatIsIt": "Vad är det?",
     "who": "Bara dina polare ser den, och du kan ta bort den."
   },
   "spotSheet": {

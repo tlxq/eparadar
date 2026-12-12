@@ -32,7 +32,8 @@ import { buildMapHtml } from '@/features/map/map-html';
 import { mapScheme } from '@/features/map/map-style';
 import { type MeetupVibe } from '@/features/map/map-icons';
 import { SpotComposer } from '@/features/map/spot-composer';
-import { type SpotKind } from '@/features/map/spots';
+import { WarningKindSheet } from '@/features/map/components/warning-kind-sheet';
+import { createSpot, type SpotKind, type WarningType } from '@/features/map/spots';
 import { StatusSheet } from '@/features/map/status-sheet';
 import { sharingEndText } from '@/lib/sharing-duration';
 import { fixLocationAccess, locationGranted } from '@/features/map/use-device-position';
@@ -115,12 +116,14 @@ export default function MapScreen() {
   const [holdPoint, setHoldPoint] = useState<LatLng | null>(null);
   const [movingMeetupId, setMovingMeetupId] = useState<string | null>(null);
   const [statusOpen, setStatusOpen] = useState(false);
-  const [composer, setComposer] = useState<{ at: LatLng; kind: SpotKind } | null>(null);
+  const [composer, setComposer] = useState<LatLng | null>(null);
+  const [warningPoint, setWarningPoint] = useState<LatLng | null>(null);
   const [selectedSpotId, setSelectedSpotId] = useState<string | null>(null);
   const [listOpenedAt, setListOpenedAt] = useState<number | null>(null);
   const afterListClose = useAfterClose();
   const [placing, setPlacing] = useState<Placing | null>(null);
   const [placingVibe, setPlacingVibe] = useState<MeetupVibe | null>(null);
+  const [placingWarning, setPlacingWarning] = useState<WarningType | null>(null);
   const [kindPoint, setKindPoint] = useState<LatLng | null>(null);
   const [pinAt, setPinAt] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState(false);
@@ -272,9 +275,26 @@ export default function MapScreen() {
     postToMap({ type: 'SET_POSTS', posts: layers.posts });
   };
 
-  const openComposer = (at: LatLng, kind: SpotKind) => {
+  const openComposer = (at: LatLng) => {
     postToMap({ type: 'SHOW_DRAFT_SPOT', lat: at.lat, lng: at.lng });
-    setComposer({ at, kind });
+    setComposer(at);
+  };
+
+  const placeWarning = async (at: LatLng, warningType: WarningType) => {
+    if (!userId) return;
+    try {
+      await createSpot({
+        creatorId: userId,
+        kind: 'varning',
+        lat: at.lat,
+        lng: at.lng,
+        warningType,
+      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.spots() });
+      showToast({ tone: 'success', message: t('map.warningPlaced') });
+    } catch (error) {
+      showToast({ tone: 'error', message: getErrorMessage(error) });
+    }
   };
 
   const closeComposer = () => {
@@ -296,12 +316,22 @@ export default function MapScreen() {
       setKindPoint(at);
       return;
     }
-    openComposer(at, kind);
+    if (kind === 'varning') {
+      postToMap({ type: 'CLEAR_DRAFT_SPOT' });
+      setWarningPoint(at);
+      return;
+    }
+    openComposer(at);
   };
 
-  const startPlacing = (kind: Placing, vibe: MeetupVibe | null = null) => {
+  const startPlacing = (
+    kind: Placing,
+    vibe: MeetupVibe | null = null,
+    warning: WarningType | null = null,
+  ) => {
     setPlacing(kind);
     setPlacingVibe(vibe);
+    setPlacingWarning(warning);
     setPinAt(null);
     postToMap({ type: 'START_PLACING', ...devicePosition });
     holdTip.show();
@@ -351,8 +381,10 @@ export default function MapScreen() {
           ...(placingVibe ? { vibe: placingVibe } : {}),
         },
       });
+    } else if (kind === 'varning') {
+      if (placingWarning) placeWarning(at, placingWarning);
     } else {
-      openComposer(at, kind);
+      openComposer(at);
     }
   };
 
@@ -534,7 +566,7 @@ export default function MapScreen() {
           <MapActionBar
             bottom={tabBarInset}
             onPlaceRagga={() => startPlacing('ragg')}
-            onPlaceWarning={() => startPlacing('varning')}
+            onPlaceWarning={(type) => startPlacing('varning', null, type)}
             onPlaceMeet={(vibe) => startPlacing('meet', vibe)}
             onLocate={() => centerOnMe()}
             following={following}
@@ -605,6 +637,15 @@ export default function MapScreen() {
             });
           }}
         />
+        <WarningKindSheet
+          visible={!!warningPoint}
+          onClose={() => setWarningPoint(null)}
+          onPick={(type) => {
+            const at = warningPoint;
+            setWarningPoint(null);
+            if (at) placeWarning(at, type);
+          }}
+        />
         <SpotSheet
           spot={selectedSpot}
           hereNow={selectedSpotHereNow}
@@ -641,17 +682,13 @@ export default function MapScreen() {
         ) : null}
         {composer && userId ? (
           <SpotComposer
-            at={composer.at}
+            at={composer}
             creatorId={userId}
-            initialKind={composer.kind}
             onClose={closeComposer}
-            onCreated={(kind, name) => {
+            onCreated={(name) => {
               closeComposer();
               queryClient.invalidateQueries({ queryKey: queryKeys.spots() });
-              showToast({
-                tone: 'success',
-                message: kind === 'ragg' ? t('map.spotPlaced', { name }) : t('map.warningPlaced'),
-              });
+              showToast({ tone: 'success', message: t('map.spotPlaced', { name }) });
             }}
           />
         ) : null}
