@@ -6,7 +6,10 @@ import { supabase } from '@/lib/supabase';
 
 export type Spot = Database['public']['Tables']['spots']['Row'];
 export type SpotPhotoRow = Database['public']['Tables']['spot_photos']['Row'];
-export type SpotPhoto = SpotPhotoRow & { url: string | null };
+export type SpotPhoto = SpotPhotoRow & {
+  url: string | null;
+  author: { display_name: string } | null;
+};
 
 export type SpotKind = 'ragg' | 'varning';
 export type WarningType = 'vagarbete' | 'halka' | 'grop' | 'avstangt';
@@ -95,7 +98,7 @@ export async function fetchSpotPhotoCounts(): Promise<Record<string, number>> {
 export async function fetchSpotPhotos(spotId: string): Promise<SpotPhoto[]> {
   const { data, error } = await supabase
     .from('spot_photos')
-    .select('*')
+    .select('*, author:profiles!spot_photos_author_id_fkey(display_name)')
     .eq('spot_id', spotId)
     .order('created_at', { ascending: false });
   if (error) throw error;
