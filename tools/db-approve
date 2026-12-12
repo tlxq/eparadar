@@ -38,12 +38,21 @@ missing=$(git ls-tree --name-only "$sha" supabase/migrations/ | while read -r fi
   grep -qx "${name%%_*}" <<<"$live" || echo "  $name"
 done)
 
+repo_versions=$(git ls-tree --name-only "$sha" supabase/migrations/ | sed 's|.*/||; s|_.*||')
+orphaned=$(while read -r version; do
+  [ -z "$version" ] || grep -qx "$version" <<<"$repo_versions" || echo "  $version"
+done <<<"$live")
+
 echo "Run $run_id ($created): $title"
 if [ -z "$missing" ]; then
   echo "Commit $sha. Live already has every migration."
 else
   echo "Commit $sha. Migrations live lacks:"
   echo "$missing"
+fi
+if [ -n "$orphaned" ]; then
+  echo "Migrations live has that the commit lacks (renamed or removed, db push will refuse):"
+  echo "$orphaned"
 fi
 functions=$("$tools/deploy-changes" "$sha" | sed -n 's/^functions=//p')
 if [ -n "$functions" ]; then

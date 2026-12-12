@@ -10,7 +10,7 @@ const { workspace } = require('./test-workspace');
 
 const tool = path.join(__dirname, 'db-approve');
 
-const setup = (files, live, functions = []) => {
+const setup = (files, live, functions = [], liveOnly = []) => {
   const { dir: origin } = tempRepo('db-approve-origin-', { bare: true });
   const { dir, git } = tempRepo('db-approve-');
   git('remote', 'add', 'origin', origin);
@@ -35,14 +35,18 @@ const setup = (files, live, functions = []) => {
   const stub = (name, body) =>
     fs.writeFileSync(path.join(bin, name), `#!/usr/bin/env bash\n${body}\n`, { mode: 0o755 });
   const listing = JSON.stringify({
-    migrations: files.map((name) => {
-      const version = name.split('_')[0];
-      return {
-        local: version,
-        remote: live.includes(version) ? version : '',
-        time: '2026-12-08 12:00:00',
-      };
-    }),
+    migrations: files
+      .map((name) => {
+        const version = name.split('_')[0];
+        return {
+          local: version,
+          remote: live.includes(version) ? version : '',
+          time: '2026-12-08 12:00:00',
+        };
+      })
+      .concat(
+        liveOnly.map((version) => ({ local: '', remote: version, time: '2026-12-08 12:00:00' })),
+      ),
   });
   stub('supabase', `printf '%s\\n' '${listing}'`);
   stub(
@@ -95,4 +99,24 @@ test('names no Edge Function when none changed', () => {
   const { result } = setup(['20261208100000_a.sql', '20261208110000_b.sql'], []);
   assert.strictEqual(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /Edge Functions/);
+});
+
+test('lists a live migration the commit no longer has, as a rename', () => {
+  const { result } = setup(
+    ['20261208100000_a.sql', '20261208090000_b.sql'],
+    ['20261208100000', '20261208110000'],
+    [],
+    ['20261208110000'],
+  );
+  assert.strictEqual(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Migrations live lacks:\n {2}20261208090000_b\.sql\n/);
+  assert.match(
+    result.stdout,
+    /Migrations live has that the commit lacks .*:\n {2}20261208110000\n/,
+  );
+});
+
+test('names no orphaned live migration when the lists agree', () => {
+  const { result } = setup(['20261208100000_a.sql'], ['20261208100000']);
+  assert.doesNotMatch(result.stdout, /live has that the commit lacks/);
 });
