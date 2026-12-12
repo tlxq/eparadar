@@ -16,7 +16,7 @@ export function MuteSheet({ conversationId, onClose }: MuteSheetProps) {
   const actions: SheetAction[] = conversationId
     ? muteChoices().map((choice) => ({
         label: choice.label,
-        icon: choice.key === 'forever' ? 'notifications-off-outline' : 'time-outline',
+        icon: choice.key === 'forever' ? 'bell-slash' : 'clock',
         onPress: () => muteConversation(queryClient, userId, conversationId, choice.key),
       }))
     : [];

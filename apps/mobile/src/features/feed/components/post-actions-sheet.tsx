@@ -40,7 +40,7 @@ export function usePostActions() {
         : [
             {
               label: t('postActions.sendInChat'),
-              icon: 'paper-plane-outline',
+              icon: 'paper-plane-tilt',
               onPress: () => openSharePost(target.id),
             },
           ];
@@ -49,7 +49,7 @@ export function usePostActions() {
         ...share,
         {
           label: t('postActions.remove'),
-          icon: 'trash-outline',
+          icon: 'trash',
           destructive: true,
           onPress: () => handleDelete(target),
         },

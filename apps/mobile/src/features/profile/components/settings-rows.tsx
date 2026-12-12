@@ -1,5 +1,6 @@
-import { Children, Fragment, type ComponentProps, type ReactNode } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Children, Fragment, type ReactNode } from 'react';
+import type { IconName } from '@eparadar/icons';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Loader } from '@/components/loader';
@@ -8,8 +9,6 @@ import { Switch } from '@/components/switch';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-
-type IconName = ComponentProps<typeof Ionicons>['name'];
 
 export function SettingsGroup({ children }: { children: ReactNode }) {
   const theme = useTheme();
@@ -121,11 +120,11 @@ export function LinkRow({
         pressed && { backgroundColor: theme.backgroundSelected },
       ]}
     >
-      <Ionicons name={icon} size={22} color={danger ? theme.danger : theme.brandOnSurface} />
+      <Icon name={icon} size={24} color={danger ? theme.danger : theme.brandOnSurface} />
       <ThemedText type="headline" themeColor={danger ? 'danger' : undefined} style={styles.rowText}>
         {label}
       </ThemedText>
-      {chevron ? <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} /> : null}
+      {chevron ? <Icon name="caret-right" size={20} color={theme.textSecondary} /> : null}
     </Pressable>
   );
 }
@@ -134,7 +133,7 @@ export function InfoRow({ label, value, icon }: { label: string; value: string; 
   const theme = useTheme();
   return (
     <View style={styles.linkRow} accessible accessibilityLabel={`${label} ${value}`}>
-      <Ionicons name={icon} size={22} color={theme.brandOnSurface} />
+      <Icon name={icon} size={24} color={theme.brandOnSurface} />
       <ThemedText type="headline" style={styles.rowText}>
         {label}
       </ThemedText>

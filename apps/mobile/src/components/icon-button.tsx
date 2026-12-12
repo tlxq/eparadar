@@ -1,17 +1,18 @@
-import type { ComponentProps } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import type { IconName } from '@eparadar/icons';
+import { Icon, nearestIconSize } from '@/components/icon';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { Pressed } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type IconButtonProps = {
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
   accessibilityLabel: string;
   onPress: () => void;
   variant?: 'surface' | 'brand' | 'plain';
   size?: number;
   disabled?: boolean;
+  iconFilled?: boolean;
 };
 
 export function IconButton({
@@ -21,6 +22,7 @@ export function IconButton({
   variant = 'surface',
   size = 40,
   disabled,
+  iconFilled,
 }: IconButtonProps) {
   const theme = useTheme();
   const backgroundColor =
@@ -48,7 +50,7 @@ export function IconButton({
         pressed && Pressed.control,
       ]}
     >
-      <Ionicons name={icon} size={Math.round(size * 0.5)} color={color} />
+      <Icon name={icon} size={nearestIconSize(size * 0.5)} filled={iconFilled} color={color} />
     </Pressable>
   );
 }

@@ -25,7 +25,7 @@ export function ImagePreview({ uri, onCancel, onSend }: ImagePreviewProps) {
       <View style={[styles.container, { backgroundColor: theme.scrim }]}>
         <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
           <View style={styles.top}>
-            <IconButton icon="close" accessibilityLabel={t('common.cancel')} onPress={onCancel} />
+            <IconButton icon="x" accessibilityLabel={t('common.cancel')} onPress={onCancel} />
           </View>
           <KeyboardAvoider style={styles.container}>
             <View style={styles.imageWrap}>

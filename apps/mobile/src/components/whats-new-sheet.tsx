@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -19,7 +19,7 @@ export function WhatsNewSheet({ lines, onClose }: WhatsNewSheetProps) {
   return (
     <Sheet visible={!!lines} onClose={onClose} style={styles.sheet}>
       <View style={[styles.iconTile, { backgroundColor: theme.backgroundSelected }]}>
-        <Ionicons name="sparkles-outline" size={26} color={theme.brandOnSurface} />
+        <Icon name="sparkle" size={24} color={theme.brandOnSurface} />
       </View>
       <ThemedText type="subtitle" accessibilityRole="header" style={styles.center}>
         {t('whatsNew.title')}

@@ -42,7 +42,7 @@ export function ScreenHeader({ root, actions, ...bar }: ScreenHeaderProps) {
       left={
         root ? null : (
           <IconButton
-            icon="chevron-back"
+            icon="caret-left"
             variant="plain"
             accessibilityLabel={t('common.back')}
             onPress={() => router.back()}

@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { BrandRefreshControl } from '@/components/brand-refresh-control';
 import { Loader } from '@/components/loader';
 import { Avatar } from '@/components/avatar';
@@ -163,7 +163,7 @@ export default function ProfileScreen() {
             title={t('profile.title')}
             actions={
               <IconButton
-                icon="settings-outline"
+                icon="gear"
                 accessibilityLabel={t('settings.title')}
                 onPress={() => router.push('/settings')}
               />
@@ -202,7 +202,7 @@ export default function ProfileScreen() {
                   {uploadingAvatar ? (
                     <Loader size={16} color={theme.brandText} />
                   ) : (
-                    <Ionicons name="camera" size={16} color={theme.brandText} />
+                    <Icon name="camera" size={16} color={theme.brandText} />
                   )}
                 </View>
               </Pressable>
@@ -211,7 +211,7 @@ export default function ProfileScreen() {
                   <ThemedText style={styles.center}>{loadError('profile')}</ThemedText>
                   <Button
                     label={t('common.retry')}
-                    icon="refresh"
+                    icon="arrow-clockwise"
                     variant="secondary"
                     size="sm"
                     loading={profileQuery.isFetching}
@@ -261,7 +261,7 @@ export default function ProfileScreen() {
 
             <Button
               label={t('profile.edit')}
-              icon="create-outline"
+              icon="pencil-simple"
               variant="secondary"
               disabled={!profile}
               onPress={() => setEditing(true)}
@@ -278,7 +278,7 @@ export default function ProfileScreen() {
                 {CAN_ADD_CAR ? (
                   <Button
                     label={t('profile.add')}
-                    icon="add"
+                    icon="plus"
                     size="sm"
                     variant="ghost"
                     onPress={() => router.push('/cars/new')}
@@ -310,7 +310,7 @@ export default function ProfileScreen() {
                 pressed && Pressed.content,
               ]}
             >
-              <Ionicons name="car-sport-outline" size={28} color={theme.brandOnSurface} />
+              <Icon name="car-profile" size={24} color={theme.brandOnSurface} />
               <ThemedText type="smallBold">{t('profile.firstCar')}</ThemedText>
               <ThemedText type="caption" themeColor="textSecondary" style={styles.center}>
                 {t('profile.firstCarHint')}

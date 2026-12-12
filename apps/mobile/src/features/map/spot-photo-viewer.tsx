@@ -68,7 +68,7 @@ export function SpotPhotoViewer({
         />
         <SafeAreaView style={styles.top} edges={['top']}>
           <View style={styles.bar}>
-            <IconButton icon="close" accessibilityLabel={t('common.close')} onPress={onClose} />
+            <IconButton icon="x" accessibilityLabel={t('common.close')} onPress={onClose} />
             {photos.length > 1 ? (
               <View style={[styles.counter, { backgroundColor: theme.scrimSurface }]}>
                 <ThemedText type="smallBold" style={{ color: theme.onScrim }}>
@@ -79,21 +79,21 @@ export function SpotPhotoViewer({
             <View style={styles.actions}>
               {canReport ? (
                 <IconButton
-                  icon="flag-outline"
+                  icon="flag"
                   accessibilityLabel={`${t('common.report')} bilden`}
                   onPress={() => onReport(current)}
                 />
               ) : null}
               {canReport ? (
                 <IconButton
-                  icon="ban-outline"
+                  icon="prohibit"
                   accessibilityLabel={`${t('common.block')} personen`}
                   onPress={() => onBlock(current)}
                 />
               ) : null}
               {canRemove ? (
                 <IconButton
-                  icon="trash-outline"
+                  icon="trash"
                   accessibilityLabel={`${t('common.remove')} bilden`}
                   onPress={() => onRemove(current)}
                 />

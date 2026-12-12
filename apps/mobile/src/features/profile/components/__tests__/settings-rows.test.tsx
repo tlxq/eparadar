@@ -8,7 +8,7 @@ import { LinkRow } from '@/features/profile/components/settings-rows';
 describe('LinkRow', () => {
   it('reads its own label, not the icon glyph', async () => {
     const screen = await render(
-      <LinkRow label="Logga ut" icon="log-out-outline" role="button" onPress={jest.fn()} />,
+      <LinkRow label="Logga ut" icon="sign-out" role="button" onPress={jest.fn()} />,
     );
     expect(screen.getByRole('button').props.accessibilityLabel).toBe('Logga ut');
   });

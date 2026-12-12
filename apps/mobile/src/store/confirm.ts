@@ -1,5 +1,4 @@
-import type { ComponentProps } from 'react';
-import type { Ionicons } from '@expo/vector-icons';
+import type { IconName } from '@eparadar/icons';
 import { create } from 'zustand';
 
 export type ConfirmRequest = {
@@ -8,7 +7,7 @@ export type ConfirmRequest = {
   confirmLabel: string;
   cancelLabel?: string;
   destructive?: boolean;
-  icon?: ComponentProps<typeof Ionicons>['name'];
+  icon?: IconName;
   resolve: (ok: boolean) => void;
 };
 

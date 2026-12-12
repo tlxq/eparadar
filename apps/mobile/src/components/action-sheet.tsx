@@ -1,5 +1,6 @@
-import type { ComponentProps, ReactNode } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import type { ReactNode } from 'react';
+import type { IconName } from '@eparadar/icons';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Sheet } from '@/components/sheet';
@@ -12,7 +13,7 @@ const CLOSE_DELAY_MS = 250;
 
 export type SheetAction = {
   label: string;
-  icon: ComponentProps<typeof Ionicons>['name'] | ((color: string) => ReactNode);
+  icon: IconName | ((color: string) => ReactNode);
   destructive?: boolean;
   disabled?: boolean;
   hint?: string;
@@ -72,7 +73,7 @@ export function ActionSheet({
             {typeof action.icon === 'function' ? (
               action.icon(color)
             ) : (
-              <Ionicons name={action.icon} size={22} color={color} />
+              <Icon name={action.icon} size={24} color={color} />
             )}
             <View style={styles.actionText}>
               <ThemedText type="headline" style={{ color }}>

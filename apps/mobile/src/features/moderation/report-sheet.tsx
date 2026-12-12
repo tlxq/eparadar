@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { FormSheet } from '@/components/form-sheet';
@@ -128,12 +128,12 @@ function ReportSheet({
                 pressed && Pressed.content,
               ]}
             >
-              <Ionicons name={item.icon} size={20} color={theme.text} />
+              <Icon name={item.icon} size={20} color={theme.text} />
               <ThemedText type="headline" style={styles.reasonLabel}>
                 {item.label}
               </ThemedText>
-              <Ionicons
-                name={selected ? 'radio-button-on' : 'radio-button-off'}
+              <Icon
+                name={selected ? 'radio-button' : 'circle'}
                 size={20}
                 color={selected ? theme.brand : theme.textSecondary}
               />

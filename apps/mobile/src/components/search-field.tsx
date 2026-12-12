@@ -22,7 +22,7 @@ export function SearchField(props: SearchFieldProps) {
       trailing={
         props.value ? (
           <IconButton
-            icon="close-circle"
+            icon="x-circle"
             variant="plain"
             accessibilityLabel={t('common.clearSearch')}
             onPress={() => props.onChangeText('')}

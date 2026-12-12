@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
 import { BackHandler, Platform, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
@@ -205,7 +205,7 @@ function LocationStep({
       <View style={styles.facts}>
         {LOCATION_FACTS.map((fact) => (
           <View key={fact} style={styles.fact}>
-            <Ionicons name="checkmark-circle" size={20} color={theme.success} />
+            <Icon name="check-circle" size={20} color={theme.success} />
             <ThemedText style={styles.flex}>{fact}</ThemedText>
           </View>
         ))}
@@ -323,7 +323,7 @@ export default function OnboardingScreen() {
         <>
           <Button
             label={t('onboarding.share')}
-            icon="location-outline"
+            icon="map-pin"
             loading={sharing}
             disabled={finishing}
             onPress={shareLocation}
