@@ -19,6 +19,7 @@ type SpotPhotoViewerProps = {
   onClose: () => void;
   onRemove: (photo: SpotPhoto) => void;
   onReport: (photo: SpotPhoto) => void;
+  onBlock: (photo: SpotPhoto) => void;
 };
 
 export function SpotPhotoViewer({
@@ -30,6 +31,7 @@ export function SpotPhotoViewer({
   onClose,
   onRemove,
   onReport,
+  onBlock,
 }: SpotPhotoViewerProps) {
   const theme = useTheme();
   const { width } = useWindowDimensions();
@@ -80,6 +82,13 @@ export function SpotPhotoViewer({
                   icon="flag-outline"
                   accessibilityLabel={`${t('common.report')} bilden`}
                   onPress={() => onReport(current)}
+                />
+              ) : null}
+              {canReport ? (
+                <IconButton
+                  icon="ban-outline"
+                  accessibilityLabel={`${t('common.block')} personen`}
+                  onPress={() => onBlock(current)}
                 />
               ) : null}
               {canRemove ? (
