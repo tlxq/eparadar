@@ -10,6 +10,10 @@ describe('onWeb', () => {
     expect(onWeb('root', 'person/[id]')).toBe(true);
   });
 
+  it('lets a new web account give its name after the code', () => {
+    expect(onWeb('root', 'onboarding')).toBe(true);
+  });
+
   it('keeps the map, chat, friends and new things in the app', () => {
     for (const name of ['chat', 'map', 'friends']) expect(onWeb('tabs', name)).toBe(false);
     for (const name of ['meetups/create', 'meetups/edit', 'post/create', 'chat/[id]'])

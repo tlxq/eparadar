@@ -14,6 +14,7 @@ const ROOT = [
   'privacy',
   'terms',
   'community',
+  'onboarding',
 ];
 
 const TABS = ['index', 'feed', 'profile'];
