@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 
@@ -50,7 +50,7 @@ export function MeetupCard({ meetupId, onLongPress }: MeetupCardProps) {
         {meetup ? (
           <SvgXml xml={meetupVibe(meetup.vibe).icon} width={28} height={28} />
         ) : (
-          <Ionicons name="calendar-outline" size={22} color={theme.textSecondary} />
+          <Icon name="calendar-blank" size={24} color={theme.textSecondary} />
         )}
       </View>
       <View style={styles.text}>
@@ -61,7 +61,7 @@ export function MeetupCard({ meetupId, onLongPress }: MeetupCardProps) {
           {meetup ? formatMeetupTime(meetup.starts_at) : t('meetupCard.goneMessage')}
         </ThemedText>
       </View>
-      {meetup ? <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} /> : null}
+      {meetup ? <Icon name="caret-right" size={20} color={theme.textSecondary} /> : null}
     </Pressable>
   );
 }

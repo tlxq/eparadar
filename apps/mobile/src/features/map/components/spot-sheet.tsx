@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 
 import { DetailSummary, type DetailRow } from '@/components/detail-summary';
 import { t } from '@/i18n';
@@ -150,8 +150,8 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
               title={spotTitle(spot)}
               kindLabel={spot.kind === 'ragg' ? t('words.ragga') : t('words.warning')}
               kindIcon={
-                <Ionicons
-                  name={spot.kind === 'ragg' ? 'sparkles-outline' : 'warning-outline'}
+                <Icon
+                  name={spot.kind === 'ragg' ? 'sparkle' : 'warning'}
                   size={16}
                   color={theme.text}
                 />

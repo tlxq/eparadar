@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -104,7 +104,7 @@ export default function NewChatScreen() {
                     leading={
                       <Avatar name={user.display_name} avatarPath={user.avatar_url} size={24} />
                     }
-                    trailing={<Ionicons name="close" size={16} color={theme.textSecondary} />}
+                    trailing={<Icon name="x" size={16} color={theme.textSecondary} />}
                   />
                 ))}
               </ScrollView>
@@ -168,7 +168,7 @@ export default function NewChatScreen() {
               title={t('newChat.newGroup')}
               leading={
                 <View style={[styles.groupIcon, { backgroundColor: theme.backgroundElement }]}>
-                  <Ionicons name="people" size={22} color={theme.text} />
+                  <Icon name="users" size={24} color={theme.text} />
                 </View>
               }
               onPress={() => router.push({ pathname: '/chat/new', params: { group: '1' } })}
@@ -203,9 +203,10 @@ export default function NewChatScreen() {
                 subtitle={`@${item.username}`}
                 leading={leading}
                 trailing={
-                  <Ionicons
-                    name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
-                    size={26}
+                  <Icon
+                    name={isSelected ? 'check-circle' : 'circle'}
+                    filled={isSelected}
+                    size={24}
                     color={isSelected ? theme.brand : theme.border}
                   />
                 }

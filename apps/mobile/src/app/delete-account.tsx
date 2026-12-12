@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -61,13 +61,13 @@ export default function DeleteAccountScreen() {
         <KeyboardAvoider style={styles.container}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             <View style={[styles.icon, { backgroundColor: `${theme.danger}1F` }]}>
-              <Ionicons name="warning-outline" size={32} color={theme.danger} />
+              <Icon name="warning" size={24} color={theme.danger} />
             </View>
             <ThemedText themeColor="textSecondary">{t('deleteAccount.intro')}</ThemedText>
             <View style={[styles.list, { backgroundColor: theme.backgroundElement }]}>
               {WHAT_GOES.map((item) => (
                 <View key={item} style={styles.listRow}>
-                  <Ionicons name="close-circle" size={18} color={theme.danger} />
+                  <Icon name="x-circle" size={20} color={theme.danger} />
                   <ThemedText style={styles.flex}>{item}</ThemedText>
                 </View>
               ))}

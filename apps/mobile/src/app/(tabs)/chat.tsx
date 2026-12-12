@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
 import { FlatList, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -72,12 +72,9 @@ function RowMeta({ conversation, myUserId }: { conversation: Conversation; myUse
     <View style={styles.meta}>
       <View style={styles.metaTop}>
         {muted ? (
-          <Ionicons
-            name="notifications-off"
-            size={14}
-            color={theme.textSecondary}
-            accessibilityLabel={t('words.muted')}
-          />
+          <View accessible accessibilityLabel={t('words.muted')}>
+            <Icon name="bell-slash" size={16} color={theme.textSecondary} />
+          </View>
         ) : null}
         <ThemedText
           type="caption"
@@ -251,7 +248,7 @@ export default function ChatListScreen() {
               <View style={styles.headerBlock}>
                 {hasAny ? (
                   <View style={[styles.search, { backgroundColor: theme.backgroundElement }]}>
-                    <Ionicons name="search" size={18} color={theme.textSecondary} />
+                    <Icon name="magnifying-glass" size={20} color={theme.textSecondary} />
                     <TextInput
                       value={query}
                       onChangeText={setQuery}

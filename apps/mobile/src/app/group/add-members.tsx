@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -151,9 +151,10 @@ export default function AddMembersScreen() {
                   <Avatar name={friend.display_name} avatarPath={friend.avatar_url} size={44} />
                 }
                 trailing={
-                  <Ionicons
-                    name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
-                    size={26}
+                  <Icon
+                    name={isSelected ? 'check-circle' : 'circle'}
+                    filled={isSelected}
+                    size={24}
                     color={isSelected ? theme.brand : theme.border}
                   />
                 }

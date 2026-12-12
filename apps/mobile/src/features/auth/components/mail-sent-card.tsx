@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { StyleSheet, View } from 'react-native';
 
 import { t } from '@/i18n';
@@ -11,7 +11,7 @@ export function MailSentCard({ email, action }: { email: string; action: string 
   return (
     <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
       <View style={[styles.icon, { backgroundColor: theme.brand }]}>
-        <Ionicons name="mail-unread-outline" size={22} color={theme.brandText} />
+        <Icon name="envelope-simple" size={24} color={theme.brandText} />
       </View>
       <View style={styles.text}>
         <ThemedText type="small" themeColor="textSecondary">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { ActionSheet } from '@/components/action-sheet';
@@ -52,7 +52,7 @@ export function PostGrid({ posts }: { posts: Post[] }) {
             )}
             {post.car ? (
               <View style={[styles.carBadge, { backgroundColor: theme.scrimSurface }]}>
-                <Ionicons name="car-sport" size={10} color={theme.onScrim} />
+                <Icon name="car-profile" size={16} color={theme.onScrim} />
               </View>
             ) : null}
           </Pressable>

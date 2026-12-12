@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -69,9 +69,9 @@ export function CarColorPicker({ value, onChange, disabled }: CarColorPickerProp
                 ]}
               >
                 {isSelected ? (
-                  <Ionicons
-                    name="checkmark"
-                    size={18}
+                  <Icon
+                    name="check"
+                    size={20}
                     color={DARK_CHECK.has(color.key) ? CarPaint.checkOnLight : CarPaint.checkOnDark}
                   />
                 ) : null}

@@ -1,6 +1,6 @@
 import { t } from '@/i18n';
 import { useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
 import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 
@@ -68,7 +68,7 @@ export function PostItem({ post, onMore }: { post: Post; onMore?: () => void }) 
                   hitSlop={{ top: 16, bottom: 16, left: 8, right: 8 }}
                   style={({ pressed }) => [styles.car, pressed && Pressed.content]}
                 >
-                  <Ionicons name="car-sport" size={13} color={theme.brandOnSurface} />
+                  <Icon name="car-profile" size={16} color={theme.brandOnSurface} />
                   <ThemedText
                     type="caption"
                     numberOfLines={1}
@@ -123,7 +123,7 @@ export function PostItem({ post, onMore }: { post: Post; onMore?: () => void }) 
             pressed && Pressed.content,
           ]}
         >
-          <Ionicons name="location" size={14} color={theme.brandOnSurface} />
+          <Icon name="map-pin" size={16} color={theme.brandOnSurface} />
           <ThemedText type="caption">{t('postItem.showOnMap')}</ThemedText>
         </Pressable>
       ) : null}

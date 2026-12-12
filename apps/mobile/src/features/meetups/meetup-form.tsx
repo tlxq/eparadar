@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/icon';
 import { ScrollView, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -211,7 +211,7 @@ export function MeetupForm({
                   role="radio"
                   label={t('meetupForm.pickTime')}
                   selected={time.choice === 'custom'}
-                  leading={(_, color) => <Ionicons name="time-outline" size={16} color={color} />}
+                  leading={(_, color) => <Icon name="clock" size={16} color={color} />}
                   onPress={() => setPickerOpen(true)}
                 />
               </View>
