@@ -1,0 +1,71 @@
+name: release
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      release: ${{ steps.pr.outputs.release }}
+    steps:
+      - id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          RELEASE_BRANCH: release-please--branches--master--components--eparadar
+        run: |
+          heads=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[].head.ref')
+          if grep -qxF "$RELEASE_BRANCH" <<<"$heads"; then
+            echo release=true >> "$GITHUB_OUTPUT"
+          else
+            echo release=false >> "$GITHUB_OUTPUT"
+            echo "Not a release PR merge, nothing to build." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  ship:
+    needs: detect
+    if: needs.detect.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+    env:
+      MISE_ENV: release
+      GH_TOKEN: ${{ github.token }}
+      E2E_REPO: ${{ github.repository }}
+      RELEASE_REPO: ${{ github.repository }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          npm_ci: 'true'
+      - name: the EXPO_TOKEN secret is set
+        run: |
+          [ -n "$EXPO_TOKEN" ] || { echo "::error::The EXPO_TOKEN secret is missing."; exit 1; }
+      - name: a green e2e covers the commit before the release (the release commit only bumps versions)
+        run: tools/e2e-green "$GITHUB_SHA^"
+      - name: tag the version and make the GitHub release
+        run: mise run release:tag
+      - name: EAS production build
+        run: mise run release:build-eas
+      - name: submit to the Play closed test track (alpha)
+        run: mise run release:submit

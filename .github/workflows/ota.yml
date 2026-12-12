@@ -1,0 +1,44 @@
+name: ota
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: The channel whose builds take the update
+        type: choice
+        options: [production, preview]
+        default: production
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: ota
+      cancel-in-progress: false
+    env:
+      MISE_ENV: release
+      GH_TOKEN: ${{ github.token }}
+      E2E_REPO: ${{ github.repository }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      GOOGLE_SERVICES_JSON_CONTENT: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      CHANNEL: ${{ inputs.channel }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          npm_ci: 'true'
+      - name: the secrets are set, and google-services.json goes where the fingerprint reads it
+        run: |
+          [ -n "$EXPO_TOKEN" ] || { echo "::error::The EXPO_TOKEN secret is missing."; exit 1; }
+          [ -n "$GOOGLE_SERVICES_JSON_CONTENT" ] || { echo "::error::The GOOGLE_SERVICES_JSON secret is missing."; exit 1; }
+          printf '%s' "$GOOGLE_SERVICES_JSON_CONTENT" > apps/mobile/google-services.json
+      - name: e2e check, runtime check and update (refuses like release:update on the desk)
+        run: mise run release:update "$CHANNEL"

@@ -65,7 +65,16 @@ run = "tools/release-pr"
 [tasks."release:build"]
 description = "EAS production build for Android (the Play Store bundle; starts an EAS cloud build), only from a commit a green e2e covers and only when a build on that channel has the same native runtime"
 dir = "apps/mobile"
-run = "../../tools/e2e-green && eas build --profile production --platform android"
+run = "../../tools/e2e-green && mise run release:build-eas"
+
+[tasks."release:build-eas"]
+description = "EAS production build for Android without the e2e check (release:build and the release workflow call it)"
+dir = "apps/mobile"
+run = "eas build --profile production --platform android"
+
+[tasks."release:tag"]
+description = "Tag the merged release PR and make its GitHub release (release-please, no new release PR)"
+run = 'release-please github-release --repo-url "${RELEASE_REPO:-tlxq/eparadar}" --token "$(gh auth token)"'
 
 [tasks."release:submit"]
 description = "Send the latest production build to the Play closed test track (alpha)"
