@@ -25,7 +25,6 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       E2E_REPO: ${{ github.repository }}
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      GOOGLE_SERVICES_JSON_CONTENT: ${{ secrets.GOOGLE_SERVICES_JSON }}
       CHANNEL: ${{ inputs.channel }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,9 +35,9 @@ jobs:
         with:
           npm_ci: 'true'
       - name: the secrets are set, and google-services.json goes where the fingerprint reads it
-        run: |
-          [ -n "$EXPO_TOKEN" ] || { echo "::error::The EXPO_TOKEN secret is missing."; exit 1; }
-          [ -n "$GOOGLE_SERVICES_JSON_CONTENT" ] || { echo "::error::The GOOGLE_SERVICES_JSON secret is missing."; exit 1; }
-          printf '%s' "$GOOGLE_SERVICES_JSON_CONTENT" > apps/mobile/google-services.json
+        uses: ./.github/actions/release-secrets
+        with:
+          expo_token: ${{ secrets.EXPO_TOKEN }}
+          google_services_json: ${{ secrets.GOOGLE_SERVICES_JSON }}
       - name: e2e check, runtime check and update (refuses like release:update on the desk)
         run: mise run release:update "$CHANNEL"

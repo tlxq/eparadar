@@ -58,9 +58,11 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           npm_ci: 'true'
-      - name: the EXPO_TOKEN secret is set
-        run: |
-          [ -n "$EXPO_TOKEN" ] || { echo "::error::The EXPO_TOKEN secret is missing."; exit 1; }
+      - name: the secrets are set, and google-services.json goes where the fingerprint reads it
+        uses: ./.github/actions/release-secrets
+        with:
+          expo_token: ${{ secrets.EXPO_TOKEN }}
+          google_services_json: ${{ secrets.GOOGLE_SERVICES_JSON }}
       - name: a green e2e covers the commit before the release (the release commit only bumps versions)
         run: tools/e2e-green "$GITHUB_SHA^"
       - name: tag the version and make the GitHub release

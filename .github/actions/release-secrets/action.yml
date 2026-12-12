@@ -1,0 +1,18 @@
+name: release secrets
+description: Checks EXPO_TOKEN and writes google-services.json where the fingerprint reads it.
+inputs:
+  expo_token:
+    required: true
+  google_services_json:
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        EXPO_TOKEN: ${{ inputs.expo_token }}
+        GOOGLE_SERVICES_JSON_CONTENT: ${{ inputs.google_services_json }}
+      run: |
+        [ -n "$EXPO_TOKEN" ] || { echo "::error::The EXPO_TOKEN secret is missing."; exit 1; }
+        [ -n "$GOOGLE_SERVICES_JSON_CONTENT" ] || { echo "::error::The GOOGLE_SERVICES_JSON secret is missing."; exit 1; }
+        printf '%s' "$GOOGLE_SERVICES_JSON_CONTENT" > apps/mobile/google-services.json
