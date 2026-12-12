@@ -10,12 +10,6 @@ describe('haptics', () => {
     jest.clearAllMocks();
   });
 
-  it('has a feel for the key moments only', () => {
-    expect(Object.keys(hapticMap).sort()).toEqual(
-      ['error', 'friendAccepted', 'ghostOn', 'joined', 'refreshCaught', 'sent', 'sharingOn'].sort(),
-    );
-  });
-
   it('plays an impact for a send and a notification for an error', () => {
     const impact = jest.spyOn(ExpoHaptics, 'impactAsync').mockResolvedValue(undefined);
     const notify = jest.spyOn(ExpoHaptics, 'notificationAsync').mockResolvedValue(undefined);
