@@ -938,6 +938,8 @@
     "deleted": "Hänget är raderat.",
     "loadError": "Kunde inte ladda hänget. Det kan ha tagits bort, eller så strular nätet. Testa igen.",
     "fromYou": "{{distance}} från dig",
+    "directions": "Vägbeskrivning",
+    "directionsError": "Kunde inte öppna kartappen.",
     "edit": "Redigera",
     "delete": "Radera hänget",
     "creator": "skaparen",

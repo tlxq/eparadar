@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { Avatar } from '@/components/avatar';
+import { Icon } from '@/components/icon';
 import { DetailSummary, type DetailRow } from '@/components/detail-summary';
 import { ListRow } from '@/components/list-row';
 import { SectionLabel } from '@/components/section-label';
@@ -27,6 +28,7 @@ import {
   useMeetupDetail,
   useToggleInterest,
 } from '@/features/meetups/hooks';
+import { directionsUrl } from '@/features/meetups/directions';
 import { InviteCard } from '@/features/meetups/invite-card';
 import { InviteMeetupSheet } from '@/features/meetups/invite-meetup-sheet';
 import { ShareMeetupSheet } from '@/features/meetups/share-meetup-sheet';
@@ -121,6 +123,15 @@ export default function MeetupDetailScreen() {
       else router.replace(ON_WEB ? '/meetups' : '/karta');
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });
+    }
+  }
+
+  async function openDirections() {
+    if (!meetup) return;
+    try {
+      await Linking.openURL(directionsUrl(meetup.lat, meetup.lng, meetup.title));
+    } catch {
+      showToast({ tone: 'error', message: t('meetup.directionsError') });
     }
   }
 
@@ -240,6 +251,17 @@ export default function MeetupDetailScreen() {
             rows={rows}
             description={meetup.description}
           />
+
+          {over ? null : (
+            <View style={styles.rowsBleed}>
+              <ListRow
+                title={t('meetup.directions')}
+                leading={<Icon name="navigation-arrow" size={24} color={theme.text} />}
+                accessibilityLabel={t('meetup.directions')}
+                onPress={openDirections}
+              />
+            </View>
+          )}
 
           {!isMine && !over && meetup.myInvite === 'invited' && !meetup.isInterested ? (
             <InviteCard
