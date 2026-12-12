@@ -15,6 +15,22 @@ stack_project() {
   awk -F'"' '/^\[/ { exit } /^project_id = / { print $2; exit }' "$STACK_ROOT/supabase/config.toml"
 }
 
+port_pid() {
+  ss -ltnpH "sport = :$1" 2>/dev/null | grep -o 'pid=[0-9]*' | head -n 1 | cut -d= -f2 || true
+}
+
+pid_dir() {
+  readlink "/proc/$1/cwd" 2>/dev/null || true
+}
+
+metro_serves_dir() {
+  local running
+  running="$(pid_dir "$(port_pid "$1")")"
+  [ "$running" = "$2" ] && return 0
+  echo "Metro on port $1 serves ${running:-an unknown folder}, not $2. Stop it, or run with METRO_PORT set to a free port." >&2
+  return 1
+}
+
 supabase_up() {
   curl -fs -o /dev/null --max-time 2 "$SUPABASE_URL/auth/v1/health"
 }

@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 
 PACKAGE="com.tlxq.eparadar.dev"
 PHONE_HOST="${PHONE_HOST:-}"
-METRO_PORT=8081
+METRO_PORT="${METRO_PORT:-8081}"
 
 build=()
 port=""
@@ -140,13 +140,14 @@ open_app() {
 
 metro_env() {
   local pid
-  pid="$(ss -ltnpH "sport = :$METRO_PORT" 2>/dev/null | grep -o 'pid=[0-9]*' | head -n 1 | cut -d= -f2 || true)"
+  pid="$(port_pid "$METRO_PORT")"
   [ -n "$pid" ] || return 0
   tr '\0' '\n' <"/proc/$pid/environ" 2>/dev/null | sed -n 's/^EXPO_PUBLIC_APP_ENV=//p' || true
 }
 
 metro_log="$(git rev-parse --show-toplevel)/.cache/logs/phone-metro.log"
 if metro_running; then
+  metro_serves_dir "$METRO_PORT" "$(pwd -P)" || exit 1
   running_env="$(metro_env)"
   if [ "$running_env" != "$app_env" ]; then
     echo "Metro already runs against ${running_env:-an unknown environment}, not $app_env. Stop it and run again." >&2

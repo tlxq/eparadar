@@ -180,7 +180,8 @@ RealVisXL V5.0, run on the desk), because the model can't draw night or the LGF 
 - Metro reads `apps/mobile/.env` only when it starts: restart it after a change. Without the two
   Supabase values the app throws at start. Values set in the shell win over `.env`.
 - `mise run phone` refuses a running Metro started for another `--env`: the Supabase values are
-  baked into the bundle when Metro starts. Stop it and run again.
+  baked into the bundle when Metro starts. Stop it and run again. It also refuses a running Metro
+  that serves another checkout (a worktree against the main checkout): stop it, or set `METRO_PORT`.
 - With both apps installed, an `eparadar://` link asks which app opens it: they share the scheme.
   `mise run e2e` removes `com.tlxq.eparadar` from the emulator for that reason.
 - A fresh worktree has no packages: `mise run e2e` runs `npm ci` there first (a few minutes once)
