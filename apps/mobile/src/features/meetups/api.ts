@@ -29,7 +29,7 @@ type MeetupDetail = Meetup & {
   invitedIds: string[];
 };
 
-type MeetupInviteStatus = 'invited' | 'going' | 'declined';
+export type MeetupInviteStatus = 'invited' | 'going' | 'declined';
 
 export async function fetchMeetups(): Promise<Meetup[]> {
   const cutoff = new Date(Date.now() - RECENT_PAST_HOURS * HOUR_MS).toISOString();
@@ -40,6 +40,18 @@ export async function fetchMeetups(): Promise<Meetup[]> {
     .order('starts_at', { ascending: true });
   if (error) throw error;
   return (data ?? []) as Meetup[];
+}
+
+export type MyMeetupInvite = { meetup_id: string; status: MeetupInviteStatus };
+
+export async function fetchMyMeetupInvites(myUserId: string): Promise<MyMeetupInvite[]> {
+  const { data, error } = await supabase
+    .from('meetup_invites')
+    .select('meetup_id, status')
+    .eq('invitee_id', myUserId)
+    .neq('status', 'declined');
+  if (error) throw error;
+  return (data ?? []) as MyMeetupInvite[];
 }
 
 export async function fetchMeetupDetail(meetupId: string, myUserId: string): Promise<MeetupDetail> {

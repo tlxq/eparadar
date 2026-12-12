@@ -9,6 +9,7 @@ import { ScreenBackground } from '@/components/screen-background';
 import { SectionLabel } from '@/components/section-label';
 import { Spacing } from '@/constants/theme';
 import { t } from '@/i18n';
+import { HangRow } from '@/features/meetups/hang-row';
 import { distanceMeters, formatDistance } from '@/features/map/spots';
 import type {
   friendMarkers,
@@ -165,9 +166,10 @@ export function MapList({
               {layers.meetups.length ? (
                 <Section title={t('mapFilters.meets')}>
                   {layers.meetups.map((m) => (
-                    <Row
+                    <HangRow
                       key={m.id}
                       title={m.title}
+                      icon={m.icon}
                       subtitle={join([
                         m.time,
                         m.hereNowCount > 0 && t('spotSheet.hereNow', { count: m.hereNowCount }),

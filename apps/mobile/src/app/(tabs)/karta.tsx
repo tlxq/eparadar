@@ -44,6 +44,7 @@ import { useAfterClose } from '@/features/map/use-after-close';
 import { useNearbyWarning } from '@/features/map/use-nearby-warning';
 import { useFriends } from '@/features/friends/hooks';
 import { updateMeetup } from '@/features/meetups/api';
+import { HangSheet } from '@/features/meetups/hang-sheet';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { useUserId } from '@/hooks/use-user-id';
 import { queryKeys } from '@/lib/query-keys';
@@ -101,17 +102,19 @@ export default function MapScreen() {
     enabled: !hiddenLayers.includes('warnings'),
   });
 
-  const { focus, focusLat, focusLng, meetup, move } = useLocalSearchParams<{
+  const { focus, focusLat, focusLng, meetup, move, hang } = useLocalSearchParams<{
     focus?: string;
     focusLat?: string;
     focusLng?: string;
     meetup?: string;
     move?: string;
+    hang?: string;
   }>();
   const hasCentered = useRef(!!focus || !!focusLat);
   const wantFollowRef = useRef(false);
   const overviewRef = useRef<{ lat?: number; lng?: number } | null>({});
   const [meSheetOpen, setMeSheetOpen] = useState(false);
+  const [hangOpen, setHangOpen] = useState(false);
   const [holdPoint, setHoldPoint] = useState<LatLng | null>(null);
   const [movingMeetupId, setMovingMeetupId] = useState<string | null>(null);
   const [statusOpen, setStatusOpen] = useState(false);
@@ -231,15 +234,27 @@ export default function MapScreen() {
     router.setParams({ focus: undefined });
   }, [focus, mapReady, friendLocations, postToMap, hiddenLayers, toggleLayer]);
 
+  const flyToMeetup = useCallback(
+    (id: string) => {
+      const target = layers.meetups.find((m) => m.id === id);
+      if (!target) return;
+      hasCentered.current = true;
+      if (hiddenLayers.includes('meets')) toggleLayer('meets');
+      postToMap({ type: 'CENTER_ON', lat: target.lat, lng: target.lng, zoom: 16 });
+    },
+    [layers.meetups, hiddenLayers, toggleLayer, postToMap],
+  );
+
   useEffect(() => {
-    if (!meetup || !mapReady) return;
-    const target = layers.meetups.find((m) => m.id === meetup);
-    if (!target) return;
-    hasCentered.current = true;
-    if (hiddenLayers.includes('meets')) toggleLayer('meets');
-    postToMap({ type: 'CENTER_ON', lat: target.lat, lng: target.lng, zoom: 16 });
+    if (!meetup || !mapReady || !layers.meetups.some((m) => m.id === meetup)) return;
+    flyToMeetup(meetup);
     router.setParams({ meetup: undefined });
-  }, [meetup, mapReady, layers.meetups, postToMap, hiddenLayers, toggleLayer]);
+  }, [meetup, mapReady, layers.meetups, flyToMeetup]);
+
+  const closeHang = useCallback(() => {
+    setHangOpen(false);
+    if (hang) router.setParams({ hang: undefined });
+  }, [hang]);
 
   const beginMove = useCallback(
     (meetupId: string, at: LatLng) => {
@@ -462,6 +477,7 @@ export default function MapScreen() {
             ghost={ghost}
             sharingEndsAt={ghost ? null : sharingEndText(myLocation?.sharing_until)}
             onOpenMe={() => setMeSheetOpen(true)}
+            onOpenHang={() => setHangOpen(true)}
           />
         )}
 
@@ -544,6 +560,14 @@ export default function MapScreen() {
         {placing ? null : (
           <MapListButton bottom={tabBarInset} onPress={() => setListOpenedAt(Date.now())} />
         )}
+        <HangSheet
+          visible={hangOpen || !!hang}
+          onClose={closeHang}
+          onPick={(m) => {
+            closeHang();
+            afterListClose(() => flyToMeetup(m.id));
+          }}
+        />
         <MapList
           visible={listOpenedAt !== null}
           now={listOpenedAt ?? 0}

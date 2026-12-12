@@ -1,6 +1,6 @@
 import { FlatList, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 
 import { BrandRefreshControl } from '@/components/brand-refresh-control';
 import { EmptyState } from '@/components/empty-state';
@@ -25,6 +25,12 @@ function MeetupsSkeleton() {
 }
 
 export default function MeetupsScreen() {
+  if (Platform.OS !== 'web')
+    return <Redirect href={{ pathname: '/karta', params: { hang: '1' } }} />;
+  return <MeetupsList />;
+}
+
+function MeetupsList() {
   const { data, isLoading, isError, refetch } = useMeetups();
   const pull = usePullRefresh(refetch);
 

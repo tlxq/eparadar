@@ -1,6 +1,5 @@
 import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 
 import { Avatar } from '@/components/avatar';
 import { Chip } from '@/components/chip';
@@ -18,6 +17,7 @@ type MapTopBarProps = {
   ghost: boolean;
   sharingEndsAt: string | null;
   onOpenMe: () => void;
+  onOpenHang: () => void;
 };
 
 export function MapTopBar({
@@ -27,6 +27,7 @@ export function MapTopBar({
   ghost,
   sharingEndsAt,
   onOpenMe,
+  onOpenHang,
 }: MapTopBarProps) {
   const theme = useTheme();
   const status = ghost
@@ -71,7 +72,7 @@ export function MapTopBar({
           label={t('meetupList.title')}
           selected={false}
           leading={(_selected, color) => <Icon name="calendar-blank" size={16} color={color} />}
-          onPress={() => router.push('/meetups')}
+          onPress={onOpenHang}
         />
         <MapLayersButton />
       </View>

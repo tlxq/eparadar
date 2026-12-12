@@ -1,6 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { latestCarColor, meetupTimeLabel, meMarker, spotMarkers } from '@/features/map/markers';
+import {
+  latestCarColor,
+  meetupMarkers,
+  meetupTimeLabel,
+  meMarker,
+  spotMarkers,
+} from '@/features/map/markers';
 import type { Spot } from '@/features/map/spots';
 import type { Car } from '@/features/cars/api';
 import type { Profile } from '@/features/profile/api';
@@ -143,5 +149,31 @@ describe('meetupTimeLabel', () => {
 
   it('says nu once it has started', () => {
     expect(meetupTimeLabel(new Date(2026, 9, 12, 17, 0).toISOString(), now)).toBe('nu');
+  });
+});
+
+describe('meetupMarkers', () => {
+  const base = {
+    creator_id: 'u1',
+    title: 'Träff',
+    vibe: 'hang',
+    lat: 59.3,
+    lng: 18,
+    starts_at: new Date(2026, 9, 12, 20, 0).toISOString(),
+    description: null,
+    interest_count: 0,
+    here_now_count: 0,
+  };
+
+  it('marks the häng you are invited to or going to', () => {
+    const markers = meetupMarkers(
+      [
+        { ...base, id: 'a' },
+        { ...base, id: 'b' },
+      ],
+      new Date(2026, 9, 12, 12, 0),
+      new Set(['a']),
+    );
+    expect(markers.map((m) => m.mine)).toEqual([true, false]);
   });
 });

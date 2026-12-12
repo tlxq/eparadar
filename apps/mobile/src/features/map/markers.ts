@@ -98,7 +98,11 @@ export function meetupTimeLabel(startsAt: string, now: Date = new Date()): strin
   return start.toDateString() === now.toDateString() ? time : `${weekdayText(start)} ${time}`;
 }
 
-export function meetupMarkers(meetups: Meetup[] | undefined, now: Date = new Date()) {
+export function meetupMarkers(
+  meetups: Meetup[] | undefined,
+  now: Date = new Date(),
+  mine: ReadonlySet<string> = new Set(),
+) {
   return (meetups ?? []).map((m) => ({
     id: m.id,
     lat: m.lat,
@@ -108,6 +112,7 @@ export function meetupMarkers(meetups: Meetup[] | undefined, now: Date = new Dat
     time: meetupTimeLabel(m.starts_at, now),
     interestCount: m.interest_count,
     hereNowCount: m.here_now_count,
+    mine: mine.has(m.id),
   }));
 }
 

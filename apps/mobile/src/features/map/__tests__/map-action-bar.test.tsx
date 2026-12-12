@@ -40,6 +40,7 @@ async function renderBar() {
 
 async function renderTop(ghost: boolean, sharingEndsAt: string | null = null) {
   const onOpenMe = jest.fn();
+  const onOpenHang = jest.fn();
   const view = await render(
     <MapTopBar
       top={0}
@@ -47,10 +48,19 @@ async function renderTop(ghost: boolean, sharingEndsAt: string | null = null) {
       ghost={ghost}
       sharingEndsAt={sharingEndsAt}
       onOpenMe={onOpenMe}
+      onOpenHang={onOpenHang}
     />,
   );
-  return { view, onOpenMe };
+  return { view, onOpenMe, onOpenHang };
 }
+
+describe('MapTopBar häng chip', () => {
+  it('opens the häng list', async () => {
+    const { view, onOpenHang } = await renderTop(false);
+    await fireEvent.press(view.getByText('Häng'));
+    expect(onOpenHang).toHaveBeenCalled();
+  });
+});
 
 describe('MapActionBar', () => {
   it('has Sätt ut as one button that opens the place menu', async () => {

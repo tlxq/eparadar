@@ -83,7 +83,11 @@ export function OnMapRow({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={evening?.label ?? t('feed.openMap')}
-        onPress={() => (evening ? router.push('/meetups') : router.navigate('/karta'))}
+        onPress={() =>
+          evening
+            ? router.navigate({ pathname: '/karta', params: { hang: '1' } })
+            : router.navigate('/karta')
+        }
         hitSlop={{ top: 12, bottom: 12 }}
         style={({ pressed }) => [styles.header, pressed && Pressed.content]}
       >

@@ -15,7 +15,7 @@ import { fetchEveningHeat, type HeatCell } from '@/features/map/status';
 import { useForegroundLocationSync } from '@/features/map/use-foreground-location-sync';
 import { useSharingExpiry } from '@/features/map/use-sharing-expiry';
 import { useDevicePosition } from '@/features/map/use-device-position';
-import { useMeetups } from '@/features/meetups/hooks';
+import { useMeetups, useMyMeetupInvites } from '@/features/meetups/hooks';
 import { useMyCars, useProfile } from '@/features/profile/hooks';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useSignedUrls } from '@/hooks/use-signed-url';
@@ -31,6 +31,7 @@ export function useMapLayers() {
 
   const { data: friendLocations } = useFriendLocations();
   const { data: meetups } = useMeetups();
+  const { data: invites } = useMyMeetupInvites(userId);
   const { data: myLocation } = useMyLocation();
   const { data: myProfile } = useProfile();
   useSharingExpiry(myLocation?.sharing_enabled ? myLocation.sharing_until : null);
@@ -109,7 +110,10 @@ export function useMapLayers() {
       }),
     [device.position, device.motion, myLocation, myProfile, myCars, avatarUrls],
   );
-  const meetupLayer = useMemo(() => meetupMarkers(meetups), [meetups]);
+  const meetupLayer = useMemo(
+    () => meetupMarkers(meetups, new Date(), new Set((invites ?? []).map((i) => i.meetup_id))),
+    [meetups, invites],
+  );
   const postLayer = useMemo(() => postMarkers(mapPosts, avatarUrls), [mapPosts, avatarUrls]);
   const spotLayer = useMemo(
     () => spotMarkers(spots, friends, me, photoCounts, userId),

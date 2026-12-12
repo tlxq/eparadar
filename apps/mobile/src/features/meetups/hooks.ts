@@ -13,6 +13,7 @@ import {
   deleteMeetup,
   fetchMeetupDetail,
   fetchMeetups,
+  fetchMyMeetupInvites,
   answerMeetupInvite,
   inviteToMeetup,
   setInterested,
@@ -43,6 +44,27 @@ export function useMeetups() {
     channelName: 'meetups-list-checkins',
     table: 'meetup_checkins',
     onChange: invalidate,
+  });
+
+  return query;
+}
+
+export function useMyMeetupInvites(myUserId: string | null | undefined) {
+  const queryClient = useQueryClient();
+
+  const query = useQuery({
+    queryKey: queryKeys.myMeetupInvites(myUserId ?? undefined),
+    queryFn: () => fetchMyMeetupInvites(myUserId!),
+    enabled: !!myUserId,
+  });
+
+  useRealtimeTable({
+    channelName: `meetup-invites:${myUserId}`,
+    table: 'meetup_invites',
+    filter: `invitee_id=eq.${myUserId}`,
+    enabled: !!myUserId,
+    onChange: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.myMeetupInvites(myUserId ?? undefined) }),
   });
 
   return query;
@@ -124,6 +146,7 @@ export function useAnswerMeetupInvite(meetupId: string, myUserId: string | undef
     onSuccess: (_data, going) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.meetupDetail(meetupId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.meetups() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.myMeetupInvites(myUserId) });
       if (going) {
         haptic('joined');
         if (myUserId) {

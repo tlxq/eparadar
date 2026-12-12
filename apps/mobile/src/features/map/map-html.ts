@@ -158,6 +158,8 @@ export function buildMapHtml(scheme: MapScheme) {
     .k-meet { --kc: ${MapColors.meet}; --kg: ${isLight ? 'transparent' : 'rgba(47,111,237,0.6)'}; }
     .k-warn { --kc: ${NIGHT.warning}; --kg: ${isLight ? 'transparent' : 'rgba(245,197,24,0.5)'}; }
     .kdot { width: 12px; height: 12px; border-radius: 50%; background: var(--kc); box-shadow: 0 0 0 2px ${M.edge}, 0 0 10px var(--kg); }
+    .tile.mine { outline: 3px solid ${NIGHT.brand}; outline-offset: 2px; }
+    .kdot.mine { outline: 2px solid ${NIGHT.brand}; outline-offset: 2px; }
     .tile.live { animation: live 1.8s ease-out infinite; }
     @keyframes live { 0% { box-shadow: 0 0 0 2.5px ${M.edge}, 0 0 0 2.5px rgba(34,197,94,0.6), 0 6px 14px ${M.shadow}; } 100% { box-shadow: 0 0 0 2.5px ${M.edge}, 0 0 0 14px rgba(34,197,94,0), 0 6px 14px ${M.shadow}; } }
     .count {
@@ -653,7 +655,7 @@ export function buildMapHtml(scheme: MapScheme) {
       const chip = step === 'street'
         ? '<span class="below pill"><span class="t">' + escapeHtml(m.title) + '</span><span class="when">· ' + escapeHtml(m.time) + '</span></span>'
         : '';
-      return tileHtml('k-meet', m.icon || ${JSON.stringify(MEETUP_ICON)}, count, m.hereNowCount > 0) + chip;
+      return tileHtml('k-meet' + (m.mine ? ' mine' : ''), m.icon || ${JSON.stringify(MEETUP_ICON)}, count, m.hereNowCount > 0) + chip;
     }
     let meetups = [];
     function renderMeetups() {

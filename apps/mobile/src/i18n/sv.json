@@ -930,7 +930,10 @@
   "meetupList": {
     "title": "Häng",
     "emptyTitle": "Inga häng än",
-    "emptyMessage": "Här dyker hängen från dina polare upp. Nya häng lägger ni ut i appen."
+    "emptyMessage": "Här dyker hängen från dina polare upp. Nya häng lägger ni ut i appen.",
+    "invited": "Inbjuden",
+    "tonight": "I kväll",
+    "later": "Senare"
   },
   "meetup": {
     "deleteTitle": "Radera hänget?",
