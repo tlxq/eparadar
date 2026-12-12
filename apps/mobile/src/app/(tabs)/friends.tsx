@@ -9,6 +9,7 @@ import { SectionLabel } from '@/components/section-label';
 import { loadError, t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 import { useFriendRequests, useFriends, useOutgoingRequests } from '@/features/friends/hooks';
+import { inviteFriends } from '@/lib/invite';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useUserId } from '@/hooks/use-user-id';
 import { ErrorState } from '@/components/error-state';
@@ -104,6 +105,11 @@ export default function FriendsScreen() {
                   label: t('words.addFriend'),
                   icon: 'person-add-outline',
                   onPress: () => router.push('/friends/add'),
+                }}
+                secondaryAction={{
+                  label: t('invite.action'),
+                  icon: 'share-social-outline',
+                  onPress: () => void inviteFriends(),
                 }}
               />
             )

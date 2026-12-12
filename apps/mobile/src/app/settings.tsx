@@ -34,6 +34,7 @@ import {
 } from '@/features/profile/components/settings-rows';
 import { useIsAdmin } from '@/features/moderation/admin';
 import { openProblemReport, useShakeSetting } from '@/store/problem-report';
+import { inviteFriends } from '@/lib/invite';
 import { showToast } from '@/store/toast';
 import { t } from '@/i18n';
 
@@ -223,6 +224,13 @@ export default function SettingsScreen() {
 
           <SectionLabel style={styles.sectionLabel}>{t('settings.help')}</SectionLabel>
           <SettingsGroup>
+            <LinkRow
+              testID="invite-friends"
+              role="button"
+              icon="share-social-outline"
+              label={t('invite.action')}
+              onPress={() => void inviteFriends()}
+            />
             <LinkRow
               testID="problem-report"
               role="button"

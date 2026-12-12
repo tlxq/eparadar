@@ -14,9 +14,10 @@ type EmptyStateProps = {
   title: string;
   message: string;
   action?: { label: string; onPress: () => void; icon?: IconName };
+  secondaryAction?: { label: string; onPress: () => void; icon?: IconName };
 };
 
-export function EmptyState({ icon, title, message, action }: EmptyStateProps) {
+export function EmptyState({ icon, title, message, action, secondaryAction }: EmptyStateProps) {
   const theme = useTheme();
 
   return (
@@ -34,6 +35,15 @@ export function EmptyState({ icon, title, message, action }: EmptyStateProps) {
         <View style={styles.action}>
           <Button label={action.label} icon={action.icon} size="sm" onPress={action.onPress} />
         </View>
+      ) : null}
+      {secondaryAction ? (
+        <Button
+          label={secondaryAction.label}
+          icon={secondaryAction.icon}
+          size="sm"
+          variant="ghost"
+          onPress={secondaryAction.onPress}
+        />
       ) : null}
     </View>
   );

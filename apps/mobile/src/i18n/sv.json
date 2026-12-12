@@ -1043,6 +1043,13 @@
     "nickname": "Smeknamn (valfritt)",
     "photoTitle": "Bild på bilen"
   },
+  "invite": {
+    "action": "Bjud in polare",
+    "message": "Kolla in epaRadar, kartan för EPA-förare och deras polare: {{url}}"
+  },
+  "whatsNew": {
+    "title": "Nytt i appen"
+  },
   "settings": {
     "community": "Communityregler",
     "terms": "Användarvillkor",
