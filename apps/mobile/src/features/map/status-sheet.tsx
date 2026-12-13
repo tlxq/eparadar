@@ -9,6 +9,7 @@ import { setMapStatus, STATUS_MAX_LENGTH, STATUS_PRESETS } from '@/features/map/
 import { getErrorMessage } from '@/lib/errors';
 import { FormSheet } from '@/components/form-sheet';
 import { Chip } from '@/components/chip';
+import { ListRow } from '@/components/list-row';
 import { t } from '@/i18n';
 
 type StatusSheetProps = {
@@ -21,6 +22,7 @@ type StatusSheetProps = {
 
 export function StatusSheet({ userId, current, ghost, onClose, onSaved }: StatusSheetProps) {
   const [text, setText] = useState(current ?? '');
+  const [custom, setCustom] = useState(() => !!current && !STATUS_PRESETS.includes(current));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -41,12 +43,16 @@ export function StatusSheet({ userId, current, ghost, onClose, onSaved }: Status
     <FormSheet
       title={t('mapStatus.title')}
       onClose={onClose}
-      action={{
-        label: t('common.save'),
-        onPress: () => save(text),
-        loading: saving,
-        disabled: ghost || !text.trim(),
-      }}
+      action={
+        custom
+          ? {
+              label: t('common.save'),
+              onPress: () => save(text),
+              loading: saving,
+              disabled: ghost || !text.trim(),
+            }
+          : undefined
+      }
     >
       {ghost ? (
         <ThemedText type="smallBold" themeColor="textSecondary">
@@ -63,22 +69,42 @@ export function StatusSheet({ userId, current, ghost, onClose, onSaved }: Status
           <Chip
             key={preset}
             label={preset}
-            selected={preset === text.trim()}
-            onPress={() => setText(preset)}
+            selected={preset === current}
+            onPress={() => {
+              if (saving) return;
+              setText(preset);
+              save(preset);
+            }}
           />
         ))}
       </View>
-      <TextField
-        label={t('mapStatus.own')}
-        value={text}
-        onChangeText={setText}
-        maxLength={STATUS_MAX_LENGTH}
-        editable={!ghost}
-        style={ghost ? styles.off : undefined}
-        hint={ghost ? t('meSheet.ghostFirst') : undefined}
-        error={error}
-        onSubmitEditing={() => text.trim() && !saving && save(text)}
-      />
+      {custom ? (
+        <TextField
+          label={t('mapStatus.own')}
+          value={text}
+          onChangeText={setText}
+          maxLength={STATUS_MAX_LENGTH}
+          editable={!ghost}
+          autoFocus
+          style={ghost ? styles.off : undefined}
+          hint={ghost ? t('meSheet.ghostFirst') : undefined}
+          error={error}
+          onSubmitEditing={() => text.trim() && !saving && save(text)}
+        />
+      ) : (
+        <>
+          <ListRow
+            title={t('mapStatus.own')}
+            onPress={ghost ? undefined : () => setCustom(true)}
+            accessibilityHint={t('mapStatus.ownHint')}
+          />
+          {error ? (
+            <ThemedText type="caption" themeColor="danger">
+              {error}
+            </ThemedText>
+          ) : null}
+        </>
+      )}
       <ThemedText type="caption" themeColor="textSecondary">
         {t('mapStatus.why')}
       </ThemedText>

@@ -565,7 +565,8 @@
   "mapStatus": {
     "title": "Din status",
     "ghost": "Slå av Gömd först. Ingen ser din status när du är gömd.",
-    "own": "Eller skriv själv",
+    "own": "Egen status",
+    "ownHint": "Skriv en egen status och spara",
     "why": "Syns i en bubbla vid din bild för polare som ser dig på kartan. Försvinner efter en timme.",
     "remove": "Ta bort status",
     "needsSharing": "Slå på platsdelning först, så kan dina polare se din status.",
