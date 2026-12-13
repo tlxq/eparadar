@@ -57,7 +57,7 @@ export function ShareSheetHost() {
   return (
     <ActionSheet
       visible={!!postId}
-      title={t('shareSheet.title')}
+      title={t('postActions.sendInChat')}
       onClose={onClose}
       actions={[]}
       header={

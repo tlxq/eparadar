@@ -38,7 +38,7 @@ export function CommentList({
       mine || post.author_id === userId
         ? [
             {
-              label: t('comments.remove'),
+              label: t('common.remove'),
               icon: 'trash',
               destructive: true,
               onPress: () => removeComment(comment),
@@ -69,7 +69,7 @@ export function CommentList({
           >
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t('postItem.showPerson', { name })}
+              accessibilityLabel={t('detail.showPerson', { name })}
               disabled={!comment.author}
               onPress={() => comment.author && openPerson(comment.author.id)}
               hitSlop={4}

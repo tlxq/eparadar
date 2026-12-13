@@ -60,7 +60,7 @@ export function InviteMeetupSheet({
 
   return (
     <FormSheet
-      title={t('meetupInvite.title')}
+      title={t('meetupInvite.button')}
       onClose={onClose}
       gap="two"
       action={{
@@ -80,7 +80,7 @@ export function InviteMeetupSheet({
       ) : !friends?.length ? (
         <EmptyState
           icon="users"
-          title={t('meetupInvite.noFriendsTitle')}
+          title={t('friends.emptyTitle')}
           message={t('meetupInvite.noFriendsMessage')}
         />
       ) : candidates.length === 0 ? (
@@ -112,7 +112,7 @@ export function InviteMeetupSheet({
                       color={on ? theme.brandOnSurface : theme.textSecondary}
                     />
                   }
-                  accessibilityLabel={t(on ? 'meetupInvite.deselect' : 'meetupInvite.select', {
+                  accessibilityLabel={t(on ? 'newChat.removeName' : 'words.selectName', {
                     name: profile.display_name,
                   })}
                   onPress={() => toggle(profile.id)}

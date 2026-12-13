@@ -82,7 +82,7 @@ export default function NewPostScreen() {
       });
       setPlace({ lat: position.coords.latitude, lng: position.coords.longitude });
     } catch {
-      showToast({ tone: 'error', message: t('composer.noPosition') });
+      showToast({ tone: 'error', message: t('map.noPosition') });
     } finally {
       setLocating(false);
     }
@@ -192,7 +192,7 @@ export default function NewPostScreen() {
             <IconButton
               icon="x"
               size={32}
-              accessibilityLabel={t('composer.removePhoto')}
+              accessibilityLabel={t('photo.remove')}
               onPress={() => setImageUri(null)}
             />
           </View>

@@ -42,7 +42,7 @@ export default function MeetupsScreen() {
             <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
           }
           ListHeaderComponent={
-            <ScreenHeader root={Platform.OS === 'web'} title={t('meetupList.title')} />
+            <ScreenHeader root={Platform.OS === 'web'} title={t('words.meet')} />
           }
           ListEmptyComponent={
             isLoading ? (

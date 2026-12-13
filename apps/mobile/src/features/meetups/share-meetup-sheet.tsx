@@ -73,7 +73,7 @@ export function ShareMeetupSheet({ meetup, onClose }: ShareMeetupSheetProps) {
       ) : !conversations?.length || !userId ? (
         <EmptyState
           icon="chats-circle"
-          title={t('shareMeetup.emptyTitle')}
+          title={t('chatList.emptyTitle')}
           message={t('shareMeetup.emptyMessage')}
         />
       ) : (

@@ -134,7 +134,7 @@ function AddressStep({ email, onSent }: { email: string; onSent: (newEmail: stri
         error={passwordProblem}
         testID="email-password"
       />
-      <Button label={t('account.sendCode')} onPress={send} loading={sending} />
+      <Button label={t('forgotPassword.send')} onPress={send} loading={sending} />
     </>
   );
 }

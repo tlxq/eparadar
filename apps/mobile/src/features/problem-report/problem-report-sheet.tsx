@@ -86,7 +86,7 @@ function ProblemReportSheet({
       title={t('settings.reportProblem')}
       onClose={onClose}
       action={{
-        label: sending ? t('problemReport.sending') : t('report.send'),
+        label: sending ? t('shareMeetup.sending') : t('words.send'),
         onPress: submit,
         loading: sending,
         disabled: !canSend,

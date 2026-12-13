@@ -46,7 +46,7 @@ export function PostItem({
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('postItem.showPerson', { name: authorName })}
+          accessibilityLabel={t('detail.showPerson', { name: authorName })}
           disabled={!post.author}
           onPress={() => post.author && openPerson(post.author.id)}
           hitSlop={4}
@@ -132,7 +132,7 @@ export function PostItem({
           ]}
         >
           <Icon name="map-pin" size={16} color={theme.brandOnSurface} />
-          <ThemedText type="caption">{t('postItem.showOnMap')}</ThemedText>
+          <ThemedText type="caption">{t('words.showOnMap')}</ThemedText>
         </Pressable>
       ) : null}
       <ReactionBar

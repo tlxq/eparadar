@@ -104,7 +104,7 @@ function ReportSheet({
       title={t('common.report')}
       onClose={onClose}
       gap="two"
-      action={{ label: t('report.send'), onPress: submit, loading: sending, disabled: !canSend }}
+      action={{ label: t('words.send'), onPress: submit, loading: sending, disabled: !canSend }}
     >
       <ThemedText type="headline">{titleFor(target)}</ThemedText>
       <View accessibilityRole="radiogroup" style={styles.reasons}>
