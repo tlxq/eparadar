@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
-import { Image, Pressable, StyleSheet, View, type TextInputInstance } from 'react-native';
+import { Image, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Button } from '@/components/button';
@@ -9,8 +9,9 @@ import { Chip } from '@/components/chip';
 import { FormScreen } from '@/components/form-screen';
 import { ListRow } from '@/components/list-row';
 import { TextField } from '@/components/text-field';
+import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { t } from '@/i18n';
 import { suggestMakes } from '@/features/cars/car-makes';
 import { YearPicker } from '@/features/cars/year-picker';
@@ -117,15 +118,13 @@ export function CarForm({ car }: { car?: Car }) {
         </>
       }
     >
-      <Pressable
-        accessibilityRole="button"
+      <Tappable
         accessibilityLabel={shownPhoto ? t('carForm.changePhoto') : t('composer.addPhoto')}
         onPress={() => setPhotoSheet(true)}
-        style={({ pressed }) => [
+        style={[
           styles.photo,
           { backgroundColor: theme.backgroundElement, borderColor: theme.border },
           !shownPhoto && styles.photoEmpty,
-          pressed && Pressed.content,
         ]}
       >
         {shownPhoto ? (
@@ -147,7 +146,7 @@ export function CarForm({ car }: { car?: Car }) {
             </ThemedText>
           </>
         )}
-      </Pressable>
+      </Tappable>
       <View style={styles.row}>
         <View style={styles.flex}>
           <TextField

@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Icon } from '@/components/icon';
-import { Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { ActionSheet } from '@/components/action-sheet';
 import { Skeleton } from '@/components/skeleton';
+import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { PostItem } from '@/features/feed/components/post-item';
 import { usePostActions } from '@/features/feed/components/post-actions-sheet';
 import { useTheme } from '@/hooks/use-theme';
@@ -30,17 +31,15 @@ export function PostGrid({ posts }: { posts: Post[] }) {
     <>
       <View style={styles.grid}>
         {posts.map((post) => (
-          <Pressable
+          <Tappable
             key={post.id}
-            accessibilityRole="button"
             accessibilityLabel={
               post.body ? t('postGrid.post', { body: post.body }) : t('postGrid.photoPost')
             }
             onPress={() => setOpen(post)}
-            style={({ pressed }) => [
+            style={[
               styles.tile,
               { width: size, height: size, backgroundColor: theme.backgroundElement },
-              pressed && Pressed.content,
             ]}
           >
             {post.image_signed_url ? (
@@ -55,7 +54,7 @@ export function PostGrid({ posts }: { posts: Post[] }) {
                 <Icon name="car-profile" size={16} color={theme.onScrim} />
               </View>
             ) : null}
-          </Pressable>
+          </Tappable>
         ))}
       </View>
       <PostSheet post={open} onClose={() => setOpen(null)} />

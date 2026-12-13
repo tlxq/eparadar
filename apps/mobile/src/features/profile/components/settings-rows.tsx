@@ -1,11 +1,12 @@
 import { Children, Fragment, type ReactNode } from 'react';
 import type { IconName } from '@eparadar/icons';
 import { Icon } from '@/components/icon';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Loader } from '@/components/loader';
 import { Skeleton } from '@/components/skeleton';
 import { Switch } from '@/components/switch';
+import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -110,17 +111,15 @@ export function LinkRow({
 }: LinkRowProps) {
   const theme = useTheme();
   return (
-    <Pressable
+    <Tappable
       testID={testID}
       accessibilityRole={role}
       accessibilityLabel={value ? `${label} ${value}` : label}
       accessibilityState={busy ? { busy } : undefined}
       disabled={busy}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.linkRow,
-        pressed && { backgroundColor: theme.backgroundSelected },
-      ]}
+      feedback="row"
+      style={styles.linkRow}
     >
       <Icon name={icon} size={24} color={danger ? theme.danger : theme.brandOnSurface} />
       <ThemedText type="headline" themeColor={danger ? 'danger' : undefined} style={styles.rowText}>
@@ -132,7 +131,7 @@ export function LinkRow({
         </ThemedText>
       ) : null}
       {chevron ? <Icon name="caret-right" size={20} color={theme.textSecondary} /> : null}
-    </Pressable>
+    </Tappable>
   );
 }
 

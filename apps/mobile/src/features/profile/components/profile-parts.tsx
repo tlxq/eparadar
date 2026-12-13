@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { CarPhoto } from '@/components/car-photo';
 import { Skeleton } from '@/components/skeleton';
+import { Tappable } from '@/components/tappable';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { updateProfile, type Profile } from '@/features/profile/api';
 import { type Car } from '@/features/cars/api';
@@ -33,15 +34,10 @@ export function CarCard({ car, onPress, width = CAR_CARD_WIDTH }: CarCardProps) 
   const theme = useTheme();
   const name = carName(car);
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Tappable
       accessibilityLabel={t('detail.showPerson', { name })}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.carCard,
-        { width, backgroundColor: theme.backgroundElement },
-        pressed && Pressed.content,
-      ]}
+      style={[styles.carCard, { width, backgroundColor: theme.backgroundElement }]}
     >
       <CarPhoto imageUrl={car.photo_url} size={width} radius={0} />
       <View style={styles.carText}>
@@ -55,7 +51,7 @@ export function CarCard({ car, onPress, width = CAR_CARD_WIDTH }: CarCardProps) 
           {[`${car.make} ${car.model}`, car.year].filter(Boolean).join(' · ')}
         </ThemedText>
       </View>
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -69,17 +65,13 @@ type StatProps = {
 export function Stat({ value, label, onPress, hint }: StatProps) {
   const theme = useTheme();
   return (
-    <Pressable
+    <Tappable
       accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityLabel={value === undefined ? undefined : `${value} ${label(value)}`}
       accessibilityHint={hint}
       disabled={!onPress || value === undefined}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.stat,
-        { backgroundColor: theme.backgroundElement },
-        pressed && Pressed.content,
-      ]}
+      style={[styles.stat, { backgroundColor: theme.backgroundElement }]}
     >
       {value === undefined ? (
         <Skeleton width={24} height={20} />
@@ -91,7 +83,7 @@ export function Stat({ value, label, onPress, hint }: StatProps) {
       <ThemedText type="caption" themeColor="textSecondary">
         {label(value ?? 0)}
       </ThemedText>
-    </Pressable>
+    </Tappable>
   );
 }
 

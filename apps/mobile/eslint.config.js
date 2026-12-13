@@ -39,7 +39,7 @@ const rawControlsPath = {
     'Button',
   ],
   message:
-    'No raw tap controls in screens. Use Button, IconButton, ListRow, Chip or ActionSheet from @/components; a new tap part goes in apps/mobile/src/components (.claude/rules/design.md).',
+    'No raw tap controls in screens. Use Button, IconButton, ListRow, Chip, ActionSheet or Tappable (a tappable card or tile) from @/components; a new tap part goes in apps/mobile/src/components (.claude/rules/design.md).',
 };
 
 const tokenProps =
@@ -65,9 +65,6 @@ const tokenRules = [
 
 // Existing files that still break the three rules above: the cleanup backlog. Fix a file, then remove it here.
 const rawControlBacklog = [
-  'src/app/cars/[[]id]/index.tsx',
-  'src/app/(tabs)/profile.tsx',
-  'src/app/person/[[]id].tsx',
   'src/features/chat/components/meetup-card.tsx',
   'src/features/chat/components/message-bubble.tsx',
   'src/features/feed/components/on-map-row.tsx',
@@ -79,10 +76,6 @@ const rawControlBacklog = [
   'src/features/map/car-color-picker.tsx',
   'src/features/map/spot-photo-strip.tsx',
   'src/features/moderation/report-sheet.tsx',
-  'src/features/profile/components/post-grid.tsx',
-  'src/features/profile/components/car-form.tsx',
-  'src/features/profile/components/settings-rows.tsx',
-  'src/features/profile/components/profile-parts.tsx',
 ];
 
 const tokenBacklog = [];
