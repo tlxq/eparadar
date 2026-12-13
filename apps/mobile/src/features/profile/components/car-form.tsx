@@ -5,11 +5,15 @@ import { Image, Pressable, StyleSheet, View, type TextInputInstance } from 'reac
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Button } from '@/components/button';
+import { Chip } from '@/components/chip';
 import { FormScreen } from '@/components/form-screen';
+import { ListRow } from '@/components/list-row';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { t } from '@/i18n';
+import { suggestMakes } from '@/features/cars/car-makes';
+import { YearPicker } from '@/features/cars/year-picker';
 import { CarColorPicker } from '@/features/map/car-color-picker';
 import { ActionSheet } from '@/components/action-sheet';
 import { photoRemoveAction, photoSourceActions } from '@/lib/photo-source';
@@ -23,25 +27,16 @@ import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 
-function checkYear(year: string): string | null {
-  if (!year) return null;
-  const maxYear = new Date().getFullYear() + 1;
-  if (!/^\d{4}$/.test(year)) return t('carForm.yearDigits');
-  const value = Number(year);
-  if (value < 1900 || value > maxYear) return t('carForm.yearRange', { max: maxYear });
-  return null;
-}
-
 export function CarForm({ car }: { car?: Car }) {
   const theme = useTheme();
   const userId = useUserId();
   const queryClient = useQueryClient();
   const modelRef = useRef<TextInputInstance>(null);
-  const yearRef = useRef<TextInputInstance>(null);
   const nicknameRef = useRef<TextInputInstance>(null);
   const [make, setMake] = useState(car?.make ?? '');
   const [model, setModel] = useState(car?.model ?? '');
-  const [year, setYear] = useState(car?.year ? String(car.year) : '');
+  const [year, setYear] = useState<number | null>(car?.year ?? null);
+  const [yearSheet, setYearSheet] = useState(false);
   const [nickname, setNickname] = useState(car?.nickname ?? '');
   const [photoUrl, setPhotoUrl] = useState<string | null>(car?.photo_url ?? null);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
@@ -50,8 +45,8 @@ export function CarForm({ car }: { car?: Car }) {
   const [error, setError] = useState<string | null>(null);
   const [makeError, setMakeError] = useState<string | null>(null);
   const [modelError, setModelError] = useState<string | null>(null);
-  const [yearError, setYearError] = useState<string | null>(null);
 
+  const makeSuggestions = suggestMakes(make);
   const signedPhoto = useCarPhotoUrl(photoUrl);
   const shownPhoto = photoUri ?? signedPhoto;
 
@@ -72,7 +67,7 @@ export function CarForm({ car }: { car?: Car }) {
       const fields = {
         make: make.trim(),
         model: model.trim(),
-        year: year ? Number(year) : null,
+        year,
         nickname: nickname.trim() || null,
         color,
       };
@@ -102,11 +97,9 @@ export function CarForm({ car }: { car?: Car }) {
   function handleSave() {
     const nextMakeError = make.trim() ? null : t('carForm.makeMissing');
     const nextModelError = model.trim() ? null : t('carForm.modelMissing');
-    const nextYearError = checkYear(year);
     setMakeError(nextMakeError);
     setModelError(nextModelError);
-    setYearError(nextYearError);
-    if (nextMakeError || nextModelError || nextYearError) return;
+    if (nextMakeError || nextModelError) return;
     mutation.mutate();
   }
 
@@ -173,7 +166,7 @@ export function CarForm({ car }: { car?: Car }) {
           <TextField
             label={t('car.model')}
             ref={modelRef}
-            nextField={yearRef}
+            nextField={nicknameRef}
             maxLength={40}
             value={model}
             onChangeText={(text) => {
@@ -184,20 +177,28 @@ export function CarForm({ car }: { car?: Car }) {
           />
         </View>
       </View>
-      <TextField
-        label={t('car.year')}
-        ref={yearRef}
-        nextField={nicknameRef}
-        value={year}
-        onChangeText={(text) => {
-          setYear(text);
-          if (yearError) setYearError(null);
-        }}
-        onBlur={() => setYearError(checkYear(year))}
-        keyboardType="number-pad"
-        maxLength={4}
-        counter={false}
-        error={yearError}
+      {makeSuggestions.length ? (
+        <View style={styles.suggestions}>
+          {makeSuggestions.map((suggestion) => (
+            <Chip
+              key={suggestion}
+              label={suggestion}
+              selected={false}
+              onPress={() => {
+                setMake(suggestion);
+                setMakeError(null);
+                modelRef.current?.focus();
+              }}
+            />
+          ))}
+        </View>
+      ) : null}
+      <ListRow
+        title={t('car.year')}
+        subtitle={year ? String(year) : t('carForm.yearNone')}
+        accessibilityLabel={`${t('car.year')}, ${year ?? t('carForm.yearNone')}`}
+        onPress={() => setYearSheet(true)}
+        trailing={<Icon name="caret-right" size={20} color={theme.textSecondary} />}
       />
       <TextField
         label={t('carForm.nickname')}
@@ -209,6 +210,12 @@ export function CarForm({ car }: { car?: Car }) {
         onSubmitEditing={handleSave}
       />
       <CarColorPicker value={color} onChange={setColor} />
+      <YearPicker
+        visible={yearSheet}
+        value={year}
+        onClose={() => setYearSheet(false)}
+        onChange={setYear}
+      />
       <ActionSheet
         visible={photoSheet}
         title={t('carForm.photoTitle')}
@@ -245,5 +252,6 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   row: { flexDirection: 'row', gap: Spacing.three },
+  suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   flex: { flex: 1 },
 });

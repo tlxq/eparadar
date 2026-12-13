@@ -1,9 +1,12 @@
-import { Icon } from '@/components/icon';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Avatar } from '@/components/avatar';
+import { Icon } from '@/components/icon';
+import { ListRow } from '@/components/list-row';
+import { Sheet } from '@/components/sheet';
 import { ThemedText } from '@/components/themed-text';
 import { Pressed, Spacing } from '@/constants/theme';
-import { Avatar } from '@/components/avatar';
 import { CarPaint } from '@eparadar/theme/colors';
 import { CAR_COLORS, carColorHex } from '@/features/map/car-colors';
 import { useProfile } from '@/features/profile/hooks';
@@ -11,6 +14,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 
 const SWATCH = 44;
+const DOT = 28;
 const MARKER = 30;
 const DARK_CHECK = new Set(['vit', 'gul', 'silver', 'orange', 'gron', 'rosa']);
 
@@ -22,72 +26,85 @@ type CarColorPickerProps = {
 
 export function CarColorPicker({ value, onChange, disabled }: CarColorPickerProps) {
   const theme = useTheme();
+  const [open, setOpen] = useState(false);
   const selected = CAR_COLORS.find((color) => color.key === value);
   const { data: profile } = useProfile();
 
+  function pick(key: string) {
+    onChange(key);
+    setOpen(false);
+  }
+
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.headerText}>
-          <ThemedText type="smallBold">
-            {t('carColor.title')}
-            {selected ? ` · ${selected.label}` : ''}
-          </ThemedText>
-          <ThemedText type="caption" themeColor="textSecondary">
-            {t('carColor.why')}
-          </ThemedText>
-        </View>
-      </View>
-      <View style={styles.preview}>
-        <View style={[styles.marker, { borderColor: carColorHex(value) }]}>
-          <Avatar
-            name={profile?.display_name ?? '?'}
-            avatarPath={profile?.avatar_url}
-            size={MARKER}
+    <>
+      <ListRow
+        title={t('carColor.title')}
+        subtitle={selected?.label ?? t('car.standardColor')}
+        accessibilityLabel={`${t('carColor.title')}, ${selected?.label ?? t('car.standardColor')}`}
+        onPress={disabled ? undefined : () => setOpen(true)}
+        leading={
+          <View
+            style={[styles.dot, { backgroundColor: carColorHex(value), borderColor: theme.border }]}
           />
-        </View>
+        }
+        trailing={<Icon name="caret-right" size={20} color={theme.textSecondary} />}
+      />
+      <Sheet visible={open} onClose={() => setOpen(false)}>
+        <ThemedText type="subtitle">{t('carColor.title')}</ThemedText>
         <ThemedText type="caption" themeColor="textSecondary">
-          {t('carColor.preview')}
+          {t('carColor.why')}
         </ThemedText>
-      </View>
-      <View style={styles.row} accessibilityRole="radiogroup">
-        {CAR_COLORS.map((color) => {
-          const isSelected = color.key === value;
-          return (
-            <View key={color.key} style={styles.cell}>
-              <Pressable
-                accessibilityRole="radio"
-                accessibilityLabel={color.label}
-                accessibilityState={{ selected: isSelected, disabled }}
-                disabled={disabled}
-                onPress={() => onChange(color.key)}
-                style={({ pressed }) => [
-                  styles.swatch,
-                  { backgroundColor: color.hex, borderColor: theme.border },
-                  isSelected && { borderColor: theme.text, borderWidth: 3 },
-                  pressed && Pressed.control,
-                ]}
-              >
-                {isSelected ? (
-                  <Icon
-                    name="check"
-                    size={20}
-                    color={DARK_CHECK.has(color.key) ? CarPaint.checkOnLight : CarPaint.checkOnDark}
-                  />
-                ) : null}
-              </Pressable>
-            </View>
-          );
-        })}
-      </View>
-    </View>
+        <View style={styles.preview}>
+          <View style={[styles.marker, { borderColor: carColorHex(value) }]}>
+            <Avatar
+              name={profile?.display_name ?? '?'}
+              avatarPath={profile?.avatar_url}
+              size={MARKER}
+            />
+          </View>
+          <ThemedText type="caption" themeColor="textSecondary">
+            {t('carColor.preview')}
+          </ThemedText>
+        </View>
+        <View style={styles.row} accessibilityRole="radiogroup">
+          {CAR_COLORS.map((color) => {
+            const isSelected = color.key === value;
+            return (
+              <View key={color.key} style={styles.cell}>
+                <Pressable
+                  accessibilityRole="radio"
+                  accessibilityLabel={color.label}
+                  accessibilityState={{ selected: isSelected, disabled }}
+                  disabled={disabled}
+                  onPress={() => pick(color.key)}
+                  style={({ pressed }) => [
+                    styles.swatch,
+                    { backgroundColor: color.hex, borderColor: theme.border },
+                    isSelected && { borderColor: theme.text, borderWidth: 3 },
+                    pressed && Pressed.control,
+                  ]}
+                >
+                  {isSelected ? (
+                    <Icon
+                      name="check"
+                      size={20}
+                      color={
+                        DARK_CHECK.has(color.key) ? CarPaint.checkOnLight : CarPaint.checkOnDark
+                      }
+                    />
+                  ) : null}
+                </Pressable>
+              </View>
+            );
+          })}
+        </View>
+      </Sheet>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { gap: Spacing.one },
-  header: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  headerText: { flex: 1, gap: Spacing.one },
+  dot: { width: DOT, height: DOT, borderRadius: DOT / 2, borderWidth: 1 },
   marker: { borderWidth: 3, borderRadius: MARKER, padding: Spacing.half },
   preview: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   row: { flexDirection: 'row', flexWrap: 'wrap', marginTop: Spacing.one },

@@ -4,6 +4,8 @@ name: Bilen, ny och redigera
 - runFlow: ../subflows/open-app.yaml
 - openLink: eparadar://cars/new
 - runFlow: ../subflows/settle.yaml
+- assertVisible: Välj årsmodell
+- assertVisible: Färg på kartan
 - takeScreenshot: ny-epa
 - openLink: eparadar://cars/00000000-0000-4000-c000-000000000001
 - runFlow: ../subflows/settle.yaml
@@ -12,4 +14,6 @@ name: Bilen, ny och redigera
 - tapOn: Redigera bil
 - runFlow: ../subflows/settle.yaml
 - assertVisible: Märke
+- assertVisible: Årsmodell
+- assertVisible: Färg på kartan
 - takeScreenshot: redigera-epa
