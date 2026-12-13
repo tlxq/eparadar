@@ -23,6 +23,7 @@ const STALE_MS = 15 * MINUTE_MS;
 const TIMER_LOW_MS = 30 * MINUTE_MS;
 const STREET_ZOOM = 13;
 const TOWN_ZOOM = 9.5;
+const TITLE_ZOOM = 11.5;
 
 const STATUS_MAX_CHARS = 44;
 
@@ -457,6 +458,7 @@ export function buildMapHtml(scheme: MapScheme) {
       return 'region';
     }
     let step = stepFor(map.getZoom());
+    let titlesOn = map.getZoom() >= ${TITLE_ZOOM};
     document.body.classList.add('z-' + step);
     const STACK_PX = { street: 46, town: 34, region: 16 };
 
@@ -650,7 +652,7 @@ export function buildMapHtml(scheme: MapScheme) {
     const meetupMarkers = {};
     function meetupHtml(m) {
       const count = m.interestCount > 0 && step === 'street' ? '<span class="count">' + m.interestCount + '</span>' : '';
-      const chip = step === 'street'
+      const chip = titlesOn
         ? '<span class="below pill"><span class="t">' + escapeHtml(m.title) + '</span><span class="when">· ' + escapeHtml(m.time) + '</span></span>'
         : '';
       return tileHtml('k-meet', m.icon || ${JSON.stringify(MEETUP_ICON)}, count, m.hereNowCount > 0) + chip;
@@ -683,12 +685,13 @@ export function buildMapHtml(scheme: MapScheme) {
       return sp.kind === 'varning' ? 'k-warn' : 'k-ragg';
     }
     function spotHtml(sp) {
+      const title = '<span class="t">' + escapeHtml(sp.title) + '</span>';
       const chip = sp.kind === 'varning'
-        ? escapeHtml(sp.title)
-        : escapeHtml(sp.title) + (sp.photoCount > 0 ? ' <span class="cam">' + CAM_MINI + sp.photoCount + '</span>' : '') +
+        ? title
+        : title + (sp.photoCount > 0 ? ' <span class="cam">' + CAM_MINI + sp.photoCount + '</span>' : '') +
           (sp.hereNow > 0 ? ' <span class="n">' + sp.hereNow + '</span>' : '');
       return tileHtml(spotKindClass(sp), sp.icon, timerHtml(sp), false) +
-        (step === 'street' ? '<span class="below pill">' + chip + '</span>' : '');
+        (titlesOn ? '<span class="below pill">' + chip + '</span>' : '');
     }
     function spotLabel(sp) {
       return (sp.kind === 'varning' ? ${JSON.stringify(t('mapLabels.warning'))} : ${JSON.stringify(t('mapLabels.ragga'))}).replace('{{title}}', sp.title);
@@ -750,8 +753,15 @@ export function buildMapHtml(scheme: MapScheme) {
     setInterval(renderPosts, 60000);
 
     map.on('zoom', function () {
+      const nextTitles = map.getZoom() >= ${TITLE_ZOOM};
       const next = stepFor(map.getZoom());
-      if (next === step) return;
+      if (next === step && nextTitles === titlesOn) return;
+      titlesOn = nextTitles;
+      if (next === step) {
+        renderMeetups();
+        renderSpots();
+        return;
+      }
       document.body.classList.replace('z-' + step, 'z-' + next);
       step = next;
       renderMe();

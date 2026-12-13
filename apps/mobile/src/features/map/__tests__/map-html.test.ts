@@ -54,3 +54,31 @@ describe('buildMapHtml markers', () => {
     expect(buildMapHtml('light')).toMatch(/\.tile \{[^}]*border-radius: 50%/);
   });
 });
+
+describe('buildMapHtml marker titles', () => {
+  const html = buildMapHtml('light');
+  const fn = (name: string) => {
+    const start = html.indexOf(`function ${name}(`);
+    return html.slice(start, html.indexOf('function ', start + 10));
+  };
+
+  it('shows spot, warning and meetup titles in a capped chip under the marker, only from zoom 11.5', () => {
+    expect(fn('spotHtml')).toContain('(titlesOn ? \'<span class="below pill">\'');
+    expect(fn('spotHtml')).toContain('<span class="t">\' + escapeHtml(sp.title)');
+    expect(fn('meetupHtml')).toContain('titlesOn');
+    expect(html).toContain('let titlesOn = map.getZoom() >= 11.5;');
+    expect(html).toContain('const nextTitles = map.getZoom() >= 11.5;');
+    expect(fn('meetupHtml')).toContain('<span class="t">\' + escapeHtml(m.title)');
+    expect(html).toMatch(/\.pill \.t \{[^}]*max-width: 120px;[^}]*text-overflow: ellipsis/);
+  });
+
+  it('never puts a raw title into the marker markup', () => {
+    expect(fn('spotHtml')).not.toMatch(/(?<!escapeHtml\()sp\.title/);
+    expect(fn('meetupHtml')).not.toMatch(/(?<!escapeHtml\()m\.title/);
+  });
+
+  it('lets the declutter hide the chips, with friends ahead of spots and meetups', () => {
+    expect(html).toContain("querySelectorAll('.below, .status-bubble')");
+    expect(html).toContain('var PRIORITY = { me: 7, person: 6, spot: 5, meet: 4, drop: 3 }');
+  });
+});
