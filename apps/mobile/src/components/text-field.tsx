@@ -16,6 +16,7 @@ import { t } from '@/i18n';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { HIDE_CARET } from '@/lib/app-env';
 
 type TextFieldProps = TextInputProps & {
   label?: string;
@@ -82,6 +83,7 @@ export function TextField({
 
   const input = (
     <TextInput
+      caretHidden={HIDE_CARET}
       placeholderTextColor={theme.textSecondary}
       accessibilityLabel={fullLabel ?? props.accessibilityLabel ?? props.placeholder}
       accessibilityHint={error ?? hint}
