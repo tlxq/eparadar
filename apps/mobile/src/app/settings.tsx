@@ -3,7 +3,7 @@ import type { IconName } from '@eparadar/icons';
 import Constants from 'expo-constants';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ScreenBackground } from '@/components/screen-background';
@@ -27,9 +27,10 @@ import { openProblemReport } from '@/store/problem-report';
 import { inviteFriends } from '@/lib/invite';
 import { showToast } from '@/store/toast';
 import { t } from '@/i18n';
+import { ON_WEB } from '@/lib/platform';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '–';
-const ON_PHONE = Platform.OS !== 'web';
+const ON_PHONE = !ON_WEB;
 
 const POLICY_LINKS: {
   href: '/privacy' | '/terms' | '/community';

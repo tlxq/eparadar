@@ -1,4 +1,4 @@
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
@@ -26,6 +26,7 @@ import { openCar, openProfile, usePersonSheetStore } from '@/store/person-sheet'
 import { openReport } from '@/store/report-sheet';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { t } from '@/i18n';
+import { ON_WEB } from '@/lib/platform';
 
 export function PersonSheetHost() {
   const userId = usePersonSheetStore((state) => state.userId);
@@ -91,9 +92,8 @@ function PersonSheet({
     action({ requestId: incomingRequest.id, name });
     onClose();
   };
-  const onWeb = Platform.OS === 'web';
   const primary: SheetAction[] = isFriend
-    ? onWeb
+    ? ON_WEB
       ? []
       : [
           {

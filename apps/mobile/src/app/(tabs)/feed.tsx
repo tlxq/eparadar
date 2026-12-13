@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { router } from 'expo-router';
-import { FlatList, Platform, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Chip } from '@/components/chip';
 import { BrandRefreshControl } from '@/components/brand-refresh-control';
@@ -26,6 +26,7 @@ import { OnMapRow } from '@/features/feed/components/on-map-row';
 import { useFriends } from '@/features/friends/hooks';
 import { usePostPages } from '@/hooks/use-post-pages';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
+import { ON_WEB } from '@/lib/platform';
 function FeedSkeleton() {
   return (
     <View style={styles.skeleton}>
@@ -45,8 +46,6 @@ function FeedSkeleton() {
     </View>
   );
 }
-
-const ON_WEB = Platform.OS === 'web';
 
 export default function FeedScreen() {
   const theme = useTheme();

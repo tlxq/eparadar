@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import type { IconName } from '@eparadar/icons';
 import { Redirect, Tabs } from 'expo-router';
-import { Platform, type ColorValue } from 'react-native';
+import { type ColorValue } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { webScreenLayout } from '@/components/app-only';
@@ -18,6 +18,7 @@ import { useFriendRequests } from '@/features/friends/hooks';
 import { memberName } from '@/features/chat/api';
 import { useConversations } from '@/features/chat/hooks';
 import { useUserId } from '@/hooks/use-user-id';
+import { ON_WEB } from '@/lib/platform';
 
 function TabIcon({
   name,
@@ -33,7 +34,7 @@ function TabIcon({
   return <Icon name={name} size={size as IconSize} color={color} filled={focused} />;
 }
 
-export const unstable_settings = { initialRouteName: Platform.OS === 'web' ? 'profile' : 'karta' };
+export const unstable_settings = { initialRouteName: ON_WEB ? 'profile' : 'karta' };
 
 const tabsScreenLayout = webScreenLayout('tabs');
 
@@ -134,7 +135,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
-      tabBar={(props) => (Platform.OS === 'web' ? null : <TabBar {...props} />)}
+      tabBar={(props) => (ON_WEB ? null : <TabBar {...props} />)}
       screenLayout={tabsScreenLayout}
       screenOptions={{ headerShown: false }}
     >

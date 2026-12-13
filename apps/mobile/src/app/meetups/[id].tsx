@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -39,8 +39,8 @@ import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
 import { useUserId } from '@/hooks/use-user-id';
 import { t } from '@/i18n';
+import { ON_WEB } from '@/lib/platform';
 
-const ON_WEB = Platform.OS === 'web';
 const TITLE_REVEAL_Y = 80;
 
 type Person = { id: string; display_name: string; avatar_url: string | null };

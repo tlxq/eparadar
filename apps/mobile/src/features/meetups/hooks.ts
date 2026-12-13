@@ -4,7 +4,6 @@ import { t } from '@/i18n';
 import { haptic } from '@/lib/haptics';
 import { recordMeetupJoined } from '@/lib/store-rating';
 import * as Location from 'expo-location';
-import { Platform } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
@@ -22,6 +21,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 import { maybeRequestNotificationPermission } from '@/lib/push-notifications';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
+import { ON_WEB } from '@/lib/platform';
 
 export function useMeetups() {
   const queryClient = useQueryClient();
@@ -165,7 +165,7 @@ export function useAutoCheckIn(meetupId: string | undefined) {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (!meetupId || Platform.OS === 'web') return;
+    if (!meetupId || ON_WEB) return;
     let cancelled = false;
 
     (async () => {

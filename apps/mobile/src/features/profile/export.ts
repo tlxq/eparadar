@@ -1,7 +1,8 @@
-import { Platform, Share } from 'react-native';
+import { Share } from 'react-native';
 
 import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
+import { ON_WEB } from '@/lib/platform';
 
 async function exportMyData(): Promise<string> {
   const { data, error } = await supabase.rpc('export_my_data');
@@ -11,7 +12,7 @@ async function exportMyData(): Promise<string> {
 
 export async function shareMyData(): Promise<void> {
   const json = await exportMyData();
-  if (Platform.OS === 'web') {
+  if (ON_WEB) {
     const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;

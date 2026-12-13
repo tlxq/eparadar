@@ -1,5 +1,4 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Platform } from 'react-native';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { t } from '@/i18n';
@@ -11,6 +10,7 @@ import { openSharePost } from '@/store/share-post';
 import { showToast } from '@/store/toast';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { useUserId } from '@/hooks/use-user-id';
+import { ON_WEB } from '@/lib/platform';
 
 export function usePostActions() {
   const queryClient = useQueryClient();
@@ -34,16 +34,15 @@ export function usePostActions() {
   }
 
   function actionsFor(target: Post): SheetAction[] {
-    const share: SheetAction[] =
-      Platform.OS === 'web'
-        ? []
-        : [
-            {
-              label: t('postActions.sendInChat'),
-              icon: 'paper-plane-tilt',
-              onPress: () => openSharePost(target.id),
-            },
-          ];
+    const share: SheetAction[] = ON_WEB
+      ? []
+      : [
+          {
+            label: t('postActions.sendInChat'),
+            icon: 'paper-plane-tilt',
+            onPress: () => openSharePost(target.id),
+          },
+        ];
     if (target.author_id === userId) {
       return [
         ...share,

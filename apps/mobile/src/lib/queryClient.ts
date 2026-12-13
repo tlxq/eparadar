@@ -1,7 +1,8 @@
 import { focusManager, onlineManager, QueryClient } from '@tanstack/react-query';
 import * as Network from 'expo-network';
-import { AppState, Platform } from 'react-native';
+import { AppState } from 'react-native';
 import { MINUTE_MS } from '@/lib/time';
+import { ON_WEB } from '@/lib/platform';
 
 export const SIGNED_URL_REFRESH_MS = 50 * MINUTE_MS;
 
@@ -11,7 +12,7 @@ export function isOnlineState(state: Network.NetworkState) {
   return state.isConnected !== false && state.isInternetReachable !== false;
 }
 
-if (Platform.OS !== 'web') {
+if (!ON_WEB) {
   focusManager.setEventListener((handleFocus) => {
     const subscription = AppState.addEventListener('change', (state) => {
       handleFocus(state === 'active');
