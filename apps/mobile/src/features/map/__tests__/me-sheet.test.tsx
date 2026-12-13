@@ -103,7 +103,7 @@ describe('MeSheet ghost mode', () => {
     mockRequestLocationPermissions.mockResolvedValue({ granted: true, background: true } as never);
 
     const { client, screen } = await renderSheet(null);
-    await fireEvent.press(screen.getByLabelText('Slå av Gömd'));
+    await fireEvent.press(screen.getByLabelText('Visa dig'));
 
     await waitFor(() => expect(mockUpsertLocation).toHaveBeenCalledTimes(1));
     expect(mockUpsertLocation).toHaveBeenCalledWith({
@@ -123,7 +123,7 @@ describe('MeSheet ghost mode', () => {
     mockRequestLocationPermissions.mockResolvedValue({ granted: true, background: false } as never);
 
     const { client, screen } = await renderSheet(null);
-    await fireEvent.press(screen.getByLabelText('Slå av Gömd'));
+    await fireEvent.press(screen.getByLabelText('Visa dig'));
 
     await waitFor(() =>
       expect(useToastStore.getState().toast?.message).toBe(
@@ -144,7 +144,7 @@ describe('MeSheet ghost mode', () => {
     } as never);
 
     const { client, screen } = await renderSheet(null);
-    await fireEvent.press(screen.getByLabelText('Slå av Gömd'));
+    await fireEvent.press(screen.getByLabelText('Visa dig'));
 
     await waitFor(() =>
       expect(useToastStore.getState().toast?.message).toBe(
@@ -163,7 +163,7 @@ describe('MeSheet ghost mode', () => {
     jest.mocked(Location.getLastKnownPositionAsync).mockResolvedValue(null);
 
     const { client, screen } = await renderSheet(null);
-    await fireEvent.press(screen.getByLabelText('Slå av Gömd'));
+    await fireEvent.press(screen.getByLabelText('Visa dig'));
 
     await waitFor(() =>
       expect(useToastStore.getState().toast?.message).toBe(
@@ -181,7 +181,7 @@ describe('MeSheet ghost mode', () => {
     mockSetLocationSharing.mockResolvedValue(undefined as never);
 
     const { client, screen } = await renderSheet(sharing);
-    await fireEvent.press(screen.getByLabelText('Slå på Gömd'));
+    await fireEvent.press(screen.getByLabelText('Göm dig'));
 
     await waitFor(() => expect(mockSetLocationSharing).toHaveBeenCalledWith('user-1', false));
     expect(mockStopLocationSharing).toHaveBeenCalledTimes(1);

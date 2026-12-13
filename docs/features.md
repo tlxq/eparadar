@@ -19,22 +19,22 @@ screen. Screens are under `apps/mobile/src/app/`. Limits and expiry times are en
 
 ### 2. Map (Karta)
 
-| Feature                 | What the user can do                                                                                   | Screen                 |
-| ----------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------- |
-| Friends map             | See friends' live positions; a position disappears 12 h after its last update                          | `(tabs)/karta.tsx`     |
-| Background location     | Keep sharing while the app is closed ("Tillåt alltid"), with a notification that says so               | `lib/location-task.ts` |
-| Ghost mode ("Spökläge") | Hide from everyone with one tap                                                                        | `(tabs)/karta.tsx`     |
-| Approximate location    | Show friends only a ~300 m square, without heading or movement                                         | `settings.tsx`         |
-| Status                  | Set a status text (1–30 characters) that expires after 1 h                                             | `(tabs)/karta.tsx`     |
-| Filters                 | Show or hide friends, meetups, spots, warnings and posts                                               | `(tabs)/karta.tsx`     |
-| Ragg spot               | Mark a named spot (1–40 characters) for friends; expires after 24 h; shows how many are there now      | `(tabs)/karta.tsx`     |
-| Warning                 | Mark road works, ice, a pothole or a closed road; expires after 2 h; a banner shows when one is nearby | `(tabs)/karta.tsx`     |
-| Warning votes           | Vote "still there" or "gone"; 5 "gone" votes remove it                                                 | `(tabs)/karta.tsx`     |
-| Spot photos             | Add photos to a spot; they expire after 24 h; the author or the spot's creator can delete them         | `(tabs)/karta.tsx`     |
-| Evening heat            | See where at least 2 friends were in the last 6 h ("Här brukar folk vara på kvällen")                  | `(tabs)/karta.tsx`     |
-| Add by long-press       | "Lägg till här": a ragg spot, a warning or a meetup                                                    | `(tabs)/karta.tsx`     |
-| Posts on the map        | See where a post was made, for 24 h                                                                    | `(tabs)/karta.tsx`     |
-| Map links               | Open the map on a friend, a place or a meetup; move a meetup's pin                                     | `(tabs)/karta.tsx`     |
+| Feature              | What the user can do                                                                                   | Screen                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------- |
+| Friends map          | See friends' live positions; a position disappears 12 h after its last update                          | `(tabs)/karta.tsx`     |
+| Background location  | Keep sharing while the app is closed ("Tillåt alltid"), with a notification that says so               | `lib/location-task.ts` |
+| Ghost mode ("Gömd")  | Hide from everyone with one tap                                                                        | `(tabs)/karta.tsx`     |
+| Approximate location | Show friends only a ~300 m square, without heading or movement                                         | `settings.tsx`         |
+| Status               | Set a status text (1–30 characters) that expires after 1 h                                             | `(tabs)/karta.tsx`     |
+| Filters              | Show or hide friends, meetups, spots, warnings and posts                                               | `(tabs)/karta.tsx`     |
+| Ragg spot            | Mark a named spot (1–40 characters) for friends; expires after 24 h; shows how many are there now      | `(tabs)/karta.tsx`     |
+| Warning              | Mark road works, ice, a pothole or a closed road; expires after 2 h; a banner shows when one is nearby | `(tabs)/karta.tsx`     |
+| Warning votes        | Vote "still there" or "gone"; 5 "gone" votes remove it                                                 | `(tabs)/karta.tsx`     |
+| Spot photos          | Add photos to a spot; they expire after 24 h; the author or the spot's creator can delete them         | `(tabs)/karta.tsx`     |
+| Evening heat         | See where at least 2 friends were in the last 6 h ("Här brukar folk vara på kvällen")                  | `(tabs)/karta.tsx`     |
+| Add by long-press    | "Lägg till här": a ragg spot, a warning or a meetup                                                    | `(tabs)/karta.tsx`     |
+| Posts on the map     | See where a post was made, for 24 h                                                                    | `(tabs)/karta.tsx`     |
+| Map links            | Open the map on a friend, a place or a meetup; move a meetup's pin                                     | `(tabs)/karta.tsx`     |
 
 ### 3. Meetups (Häng)
 
