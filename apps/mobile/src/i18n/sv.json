@@ -491,16 +491,16 @@
     "exactHint": "Polarna ser exakt var du är medan du delar."
   },
   "meSheet": {
-    "ghostOnText": "Du är gömd. Ingen av dina polare ser dig på kartan.",
     "ghostTurnOff": "Visa dig",
     "ghostTurnOn": "Göm dig",
-    "ghostTurnOffHint": "Polarna ser dig på kartan igen",
-    "ghostTurnOnHint": "Polarna slutar se dig direkt",
-    "changeStatus": "Ändra status",
-    "setStatus": "Sätt status",
-    "ghostFirst": "Visa dig först",
-    "statusHint": "Syns för polare i en timme",
-    "howFriendsSeeYou": "Så ser polarna dig"
+    "ghostFirst": "Visa dig först"
+  },
+  "meMenu": {
+    "status": "Status",
+    "noStatus": "Ingen",
+    "exact": "Exakt",
+    "approximate": "Ungefär",
+    "sharesUntil": "Delar till"
   },
   "mapActions": {
     "ghostOn": "Gömd",

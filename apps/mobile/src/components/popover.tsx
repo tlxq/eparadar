@@ -7,7 +7,8 @@ import { useTheme } from '@/hooks/use-theme';
 type PopoverProps = {
   visible: boolean;
   onClose: () => void;
-  top: number;
+  top?: number;
+  above?: number;
   side: 'left' | 'right';
   offset?: number;
   width: number;
@@ -19,6 +20,7 @@ export function Popover({
   visible,
   onClose,
   top,
+  above,
   side,
   offset = MapControl.edge,
   width,
@@ -27,31 +29,38 @@ export function Popover({
 }: PopoverProps) {
   const theme = useTheme();
   if (!visible) return null;
+  const box = (
+    <View
+      testID={testID}
+      style={[
+        styles.box,
+        above === undefined && { position: 'absolute', top, [side]: offset },
+        { width, backgroundColor: theme.backgroundElement, borderColor: theme.border },
+      ]}
+    >
+      {children}
+    </View>
+  );
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       <Scrim onClose={onClose} />
-      <View
-        testID={testID}
-        style={[
-          styles.box,
-          {
-            top,
-            width,
-            [side]: offset,
-            backgroundColor: theme.backgroundElement,
-            borderColor: theme.border,
-          },
-        ]}
-      >
-        {children}
-      </View>
+      {above === undefined ? (
+        box
+      ) : (
+        <View
+          pointerEvents="box-none"
+          style={[styles.above, { height: above, width, [side]: offset }]}
+        >
+          {box}
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  above: { position: 'absolute', top: 0, justifyContent: 'flex-end' },
   box: {
-    position: 'absolute',
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
     padding: Spacing.two,

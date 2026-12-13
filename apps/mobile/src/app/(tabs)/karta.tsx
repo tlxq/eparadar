@@ -23,7 +23,7 @@ import { MapList } from '@/features/map/components/map-list';
 import { MapListButton } from '@/features/map/components/map-list-button';
 import { MapTopBar } from '@/features/map/components/map-top-bar';
 import { WarningNearbyBanner } from '@/features/map/components/warning-nearby-banner';
-import { MeSheet } from '@/features/map/components/me-sheet';
+import { MeMenu } from '@/features/map/components/me-menu';
 import { MeetKindSheet } from '@/features/map/components/meet-kind-sheet';
 import { PlacingControls } from '@/features/map/components/placing-controls';
 import { SpotSheet } from '@/features/map/components/spot-sheet';
@@ -77,8 +77,6 @@ export default function MapScreen() {
     recheckLocation,
     friendLocations,
     myLocation,
-    myProfile,
-    myRing,
     spots,
     heat,
     layers,
@@ -112,7 +110,7 @@ export default function MapScreen() {
   const hasCentered = useRef(!!focus || !!focusLat);
   const wantFollowRef = useRef(false);
   const overviewRef = useRef<{ lat?: number; lng?: number } | null>({});
-  const [meSheetOpen, setMeSheetOpen] = useState(false);
+  const [meAnchor, setMeAnchor] = useState<{ x: number; y: number } | null>(null);
   const [holdPoint, setHoldPoint] = useState<LatLng | null>(null);
   const [movingMeetupId, setMovingMeetupId] = useState<string | null>(null);
   const [statusOpen, setStatusOpen] = useState(false);
@@ -414,7 +412,7 @@ export default function MapScreen() {
       } else if (msg.type === 'FRIEND_TAP') {
         openPerson(msg.id, { fromMap: true });
       } else if (msg.type === 'ME_TAP') {
-        setMeSheetOpen(true);
+        setMeAnchor({ x: Number(msg.x) || 0, y: Number(msg.y) || 0 });
       } else if (msg.type === 'POST_TAP') {
         router.push(`/post/${msg.id}`);
       } else if (msg.type === 'SPOT_TAP') {
@@ -689,12 +687,11 @@ export default function MapScreen() {
             }}
           />
         ) : null}
-        <MeSheet
-          visible={meSheetOpen}
-          profile={myProfile}
+        <MeMenu
+          visible={meAnchor !== null}
+          anchor={meAnchor}
           location={myLocation}
-          ring={myRing}
-          onClose={() => setMeSheetOpen(false)}
+          onClose={() => setMeAnchor(null)}
           onStatus={() => setStatusOpen(true)}
         />
       </View>

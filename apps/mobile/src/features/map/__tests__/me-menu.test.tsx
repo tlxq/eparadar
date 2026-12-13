@@ -50,7 +50,7 @@ jest.mock('expo-location', () => ({
 }));
 
 import * as Location from 'expo-location';
-import { MeSheet } from '@/features/map/components/me-sheet';
+import { MeMenu } from '@/features/map/components/me-menu';
 import type { DbRow } from '@/lib/db-types';
 import { useToastStore } from '@/store/toast';
 import { createTestQueryClient } from '@/test-utils/query-client';
@@ -68,14 +68,14 @@ const sharing = {
   updated_at: new Date().toISOString(),
 } as DbRow<'locations'>;
 
-async function renderSheet(location: DbRow<'locations'> | null) {
+async function renderMenu(location: DbRow<'locations'> | null) {
   const client = createTestQueryClient();
   const screen = await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <QueryClientProvider client={client}>
-        <MeSheet
+        <MeMenu
           visible
-          profile={null}
+          anchor={{ x: 195, y: 400 }}
           location={location}
           onClose={() => {}}
           onStatus={() => {}}
@@ -97,12 +97,12 @@ beforeEach(() => {
   mockStartLocationSharing.mockResolvedValue(undefined as never);
 });
 
-describe('MeSheet ghost mode', () => {
+describe('MeMenu ghost mode', () => {
   it('turns ghost mode off by sharing the location', async () => {
     const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
     mockRequestLocationPermissions.mockResolvedValue({ granted: true, background: true } as never);
 
-    const { client, screen } = await renderSheet(null);
+    const { client, screen } = await renderMenu(null);
     await fireEvent.press(screen.getByLabelText('Visa dig'));
 
     await waitFor(() => expect(mockUpsertLocation).toHaveBeenCalledTimes(1));
@@ -122,7 +122,7 @@ describe('MeSheet ghost mode', () => {
   it('says so when sharing starts without background permission', async () => {
     mockRequestLocationPermissions.mockResolvedValue({ granted: true, background: false } as never);
 
-    const { client, screen } = await renderSheet(null);
+    const { client, screen } = await renderMenu(null);
     await fireEvent.press(screen.getByLabelText('Visa dig'));
 
     await waitFor(() =>
@@ -143,7 +143,7 @@ describe('MeSheet ghost mode', () => {
       cancelled: false,
     } as never);
 
-    const { client, screen } = await renderSheet(null);
+    const { client, screen } = await renderMenu(null);
     await fireEvent.press(screen.getByLabelText('Visa dig'));
 
     await waitFor(() =>
@@ -162,7 +162,7 @@ describe('MeSheet ghost mode', () => {
     mockRequestLocationPermissions.mockResolvedValue({ granted: true, background: true } as never);
     jest.mocked(Location.getLastKnownPositionAsync).mockResolvedValue(null);
 
-    const { client, screen } = await renderSheet(null);
+    const { client, screen } = await renderMenu(null);
     await fireEvent.press(screen.getByLabelText('Visa dig'));
 
     await waitFor(() =>
@@ -175,47 +175,54 @@ describe('MeSheet ghost mode', () => {
     await screen.unmount();
     client.clear();
   });
+});
 
-  it('turns ghost mode on by stopping sharing and saving the off state', async () => {
-    mockStopLocationSharing.mockResolvedValue(undefined as never);
-    mockSetLocationSharing.mockResolvedValue(undefined as never);
-
-    const { client, screen } = await renderSheet(sharing);
-    await fireEvent.press(screen.getByLabelText('Göm dig'));
-
-    await waitFor(() => expect(mockSetLocationSharing).toHaveBeenCalledWith('user-1', false));
-    expect(mockStopLocationSharing).toHaveBeenCalledTimes(1);
-    expect(mockUpsertLocation).not.toHaveBeenCalled();
+describe('MeMenu sharing settings', () => {
+  it('shows the three rows while sharing', async () => {
+    const { client, screen } = await renderMenu({ ...sharing, status_text: 'På väg' });
+    expect(screen.getByTestId('me-menu')).toBeTruthy();
+    expect(screen.getByText('Status')).toBeTruthy();
+    expect(screen.getByText('På väg')).toBeTruthy();
+    expect(screen.getByText('Vad ser polarna?')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Exakt' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Ungefär' })).toBeTruthy();
+    expect(screen.getByText('Delar till')).toBeTruthy();
+    expect(screen.getByText('Tills jag slutar dela')).toBeTruthy();
     await screen.unmount();
     client.clear();
   });
-});
 
-describe('MeSheet sharing settings', () => {
-  it('shows precision and duration while sharing, without a way to Settings', async () => {
-    const { client, screen } = await renderSheet(sharing);
-    expect(screen.getByRole('radio', { name: 'Ungefärlig plats' })).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'Exakt plats' })).toBeTruthy();
-    expect(screen.getByText('Tills jag slutar dela')).toBeTruthy();
-    expect(screen.getByText('Hur länge du delar')).toBeTruthy();
-    expect(screen.queryByText('Ändra vad jag delar')).toBeNull();
+  it('says Ingen when there is no status and opens the status sheet on tap', async () => {
+    const onStatus = jest.fn();
+    const client = createTestQueryClient();
+    const screen = await render(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <QueryClientProvider client={client}>
+          <MeMenu visible anchor={null} location={sharing} onClose={() => {}} onStatus={onStatus} />
+        </QueryClientProvider>
+      </SafeAreaProvider>,
+    );
+    expect(screen.getByText('Ingen')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Status'));
+    expect(onStatus).toHaveBeenCalledTimes(1);
     await screen.unmount();
     client.clear();
   });
 
   it('saves the chosen precision', async () => {
     mockSetLocationApproximate.mockResolvedValue(undefined as never);
-    const { client, screen } = await renderSheet({ ...sharing, approximate_enabled: true });
-    await fireEvent.press(screen.getByRole('radio', { name: 'Exakt plats' }));
+    const { client, screen } = await renderMenu({ ...sharing, approximate_enabled: true });
+    await fireEvent.press(screen.getByRole('radio', { name: 'Exakt' }));
     await waitFor(() => expect(mockSetLocationApproximate).toHaveBeenCalledWith('user-1', false));
     await screen.unmount();
     client.clear();
   });
 
-  it('hides precision and duration while ghost', async () => {
-    const { client, screen } = await renderSheet(null);
-    expect(screen.queryByRole('radio', { name: 'Ungefärlig plats' })).toBeNull();
-    expect(screen.queryByText('Hur länge du delar')).toBeNull();
+  it('only offers Visa dig while ghost', async () => {
+    const { client, screen } = await renderMenu(null);
+    expect(screen.queryByText('Status')).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'Exakt' })).toBeNull();
+    expect(screen.queryByText('Delar till')).toBeNull();
     await screen.unmount();
     client.clear();
   });
