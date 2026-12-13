@@ -977,6 +977,11 @@
     "noInterest": "Ingen har anmält sig än. Bli först.",
     "youAreHere": "Du är här nu"
   },
+  "meetupCalendar": {
+    "add": "Lägg till i kalendern",
+    "denied": "Kunde inte öppna kalendern. Tillåt kalendern i telefonens inställningar och testa igen.",
+    "failed": "Kunde inte lägga till i kalendern. Testa igen."
+  },
   "meetupInvite": {
     "button": "Bjud in polare",
     "title": "Bjud in polare",
