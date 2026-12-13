@@ -45,8 +45,8 @@ describe('i18n', () => {
     Object.defineProperty(Intl, 'PluralRules', { value: undefined, configurable: true });
     i18next.services.pluralResolver.clearCache();
     try {
-      expect(t('evening.meetups', { count: 1 })).toBe('1 häng');
-      expect(t('evening.meetups', { count: 3 })).toBe('3 häng');
+      expect(t('evening.spots', { count: 1 })).toBe('1 pin');
+      expect(t('evening.spots', { count: 3 })).toBe('3 pins');
     } finally {
       Object.defineProperty(Intl, 'PluralRules', { value: real, configurable: true });
       i18next.services.pluralResolver.clearCache();

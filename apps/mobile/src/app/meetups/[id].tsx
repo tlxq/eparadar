@@ -163,7 +163,9 @@ export default function MeetupDetailScreen() {
   if (myPosition) {
     rows.push({
       icon: 'navigation-arrow',
-      text: t('meetup.fromYou', { distance: formatDistance(distanceMeters(meetup, myPosition)) }),
+      text: t('spotSheet.distance', {
+        distance: formatDistance(distanceMeters(meetup, myPosition)),
+      }),
     });
   }
   const menuItems: MenuItem[] = isMine

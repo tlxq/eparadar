@@ -118,7 +118,7 @@ export default function ForgotPasswordScreen() {
 
   return (
     <AuthShell
-      title={t('forgotPassword.title')}
+      title={t('login.forgot')}
       subtitle={t('forgotPassword.subtitle')}
       top={<AuthTopBar onBack={toLogin} />}
       footer={<Button label={t('forgotPassword.send')} onPress={handleSend} loading={loading} />}

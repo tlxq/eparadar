@@ -215,7 +215,7 @@ export default function GroupInfoScreen() {
 
                 <View style={styles.members}>
                   <ListRow
-                    title={t('group.name')}
+                    title={t('newChat.groupName')}
                     subtitle={title}
                     onPress={() => setNameOpen(true)}
                   />

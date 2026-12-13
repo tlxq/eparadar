@@ -48,9 +48,9 @@ export function MeMenu({ visible, location, anchor, onClose, onStatus }: MeMenuP
     >
       {ghost ? (
         <ListRow
-          title={t('meSheet.ghostTurnOff')}
+          title={t('meMenu.ghostTurnOff')}
           leading={<GhostToggleIcon size={24} color={theme.text} on />}
-          accessibilityLabel={t('meSheet.ghostTurnOff')}
+          accessibilityLabel={t('meMenu.ghostTurnOff')}
           onPress={() => {
             onClose();
             void toggleSharing(true);

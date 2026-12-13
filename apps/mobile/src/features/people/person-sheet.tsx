@@ -230,7 +230,7 @@ function activeStatus(location: FriendLocation) {
 
 function mapLine(location: FriendLocation) {
   const status = activeStatus(location);
-  const base = location.moving ? t('personSheet.driving') : t('personSheet.onMap');
+  const base = location.moving ? t('personSheet.driving') : t('friends.onMap');
   return status ? `${base} · ${status}` : base;
 }
 

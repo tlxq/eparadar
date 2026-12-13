@@ -325,7 +325,7 @@ export default function OnboardingScreen() {
         ) : (
           <>
             <Button
-              label={t('onboarding.addCar')}
+              label={t('words.addVehicle')}
               disabled={finishing}
               onPress={() => router.push('/cars/new')}
             />

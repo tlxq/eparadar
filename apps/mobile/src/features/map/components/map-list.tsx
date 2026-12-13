@@ -160,7 +160,7 @@ export function MapList({
                 </Section>
               ) : null}
               {layers.meetups.length ? (
-                <Section title={t('mapFilters.meets')}>
+                <Section title={t('words.meet')}>
                   {layers.meetups.map((m) => (
                     <Row
                       key={m.id}

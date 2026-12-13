@@ -514,7 +514,7 @@ export default function MapScreen() {
             top={belowTop}
             icon="users"
             iconColor={theme.brandOnSurface}
-            title={t('map.noFriendsTitle')}
+            title={t('friends.emptyTitle')}
             message={t('map.noFriendsMessage')}
             actionLabel={t('words.addFriend')}
             onAction={() => router.push('/friends/add')}

@@ -80,10 +80,8 @@
   "counts": {
     "vehicles_one": "bil",
     "vehicles_other": "bilar",
-    "friends_one": "polare",
-    "friends_other": "polare",
-    "posts_one": "inlägg",
-    "posts_other": "inlägg",
+    "friends": "polare",
+    "posts": "inlägg",
     "mutualFriends_one": "gemensam polare",
     "mutualFriends_other": "gemensamma polare"
   },
@@ -120,8 +118,7 @@
   },
   "map": {
     "noPosition": "Kunde inte hitta din plats. Testa igen.",
-    "hiddenFriends_one": "{{count}} polare delar sin plats men syns inte. Du har dolt Polare på kartan.",
-    "hiddenFriends_other": "{{count}} polare delar sin plats men syns inte. Du har dolt Polare på kartan.",
+    "hiddenFriends": "{{count}} polare delar sin plats men syns inte. Du har dolt Polare på kartan.",
     "ghostOff": "Du syns för dina polare igen.",
     "ghostOn": "Du är gömd. Ingen ser dig.",
     "meetMoved": "Hänget är flyttat.",
@@ -146,16 +143,13 @@
     "statusRemoved": "Statusen är borttagen.",
     "spotPlaced": "”{{name}}” ligger på kartan.",
     "warningPlaced": "Tack för varningen. Den syns i 2 timmar.",
-    "noFriendsTitle": "Inga polare än",
     "noFriendsMessage": "Lägg till en polare så ser ni varandra på kartan."
   },
   "evening": {
-    "friendsOut_one": "{{count}} polare ute",
-    "friendsOut_other": "{{count}} polare ute",
+    "friendsOut": "{{count}} polare ute",
     "spots_one": "{{count}} pin",
     "spots_other": "{{count}} pins",
-    "meetups_one": "{{count}} häng",
-    "meetups_other": "{{count}} häng",
+    "meetups": "{{count}} häng",
     "title": "Kvällen",
     "calm": "Lugnt än så länge. Bli först ut.",
     "label": "Kvällen: {{parts}}. Öppna hängen."
@@ -264,7 +258,6 @@
     "hide": "Dölj lösenordet"
   },
   "imageViewer": {
-    "close": "Stäng",
     "hint": "Nyp för att zooma. Dra nedåt för att stänga."
   },
   "photo": {
@@ -414,7 +407,6 @@
     "hadAccount": "Har du redan ett konto? Då har vi mejlat dig hur du loggar in."
   },
   "forgotPassword": {
-    "title": "Glömt lösenordet?",
     "subtitle": "Lugnt, det händer. Skriv din e-post så får du en kod för att välja ett nytt.",
     "send": "Skicka kod",
     "codeSubtitle": "Skriv koden från mejlet och välj ett nytt lösenord. Finns det inget konto med den e-posten kommer ingen kod.",
@@ -445,7 +437,6 @@
     ],
     "confirmTitle": "Radera kontot för alltid?",
     "confirmMessage": "Det här går inte att ångra.",
-    "confirmLabel": "Radera",
     "deleted": "Ditt konto är raderat.",
     "intro": "Allt det här tas bort direkt och kan inte återställas:",
     "groupMessages": "Meddelanden du har skickat i grupper försvinner också.",
@@ -460,7 +451,6 @@
     "carTitle": "Din bil",
     "carText": "Visa upp din bil för polarna på din profil. Du kan lägga till den senare under Profil.",
     "carAdded": "Din bil är sparad. Polarna ser den på din profil.",
-    "addCar": "Lägg till bil",
     "friendsTitle": "Vem kör du med?",
     "friendsText": "Låt en polare skanna din kod, eller skanna deras. Ingen kan söka upp dig.",
     "locationTitle": "Synas på kartan?",
@@ -483,15 +473,13 @@
     "friendsBadge_one": "Polare, {{count}} förfrågan",
     "friendsBadge_other": "Polare, {{count}} förfrågningar"
   },
-  "meSheet": {
-    "ghostTurnOff": "Visa dig",
-    "ghostTurnOn": "Göm dig",
-    "ghostFirst": "Visa dig först"
-  },
   "friendCard": {
     "hint": "Öppna profil"
   },
   "meMenu": {
+    "ghostTurnOff": "Visa dig",
+    "ghostTurnOn": "Göm dig",
+    "ghostFirst": "Visa dig först",
     "status": "Status",
     "noStatus": "Ingen",
     "sharesUntil": "Delar till"
@@ -502,8 +490,7 @@
     "follow": "Följ mig på kartan",
     "sharingUntil": "Delar till {{time}}",
     "sharing": "Delar din plats",
-    "meetupsCount_one": "Häng, {{count}} kommande",
-    "meetupsCount_other": "Häng, {{count}} kommande",
+    "meetupsCount": "Häng, {{count}} kommande",
     "allMeetups": "Alla häng",
     "noMeetups": "Inga kommande häng"
   },
@@ -514,10 +501,8 @@
     "emptyMessage": "Dolda lager listas inte här. Polare, ställen, häng, varningar och inlägg dyker upp när de finns på kartan."
   },
   "mapFilters": {
-    "meets": "Häng",
     "warnings": "Varningar",
     "show": "Visa {{what}} på kartan",
-    "title": "Visa på kartan",
     "open": "Välj vad kartan visar",
     "openSomeHidden": "Välj vad kartan visar, något är dolt"
   },
@@ -636,7 +621,6 @@
     "discard": "Släng",
     "keepWriting": "Fortsätt skriva",
     "locationDenied": "Tillåt plats för epaRadar i telefonens inställningar.",
-    "noPosition": "Kunde inte hitta din plats. Testa igen.",
     "placeFailed": "Inlägget är delat, men platsen kom inte med.",
     "postedOnMap": "Inlägget är delat och syns på kartan i 24 timmar.",
     "posted": "Inlägget är delat.",
@@ -645,18 +629,15 @@
     "textPlaceholder": "Vad händer med bilen?",
     "textLabel": "Inlägg",
     "chosenPhoto": "Vald bild",
-    "removePhoto": "Ta bort bild",
     "placeOnHint": "Polare ser inlägget där du är nu, i 24 timmar. Slå av här om du ångrar dig.",
     "placeOffHint": "Bara polare ser det, och det försvinner från kartan efter 24 timmar.",
     "tagVehicle": "Tagga bil"
   },
   "postItem": {
-    "showPerson": "Visa {{name}}",
     "showVehicle": "Visa bilen {{car}}",
     "more": "Fler val för inlägget",
     "photoLabel": "Bild från {{name}}, tryck för att förstora",
-    "photo": "Bild från {{name}}",
-    "showOnMap": "Visa på kartan"
+    "photo": "Bild från {{name}}"
   },
   "postActions": {
     "removeTitle": "Radera inlägget?",
@@ -680,7 +661,6 @@
     "replyTo": "Svara {{name}}",
     "more": "Fler val för kommentaren",
     "report": "Rapportera kommentaren",
-    "remove": "Ta bort",
     "removed": "Kommentaren är borttagen.",
     "button_one": "Kommentera, {{count}} kommentar",
     "button_other": "Kommentera, {{count}} kommentarer",
@@ -701,7 +681,6 @@
   "shareSheet": {
     "sent": "Skickad till {{title}}.",
     "open": "Öppna",
-    "title": "Skicka i chatt",
     "noChats": "Du har inga chattar än. Starta en från Chatt-fliken.",
     "sendTo": "Skicka till {{title}}"
   },
@@ -807,8 +786,7 @@
     "reportStatus": "Rapportera statusen",
     "notSharing": "Delar inte sin plats",
     "showProfile": "Visa profil",
-    "driving": "Kör",
-    "onMap": "På kartan"
+    "driving": "Kör"
   },
   "chatList": {
     "groupCreated": "Gruppen är skapad",
@@ -837,11 +815,9 @@
     "unsendTitle": "Ångra skickat?",
     "unsendMessage": "Meddelandet tas bort för alla i chatten.",
     "unsend": "Ångra skickat",
-    "discard": "Släng",
     "copy": "Kopiera",
     "alreadyRead": "Redan läst, kan inte ångras",
     "removedForAll": "Tas bort för alla",
-    "thePerson": "personen",
     "opensGroupInfo": "Öppnar gruppinfo",
     "showsProfile": "Visar profilen",
     "notMember": "Du är inte längre med i den här chatten.",
@@ -852,9 +828,7 @@
     "message": "Meddelande",
     "photo": "Bild",
     "photoInChat": "Bild i chatten",
-    "photoMore": "Fler val för bilden",
     "group": "Grupp",
-    "more": "Fler val",
     "toChats": "Till chattar",
     "wave": "👋"
   },
@@ -865,14 +839,12 @@
     "createGroup": "Skapa grupp",
     "pickTwo": "Välj minst två polare",
     "to": "Till",
-    "emptyTitle": "Inga polare än",
     "emptyMessage": "Lägg till en polare först, så kan ni chatta."
   },
   "addMembers": {
     "addedOne": "{{name}} är med i gruppen nu.",
     "addedMany": "{{names}} och {{last}} är med i gruppen nu.",
-    "addCount_one": "Lägg till {{count}} polare",
-    "addCount_other": "Lägg till {{count}} polare",
+    "addCount": "Lägg till {{count}} polare",
     "note": "De nya ser bara nya meddelanden, inte det ni skrev innan.",
     "search": "Sök",
     "emptyTitle": "Alla är redan med",
@@ -885,7 +857,6 @@
     "info": "Gruppinfo",
     "notMember": "Du är inte längre med i den här gruppen.",
     "changePhoto": "Byt gruppbild",
-    "name": "Gruppnamn",
     "nameTitle": "Byt gruppnamn",
     "members": "Medlemmar",
     "friendsOnly": "Bara dina polare",
@@ -895,8 +866,6 @@
     "photo": "Gruppbild"
   },
   "chatActions": {
-    "oneHour": "1 timme",
-    "eightHours": "8 timmar",
     "forever": "Tills jag slår på ljudet",
     "mutedForever": "Tystad tills du slår på ljudet igen.",
     "mutedOneHour": "Tystad i 1 timme.",
@@ -941,7 +910,6 @@
     "countTyping": "{{n}} skriver…"
   },
   "meetupList": {
-    "title": "Häng",
     "emptyTitle": "Inga häng än",
     "emptyMessage": "Här dyker hängen från dina polare upp. Nya häng lägger ni ut i appen."
   },
@@ -950,7 +918,6 @@
     "deleteMessage": "Hänget försvinner från kartan för alla, och det gör anmälningar och incheckningar också.",
     "deleted": "Hänget är raderat.",
     "loadError": "Kunde inte ladda hänget. Det kan ha tagits bort, eller så strular nätet. Testa igen.",
-    "fromYou": "{{distance}} från dig",
     "edit": "Redigera",
     "delete": "Radera hänget",
     "creator": "skaparen",
@@ -974,7 +941,6 @@
   },
   "meetupInvite": {
     "button": "Bjud in polare",
-    "title": "Bjud in polare",
     "who": "Välj vilka som ska få en inbjudan. Bara du ser vilka som tackar ja.",
     "whoCreated": "Hänget ligger på kartan. Välj vilka som ska få en inbjudan. Bara du ser vilka som tackar ja.",
     "selected_one": "{{count}} vald",
@@ -984,14 +950,11 @@
     "sent_other": "{{count}} inbjudningar är skickade.",
     "allInvitedTitle": "Alla är inbjudna",
     "allInvitedMessage": "Alla dina polare har redan fått en inbjudan till hänget.",
-    "noFriendsTitle": "Inga polare än",
     "noFriendsMessage": "Lägg till en polare först, så kan du bjuda in.",
     "cardTitle": "Du är inbjuden",
     "cardMessage": "Vill du med på hänget?",
     "decline": "Kan inte",
-    "more": "Fler val för inbjudan",
-    "select": "Välj {{name}}",
-    "deselect": "Ta bort {{name}}"
+    "more": "Fler val för inbjudan"
   },
   "meetupForm": {
     "newTitle": "Nytt häng",
@@ -1002,7 +965,6 @@
     "create": "Skapa häng",
     "discardTitle": "Släng ändringarna?",
     "discardMessage": "Det du har skrivit försvinner.",
-    "discard": "Släng",
     "keepEditing": "Fortsätt redigera",
     "moveTitle": "Spara ändringarna först?",
     "moveMessage": "Du lämnar formuläret för att flytta hänget på kartan.",
@@ -1036,7 +998,6 @@
     "sent": "Hänget är skickat till {{name}}.",
     "title": "Dela till en chatt",
     "who": "Bara polare till den som skapade hänget kan öppna det.",
-    "emptyTitle": "Inga chattar än",
     "emptyMessage": "Starta en chatt med en polare först, sen kan du dela hänget.",
     "sending": "Skickar…",
     "sendTo": "Skicka hänget till {{name}}"
@@ -1075,7 +1036,6 @@
     "saveChanges": "Spara ändringar",
     "save": "Spara bil",
     "changePhoto": "Byt bild",
-    "addPhoto": "Lägg till bild",
     "photoHint": "Helst från sidan, i dagsljus",
     "nickname": "Smeknamn",
     "photoTitle": "Bild på bilen"
@@ -1136,7 +1096,6 @@
     "opensFriends": "Öppnar Polare",
     "showsPosts": "Visar dina inlägg",
     "edit": "Redigera profil",
-    "add": "Lägg till",
     "firstCar": "Lägg till din första bil",
     "firstCarHint": "Den visas på din profil och kan taggas i inlägg.",
     "noPosts": "Du har inte delat något än. Dina inlägg syns här och i dina polares flöde.",
@@ -1178,7 +1137,6 @@
     "alsoBlock": "Vill du också blockera {{name}}?",
     "alsoBlockSpot": "Vill du också blockera den som satte ut ”{{name}}”?",
     "alsoBlockPhoto": "Vill du också blockera den som la upp bilden?",
-    "send": "Skicka",
     "whatsWrong": "Vad är det som är fel?",
     "tellMore": "Vill du berätta mer?",
     "anonymous": "{{name}} får inte veta att du rapporterade.",
@@ -1217,7 +1175,6 @@
   },
   "problemReport": {
     "sent": "Rapporten är skickad. Tack.",
-    "sending": "Skickar…",
     "what": "Vad hände?",
     "noScreenshot": "Kunde inte ta en bild av skärmen. Du kan skicka rapporten utan bild.",
     "withPicture": "Skicka med en bild",
@@ -1241,7 +1198,6 @@
     "emailCodeSubtitle": "Skriv koden från mejlet för att byta e-post.",
     "emailSaved": "E-posten är bytt. Logga in med den nästa gång.",
     "currentMissing": "Skriv ditt nuvarande lösenord.",
-    "sendCode": "Skicka kod",
     "confirm": "Byt e-post"
   }
 }

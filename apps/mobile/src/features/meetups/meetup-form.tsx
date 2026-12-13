@@ -115,7 +115,7 @@ export function MeetupForm({
     confirmDestructive({
       title: t('meetupForm.discardTitle'),
       message: t('meetupForm.discardMessage'),
-      confirmLabel: t('meetupForm.discard'),
+      confirmLabel: t('composer.discard'),
       cancelLabel: t('meetupForm.keepEditing'),
     }).then((ok) => {
       if (ok) repeat();

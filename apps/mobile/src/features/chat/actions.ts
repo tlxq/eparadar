@@ -12,8 +12,8 @@ type MuteChoice = '1h' | '8h' | 'forever';
 
 export function muteChoices(): { key: MuteChoice; label: string }[] {
   return [
-    { key: '1h', label: t('chatActions.oneHour') },
-    { key: '8h', label: t('chatActions.eightHours') },
+    { key: '1h', label: t('sharing.oneHour') },
+    { key: '8h', label: t('sharing.eightHours') },
     { key: 'forever', label: t('chatActions.forever') },
   ];
 }

@@ -19,7 +19,7 @@ const AUTH_WIDTH = 1040;
 
 const NAV = [
   { href: '/feed', label: 'tabs.feed' },
-  { href: '/meetups', label: 'meetupList.title' },
+  { href: '/meetups', label: 'words.meet' },
   { href: '/profile', label: 'tabs.profile' },
 ] as const;
 
