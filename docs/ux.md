@@ -16,6 +16,9 @@ screens.
 - A form shows the chosen value, not every option: one row with the current value, a tap opens a sheet with the
   choices. When the app can pick a good default (the ring colour from the car photo), it does, and the row only
   changes it. The parts: `.claude/rules/design.md`.
+- Editing: one thing (a group name, a status, a name and a bio) opens a sheet (`FormSheet`) with Avbryt at the top
+  left and Spara at the top right. A form with many fields, a photo or steps (a car, a häng, the email change)
+  is a full screen. Never edit in place on the screen. The row shows the current value; a tap opens the edit.
 
 ## Tap size
 

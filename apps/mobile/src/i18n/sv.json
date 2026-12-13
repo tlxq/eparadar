@@ -887,7 +887,7 @@
     "notMember": "Du är inte längre med i den här gruppen.",
     "changePhoto": "Byt gruppbild",
     "name": "Gruppnamn",
-    "edit": "Ändra",
+    "nameTitle": "Byt gruppnamn",
     "members": "Medlemmar",
     "friendsOnly": "Bara dina polare",
     "meName": "{{name}} (du)",

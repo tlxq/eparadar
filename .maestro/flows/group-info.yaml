@@ -9,3 +9,12 @@ name: Gruppinfo och lägg till medlemmar
 - tapOn: Lägg till medlemmar
 - runFlow: ../subflows/settle.yaml
 - takeScreenshot: lagg-till-medlemmar
+- pressKey: back
+- runFlow: ../subflows/settle.yaml
+- tapOn: Gruppnamn
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Byt gruppnamn
+- takeScreenshot: gruppnamn
+- tapOn: Avbryt
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Medlemmar

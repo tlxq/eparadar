@@ -17,7 +17,6 @@ import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { ListRow } from '@/components/list-row';
 import { ScreenBackground } from '@/components/screen-background';
 import { Skeleton } from '@/components/skeleton';
-import { TextField } from '@/components/text-field';
 import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
@@ -27,7 +26,6 @@ import {
   conversationTitle,
   memberName,
   removeMember,
-  renameConversation,
   setGroupAvatar,
   type ConversationMember,
 } from '@/features/chat/api';
@@ -39,6 +37,7 @@ import { useConversation, useIsMuted } from '@/features/chat/hooks';
 import { openPerson } from '@/store/person-sheet';
 import { openReport } from '@/store/report-sheet';
 import { confirmLeaveGroup, muteConversation, muteItem } from '@/features/chat/actions';
+import { GroupNameSheet } from '@/features/chat/components/group-name-sheet';
 import { MuteSheet } from '@/features/chat/components/mute-sheet';
 import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
@@ -82,9 +81,7 @@ export default function GroupInfoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const userId = useUserId();
   const queryClient = useQueryClient();
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState('');
-  const [nameError, setNameError] = useState<string | null>(null);
+  const [nameOpen, setNameOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [photoSheet, setPhotoSheet] = useState(false);
   const [muteOpen, setMuteOpen] = useState(false);
@@ -108,21 +105,6 @@ export default function GroupInfoScreen() {
   const members = [...(conversation?.conversation_members ?? [])].sort(byRoleThenName);
   const amAdmin = members.some((member) => member.user_id === userId && member.role === 'admin');
   const title = conversation && userId ? conversationTitle(conversation, userId) : '';
-
-  async function saveName() {
-    if (!id) return;
-    setNameError(null);
-    setBusy('rename');
-    try {
-      await renameConversation(id, name);
-      setEditing(false);
-      refresh();
-    } catch (error) {
-      setNameError(getErrorMessage(error));
-    } finally {
-      setBusy(null);
-    }
-  }
 
   async function changePhoto(uri: string | null) {
     if (!id) return;
@@ -231,53 +213,13 @@ export default function GroupInfoScreen() {
                   </ThemedText>
                 </View>
 
-                {editing ? (
-                  <View style={styles.editRow}>
-                    <TextField
-                      label={t('group.name')}
-                      value={name}
-                      onChangeText={setName}
-                      maxLength={40}
-                      autoFocus
-                      error={nameError}
-                      onSubmitEditing={saveName}
-                    />
-                    <View style={styles.editActions}>
-                      <View style={styles.flex}>
-                        <Button
-                          label={t('common.cancel')}
-                          variant="secondary"
-                          onPress={() => {
-                            setEditing(false);
-                            setNameError(null);
-                          }}
-                        />
-                      </View>
-                      <View style={styles.flex}>
-                        <Button
-                          label={t('common.save')}
-                          loading={busy === 'rename'}
-                          onPress={saveName}
-                        />
-                      </View>
-                    </View>
-                  </View>
-                ) : (
-                  <View style={[styles.field, { backgroundColor: theme.backgroundElement }]}>
-                    <View style={styles.flex}>
-                      <ThemedText type="headline">{t('group.name')}</ThemedText>
-                    </View>
-                    <Button
-                      label={t('group.edit')}
-                      size="sm"
-                      variant="secondary"
-                      onPress={() => {
-                        setName(conversation.name ?? '');
-                        setEditing(true);
-                      }}
-                    />
-                  </View>
-                )}
+                <View style={styles.members}>
+                  <ListRow
+                    title={t('group.name')}
+                    subtitle={title}
+                    onPress={() => setNameOpen(true)}
+                  />
+                </View>
 
                 <View style={styles.members}>
                   <SectionLabel style={styles.sectionLabel}>{t('group.members')}</SectionLabel>
@@ -374,6 +316,16 @@ export default function GroupInfoScreen() {
             ...(conversation?.avatar_path ? [photoRemoveAction(removePhoto)] : []),
           ]}
         />
+        {conversation ? (
+          <GroupNameSheet
+            key={`${conversation.id}:${nameOpen}`}
+            conversationId={conversation.id}
+            currentName={conversation.name ?? ''}
+            visible={nameOpen}
+            onClose={() => setNameOpen(false)}
+            onSaved={refresh}
+          />
+        ) : null}
         <MuteSheet
           conversationId={muteOpen ? (id ?? null) : null}
           onClose={() => setMuteOpen(false)}
@@ -385,7 +337,6 @@ export default function GroupInfoScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  flex: { flex: 1 },
   content: { padding: Spacing.three, gap: Spacing.four },
   hero: { alignItems: 'center', gap: Spacing.two },
   photoBadge: { position: 'absolute', right: -Spacing.one, bottom: -Spacing.one },
@@ -396,17 +347,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   center: { textAlign: 'center' },
-  field: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    paddingLeft: Spacing.three,
-    paddingRight: Spacing.one,
-    paddingVertical: Spacing.two,
-    borderRadius: Radius.lg,
-  },
-  editRow: { gap: Spacing.three },
-  editActions: { flexDirection: 'row', gap: Spacing.two },
   members: { marginHorizontal: -Spacing.three },
   sectionLabel: {
     paddingBottom: Spacing.one,
