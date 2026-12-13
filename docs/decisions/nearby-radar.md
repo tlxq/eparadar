@@ -7,6 +7,10 @@ are in the same age group (`same_age_group`), and there is no friendship row tha
 blocked between the two (a pending request still shows, so it can be answered). Positions sit in
 `nearby_presence` and are deleted after 2 minutes.
 
+**Limits on scanning:** an account gets 150 scans per 10 minutes (the app needs 120, one every 5 seconds),
+and a scan more than 100 m plus 30 m a second (about 110 km/h) from the last one answers with nobody.
+Leaving the radar hides you at once but keeps the last position until it is deleted after 2 minutes.
+
 **Why:** adding friends in person is the only way to add friends (#251), and a code or a search does not
 work for two people standing next to each other who do not know each other's username. The radar is the
 same moment as meeting: both people must have it open, the match is a few metres, and what is shown is a

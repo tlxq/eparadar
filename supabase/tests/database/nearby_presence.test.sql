@@ -1,6 +1,6 @@
 begin;
 
-select plan(11);
+select plan(15);
 
 select tests.create_user('d8000001-0000-0000-0000-000000000001', 'test_near_me', 'NearMe');
 select tests.create_user('d8000002-0000-0000-0000-000000000001', 'test_near_close', 'NearClose');
@@ -103,6 +103,34 @@ select is(
   (select count(*)::int from public.scan_nearby(59.38700, 16.93850) where username = 'test_near_me'),
   0,
   'leaving the radar makes you invisible immediately'
+);
+
+select tests.login_as('d8000001-0000-0000-0000-000000000001');
+
+select is(
+  (select count(*)::int from public.scan_nearby(59.39000, 16.93850) where username = 'test_near_far'),
+  0,
+  'a jump of 370 m in no time lists nobody at the new place, even after leaving the radar'
+);
+
+select is(
+  (select count(*)::int from public.scan_nearby(59.38690, 16.93850) where username = 'test_near_close'),
+  1,
+  'a short move of about 30 m still scans as normal'
+);
+
+select tests.login_as('d8000007-0000-0000-0000-000000000001');
+
+select is(
+  (select count(*)::int from generate_series(1, 150) as g(n), lateral public.scan_nearby(59.38668 + g.n * 0, 16.93855) as s where s.username = 'test_near_close'),
+  150,
+  'scanning every 5 seconds for 10 minutes stays under the limit'
+);
+
+select is(
+  (select count(*)::int from public.scan_nearby(59.38668, 16.93855) where username = 'test_near_close'),
+  0,
+  'past 150 scans in 10 minutes nobody is listed'
 );
 
 select * from finish();
