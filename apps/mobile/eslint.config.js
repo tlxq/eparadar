@@ -85,20 +85,7 @@ const rawControlBacklog = [
   'src/features/profile/components/profile-parts.tsx',
 ];
 
-const tokenBacklog = [
-  'src/app/delete-account.tsx',
-  'src/app/(auth)/login.tsx',
-  'src/app/(tabs)/chat.tsx',
-  'src/app/(tabs)/profile.tsx',
-  'src/app/friends/nearby.tsx',
-  'src/features/chat/components/image-preview.tsx',
-  'src/features/chat/components/message-bubble.tsx',
-  'src/features/feed/components/on-map-row.tsx',
-  'src/features/friends/components/radar-hero.tsx',
-  'src/features/friends/components/redeem-result.tsx',
-  'src/features/map/map-style.ts',
-  'src/features/feed/components/reaction-bar.tsx',
-];
+const tokenBacklog = [];
 
 const chatExempt = [
   'src/features/chat/use-start-chat.ts',

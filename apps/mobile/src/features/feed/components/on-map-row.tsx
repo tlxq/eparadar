@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   headerText: { flex: 1 },
   row: { gap: Spacing.two, paddingRight: Spacing.three },
   item: { alignItems: 'center', width: ITEM_WIDTH },
-  ring: { borderWidth: 2.5, borderRadius: (AVATAR + 10) / 2, padding: 2.5 },
+  ring: { borderWidth: 2.5, borderRadius: Radius.pill, padding: Spacing.half },
   bubble: {
     marginTop: -Spacing.three,
     maxWidth: ITEM_WIDTH,

@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   icon: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -122,7 +122,9 @@ export function RadarHero({ size = 176, blipCount = 0 }: RadarHeroProps) {
           />
         ))}
       </View>
-      <View style={[styles.center, { backgroundColor: theme.brand }]} pointerEvents="none" />
+      <View style={styles.centerWrap} pointerEvents="none">
+        <View style={[styles.center, { backgroundColor: theme.brand }]} />
+      </View>
     </View>
   );
 }
@@ -143,16 +145,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 9,
     height: 9,
-    borderRadius: 5,
+    borderRadius: Radius.pill,
   },
-  center: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    width: 12,
-    height: 12,
-    marginTop: -6,
-    marginLeft: -6,
-    borderRadius: 6,
-  },
+  centerWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  center: { width: 12, height: 12, borderRadius: Radius.pill },
 });

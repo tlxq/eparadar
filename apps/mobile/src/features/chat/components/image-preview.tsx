@@ -7,7 +7,7 @@ import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { CharacterCount } from '@/components/text-field';
 import { MAX_MESSAGE_LENGTH } from '@/features/chat/api';
 import { t } from '@/i18n';
-import { Spacing, Typography } from '@/constants/theme';
+import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type ImagePreviewProps = {
@@ -93,10 +93,9 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 48,
     maxHeight: 120,
-    borderRadius: 24,
+    borderRadius: Radius.xxl,
     paddingHorizontal: Spacing.three,
-    paddingTop: 11,
-    paddingBottom: 11,
+    paddingVertical: Spacing.twoHalf,
     ...Typography.input,
   },
 });

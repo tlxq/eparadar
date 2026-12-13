@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     borderRadius: Radius.pill,
   },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  dot: { width: 8, height: 8, borderRadius: Radius.pill },
   list: { marginTop: Spacing.two },
   sectionLabel: {
     paddingHorizontal: Spacing.three,
