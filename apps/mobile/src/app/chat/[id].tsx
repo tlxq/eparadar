@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
 import { FlatList, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { DropdownButton } from '@/components/dropdown-menu';
 import { Avatar } from '@/components/avatar';
@@ -25,7 +25,6 @@ import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useTheme } from '@/hooks/use-theme';
 import {
   conversationTitle,
-  fetchMessages,
   markConversationRead,
   MAX_MESSAGE_LENGTH,
   sendMessage,
@@ -45,18 +44,15 @@ import { randomId } from '@/lib/random-id';
 import { showToast, showUndoToast } from '@/store/toast';
 import { activeTypists, TYPING_TTL_MS, typingLabel, useTypingStore } from '@/store/typing';
 import { useProfile } from '@/features/profile/hooks';
-import { useConversation, useFailedDrafts, useIsMuted } from '@/features/chat/hooks';
+import { useConversation, useFailedDrafts, useIsMuted, useMessages } from '@/features/chat/hooks';
 import { confirmLeaveGroup, muteConversation, muteItem } from '@/features/chat/actions';
 import { MuteSheet } from '@/features/chat/components/mute-sheet';
 import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { PhotoSource } from '@/lib/photo-source';
 import { QUICK_REACTION } from '@/constants/reactions';
-import {
-  MessageBubble,
-  ReadReceipt,
-  TypingBubble,
-} from '@/features/chat/components/message-bubble';
+import { MessageBubble, TypingBubble } from '@/features/chat/components/message-bubble';
+import { ReadReceipt } from '@/features/chat/components/read-receipt';
 import { buildImageDraft, deliverDraft } from '@/features/chat/image-draft';
 import { ImagePreview } from '@/features/chat/components/image-preview';
 import { ReactorsSheet } from '@/components/reactors-sheet';
@@ -107,15 +103,7 @@ export default function ConversationScreen() {
 
   const { data: conversation, isError: conversationError } = useConversation(id);
 
-  const {
-    data: messages,
-    isError: messagesError,
-    refetch: refetchMessages,
-  } = useQuery({
-    queryKey: queryKeys.messages(id),
-    queryFn: () => fetchMessages(id!),
-    enabled: !!id,
-  });
+  const { data: messages, isError: messagesError, refetch: refetchMessages } = useMessages(id);
 
   useRealtimeTable({
     channelName: `messages:${id}`,

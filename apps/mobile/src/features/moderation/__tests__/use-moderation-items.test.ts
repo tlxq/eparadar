@@ -70,7 +70,7 @@ describe('buildModerationItems', () => {
 });
 
 describe('messageReportTarget', () => {
-  it('falls back to personen', () => {
+  it('falls back to the translated person word', () => {
     expect(messageReportTarget({ id: 'm1', sender_id: 'u2' })).toEqual({
       type: 'message',
       id: 'm1',

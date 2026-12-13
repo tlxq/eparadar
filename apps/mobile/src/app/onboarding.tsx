@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
-import { BackHandler, Platform, StyleSheet, View, type TextInputInstance } from 'react-native';
+import { BackHandler, Linking, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { AuthShell } from '@/components/auth-shell';
@@ -28,6 +28,7 @@ import { getErrorMessage } from '@/lib/errors';
 import { enableLocationSharing, sharingStartedMessage } from '@/lib/location-sharing';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
+import { ON_WEB } from '@/lib/platform';
 
 type Step = 'name' | 'friends' | 'location' | 'car';
 
@@ -222,6 +223,14 @@ export default function OnboardingScreen() {
     }
   }
 
+  function showMapOffToast() {
+    showToast({
+      tone: 'info',
+      message: t('onboarding.mapOff'),
+      action: { label: t('common.openSettings'), onPress: () => Linking.openSettings() },
+    });
+  }
+
   async function shareLocation() {
     if (!userId || busy) return;
     if (shared) {
@@ -242,10 +251,10 @@ export default function OnboardingScreen() {
         setSharing(false);
         return;
       } else {
-        showToast({ tone: 'info', message: t('onboarding.mapOff') });
+        showMapOffToast();
       }
     } catch {
-      showToast({ tone: 'info', message: t('onboarding.mapOff') });
+      showMapOffToast();
     }
     setSharing(false);
     setStep('car');
@@ -259,12 +268,7 @@ export default function OnboardingScreen() {
   );
 
   if (step === 'name') {
-    return (
-      <NameStep
-        top={top}
-        onDone={Platform.OS === 'web' ? finish : async () => setStep('friends')}
-      />
-    );
+    return <NameStep top={top} onDone={ON_WEB ? finish : async () => setStep('friends')} />;
   }
 
   if (step === 'friends') {

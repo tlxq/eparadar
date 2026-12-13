@@ -1,4 +1,4 @@
-import { FlatList, Platform, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
@@ -13,6 +13,7 @@ import { useMeetups } from '@/features/meetups/hooks';
 import { MeetupRow } from '@/features/meetups/meetup-row';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { loadError, t } from '@/i18n';
+import { ON_WEB } from '@/lib/platform';
 
 function MeetupsSkeleton() {
   return (
@@ -41,9 +42,7 @@ export default function MeetupsScreen() {
           refreshControl={
             <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
           }
-          ListHeaderComponent={
-            <ScreenHeader root={Platform.OS === 'web'} title={t('words.meet')} />
-          }
+          ListHeaderComponent={<ScreenHeader root={ON_WEB} title={t('words.meet')} />}
           ListEmptyComponent={
             isLoading ? (
               <MeetupsSkeleton />

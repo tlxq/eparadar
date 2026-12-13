@@ -24,3 +24,12 @@ name: Skapa ett häng på kartan
 - assertVisible: Bjud in polare
 - assertNotVisible: Nytt häng
 - assertNotVisible: '.*Kunde inte.*'
+- tapOn: Avbryt
+- tapOn: Fler val för hänget
+- tapOn: Radera hänget
+- tapOn:
+    text: Radera
+    index: -1
+- extendedWaitUntil:
+    visible: Hänget är raderat\.
+    timeout: 15000

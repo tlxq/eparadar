@@ -15,9 +15,20 @@ if (!dist || !supabaseUrl || !serviceKey || !mailpitUrl) {
 const vercel = JSON.parse(
   fs.readFileSync(path.join(import.meta.dirname, '..', 'vercel.json'), 'utf8'),
 );
-const sv = JSON.parse(
+const svFile = JSON.parse(
   fs.readFileSync(path.join(import.meta.dirname, '..', 'src', 'i18n', 'sv.json'), 'utf8'),
 );
+const strict = (node, trail) =>
+  new Proxy(node, {
+    get(target, key) {
+      if (typeof key !== 'string') return target[key];
+      const at = `${trail}.${key}`;
+      if (!(key in target)) throw new Error(`sv.json has no key ${at.slice(1)}`);
+      const value = target[key];
+      return value && typeof value === 'object' ? strict(value, at) : value;
+    },
+  });
+const sv = strict(svFile, '');
 const TYPES = {
   '.html': 'text/html',
   '.css': 'text/css',
@@ -303,7 +314,7 @@ try {
     await tab.getByLabel('Lösenord', { exact: true }).fill('testtest');
     await tab.getByText(sv.deleteAccount.delete, { exact: true }).click();
     deleted = true;
-    await tab.getByRole('button', { name: sv.deleteAccount.confirmLabel, exact: true }).click();
+    await tab.getByRole('button', { name: sv.common.delete, exact: true }).click();
     await tab.getByText(sv.deleteAccount.deleted).waitFor();
     const left = await fetch(`${supabaseUrl}/auth/v1/admin/users/${throwawayId}`, {
       headers: { apikey: serviceKey, authorization: `Bearer ${serviceKey}` },

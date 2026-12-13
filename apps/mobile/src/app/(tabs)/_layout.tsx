@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import type { IconName } from '@eparadar/icons';
 import { Redirect, Tabs } from 'expo-router';
-import { Platform, type ColorValue } from 'react-native';
+import { type ColorValue } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { webScreenLayout } from '@/components/app-only';
@@ -11,12 +11,14 @@ import { t } from '@/i18n';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { isUnread } from '@/lib/chat-state';
 import { queryKeys } from '@/lib/query-keys';
-import { subscribeTyping } from '@/lib/typing';
+import { setTypingPeers, subscribeTyping } from '@/lib/typing';
 import { useProfile } from '@/features/profile/hooks';
 import { useMyBirthYear } from '@/features/profile/age';
 import { useFriendRequests } from '@/features/friends/hooks';
+import { memberName } from '@/features/chat/api';
 import { useConversations } from '@/features/chat/hooks';
 import { useUserId } from '@/hooks/use-user-id';
+import { ON_WEB } from '@/lib/platform';
 
 function TabIcon({
   name,
@@ -32,7 +34,7 @@ function TabIcon({
   return <Icon name={name} size={size as IconSize} color={color} filled={focused} />;
 }
 
-export const unstable_settings = { initialRouteName: Platform.OS === 'web' ? 'profile' : 'karta' };
+export const unstable_settings = { initialRouteName: ON_WEB ? 'profile' : 'karta' };
 
 const tabsScreenLayout = webScreenLayout('tabs');
 
@@ -52,6 +54,16 @@ export default function TabsLayout() {
     : 0;
 
   const conversationIds = (conversations ?? []).map((conversation) => conversation.id).join(',');
+
+  useEffect(() => {
+    for (const conversation of conversations ?? []) {
+      const others = new Map<string, string>();
+      for (const member of conversation.conversation_members) {
+        if (member.user_id !== userId) others.set(member.user_id, memberName(member));
+      }
+      setTypingPeers(conversation.id, others);
+    }
+  }, [conversations, userId]);
 
   useEffect(() => {
     if (!conversationIds) return;
@@ -123,7 +135,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
-      tabBar={(props) => (Platform.OS === 'web' ? null : <TabBar {...props} />)}
+      tabBar={(props) => (ON_WEB ? null : <TabBar {...props} />)}
       screenLayout={tabsScreenLayout}
       screenOptions={{ headerShown: false }}
     >

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { router } from 'expo-router';
-import { Linking, Platform, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
@@ -9,6 +9,7 @@ import { t } from '@/i18n';
 import { WEBSITE_URL } from '@/lib/app-version';
 import { onWeb, type WebNavigator } from '@/lib/web-routes';
 import { useAuthStore } from '@/store/auth';
+import { ON_WEB } from '@/lib/platform';
 
 function openWebsite() {
   Linking.openURL(WEBSITE_URL);
@@ -40,7 +41,7 @@ export function AppOnly() {
 type ScreenLayout = (props: { route: { name: string }; children: ReactElement }) => ReactElement;
 
 export function webScreenLayout(navigator: WebNavigator): ScreenLayout | undefined {
-  if (Platform.OS !== 'web') return undefined;
+  if (!ON_WEB) return undefined;
   return function WebScreen({ route, children }) {
     return onWeb(navigator, route.name) ? children : <AppOnly />;
   };

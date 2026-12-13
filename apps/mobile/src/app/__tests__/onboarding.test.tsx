@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
-import { BackHandler } from 'react-native';
+import { BackHandler, Linking } from 'react-native';
 import { QueryClientProvider } from '@tanstack/react-query';
 
 jest.mock('@/hooks/use-color-scheme', () => ({
@@ -178,6 +178,20 @@ describe('OnboardingScreen', () => {
     await waitFor(() => expect(mockEnable).toHaveBeenCalled());
     expect(mockCompleteOnboarding).not.toHaveBeenCalled();
     expect(screen.getByText('Synas på kartan?')).toBeTruthy();
+  });
+
+  it('tells a denied user they are hidden and offers the system settings', async () => {
+    const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
+    mockEnable.mockResolvedValue({ ok: false, cancelled: false });
+    const screen = await renderOnboarding();
+    await act(() => fireEvent.press(screen.getByText('Nästa')));
+    await act(() => fireEvent.press(screen.getByText('Dela med polare')));
+
+    const toast = useToastStore.getState().toast;
+    expect(toast?.message).toBe('Du är gömd. Slå på Dela min plats i Inställningar.');
+    expect(toast?.action?.label).toBe('Öppna inställningar');
+    toast?.action?.onPress();
+    expect(openSettings).toHaveBeenCalled();
   });
 
   it('skips sharing and the car and still finishes on the map', async () => {

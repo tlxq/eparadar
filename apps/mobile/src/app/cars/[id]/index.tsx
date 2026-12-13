@@ -78,7 +78,7 @@ export default function CarScreen() {
     if (!ok) return;
     try {
       await deleteCar(car);
-      queryClient.invalidateQueries({ queryKey: ['cars'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.allCars() });
       queryClient.invalidateQueries({ queryKey: queryKeys.posts() });
       queryClient.invalidateQueries({ queryKey: queryKeys.friendLocations(userId) });
       showToast({ message: t('car.deleted') });

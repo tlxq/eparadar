@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { useEffect, useState } from 'react';
-import { Platform } from 'react-native';
+import { ON_WEB } from '@/lib/platform';
 
 export const LAST_SEEN_VERSION_KEY = 'whats-new-version';
 
@@ -30,7 +30,7 @@ export function useWhatsNew(enabled: boolean) {
 
   useEffect(() => {
     const version = Constants.expoConfig?.version;
-    if (!enabled || !version || Platform.OS === 'web') return;
+    if (!enabled || !version || ON_WEB) return;
     let current = true;
     claimWhatsNew(version).then((found) => {
       if (current && found) setLines(found);

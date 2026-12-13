@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import * as Location from 'expo-location';
-import { Platform } from 'react-native';
+import { ON_WEB } from '@/lib/platform';
 
 export function useLastKnownPosition(): { lat: number; lng: number } | null {
   const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
 
   useEffect(() => {
-    if (Platform.OS === 'web') return;
+    if (ON_WEB) return;
     let active = true;
     (async () => {
       const permission = await Location.getForegroundPermissionsAsync();

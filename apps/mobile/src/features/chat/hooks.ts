@@ -1,7 +1,12 @@
 import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useUserId } from '@/hooks/use-user-id';
-import { fetchConversation, fetchConversations, type Message } from '@/features/chat/api';
+import {
+  fetchConversation,
+  fetchConversations,
+  fetchMessages,
+  type Message,
+} from '@/features/chat/api';
 import { isMuted } from '@/lib/chat-state';
 import { queryKeys } from '@/lib/query-keys';
 
@@ -46,4 +51,20 @@ export function useFailedDrafts(conversationId: string | undefined) {
       update((current) => [...current, { ...draft, pending: false, failed: true }]),
     remove: (draftId: string) => update((current) => current.filter((item) => item.id !== draftId)),
   };
+}
+
+export function useMessages(conversationId: string | undefined) {
+  const queryClient = useQueryClient();
+  const queryKey = queryKeys.messages(conversationId);
+  return useQuery({
+    queryKey,
+    queryFn: async () => {
+      const rows = await fetchMessages(conversationId!);
+      const pending = (queryClient.getQueryData<Message[]>(queryKey) ?? []).filter(
+        (message) => message.pending && !rows.some((row) => row.id === message.id),
+      );
+      return [...rows, ...pending];
+    },
+    enabled: !!conversationId,
+  });
 }
