@@ -21,7 +21,7 @@ jest.mock('expo-router/react-navigation', () => ({
   HeaderHeightContext: require('react').createContext(undefined),
 }));
 
-async function renderForm() {
+async function renderForm(props: { initialVibe?: 'hang' } = {}) {
   const onSubmit = jest.fn(async (_values: unknown) => true);
   const onMove = jest.fn();
   const screen = await render(
@@ -31,15 +31,17 @@ async function renderForm() {
       pending={false}
       onMove={onMove}
       onSubmit={onSubmit}
+      {...props}
     />,
   );
   return { ...screen, onSubmit, onMove };
 }
 
 describe('MeetupForm', () => {
-  it('shows the name error and focuses the field when the name is empty', async () => {
+  it('shows the name error and focuses the field when the name is cleared', async () => {
     const focus = jest.spyOn(TextInput.prototype, 'focus').mockImplementation(() => {});
-    const { getByRole, getByText, onSubmit } = await renderForm();
+    const { getByRole, getByText, getByLabelText, onSubmit } = await renderForm();
+    await fireEvent.changeText(getByLabelText('Namn på hänget'), '   ');
     await fireEvent.press(getByRole('button', { name: 'Skapa häng' }));
     expect(getByText('Ge hänget ett namn först.')).toBeTruthy();
     expect(focus).toHaveBeenCalled();
@@ -47,13 +49,13 @@ describe('MeetupForm', () => {
     focus.mockRestore();
   });
 
-  it('shows the kinds as one row of chips and submits the picked one', async () => {
-    const { getByRole, getByLabelText, onSubmit } = await renderForm();
-    expect(getByRole('radio', { name: 'Cruising' })).toBeTruthy();
-    await fireEvent.press(getByRole('radio', { name: 'Snack' }));
-    await fireEvent.changeText(getByLabelText('Namn på hänget'), 'Bilträff');
+  it('does not ask for the kind again and submits at once with a name from the kind', async () => {
+    const { getByRole, queryByRole, onSubmit } = await renderForm({ initialVibe: 'hang' });
+    expect(queryByRole('radio', { name: 'Cruising' })).toBeNull();
     await fireEvent.press(getByRole('button', { name: 'Skapa häng' }));
-    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ vibe: 'hang' }));
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ vibe: 'hang', title: 'Snack' }),
+    );
   });
 
   it('shows the description counter only from 240 characters', async () => {

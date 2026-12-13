@@ -7,14 +7,16 @@ import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
 import { MeetKindSheet } from '@/features/map/components/meet-kind-sheet';
+import { WarningKindSheet } from '@/features/map/components/warning-kind-sheet';
 import type { MeetupVibe } from '@/features/map/map-icons';
+import type { WarningType } from '@/features/map/spots';
 import { MAP_BUTTON } from '@/features/map/components/map-layers-button';
 import { useTheme } from '@/hooks/use-theme';
 
 type MapActionBarProps = {
   bottom: number;
   onPlaceRagga: () => void;
-  onPlaceWarning: () => void;
+  onPlaceWarning: (type: WarningType) => void;
   onPlaceMeet: (vibe: MeetupVibe) => void;
   onLocate: () => void;
   following: boolean;
@@ -33,6 +35,7 @@ export function MapActionBar({
   const theme = useTheme();
   const [addOpen, setAddOpen] = useState(false);
   const [kindOpen, setKindOpen] = useState(false);
+  const [warningOpen, setWarningOpen] = useState(false);
 
   const addItems: SheetAction[] = [
     {
@@ -45,7 +48,7 @@ export function MapActionBar({
       label: t('words.warning'),
       icon: 'warning',
       hint: t('map.warningHint'),
-      onPress: onPlaceWarning,
+      onPress: () => setWarningOpen(true),
     },
     {
       label: t('words.meet'),
@@ -108,6 +111,11 @@ export function MapActionBar({
         onClose={() => setAddOpen(false)}
       />
       <MeetKindSheet visible={kindOpen} onClose={() => setKindOpen(false)} onPick={onPlaceMeet} />
+      <WarningKindSheet
+        visible={warningOpen}
+        onClose={() => setWarningOpen(false)}
+        onPick={onPlaceWarning}
+      />
     </>
   );
 }

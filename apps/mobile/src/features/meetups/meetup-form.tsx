@@ -14,7 +14,7 @@ import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { sentenceStart, t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
-import { MEETUP_VIBES, type MeetupVibe } from '@/features/map/map-icons';
+import { MEETUP_VIBES, meetupVibe, type MeetupVibe } from '@/features/map/map-icons';
 import { TimePickerSheet } from '@/features/meetups/time-picker-sheet';
 import {
   exactTimeText,
@@ -84,7 +84,7 @@ export function MeetupForm({
   );
 
   const [vibe, setVibe] = useState<MeetupVibe>(initial?.vibe ?? initialVibe ?? 'cruising');
-  const [title, setTitle] = useState(initial?.title ?? '');
+  const [title, setTitle] = useState(initial?.title ?? meetupVibe(vibe).label);
   const [description, setDescription] = useState(initial?.description ?? '');
   const [time, setTime] = useState<{ choice: TimeChoice; date: Date }>(() =>
     initial ? { choice: 'custom', date: initial.startsAt } : firstQuickTime(now),
@@ -167,20 +167,22 @@ export function MeetupForm({
           <ModalHeader title={heading} />
 
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-            <View style={styles.section}>
-              <ThemedText type="smallBold">{t('meetupForm.what')}</ThemedText>
-              <View style={styles.chipRow} accessibilityRole="radiogroup">
-                {MEETUP_VIBES.map((item) => (
-                  <Chip
-                    key={item.key}
-                    role="radio"
-                    label={item.label}
-                    selected={item.key === vibe}
-                    onPress={() => setVibe(item.key)}
-                  />
-                ))}
+            {initial ? (
+              <View style={styles.section}>
+                <ThemedText type="smallBold">{t('meetupForm.what')}</ThemedText>
+                <View style={styles.chipRow} accessibilityRole="radiogroup">
+                  {MEETUP_VIBES.map((item) => (
+                    <Chip
+                      key={item.key}
+                      role="radio"
+                      label={item.label}
+                      selected={item.key === vibe}
+                      onPress={() => setVibe(item.key)}
+                    />
+                  ))}
+                </View>
               </View>
-            </View>
+            ) : null}
 
             <TextField
               ref={titleInput}

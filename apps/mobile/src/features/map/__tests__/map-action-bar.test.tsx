@@ -24,18 +24,19 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 async function renderBar() {
   const onLocate = jest.fn();
   const onPlaceMeet = jest.fn();
+  const onPlaceWarning = jest.fn();
   const view = await render(
     <MapActionBar
       bottom={0}
       onPlaceRagga={jest.fn()}
-      onPlaceWarning={jest.fn()}
+      onPlaceWarning={onPlaceWarning}
       onPlaceMeet={onPlaceMeet}
       onLocate={onLocate}
       following={false}
       locating={false}
     />,
   );
-  return { view, onLocate, onPlaceMeet };
+  return { view, onLocate, onPlaceMeet, onPlaceWarning };
 }
 
 async function renderTop(ghost: boolean, sharingEndsAt: string | null = null) {
@@ -74,6 +75,23 @@ describe('MapActionBar', () => {
       await jest.advanceTimersByTimeAsync(300);
     });
     expect(onPlaceMeet).toHaveBeenCalledWith('hang');
+    jest.useRealTimers();
+  });
+
+  it('asks which warning in a second step and passes the pick on', async () => {
+    jest.useFakeTimers();
+    const { view, onPlaceWarning } = await renderBar();
+    await fireEvent.press(view.getByLabelText('Sätt ut på kartan'));
+    await fireEvent.press(view.getByLabelText('Varning'));
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(300);
+    });
+    expect(view.getByText('Vad varnar du för?')).toBeTruthy();
+    await fireEvent.press(view.getByLabelText('Halka'));
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(300);
+    });
+    expect(onPlaceWarning).toHaveBeenCalledWith('halka');
     jest.useRealTimers();
   });
 

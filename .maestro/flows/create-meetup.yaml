@@ -14,9 +14,6 @@ name: Skapa ett häng på kartan
 - extendedWaitUntil:
     visible: Nytt häng
     timeout: 15000
-- tapOn: Namn på hänget
-- inputText: Kväll vid macken
-- hideKeyboard
 - takeScreenshot: ny-traff
 - tapOn:
     text: Skapa häng
