@@ -7,9 +7,12 @@ name: Inställningar
 - tapOn: Inställningar
 - runFlow: ../subflows/settle.yaml
 - assertVisible: Ungefärlig plats
+- assertVisible: Hur länge du delar
+- assertNotVisible: Skaka för att rapportera
 - takeScreenshot: installningar
 - scrollUntilVisible:
     element: Radera konto
+- assertVisible: 'Version .*'
 - takeScreenshot: installningar-nederst
 - tapOn:
     id: change-password

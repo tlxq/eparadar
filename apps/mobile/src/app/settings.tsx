@@ -5,14 +5,13 @@ import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useQueryClient } from '@tanstack/react-query';
 
 import { ScreenBackground } from '@/components/screen-background';
 import { ScreenHeader } from '@/components/screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { SectionLabel } from '@/components/section-label';
 import { Spacing } from '@/constants/theme';
-import { setLocationApproximate, setLocationSharing } from '@/features/map/api';
+import { setLocationSharing } from '@/features/map/api';
 import { confirmSignOut } from '@/features/auth/confirm-sign-out';
 import { getErrorMessage } from '@/lib/errors';
 import {
@@ -20,20 +19,22 @@ import {
   stopLocationSharing,
   stopLocationSharingQuietly,
 } from '@/lib/location-task';
-import { queryKeys } from '@/lib/query-keys';
 import { useMyLocation } from '@/features/map/hooks';
+import { PrecisionPicker } from '@/features/map/components/precision-picker';
+import { useSharingPrecision } from '@/features/map/use-sharing-precision';
 import { showSharingFailure, useSharingToggle } from '@/features/map/use-sharing-toggle';
+import { sharingEndText } from '@/lib/sharing-duration';
 import { useUserId } from '@/hooks/use-user-id';
 import { shareMyData } from '@/features/profile/export';
 import { NotificationSection } from '@/features/profile/components/notification-section';
 import {
-  InfoRow,
   LinkRow,
+  PickerRow,
   SettingsGroup,
   SwitchRow,
 } from '@/features/profile/components/settings-rows';
 import { useIsAdmin } from '@/features/moderation/admin';
-import { openProblemReport, useShakeSetting } from '@/store/problem-report';
+import { openProblemReport } from '@/store/problem-report';
 import { inviteFriends } from '@/lib/invite';
 import { showToast } from '@/store/toast';
 import { t } from '@/i18n';
@@ -53,20 +54,17 @@ const POLICY_LINKS: {
 
 export default function SettingsScreen() {
   const userId = useUserId();
-  const queryClient = useQueryClient();
-  const { toggleSharing, enableBackground, busy, pending } = useSharingToggle();
+  const { toggleSharing, extendSharing, enableBackground, busy, pending } = useSharingToggle();
   const { data: isAdmin } = useIsAdmin();
   const [error, setError] = useState<string | null>(null);
 
   const { data: location, refetch, isPending: locationLoading } = useMyLocation();
   const sharingEnabled = location?.sharing_enabled ?? false;
   const sharingShown = pending ?? sharingEnabled;
-  const approximateEnabled = location?.approximate_enabled ?? false;
+  const precision = useSharingPrecision(location?.approximate_enabled ?? false);
+  const endsAt = sharingEndText(location?.sharing_until);
   const [backgroundGranted, setBackgroundGranted] = useState<boolean | null>(null);
-  const [approximateBusy, setApproximateBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const shakeEnabled = useShakeSetting((state) => state.enabled);
-  const setShakeEnabled = useShakeSetting((state) => state.setEnabled);
 
   useFocusEffect(
     useCallback(() => {
@@ -99,20 +97,6 @@ export default function SettingsScreen() {
     const failure = await enableBackground();
     if (failure) showSharingFailure(failure);
     else setBackgroundGranted(true);
-  }
-
-  async function handleApproximateToggle(value: boolean) {
-    if (!userId) return;
-    setError(null);
-    setApproximateBusy(true);
-    try {
-      await setLocationApproximate(userId, value);
-      queryClient.invalidateQueries({ queryKey: queryKeys.myLocation(userId) });
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setApproximateBusy(false);
-    }
   }
 
   async function handleExport() {
@@ -159,20 +143,26 @@ export default function SettingsScreen() {
                   onValueChange={toggleSharing}
                   disabled={busy}
                 />
-                <SwitchRow
-                  testID="approximate-toggle"
-                  title={t('settings.approximate')}
-                  hint={
-                    sharingEnabled
-                      ? t('settings.approximateHint')
-                      : t('settings.approximateGhostHint')
-                  }
-                  loading={locationLoading}
-                  value={approximateEnabled}
-                  onValueChange={handleApproximateToggle}
-                  disabled={!sharingEnabled || approximateBusy}
-                  dimmed={!sharingEnabled}
-                />
+                {sharingEnabled ? (
+                  <LinkRow
+                    testID="sharing-duration"
+                    icon="clock"
+                    label={t('sharing.durationLabel')}
+                    value={endsAt ? t('sharing.endsAt', { time: endsAt }) : t('sharing.untilOff')}
+                    role="button"
+                    chevron
+                    busy={busy}
+                    onPress={extendSharing}
+                  />
+                ) : null}
+                <PickerRow title={t('precision.label')} dimmed={!sharingEnabled}>
+                  <PrecisionPicker
+                    approximate={precision.approximate}
+                    onChange={precision.setApproximate}
+                    disabled={!sharingEnabled || precision.busy}
+                    hint={sharingEnabled ? undefined : t('settings.approximateGhostHint')}
+                  />
+                </PickerRow>
               </SettingsGroup>
               {error ? <ThemedText type="error">{error}</ThemedText> : null}
 
@@ -238,16 +228,6 @@ export default function SettingsScreen() {
               label={t('settings.reportProblem')}
               onPress={handleProblemReport}
             />
-            {ON_PHONE ? (
-              <SwitchRow
-                testID="shake-toggle"
-                title={t('settings.shake')}
-                hint={t('settings.shakeHint')}
-                value={shakeEnabled}
-                onValueChange={setShakeEnabled}
-              />
-            ) : null}
-            <InfoRow icon="info" label={t('settings.version')} value={APP_VERSION} />
           </SettingsGroup>
 
           <SectionLabel style={styles.sectionLabel}>{t('settings.account')}</SectionLabel>
@@ -284,6 +264,9 @@ export default function SettingsScreen() {
               />
             </SettingsGroup>
           </View>
+          <ThemedText type="small" themeColor="textSecondary" style={styles.version}>
+            {t('settings.version', { version: APP_VERSION })}
+          </ThemedText>
         </ScrollView>
       </SafeAreaView>
     </ScreenBackground>
@@ -294,5 +277,6 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: Spacing.three, gap: Spacing.two, paddingBottom: Spacing.five },
   dangerGroup: { marginTop: Spacing.four },
+  version: { textAlign: 'center', paddingTop: Spacing.three },
   sectionLabel: { paddingHorizontal: Spacing.three, paddingTop: Spacing.three },
 });

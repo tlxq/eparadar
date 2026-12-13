@@ -5,10 +5,9 @@ import { Platform } from 'react-native';
 import { captureScreen } from 'react-native-view-shot';
 
 import { isShake, screenName, SHAKE_COOLDOWN_MS } from '@/features/problem-report/context';
-import { openProblemReport, useProblemReportStore, useShakeSetting } from '@/store/problem-report';
+import { openProblemReport, useProblemReportStore } from '@/store/problem-report';
 
 export function useShakeToReport() {
-  const enabled = useShakeSetting((state) => state.enabled);
   const segments = useSegments();
   const name = screenName(segments);
   const screen = useRef(name);
@@ -18,7 +17,7 @@ export function useShakeToReport() {
   }, [name]);
 
   useEffect(() => {
-    if (!enabled || Platform.OS === 'web') return;
+    if (Platform.OS === 'web') return;
     let lastShake = 0;
     let capturing = false;
     Accelerometer.setUpdateInterval(100);
@@ -39,5 +38,5 @@ export function useShakeToReport() {
         });
     });
     return () => subscription.remove();
-  }, [enabled]);
+  }, []);
 }

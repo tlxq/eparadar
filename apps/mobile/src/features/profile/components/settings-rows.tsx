@@ -85,6 +85,23 @@ export function SwitchRow({
   );
 }
 
+export function PickerRow({
+  title,
+  dimmed,
+  children,
+}: {
+  title: string;
+  dimmed?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <View style={[styles.pickerRow, dimmed && styles.rowDisabled]}>
+      <ThemedText type="headline">{title}</ThemedText>
+      {children}
+    </View>
+  );
+}
+
 type LinkRowProps = {
   label: string;
   icon: IconName;
@@ -93,6 +110,7 @@ type LinkRowProps = {
   danger?: boolean;
   chevron?: boolean;
   busy?: boolean;
+  value?: string;
   testID?: string;
 };
 
@@ -104,6 +122,7 @@ export function LinkRow({
   danger,
   chevron,
   busy,
+  value,
   testID,
 }: LinkRowProps) {
   const theme = useTheme();
@@ -111,7 +130,7 @@ export function LinkRow({
     <Pressable
       testID={testID}
       accessibilityRole={role}
-      accessibilityLabel={label}
+      accessibilityLabel={value ? `${label} ${value}` : label}
       accessibilityState={busy ? { busy } : undefined}
       disabled={busy}
       onPress={onPress}
@@ -124,23 +143,13 @@ export function LinkRow({
       <ThemedText type="headline" themeColor={danger ? 'danger' : undefined} style={styles.rowText}>
         {label}
       </ThemedText>
+      {value ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {value}
+        </ThemedText>
+      ) : null}
       {chevron ? <Icon name="caret-right" size={20} color={theme.textSecondary} /> : null}
     </Pressable>
-  );
-}
-
-export function InfoRow({ label, value, icon }: { label: string; value: string; icon: IconName }) {
-  const theme = useTheme();
-  return (
-    <View style={styles.linkRow} accessible accessibilityLabel={`${label} ${value}`}>
-      <Icon name={icon} size={24} color={theme.brandOnSurface} />
-      <ThemedText type="headline" style={styles.rowText}>
-        {label}
-      </ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        {value}
-      </ThemedText>
-    </View>
   );
 }
 
@@ -156,6 +165,7 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: Spacing.half },
   busyHint: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   rowDisabled: { opacity: 0.55 },
+  pickerRow: { gap: Spacing.two, padding: Spacing.three },
   linkRow: {
     flexDirection: 'row',
     alignItems: 'center',

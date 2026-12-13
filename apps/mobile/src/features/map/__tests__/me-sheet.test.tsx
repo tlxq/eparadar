@@ -17,6 +17,7 @@ jest.mock('@/store/auth', () => ({
 
 const mockSetLocationSharing = jest.fn();
 const mockUpsertLocation = jest.fn();
+const mockSetLocationApproximate = jest.fn();
 
 jest.mock('@/lib/sharing-duration', () => ({
   ...jest.requireActual<object>('@/lib/sharing-duration'),
@@ -27,6 +28,7 @@ jest.mock('@/features/map/api', () => ({
   ...jest.requireActual<object>('@/features/map/api'),
   setLocationSharing: (...args: unknown[]) => mockSetLocationSharing(...args),
   upsertLocation: (...args: unknown[]) => mockUpsertLocation(...args),
+  setLocationApproximate: (...args: unknown[]) => mockSetLocationApproximate(...args),
 }));
 
 const mockRequestLocationPermissions = jest.fn();
@@ -184,6 +186,36 @@ describe('MeSheet ghost mode', () => {
     await waitFor(() => expect(mockSetLocationSharing).toHaveBeenCalledWith('user-1', false));
     expect(mockStopLocationSharing).toHaveBeenCalledTimes(1);
     expect(mockUpsertLocation).not.toHaveBeenCalled();
+    await screen.unmount();
+    client.clear();
+  });
+});
+
+describe('MeSheet sharing settings', () => {
+  it('shows precision and duration while sharing, without a way to Settings', async () => {
+    const { client, screen } = await renderSheet(sharing);
+    expect(screen.getByRole('radio', { name: 'Ungefärlig plats' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Exakt plats' })).toBeTruthy();
+    expect(screen.getByText('Tills jag slutar dela')).toBeTruthy();
+    expect(screen.getByText('Hur länge du delar')).toBeTruthy();
+    expect(screen.queryByText('Ändra vad jag delar')).toBeNull();
+    await screen.unmount();
+    client.clear();
+  });
+
+  it('saves the chosen precision', async () => {
+    mockSetLocationApproximate.mockResolvedValue(undefined as never);
+    const { client, screen } = await renderSheet({ ...sharing, approximate_enabled: true });
+    await fireEvent.press(screen.getByRole('radio', { name: 'Exakt plats' }));
+    await waitFor(() => expect(mockSetLocationApproximate).toHaveBeenCalledWith('user-1', false));
+    await screen.unmount();
+    client.clear();
+  });
+
+  it('hides precision and duration while ghost', async () => {
+    const { client, screen } = await renderSheet(null);
+    expect(screen.queryByRole('radio', { name: 'Ungefärlig plats' })).toBeNull();
+    expect(screen.queryByText('Hur länge du delar')).toBeNull();
     await screen.unmount();
     client.clear();
   });

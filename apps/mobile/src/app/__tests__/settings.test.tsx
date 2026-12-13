@@ -237,21 +237,20 @@ describe('SettingsScreen background sharing', () => {
   });
 });
 
-describe('SettingsScreen approximate toggle', () => {
+describe('SettingsScreen precision', () => {
   it('is disabled while sharing is off', async () => {
     mockFetchMyLocation.mockResolvedValue(null as never);
 
     const { client, screen } = await renderSettings();
-    const { findByTestId, unmount } = screen;
-    const toggle = await findByTestId('approximate-toggle');
+    const chip = await screen.findByRole('radio', { name: 'Exakt plats' });
 
-    expect(toggle.props.disabled).toBe(true);
-    expect(toggle.props.value).toBe(false);
-    await unmount();
+    expect(chip.props.accessibilityState.disabled).toBe(true);
+    expect(screen.queryByText('Hur länge du delar')).toBeNull();
+    await screen.unmount();
     client.clear();
   });
 
-  it('reflects the stored value and can be turned on while sharing is enabled', async () => {
+  it('reflects the stored value and saves a change while sharing is enabled', async () => {
     mockFetchMyLocation.mockResolvedValue({
       user_id: 'user-1',
       lat: 59.3,
@@ -263,16 +262,19 @@ describe('SettingsScreen approximate toggle', () => {
     mockSetLocationApproximate.mockResolvedValue(undefined as never);
 
     const { client, screen } = await renderSettings();
-    const { findByTestId, unmount } = screen;
-    const toggle = await findByTestId('approximate-toggle');
-    await waitFor(() => expect(toggle.props.disabled).toBe(false));
+    const approximate = await screen.findByRole('radio', { name: 'Ungefärlig plats' });
+    await waitFor(() => expect(approximate.props.accessibilityState.disabled).toBe(false));
+    expect(
+      screen.getByRole('radio', { name: 'Exakt plats' }).props.accessibilityState.selected,
+    ).toBe(true);
 
     await act(async () => {
-      fireEvent(toggle, 'valueChange', true);
+      fireEvent.press(approximate);
     });
 
     await waitFor(() => expect(mockSetLocationApproximate).toHaveBeenCalledWith('user-1', true));
-    await unmount();
+    expect(screen.getByText('Tills jag slutar dela')).toBeTruthy();
+    await screen.unmount();
     client.clear();
   });
 });
@@ -322,7 +324,7 @@ describe('SettingsScreen notifications and blocked', () => {
     client.clear();
   });
 
-  it('says what approximate means while sharing is on', async () => {
+  it('says what the chosen precision means while sharing is on', async () => {
     mockFetchMyLocation.mockResolvedValue({
       user_id: 'user-1',
       lat: 59.3,
@@ -333,16 +335,16 @@ describe('SettingsScreen notifications and blocked', () => {
 
     const { client, screen } = await renderSettings();
     const { findByText, unmount } = screen;
-    await findByText('Polarna ser bara ett område på ca 300 m, inte exakt var du är.');
+    await findByText('Polarna ser exakt var du är medan du delar.');
     await unmount();
     client.clear();
   });
 });
 
 describe('SettingsScreen help section', () => {
-  it('opens the problem report and saves the shake switch', async () => {
+  it('opens the problem report, has no shake switch and ends with the version', async () => {
     mockFetchMyLocation.mockResolvedValue(null as never);
-    const { useProblemReportStore, useShakeSetting } = require('@/store/problem-report');
+    const { useProblemReportStore } = require('@/store/problem-report');
     const { client, screen } = await renderSettings();
 
     await act(async () => {
@@ -353,15 +355,10 @@ describe('SettingsScreen help section', () => {
       screen: 'settings',
       screenshotUri: null,
     });
-
-    expect(useShakeSetting.getState().enabled).toBe(false);
-    await act(async () => {
-      fireEvent(screen.getByTestId('shake-toggle'), 'valueChange', true);
-    });
-    expect(useShakeSetting.getState().enabled).toBe(true);
+    expect(screen.queryByTestId('shake-toggle')).toBeNull();
+    expect(screen.getByText(/^Version /)).toBeTruthy();
 
     useProblemReportStore.getState().close();
-    useShakeSetting.getState().setEnabled(false);
     await screen.unmount();
     client.clear();
   });

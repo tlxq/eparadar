@@ -12,6 +12,7 @@ type ChipProps = {
   leading?: ReactNode | ((selected: boolean, color: string) => ReactNode);
   trailing?: ReactNode;
   role?: 'button' | 'radio';
+  disabled?: boolean;
   accessibilityLabel?: string;
 };
 
@@ -22,6 +23,7 @@ export function Chip({
   leading,
   trailing,
   role = 'button',
+  disabled,
   accessibilityLabel,
 }: ChipProps) {
   const theme = useTheme();
@@ -31,12 +33,14 @@ export function Chip({
     <Pressable
       accessibilityRole={role}
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ selected }}
+      accessibilityState={{ selected, disabled }}
+      disabled={disabled}
       hitSlop={4}
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,
         { backgroundColor: selected ? theme.brand : theme.backgroundElement },
+        disabled && styles.disabled,
         pressed && Pressed.control,
       ]}
     >
@@ -58,4 +62,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     borderRadius: Radius.pill,
   },
+  disabled: { opacity: 0.55 },
 });
