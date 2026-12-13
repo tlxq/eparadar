@@ -149,7 +149,7 @@ export default function NewChatScreen() {
       ) : friends.length === 0 ? (
         <EmptyState
           icon="users"
-          title={t('newChat.emptyTitle')}
+          title={t('friends.emptyTitle')}
           message={t('newChat.emptyMessage')}
           action={{
             label: t('words.addFriend'),

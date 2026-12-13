@@ -369,7 +369,7 @@ export default function ConversationScreen() {
           onPress: () => handleRetry(selected),
         },
         {
-          label: t('chat.discard'),
+          label: t('composer.discard'),
           icon: 'trash',
           destructive: true,
           onPress: () => handleDiscard(selected),
@@ -399,7 +399,7 @@ export default function ConversationScreen() {
               ]
             : moderationItems({
                 report: messageReportTarget(selected),
-                blockLabel: `${t('common.block')} ${selected.sender?.display_name ?? t('chat.thePerson')}`,
+                blockLabel: `${t('common.block')} ${selected.sender?.display_name ?? t('postActions.thePerson')}`,
               })),
         ]
       : [];
@@ -481,7 +481,7 @@ export default function ConversationScreen() {
           }
           actions={
             headerItems.length > 0 && !conversationError ? (
-              <DropdownButton accessibilityLabel={t('chat.more')} items={headerItems} />
+              <DropdownButton accessibilityLabel={t('common.more')} items={headerItems} />
             ) : null
           }
         />
@@ -660,10 +660,10 @@ export default function ConversationScreen() {
           actions={
             viewer && viewer.message.sender_id !== userId ? (
               <DropdownButton
-                accessibilityLabel={t('chat.photoMore')}
+                accessibilityLabel={t('spotPhotos.more')}
                 items={moderationItems({
                   report: messageReportTarget(viewer.message),
-                  blockLabel: `${t('common.block')} ${viewer.message.sender?.display_name ?? t('chat.thePerson')}`,
+                  blockLabel: `${t('common.block')} ${viewer.message.sender?.display_name ?? t('postActions.thePerson')}`,
                   onReport: () => reportImage(viewer.message),
                   onBlocked: () => setViewer(null),
                 })}

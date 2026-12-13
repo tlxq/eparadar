@@ -87,7 +87,7 @@ export function StatusSheet({ userId, current, ghost, onClose, onSaved }: Status
           editable={!ghost}
           autoFocus
           style={ghost ? styles.off : undefined}
-          hint={ghost ? t('meSheet.ghostFirst') : undefined}
+          hint={ghost ? t('meMenu.ghostFirst') : undefined}
           error={error}
           onSubmitEditing={() => text.trim() && !saving && save(text)}
         />

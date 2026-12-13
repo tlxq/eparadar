@@ -50,7 +50,7 @@ export function GroupNameSheet({
       action={{ label: t('common.save'), onPress: save, loading: saving, disabled: !changed }}
     >
       <TextField
-        label={t('group.name')}
+        label={t('newChat.groupName')}
         value={name}
         onChangeText={setName}
         maxLength={40}

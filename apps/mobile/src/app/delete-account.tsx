@@ -37,7 +37,7 @@ export default function DeleteAccountScreen() {
     const ok = await confirmDestructive({
       title: t('deleteAccount.confirmTitle'),
       message: t('deleteAccount.confirmMessage'),
-      confirmLabel: t('deleteAccount.confirmLabel'),
+      confirmLabel: t('common.delete'),
       icon: 'warning',
     });
     if (!ok) return;

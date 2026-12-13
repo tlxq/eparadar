@@ -40,7 +40,7 @@ export function MapTopBar({ top, ghost, sharingEndsAt }: MapTopBarProps) {
     : sharingEndsAt
       ? t('mapActions.sharingUntil', { time: sharingEndsAt })
       : t('mapActions.sharing');
-  const ghostLabel = ghost ? t('meSheet.ghostTurnOff') : t('meSheet.ghostTurnOn');
+  const ghostLabel = ghost ? t('meMenu.ghostTurnOff') : t('meMenu.ghostTurnOn');
 
   return (
     <>
@@ -63,7 +63,7 @@ export function MapTopBar({ top, ghost, sharingEndsAt }: MapTopBarProps) {
             accessibilityLabel={
               upcoming.length > 0
                 ? t('mapActions.meetupsCount', { count: upcoming.length })
-                : t('meetupList.title')
+                : t('words.meet')
             }
             onPress={() => setMeetsOpen(true)}
             testID="meetups-button"

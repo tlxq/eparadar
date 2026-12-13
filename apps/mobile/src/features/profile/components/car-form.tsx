@@ -119,7 +119,7 @@ export function CarForm({ car }: { car?: Car }) {
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={shownPhoto ? t('carForm.changePhoto') : t('carForm.addPhoto')}
+        accessibilityLabel={shownPhoto ? t('carForm.changePhoto') : t('composer.addPhoto')}
         onPress={() => setPhotoSheet(true)}
         style={({ pressed }) => [
           styles.photo,
@@ -141,7 +141,7 @@ export function CarForm({ car }: { car?: Car }) {
         ) : (
           <>
             <Icon name="camera" size={24} color={theme.brandOnSurface} />
-            <ThemedText type="smallBold">{t('carForm.addPhoto')}</ThemedText>
+            <ThemedText type="smallBold">{t('composer.addPhoto')}</ThemedText>
             <ThemedText type="caption" themeColor="textSecondary">
               {t('carForm.photoHint')}
             </ThemedText>

@@ -22,7 +22,7 @@ const LAYERS: {
 }[] = [
   { layer: 'friends', label: t('words.friends'), icon: 'users', color: 'text' },
   { layer: 'ragg', label: t('words.ragga'), icon: 'sparkle', color: 'brandOnSurface' },
-  { layer: 'meets', label: t('mapFilters.meets'), icon: 'calendar-blank', color: 'info' },
+  { layer: 'meets', label: t('words.meet'), icon: 'calendar-blank', color: 'info' },
   { layer: 'warnings', label: t('mapFilters.warnings'), icon: 'warning-circle', color: 'warning' },
 ];
 
@@ -49,7 +49,7 @@ export function MapLayersButton() {
       />
       <Sheet visible={open} onClose={() => setOpen(false)}>
         <ThemedText type="caption" themeColor="textSecondary" style={styles.title}>
-          {t('mapFilters.title')}
+          {t('words.showOnMap')}
         </ThemedText>
         {LAYERS.map((item) => {
           const on = !hidden.includes(item.layer);

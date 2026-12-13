@@ -280,7 +280,7 @@ export default function ProfileScreen() {
                 <SectionLabel>{t('words.vehicles')}</SectionLabel>
                 {CAN_ADD_CAR ? (
                   <Button
-                    label={t('profile.add')}
+                    label={t('words.add')}
                     icon="plus"
                     size="sm"
                     variant="ghost"

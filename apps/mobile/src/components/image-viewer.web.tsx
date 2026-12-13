@@ -34,7 +34,7 @@ export function ImageViewer({
         <SafeAreaView style={styles.close} edges={['top']} pointerEvents="box-none">
           <View style={styles.buttons}>
             {actions}
-            <IconButton icon="x" accessibilityLabel={t('imageViewer.close')} onPress={onClose} />
+            <IconButton icon="x" accessibilityLabel={t('common.close')} onPress={onClose} />
           </View>
         </SafeAreaView>
       </View>
