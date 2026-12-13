@@ -17,7 +17,6 @@ jest.mock('@/store/auth', () => ({
 
 const mockSetLocationSharing = jest.fn();
 const mockUpsertLocation = jest.fn();
-const mockSetLocationApproximate = jest.fn();
 
 jest.mock('@/lib/sharing-duration', () => ({
   ...jest.requireActual<object>('@/lib/sharing-duration'),
@@ -28,7 +27,6 @@ jest.mock('@/features/map/api', () => ({
   ...jest.requireActual<object>('@/features/map/api'),
   setLocationSharing: (...args: unknown[]) => mockSetLocationSharing(...args),
   upsertLocation: (...args: unknown[]) => mockUpsertLocation(...args),
-  setLocationApproximate: (...args: unknown[]) => mockSetLocationApproximate(...args),
 }));
 
 const mockRequestLocationPermissions = jest.fn();
@@ -178,14 +176,11 @@ describe('MeMenu ghost mode', () => {
 });
 
 describe('MeMenu sharing settings', () => {
-  it('shows the three rows while sharing', async () => {
+  it('shows the two rows while sharing', async () => {
     const { client, screen } = await renderMenu({ ...sharing, status_text: 'På väg' });
     expect(screen.getByTestId('me-menu')).toBeTruthy();
     expect(screen.getByText('Status')).toBeTruthy();
     expect(screen.getByText('På väg')).toBeTruthy();
-    expect(screen.getByText('Vad ser polarna?')).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'Exakt' })).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'Ungefär' })).toBeTruthy();
     expect(screen.getByText('Delar till')).toBeTruthy();
     expect(screen.getByText('Tills jag slutar dela')).toBeTruthy();
     await screen.unmount();
@@ -209,19 +204,9 @@ describe('MeMenu sharing settings', () => {
     client.clear();
   });
 
-  it('saves the chosen precision', async () => {
-    mockSetLocationApproximate.mockResolvedValue(undefined as never);
-    const { client, screen } = await renderMenu({ ...sharing, approximate_enabled: true });
-    await fireEvent.press(screen.getByRole('radio', { name: 'Exakt' }));
-    await waitFor(() => expect(mockSetLocationApproximate).toHaveBeenCalledWith('user-1', false));
-    await screen.unmount();
-    client.clear();
-  });
-
   it('only offers Visa dig while ghost', async () => {
     const { client, screen } = await renderMenu(null);
     expect(screen.queryByText('Status')).toBeNull();
-    expect(screen.queryByRole('radio', { name: 'Exakt' })).toBeNull();
     expect(screen.queryByText('Delar till')).toBeNull();
     await screen.unmount();
     client.clear();

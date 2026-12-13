@@ -31,7 +31,6 @@ export async function upsertLocation(input: {
   moving?: boolean;
   sharingEnabled?: boolean;
   sharingUntil?: string | null;
-  approximate?: boolean;
 }): Promise<boolean> {
   const payload: DbTables['locations']['Insert'] = {
     user_id: input.userId,
@@ -46,9 +45,6 @@ export async function upsertLocation(input: {
   }
   if (input.sharingUntil !== undefined) {
     payload.sharing_until = input.sharingUntil;
-  }
-  if (input.approximate !== undefined) {
-    payload.approximate_enabled = input.approximate;
   }
   const { data, error } = await supabase
     .from('locations')
@@ -71,14 +67,6 @@ export async function setSharingUntil(userId: string, until: string | null): Pro
   const { error } = await supabase
     .from('locations')
     .update({ sharing_until: until, updated_at: new Date().toISOString() })
-    .eq('user_id', userId);
-  if (error) throw error;
-}
-
-export async function setLocationApproximate(userId: string, enabled: boolean): Promise<void> {
-  const { error } = await supabase
-    .from('locations')
-    .update({ approximate_enabled: enabled, updated_at: new Date().toISOString() })
     .eq('user_id', userId);
   if (error) throw error;
 }

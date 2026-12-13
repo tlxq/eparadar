@@ -483,13 +483,6 @@
     "friendsBadge_one": "Polare, {{count}} förfrågan",
     "friendsBadge_other": "Polare, {{count}} förfrågningar"
   },
-  "precision": {
-    "label": "Vad ser polarna?",
-    "approximate": "Ungefärlig plats",
-    "exact": "Exakt plats",
-    "approximateHint": "Polarna ser bara ett område på ca 300 m, inte exakt var du är.",
-    "exactHint": "Polarna ser exakt var du är medan du delar."
-  },
   "meSheet": {
     "ghostTurnOff": "Visa dig",
     "ghostTurnOn": "Göm dig",
@@ -501,8 +494,6 @@
   "meMenu": {
     "status": "Status",
     "noStatus": "Ingen",
-    "exact": "Exakt",
-    "approximate": "Ungefär",
     "sharesUntil": "Delar till"
   },
   "mapActions": {
@@ -519,7 +510,6 @@
   "mapList": {
     "open": "Visa som lista",
     "title": "Kartan som lista",
-    "approximate": "Ungefärlig plats",
     "emptyTitle": "Inget på kartan",
     "emptyMessage": "Dolda lager listas inte här. Polare, ställen, häng, varningar och inlägg dyker upp när de finns på kartan."
   },
@@ -1117,7 +1107,6 @@
     "export": "Ladda ner mina uppgifter",
     "help": "Hjälp",
     "reportProblem": "Rapportera ett problem",
-    "approximateGhostHint": "Gäller när du delar din plats.",
     "version": "Version {{version}}",
     "account": "Konto",
     "changePassword": "Byt lösenord",

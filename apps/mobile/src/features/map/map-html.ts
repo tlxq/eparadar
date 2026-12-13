@@ -126,11 +126,6 @@ export function buildMapHtml(scheme: MapScheme) {
     }
     .label .ago { color: ${M.inkSoft}; }
     .is-stale .bubble, .is-stale .dot { opacity: 0.45; filter: grayscale(0.6); }
-    .is-approx .bubble::before {
-      content: ''; position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; transform: translate(-50%,-50%);
-      border-radius: 50%; background: radial-gradient(circle, rgba(255,138,61,0.45), rgba(255,138,61,0.08) 60%, rgba(255,138,61,0) 72%);
-    }
-    .z-town .is-approx .bubble::before { width: 84px; height: 84px; }
     .car { position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
     .car svg { width: 46px; height: 46px; filter: drop-shadow(0 0 8px var(--ring)) drop-shadow(0 4px 8px ${M.shadow}); transition: transform 0.4s ease; }
     .z-town .car { width: 34px; height: 34px; }
@@ -490,7 +485,7 @@ export function buildMapHtml(scheme: MapScheme) {
     }
     function isDriving(p) {
       const fresh = !p.updatedAt || Date.now() - p.updatedAt < ${MOVING_FRESH_MS};
-      return !!p.moving && fresh && !p.approximate && !p.ghost;
+      return !!p.moving && fresh && !p.ghost;
     }
     function isStale(p) {
       return !!p.updatedAt && Date.now() - p.updatedAt >= ${STALE_MS};
@@ -580,7 +575,7 @@ export function buildMapHtml(scheme: MapScheme) {
         if (meMarker) { meMarker.remove(); meMarker = null; }
         return;
       }
-      const cls = 'mk person me' + (me.ghost ? ' is-ghost' : '') + (me.approximate ? ' is-approx' : '');
+      const cls = 'mk person me' + (me.ghost ? ' is-ghost' : '');
       const html = personHtml(me, '', true);
       if (!meMarker) {
         const el = makeEl(cls, html);
@@ -646,7 +641,7 @@ export function buildMapHtml(scheme: MapScheme) {
       });
       Object.keys(solo).forEach(function (id) {
         const f = solo[id];
-        const cls = 'mk person' + (f.approximate ? ' is-approx' : '') + (isStale(f) ? ' is-stale' : '');
+        const cls = 'mk person' + (isStale(f) ? ' is-stale' : '');
         const html = personHtml(f, friendLabel(f), false);
         if (friendMarkers[id]) {
           const el = friendMarkers[id].getElement();

@@ -72,12 +72,7 @@ jest.mock('@/features/friends/components/friend-code-card', () => ({
 
 type EnableResult = { ok: boolean; background?: boolean; cancelled?: boolean };
 const mockEnable =
-  jest.fn<
-    (
-      userId: string,
-      options: { explained?: boolean; approximate?: boolean },
-    ) => Promise<EnableResult>
-  >();
+  jest.fn<(userId: string, options: { explained?: boolean }) => Promise<EnableResult>>();
 jest.mock('@/lib/location-sharing', () => ({
   enableLocationSharing: (userId: string, options: object) => mockEnable(userId, options),
   sharingStartedMessage: () => 'Du delar nu',
@@ -160,28 +155,18 @@ describe('OnboardingScreen', () => {
     expect(mockPush).toHaveBeenCalledWith('/friends/scan');
   });
 
-  it('shares an approximate location by default and lands on the map', async () => {
+  it('shares the exact location and lands on the map', async () => {
     const screen = await renderOnboarding();
     await act(() => fireEvent.press(screen.getByText('Nästa')));
     await act(() => fireEvent.press(screen.getByText('Dela med polare')));
     await screen.findByText('Din bil');
-    expect(mockEnable).toHaveBeenCalledWith('user-1', { explained: true, approximate: true });
+    expect(mockEnable).toHaveBeenCalledWith('user-1', { explained: true });
     expect(mockCompleteOnboarding).not.toHaveBeenCalled();
 
     await act(() => fireEvent.press(screen.getByText('Hoppa över')));
 
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/karta'));
     expect(mockCompleteOnboarding).toHaveBeenCalledWith('user-1');
-  });
-
-  it('shares the exact location when picked', async () => {
-    const screen = await renderOnboarding();
-    await act(() => fireEvent.press(screen.getByText('Nästa')));
-    await act(() => fireEvent.press(screen.getByText('Exakt plats')));
-    await act(() => fireEvent.press(screen.getByText('Dela med polare')));
-
-    await screen.findByText('Din bil');
-    expect(mockEnable).toHaveBeenCalledWith('user-1', { explained: true, approximate: false });
   });
 
   it('stays on the step when the duration choice is cancelled', async () => {

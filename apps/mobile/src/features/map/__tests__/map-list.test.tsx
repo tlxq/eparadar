@@ -25,7 +25,6 @@ const layers: MapListLayers = {
       lng: 18.06,
       label: 'Maja',
       avatarUrl: null,
-      approximate: false,
       ring: null,
       heading: null,
       moving: false,
@@ -39,7 +38,6 @@ const layers: MapListLayers = {
       lng: 18.07,
       label: 'Nils',
       avatarUrl: null,
-      approximate: true,
       ring: null,
       heading: null,
       moving: false,
@@ -101,15 +99,6 @@ describe('MapList', () => {
     expect(ui.getByText('Nils')).toBeTruthy();
     expect(ui.getByText('Macken')).toBeTruthy();
     expect(ui.getByText('Poliskontroll')).toBeTruthy();
-  });
-
-  it('gives no distance for an approximate friend', async () => {
-    const { view: ui } = await renderList();
-    const approx = ui.getByLabelText(/^Nils/);
-    expect(approx.props.accessibilityLabel).toContain('Ungefärlig plats');
-    expect(approx.props.accessibilityLabel).not.toContain('från dig');
-    const exact = ui.getByLabelText(/^Maja/);
-    expect(exact.props.accessibilityLabel).toContain('från dig');
   });
 
   it('opens what a map tap opens', async () => {

@@ -25,7 +25,7 @@ export function sharingStartedMessage(background: boolean) {
 
 export async function enableLocationSharing(
   userId: string,
-  options: { explained?: boolean; approximate?: boolean } = {},
+  options: { explained?: boolean } = {},
 ): Promise<EnableResult> {
   const permission = await requestLocationPermissions({ explained: options.explained });
   if (!permission.granted) {
@@ -55,7 +55,6 @@ export async function enableLocationSharing(
     lng: position.coords.longitude,
     sharingEnabled: true,
     sharingUntil: until,
-    approximate: options.approximate,
   });
   if (permission.background) await startLocationSharing();
   return { ok: true, background: permission.background };
