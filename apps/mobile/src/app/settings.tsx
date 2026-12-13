@@ -11,14 +11,10 @@ import { ScreenHeader } from '@/components/screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { SectionLabel } from '@/components/section-label';
 import { Spacing } from '@/constants/theme';
-import { setLocationSharing } from '@/features/map/api';
 import { confirmSignOut } from '@/features/auth/confirm-sign-out';
 import { getErrorMessage } from '@/lib/errors';
-import {
-  startLocationSharing,
-  stopLocationSharing,
-  stopLocationSharingQuietly,
-} from '@/lib/location-task';
+import { turnSharingOff } from '@/lib/location-sharing';
+import { startLocationSharing, stopLocationSharingQuietly } from '@/lib/location-task';
 import { useMyLocation } from '@/features/map/hooks';
 import { showSharingFailure, useSharingToggle } from '@/features/map/use-sharing-toggle';
 import { sharingEndText } from '@/lib/sharing-duration';
@@ -63,12 +59,12 @@ export default function SettingsScreen() {
       if (!ON_PHONE || !userId || !sharingEnabled) return;
       Location.getForegroundPermissionsAsync().then(async (permission) => {
         if (permission.status !== 'granted') {
-          await stopLocationSharing();
-          await setLocationSharing(userId, false);
           setError(t('settings.locationOff'));
+          await turnSharingOff(userId).catch(() => undefined);
           refetch();
           return;
         }
+        setError(null);
         const background = await Location.getBackgroundPermissionsAsync();
         setBackgroundGranted(background.status === 'granted');
         if (background.status !== 'granted') {
@@ -83,6 +79,11 @@ export default function SettingsScreen() {
       });
     }, [userId, sharingEnabled, refetch]),
   );
+
+  function handleToggle(value: boolean) {
+    setError(null);
+    return toggleSharing(value);
+  }
 
   async function handleBackground() {
     setError(null);
@@ -132,7 +133,7 @@ export default function SettingsScreen() {
                   hint={t('settings.shareHint')}
                   loading={locationLoading}
                   value={sharingShown}
-                  onValueChange={toggleSharing}
+                  onValueChange={handleToggle}
                   disabled={busy}
                 />
                 {sharingEnabled ? (

@@ -9,7 +9,7 @@ jest.mock('@/lib/location-sharing', () => ({
 jest.mock('@/lib/location-task', () => ({
   requestBackgroundLocation: jest.fn(),
   startLocationSharing: jest.fn(),
-  stopLocationSharing: jest.fn(),
+  stopLocationSharingQuietly: jest.fn(),
 }));
 
 import { showSharingOutcome } from '@/features/map/use-sharing-toggle';
