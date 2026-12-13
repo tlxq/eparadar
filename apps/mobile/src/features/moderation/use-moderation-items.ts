@@ -43,7 +43,7 @@ export function messageReportTarget(message: {
     type: 'message',
     id: message.id,
     userId: message.sender_id,
-    name: message.sender?.display_name ?? 'personen',
+    name: message.sender?.display_name ?? t('postActions.thePerson'),
   };
 }
 
