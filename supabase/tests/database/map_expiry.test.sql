@@ -101,8 +101,8 @@ select tests.login_as('7e000002-0000-0000-0000-000000000002');
 
 select is(
   (select count(*)::int from public.locations where user_id = '7e000001-0000-0000-0000-000000000001'),
-  1,
-  'a friend sees a fresh shared position'
+  0,
+  'a friend does not see a position whose status has expired until it is cleared'
 );
 
 select is(
