@@ -38,14 +38,15 @@ screen. Screens are under `apps/mobile/src/app/`. Limits and expiry times are en
 
 ### 3. Meetups (Häng)
 
-| Feature                    | What the user can do                                                                                                     | Screen                                 |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
-| Create a meetup            | Title, place, time (from 1 day ago to 60 days ahead), vibe (cruising, hang, fest, kak), description up to 300 characters | `meetups/create.tsx`                   |
-| Edit, move, delete         | The creator changes or removes the meetup                                                                                | `meetups/edit.tsx`, `meetups/[id].tsx` |
-| "Vill med"                 | Show interest; see how many and who                                                                                      | `meetups/[id].tsx`                     |
-| Check in ("Här nu")        | Checked in by GPS within 150 m, from 1 h before start to 12 h after; "here now" counts the last 30 min                   | `meetups/[id].tsx`                     |
-| Share, show on map, report | Send the meetup to a chat, open it on the map, report it                                                                 | `meetups/[id].tsx`                     |
-| Who sees it                | The creator and their friends; deleted 1 day after the start                                                             | –                                      |
+| Feature                    | What the user can do                                                                                                                                                            | Screen                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Create a meetup            | Title, place, time (from 1 day ago to 60 days ahead), vibe (cruising, hang, fest, kak), description up to 300 characters                                                        | `meetups/create.tsx`                     |
+| Edit, move, delete         | The creator changes or removes the meetup                                                                                                                                       | `meetups/edit.tsx`, `meetups/[id].tsx`   |
+| "Vill med"                 | Show interest; see how many and who                                                                                                                                             | `meetups/[id].tsx`                       |
+| Invite friends             | The creator picks friends to invite (up to 20); an invitee gets a push and a card with "Jag vill med" / "Kan inte"; the creator never sees "Kan inte"; opens after "Skapa häng" | `meetups/[id].tsx`, `meetups/create.tsx` |
+| Check in ("Här nu")        | Checked in by GPS within 150 m, from 1 h before start to 12 h after; "here now" counts the last 30 min                                                                          | `meetups/[id].tsx`                       |
+| Share, show on map, report | Send the meetup to a chat, open it on the map, report it                                                                                                                        | `meetups/[id].tsx`                       |
+| Who sees it                | The creator and their friends; deleted 1 day after the start                                                                                                                    | –                                        |
 
 ### 4. Feed (Hem)
 
@@ -177,7 +178,7 @@ What each role can see and do, as the database policies (RLS) allow it.
 
 **Edge functions** (`supabase/functions/`)
 
-- `send-push`: sends pushes for messages, friendships and meetup interest.
+- `send-push`: sends pushes for messages, friendships, meetup interest and meetup invites.
 - `notify-report`: emails each report through Resend.
 - `delete-account`: deletes the user's files in batches of 500, then the login.
 - `purge-storage`: deletes up to 500 queued files per run; failed ones are queued again.

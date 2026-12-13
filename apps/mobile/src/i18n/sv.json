@@ -954,6 +954,27 @@
     "noInterest": "Ingen har anmält sig än. Bli först.",
     "youAreHere": "Du är här nu"
   },
+  "meetupInvite": {
+    "button": "Bjud in polare",
+    "title": "Bjud in polare",
+    "who": "Välj vilka som ska få en inbjudan. Bara du ser vilka som tackar ja.",
+    "whoCreated": "Hänget ligger på kartan. Välj vilka som ska få en inbjudan. Bara du ser vilka som tackar ja.",
+    "selected_one": "{{count}} vald",
+    "selected_other": "{{count}} valda",
+    "send": "Bjud in",
+    "sent_one": "Inbjudan är skickad.",
+    "sent_other": "{{count}} inbjudningar är skickade.",
+    "allInvitedTitle": "Alla är inbjudna",
+    "allInvitedMessage": "Alla dina polare har redan fått en inbjudan till hänget.",
+    "noFriendsTitle": "Inga polare än",
+    "noFriendsMessage": "Lägg till en polare först, så kan du bjuda in.",
+    "cardTitle": "Du är inbjuden",
+    "cardMessage": "Vill du med på hänget?",
+    "decline": "Kan inte",
+    "more": "Fler val för inbjudan",
+    "select": "Välj {{name}}",
+    "deselect": "Ta bort {{name}}"
+  },
   "meetupForm": {
     "newTitle": "Nytt häng",
     "pickPlaceFirst": "Välj var hänget ska vara på kartan först.",
@@ -1166,7 +1187,7 @@
     "friendRequests": "Förfrågningar från polare",
     "friendRequestsHint": "När någon vill bli polare med dig.",
     "meets": "Häng",
-    "meetsHint": "När någon vill med på ditt häng.",
+    "meetsHint": "När någon bjuder in dig eller vill med på ditt häng.",
     "loadError": "Kunde inte ladda aviseringarna."
   },
   "postGrid": {

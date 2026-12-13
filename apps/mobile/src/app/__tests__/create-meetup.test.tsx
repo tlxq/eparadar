@@ -18,6 +18,7 @@ jest.mock('expo-router/react-navigation', () => ({
 }));
 
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'user-1' }));
+jest.mock('@/features/friends/hooks', () => ({ useFriends: () => ({ data: [] }) }));
 
 const mockMutate = jest.fn();
 let mockParams: Record<string, string> = {};

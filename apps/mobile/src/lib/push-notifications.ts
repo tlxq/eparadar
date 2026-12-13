@@ -110,7 +110,10 @@ function navigateForNotificationData(data: Record<string, unknown> | undefined):
     router.push(`/chat/${data.conversationId}`);
   } else if (data.type === 'friend_request' || data.type === 'friend_accepted') {
     router.push('/friends');
-  } else if (data.type === 'meetup_interest' && typeof data.meetupId === 'string') {
+  } else if (
+    (data.type === 'meetup_interest' || data.type === 'meetup_invite') &&
+    typeof data.meetupId === 'string'
+  ) {
     router.push(`/meetups/${data.meetupId}`);
   }
 }

@@ -13,6 +13,8 @@ import {
   deleteMeetup,
   fetchMeetupDetail,
   fetchMeetups,
+  answerMeetupInvite,
+  inviteToMeetup,
   setInterested,
 } from '@/features/meetups/api';
 import { getErrorMessage } from '@/lib/errors';
@@ -67,6 +69,13 @@ export function useMeetupDetail(meetupId: string | undefined, myUserId: string |
     onChange: invalidate,
   });
   useRealtimeTable({
+    channelName: `meetup-detail-invites-${meetupId}`,
+    table: 'meetup_invites',
+    filter,
+    enabled: !!meetupId,
+    onChange: invalidate,
+  });
+  useRealtimeTable({
     channelName: `meetup-detail-checkins-${meetupId}`,
     table: 'meetup_checkins',
     filter,
@@ -91,6 +100,39 @@ export function useToggleInterest(meetupId: string, myUserId: string | undefined
         void recordMeetupJoined(meetupId);
       }
     },
+  });
+}
+
+export function useInviteToMeetup(meetupId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (inviteeIds: string[]) => inviteToMeetup(meetupId, inviteeIds),
+    onSuccess: (count) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.meetupDetail(meetupId) });
+      if (count > 0) showToast({ tone: 'success', message: t('meetupInvite.sent', { count }) });
+    },
+    onError: (error) => showToast({ tone: 'error', message: getErrorMessage(error) }),
+  });
+}
+
+export function useAnswerMeetupInvite(meetupId: string, myUserId: string | undefined) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (going: boolean) => answerMeetupInvite(meetupId, going),
+    onSuccess: (_data, going) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.meetupDetail(meetupId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.meetups() });
+      if (going) {
+        haptic('joined');
+        if (myUserId) {
+          maybeRequestNotificationPermission(myUserId, 'meetup');
+          void recordMeetupJoined(meetupId);
+        }
+      }
+    },
+    onError: (error) => showToast({ tone: 'error', message: getErrorMessage(error) }),
   });
 }
 

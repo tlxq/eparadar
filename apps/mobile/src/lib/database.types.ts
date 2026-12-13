@@ -499,6 +499,52 @@ export type Database = {
           },
         ];
       };
+      meetup_invites: {
+        Row: {
+          created_at: string;
+          invitee_id: string;
+          inviter_id: string;
+          meetup_id: string;
+          status: string;
+        };
+        Insert: {
+          created_at?: string;
+          invitee_id: string;
+          inviter_id: string;
+          meetup_id: string;
+          status?: string;
+        };
+        Update: {
+          created_at?: string;
+          invitee_id?: string;
+          inviter_id?: string;
+          meetup_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'meetup_invites_meetup_id_fkey';
+            columns: ['meetup_id'];
+            isOneToOne: false;
+            referencedRelation: 'meetups';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'meetup_invites_invitee_id_fkey';
+            columns: ['invitee_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'meetup_invites_inviter_id_fkey';
+            columns: ['inviter_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       meetups: {
         Row: {
           created_at: string;
@@ -1276,6 +1322,10 @@ export type Database = {
       };
     };
     Functions: {
+      answer_meetup_invite: {
+        Args: { p_going: boolean; p_meetup_id: string };
+        Returns: undefined;
+      };
       add_conversation_members: {
         Args: { p_conversation_id: string; p_user_ids: string[] };
         Returns: number;
@@ -1378,6 +1428,10 @@ export type Database = {
         Returns: boolean;
       };
       hash_email: { Args: { p_email: string }; Returns: string };
+      invite_to_meetup: {
+        Args: { p_invitee_ids: string[]; p_meetup_id: string };
+        Returns: number;
+      };
       is_admin: { Args: never; Returns: boolean };
       is_blocked_between: { Args: { a: string; b: string }; Returns: boolean };
       is_blocked_by_me: { Args: { p_user_id: string }; Returns: boolean };

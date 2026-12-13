@@ -177,6 +177,26 @@ export default {
       body = `${interested?.display_name ?? "Någon"} vill med på ${meetup.title}`;
       kind = "meets";
       data = { type: "meetup_interest", meetupId: interest.meetup_id };
+    } else if (payload.table === "meetup_invites" && payload.type === "INSERT") {
+      const invite = payload.record as { meetup_id: string; invitee_id: string; inviter_id: string };
+      const { data: meetup } = await supabase
+        .from("meetups")
+        .select("title")
+        .eq("id", invite.meetup_id)
+        .single();
+      if (!meetup) return Response.json({ skipped: true });
+      const { data: inviter } = await supabase
+        .from("profiles")
+        .select("display_name")
+        .eq("id", invite.inviter_id)
+        .single();
+
+      recipientIds = [invite.invitee_id];
+      actorId = invite.inviter_id;
+      title = "Inbjudan till häng";
+      body = `${inviter?.display_name ?? "Någon"} bjöd in dig till ${meetup.title}`;
+      kind = "meets";
+      data = { type: "meetup_invite", meetupId: invite.meetup_id };
     } else {
       return Response.json({ skipped: true });
     }
