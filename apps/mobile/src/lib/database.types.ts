@@ -379,6 +379,7 @@ export type Database = {
           sharing_enabled: boolean;
           sharing_until: string | null;
           status_expires_at: string | null;
+          status_set_at: string | null;
           status_text: string | null;
           updated_at: string;
           user_id: string;
@@ -392,6 +393,7 @@ export type Database = {
           sharing_enabled?: boolean;
           sharing_until?: string | null;
           status_expires_at?: string | null;
+          status_set_at?: string | null;
           status_text?: string | null;
           updated_at?: string;
           user_id: string;
@@ -405,6 +407,7 @@ export type Database = {
           sharing_enabled?: boolean;
           sharing_until?: string | null;
           status_expires_at?: string | null;
+          status_set_at?: string | null;
           status_text?: string | null;
           updated_at?: string;
           user_id?: string;

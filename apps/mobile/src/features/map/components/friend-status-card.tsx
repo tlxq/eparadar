@@ -5,15 +5,14 @@ import { Popover } from '@/components/popover';
 import { ThemedText } from '@/components/themed-text';
 import { MapControl, Spacing } from '@/constants/theme';
 import { t } from '@/i18n';
-import { HOUR_MS, timeAgo } from '@/lib/time';
-
-export const STATUS_LIFETIME_MS = HOUR_MS;
+import { timeAgo } from '@/lib/time';
 
 type CardFriend = {
   id: string;
   label: string;
   status: string | null;
   statusExpiresAt: number | null;
+  statusSetAt: number | null;
 };
 
 type FriendStatusCardProps = {
@@ -38,8 +37,9 @@ export function FriendStatusCard({
 }: FriendStatusCardProps) {
   const { width: screenWidth } = useWindowDimensions();
   const visible = !!friend && !!anchor && hasActiveStatus(friend);
-  const setAt = friend?.statusExpiresAt ? friend.statusExpiresAt - STATUS_LIFETIME_MS : 0;
-  const ago = timeAgo(Math.max(0, (anchor?.at ?? 0) - setAt));
+  const ago = friend?.statusSetAt
+    ? timeAgo(Math.max(0, (anchor?.at ?? 0) - friend.statusSetAt))
+    : '';
 
   const centre = anchor?.x ?? screenWidth / 2;
   const offset = Math.min(
