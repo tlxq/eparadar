@@ -18,6 +18,7 @@ import { canSwitchTestUser, TEST_USER_PASSWORD, TEST_USERS } from '@/features/de
 import { APP_ENV } from '@/lib/app-env';
 import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
+import { goBackOr } from '@/lib/navigation';
 
 export default function LoginScreen() {
   const passwordRef = useRef<TextInputInstance>(null);
@@ -78,8 +79,7 @@ export default function LoginScreen() {
   }
 
   function toStart() {
-    if (router.canGoBack()) router.back();
-    else router.replace('/(auth)/start');
+    goBackOr('/(auth)/start');
   }
 
   return (

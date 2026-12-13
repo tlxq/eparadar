@@ -26,6 +26,7 @@ import { useRadarIgnoreStore } from '@/store/radar-ignore';
 import { showUndoToast } from '@/store/toast';
 import { useUserId } from '@/hooks/use-user-id';
 import { ModalHeader } from '@/components/modal-header';
+import { goBackOr } from '@/lib/navigation';
 
 const RADAR_SIZE = 220;
 const SEARCH_TIMEOUT_MS = 30000;
@@ -261,7 +262,7 @@ export default function NearbyRadarScreen() {
             label={t('nearby.showCodeInstead')}
             icon="qr-code"
             variant="secondary"
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/friends/add'))}
+            onPress={() => goBackOr('/friends/add')}
           />
         </View>
       </SafeAreaView>

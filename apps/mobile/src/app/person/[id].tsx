@@ -41,6 +41,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { openCar, openProfile } from '@/store/person-sheet';
 import { ON_WEB } from '@/lib/platform';
+import { goBackOr } from '@/lib/navigation';
 
 const AVATAR_SIZE = 96;
 const BIG_CAR_WIDTH = 240;
@@ -116,7 +117,7 @@ function PersonProfile({ personId }: { personId: string }) {
   const menu: MenuItem[] = moderationItems({
     report: { type: 'profile', id: personId, userId: personId, name },
     disabled: !profile,
-    onBlocked: () => (router.canGoBack() ? router.back() : router.replace('/feed')),
+    onBlocked: () => goBackOr('/feed'),
   });
 
   if (profileQuery.isError && !profile) {
@@ -136,7 +137,7 @@ function PersonProfile({ personId }: { personId: string }) {
           message={t('person.missingMessage')}
           action={{
             label: t('common.back'),
-            onPress: () => (router.canGoBack() ? router.back() : router.replace('/feed')),
+            onPress: () => goBackOr('/feed'),
           }}
         />
       </Shell>
