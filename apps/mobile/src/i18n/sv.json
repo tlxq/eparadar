@@ -454,7 +454,7 @@
     "failed": "Kunde inte radera kontot. Testa igen."
   },
   "onboarding": {
-    "locationFacts": ["Bara dina polare ser dig, aldrig någon annan"],
+    "locationFacts": ["Dina polare ser var du är, aldrig någon annan"],
     "mapOff": "Kartan är av. Du slår på den i Inställningar.",
     "skip": "Hoppa över",
     "carTitle": "Din bil",
