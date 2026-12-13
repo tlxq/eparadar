@@ -1,118 +1,146 @@
-import { Icon } from '@/components/icon';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { Avatar } from '@/components/avatar';
-import { Chip } from '@/components/chip';
+import { Button } from '@/components/button';
 import { GhostToggleIcon } from '@/components/ghost-toggle-icon';
+import { ListRow } from '@/components/list-row';
+import { MapButton } from '@/components/map-button';
+import { Popover } from '@/components/popover';
 import { ThemedText } from '@/components/themed-text';
-import { t } from '@/i18n';
-import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
-import { MAP_BUTTON, MapLayersButton } from '@/features/map/components/map-layers-button';
+import { MapControl, Spacing } from '@/constants/theme';
+import { MapLayersButton } from '@/features/map/components/map-layers-button';
+import { useSharingToggle } from '@/features/map/use-sharing-toggle';
+import { useMeetups } from '@/features/meetups/hooks';
+import { formatMeetupTime, meetupPhase } from '@/features/meetups/time';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 
 type MapTopBarProps = {
   top: number;
-  name: string;
-  avatarPath?: string | null;
-  ring?: string;
   ghost: boolean;
   sharingEndsAt: string | null;
-  onOpenMe: () => void;
 };
 
-export function MapTopBar({
-  top,
-  name,
-  avatarPath,
-  ring,
-  ghost,
-  sharingEndsAt,
-  onOpenMe,
-}: MapTopBarProps) {
+const GHOST_POPOVER_WIDTH = 216;
+const MEETUP_POPOVER_WIDTH = 248;
+const MEETUP_LIMIT = 3;
+
+export function MapTopBar({ top, ghost, sharingEndsAt }: MapTopBarProps) {
   const theme = useTheme();
+  const { toggleSharing, busy } = useSharingToggle();
+  const { data: meetups } = useMeetups();
+  const [ghostOpen, setGhostOpen] = useState(false);
+  const [meetsOpen, setMeetsOpen] = useState(false);
+
+  const upcoming = (meetups ?? []).filter((meetup) => meetupPhase(meetup.starts_at) !== 'over');
+  const popoverTop = top + MapControl.size + MapControl.gap;
   const status = ghost
     ? t('mapActions.ghostOn')
     : sharingEndsAt
       ? t('mapActions.sharingUntil', { time: sharingEndsAt })
       : t('mapActions.sharing');
+  const ghostLabel = ghost ? t('meSheet.ghostTurnOff') : t('meSheet.ghostTurnOn');
 
   return (
-    <View style={[styles.row, { top }]} pointerEvents="box-none">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('mapActions.meWithStatus', { status })}
-        onPress={() => {
-          onOpenMe();
-        }}
-        hitSlop={4}
-        style={({ pressed }) => [styles.me, pressed && Pressed.control]}
-      >
-        <View style={styles.avatar}>
-          <Avatar name={name} avatarPath={avatarPath} ring={ring} size={MAP_BUTTON} />
-        </View>
-        <View
-          style={[
-            styles.pill,
-            { backgroundColor: theme.backgroundElement, borderColor: theme.border },
-          ]}
+    <>
+      <View style={[styles.row, { top }]} pointerEvents="box-none">
+        <MapButton
+          accessibilityLabel={ghostLabel}
+          variant={ghost ? 'selected' : 'surface'}
+          expanded={ghostOpen}
+          onPress={() => setGhostOpen(true)}
+          onLongPress={ghost ? undefined : () => void toggleSharing(false)}
+          testID="ghost-button"
         >
-          {ghost ? (
-            <GhostToggleIcon size={16} color={theme.text} on />
-          ) : (
-            <View style={[styles.dot, { backgroundColor: theme.success }]} />
-          )}
-          <ThemedText type="smallBold" numberOfLines={1} style={styles.status}>
-            {status}
-          </ThemedText>
-          <Icon name="caret-right" size={16} color={theme.textSecondary} />
+          <GhostToggleIcon size={24} color={theme.text} on={ghost} />
+        </MapButton>
+        <View style={styles.right}>
+          <MapButton
+            icon="calendar-blank"
+            badge={upcoming.length}
+            expanded={meetsOpen}
+            accessibilityLabel={
+              upcoming.length > 0
+                ? t('mapActions.meetupsCount', { count: upcoming.length })
+                : t('meetupList.title')
+            }
+            onPress={() => setMeetsOpen(true)}
+            testID="meetups-button"
+          />
+          <MapLayersButton />
         </View>
-      </Pressable>
-      <View style={styles.right}>
-        <Chip
-          label={t('meetupList.title')}
-          selected={false}
-          leading={(_selected, color) => <Icon name="calendar-blank" size={16} color={color} />}
-          onPress={() => router.push('/meetups')}
-        />
-        <MapLayersButton />
       </View>
-    </View>
+      <Popover
+        visible={ghostOpen}
+        onClose={() => setGhostOpen(false)}
+        top={popoverTop}
+        side="left"
+        width={GHOST_POPOVER_WIDTH}
+        testID="ghost-popover"
+      >
+        <ThemedText type="small" themeColor="textSecondary" style={styles.status}>
+          {status}
+        </ThemedText>
+        <Button
+          label={ghostLabel}
+          variant={ghost ? 'primary' : 'secondary'}
+          loading={busy}
+          onPress={() => {
+            setGhostOpen(false);
+            void toggleSharing(ghost);
+          }}
+        />
+      </Popover>
+      <Popover
+        visible={meetsOpen}
+        onClose={() => setMeetsOpen(false)}
+        top={popoverTop}
+        side="right"
+        offset={MapControl.edge}
+        width={MEETUP_POPOVER_WIDTH}
+        testID="meetups-popover"
+      >
+        {upcoming.length === 0 ? (
+          <ThemedText type="small" themeColor="textSecondary" style={styles.status}>
+            {t('mapActions.noMeetups')}
+          </ThemedText>
+        ) : (
+          upcoming.slice(0, MEETUP_LIMIT).map((meetup) => (
+            <ListRow
+              key={meetup.id}
+              title={meetup.title}
+              subtitle={formatMeetupTime(meetup.starts_at)}
+              onPress={() => {
+                setMeetsOpen(false);
+                router.push(`/meetups/${meetup.id}`);
+              }}
+            />
+          ))
+        )}
+        <Button
+          label={t('mapActions.allMeetups')}
+          variant="ghost"
+          size="sm"
+          onPress={() => {
+            setMeetsOpen(false);
+            router.push('/meetups');
+          }}
+        />
+      </Popover>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   row: {
     position: 'absolute',
-    left: Spacing.three,
-    right: Spacing.three,
+    left: MapControl.edge,
+    right: MapControl.edge,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  right: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  me: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexShrink: 1 },
-  avatar: {
-    width: MAP_BUTTON,
-    height: MAP_BUTTON,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: Shadow.sm,
-  },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-    flexShrink: 1,
-    minHeight: 32,
-    paddingVertical: Spacing.one,
-    paddingLeft: Spacing.three,
-    paddingRight: Spacing.two,
-    borderRadius: Radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    boxShadow: Shadow.sm,
-  },
-  dot: { width: 8, height: 8, borderRadius: Radius.pill },
-  status: { flexShrink: 1 },
+  right: { flexDirection: 'row', alignItems: 'center', gap: MapControl.gap },
+  status: { paddingHorizontal: Spacing.one },
 });

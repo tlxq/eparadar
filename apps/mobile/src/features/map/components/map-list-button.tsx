@@ -1,11 +1,8 @@
-import { Pressable, StyleSheet } from 'react-native';
-import { Icon } from '@/components/icon';
+import { StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
-import { MAP_BUTTON } from '@/features/map/components/map-layers-button';
+import { MapButton } from '@/components/map-button';
+import { MapControl } from '@/constants/theme';
 import { useScreenReader } from '@/hooks/use-screen-reader';
-import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 
 type MapListButtonProps = {
@@ -14,39 +11,17 @@ type MapListButtonProps = {
 };
 
 export function MapListButton({ bottom, onPress }: MapListButtonProps) {
-  const theme = useTheme();
   const screenReader = useScreenReader();
 
   if (!screenReader) return null;
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('mapList.open')}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        { bottom, backgroundColor: theme.backgroundElement, borderColor: theme.border },
-        pressed && Pressed.control,
-      ]}
-    >
-      <Icon name="list" size={24} color={theme.text} />
-      <ThemedText type="smallBold">{t('mapList.open')}</ThemedText>
-    </Pressable>
+    <View style={[styles.position, { bottom }]} pointerEvents="box-none">
+      <MapButton icon="list" accessibilityLabel={t('mapList.open')} onPress={onPress} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  button: {
-    position: 'absolute',
-    left: Spacing.three,
-    minHeight: MAP_BUTTON,
-    paddingHorizontal: Spacing.three,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    borderRadius: Radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    boxShadow: Shadow.sm,
-  },
+  position: { position: 'absolute', left: MapControl.edge },
 });
