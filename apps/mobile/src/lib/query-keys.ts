@@ -1,3 +1,5 @@
+const carsPrefix = ['cars'] as const;
+
 export const queryKeys = {
   friends: (userId: string | undefined) => ['friends', userId] as const,
   friendRequests: (userId: string | undefined) => ['friendRequests', userId] as const,
@@ -11,8 +13,9 @@ export const queryKeys = {
   mapPosts: () => ['posts', 'map'] as const,
   authorPosts: (userId: string | undefined) => ['posts', 'author', userId] as const,
   myPostCount: (userId: string | undefined) => ['posts', 'count', userId] as const,
-  cars: (userId: string | undefined) => ['cars', userId] as const,
-  car: (carId: string | undefined) => ['cars', 'one', carId] as const,
+  allCars: () => carsPrefix,
+  cars: (userId: string | undefined) => [...carsPrefix, userId] as const,
+  car: (carId: string | undefined) => [...carsPrefix, 'one', carId] as const,
   carPosts: (carId: string | undefined) => ['posts', 'car', carId] as const,
   mutualFriends: (userId: string | undefined) => ['mutualFriends', userId] as const,
   profile: (userId: string | undefined) => ['profile', userId] as const,
