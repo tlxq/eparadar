@@ -51,11 +51,8 @@ import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { PhotoSource } from '@/lib/photo-source';
 import { QUICK_REACTION } from '@/constants/reactions';
-import {
-  MessageBubble,
-  ReadReceipt,
-  TypingBubble,
-} from '@/features/chat/components/message-bubble';
+import { MessageBubble, TypingBubble } from '@/features/chat/components/message-bubble';
+import { ReadReceipt } from '@/features/chat/components/read-receipt';
 import { buildImageDraft, deliverDraft } from '@/features/chat/image-draft';
 import { ImagePreview } from '@/features/chat/components/image-preview';
 import { ReactorsSheet } from '@/components/reactors-sheet';
