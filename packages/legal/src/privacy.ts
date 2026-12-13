@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
 export const privacyPolicy: LegalDocument = {
   title: 'Integritetspolicy',
-  updated: '11 december 2026',
+  updated: '13 december 2026',
   intro: [
     'Den här policyn beskriver hur epaRadar hanterar personuppgifter i mobilappen och på eparadar.se. epaRadar är en app för dig med EPA-traktor: du kan skapa en profil, visa upp din EPA, hitta polare, chatta, ordna häng och dela din plats med polare.',
   ],
@@ -29,6 +29,7 @@ export const privacyPolicy: LegalDocument = {
           'Polare: vilka du är polare med, förfrågningar om att bli polare, blockeringar och tillfälliga polarkoder (QR).',
           'Innehåll: inlägg med bilder, reaktioner och kommentarer på inlägg, chattmeddelanden (även inlägg och häng du skickar i en chatt), bilder i chatten, reaktioner, gruppchattar och vilka chattar du har tystat.',
           'Karta: din plats, riktning och om du rör dig när platsdelning är på, din status, pins du sätter ut (Ställe och Varning) med bilder, om du svarar att en varning finns kvar eller är borta, inlägg du sätter ut på kartan, häng du skapar (namn, tid, plats och beskrivning), intresse, incheckningar och inbjudningar till häng (vem som bjöd in vem och om du svarade att du vill med eller inte kan).',
+          'Kalender: Lägg till i kalendern öppnar telefonens egen kalender med hänget ifyllt (namn, tid och plats). Du sparar det själv, ingenting skickas till oss och appen läser aldrig dina kalenderhändelser. På iPhone med iOS 16 frågar telefonen först om åtkomst till kalendern.',
           'Radarn: din plats i ungefär 20 sekunder medan du själv letar.',
           'Rapporter: när du rapporterar något sparar vi en kopia av innehållet, din anledning och det du skriver till oss. Rapporterna läses av epaRadars admin i appen, som kan ta bort innehåll som bryter mot reglerna. Den du rapporterar får aldrig veta vem som rapporterade.',
           'Problemrapporter: när du rapporterar ett problem i appen sparar vi det du skriver, appversion, telefonmodell, vilken skärm du var på och, om du väljer det, en bild. Efter att du skakat telefonen är bilden en skärmbild av skärmen du var på, och den visar det som fanns på skärmen, till exempel kartan med dina polares platser eller meddelanden. Du ser bilden innan du skickar. Rapporten mejlas till oss.',
