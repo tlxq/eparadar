@@ -156,3 +156,38 @@ describe('placing a meetup on the map', () => {
     expect(page.document.body.classList.contains('placing')).toBe(false);
   });
 });
+
+describe('the own pin', () => {
+  let page: ReturnType<typeof loadMapPage>;
+  const me = { lat: 1, lng: 2, ring: '#ff8a3d', fill: '#333', initial: 'T', ghost: false };
+  beforeEach(() => {
+    page = loadMapPage();
+  });
+  afterEach(() => page.window.close());
+
+  const pin = () => page.container.querySelector('.mk.me') as HTMLElement;
+
+  it('is full strength with no ghost badge while sharing', () => {
+    page.post({ type: 'SET_ME', me });
+    expect(pin().classList.contains('is-ghost')).toBe(false);
+    expect(pin().querySelector('.ghost-badge')).toBeNull();
+  });
+
+  it('is faded and carries a small ghost while hidden', () => {
+    page.post({ type: 'SET_ME', me: { ...me, ghost: true } });
+    expect(pin().classList.contains('is-ghost')).toBe(true);
+    expect(pin().querySelector('.ghost-badge svg')).not.toBeNull();
+  });
+
+  it('drops the badge again when sharing resumes', () => {
+    page.post({ type: 'SET_ME', me: { ...me, ghost: true } });
+    page.post({ type: 'SET_ME', me });
+    expect(pin().querySelector('.ghost-badge')).toBeNull();
+  });
+
+  it('sends where it was tapped', () => {
+    page.post({ type: 'SET_ME', me });
+    pin().dispatchEvent(new page.window.MouseEvent('click', { bubbles: true }));
+    expect(page.sent).toContainEqual({ type: 'ME_TAP', x: 0, y: 0 });
+  });
+});

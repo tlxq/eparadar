@@ -1,0 +1,13 @@
+appId: com.tlxq.eparadar.dev
+name: Menyn ovanför din egen pin
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: Karta
+- runFlow: ../subflows/settle-map.yaml
+- tapOn: Du, öppna din plats och status
+- assertVisible: Status
+- assertVisible: Vad ser polarna?
+- assertVisible: Exakt
+- assertVisible: Ungefär
+- assertVisible: Delar till
+- takeScreenshot: karta-me-meny

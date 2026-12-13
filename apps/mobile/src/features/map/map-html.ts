@@ -32,6 +32,7 @@ const MAP_BG = MapColors.background;
 
 const ICON_PIN = glyphIcon('map-pin', 'fill', Colors.dark.brand);
 const ICON_CAM = glyphIcon('camera', 'regular', 'currentColor');
+const ICON_GHOST = glyphIcon('ghost', 'fill', 'currentColor');
 
 export function buildMapHtml(scheme: MapScheme) {
   const isLight = scheme === 'light';
@@ -135,7 +136,14 @@ export function buildMapHtml(scheme: MapScheme) {
     }
     .me .initials { font-size: 18px; }
     .z-town .me .initials, .z-region .me .initials { font-size: 13px; }
-    .me.is-ghost .ring { border-style: dashed; opacity: 0.6; box-shadow: 0 0 0 2px ${M.edge}; }
+    .me.is-ghost { opacity: 0.55; }
+    .me.is-ghost .ring { box-shadow: 0 0 0 2px ${M.edge}; }
+    .ghost-badge {
+      position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; color: ${M.ink};
+      background: ${M.pillBg}; border: 1px solid ${M.pillBorder};
+    }
+    .ghost-badge svg { width: 14px; height: 14px; }
     .me.is-ghost .bubble::after { display: none; }
     .pill {
       font-size: 10.5px; font-weight: 700; color: ${M.ink}; background: ${M.pillBg};
@@ -487,7 +495,8 @@ export function buildMapHtml(scheme: MapScheme) {
       const body = isDriving(p) && step !== 'region'
         ? '<div class="car"><span data-heading="' + (p.heading == null ? '' : p.heading) + '">' + carTop(p.ring) + '</span></div>'
         : '<div class="bubble"><div class="ring">' + faceHtml(p) + '</div></div>';
-      return statusHtml(p) + body + (below || '');
+      const badge = isMe && p.ghost ? '<span class="ghost-badge">' + ${JSON.stringify(ICON_GHOST)} + '</span>' : '';
+      return statusHtml(p) + body + badge + (below || '');
     }
     function applyHeadings(el) {
       el.querySelectorAll('[data-heading]').forEach(function (node) {
@@ -552,7 +561,7 @@ export function buildMapHtml(scheme: MapScheme) {
         const el = makeEl(cls, html);
         el.setAttribute('role', 'button');
         el.setAttribute('aria-label', ${JSON.stringify(t('mapLabels.me'))});
-        el.addEventListener('click', function (e) { e.stopPropagation(); sendToNative({ type: 'ME_TAP' }); });
+        el.addEventListener('click', function (e) { e.stopPropagation(); const r = el.getBoundingClientRect(); sendToNative({ type: 'ME_TAP', x: r.left + r.width / 2, y: r.top }); });
         meMarker = new maplibregl.Marker({ element: el }).setLngLat([me.lng, me.lat]).addTo(map);
       } else {
         const el = meMarker.getElement();
