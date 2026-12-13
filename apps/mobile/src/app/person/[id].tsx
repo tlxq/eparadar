@@ -1,13 +1,6 @@
 import { useMemo, useRef, type ReactNode } from 'react';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  type ScrollViewInstance,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Platform, ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Icon } from '@/components/icon';
@@ -22,9 +15,10 @@ import { ScreenHeader } from '@/components/screen-header';
 import { ScreenBackground } from '@/components/screen-background';
 import { SectionLabel } from '@/components/section-label';
 import { Skeleton } from '@/components/skeleton';
+import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
 import { loadError, t } from '@/i18n';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useOutgoingRequests, useSendFriendRequest } from '@/features/friends/hooks';
 import { carColorHex } from '@/features/map/car-colors';
 import { useStartChat } from '@/features/chat/use-start-chat';
@@ -435,17 +429,16 @@ function MutualFriend({
   onPress: () => void;
 }) {
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Tappable
       accessibilityLabel={t('detail.showPerson', { name })}
       onPress={onPress}
-      style={({ pressed }) => [styles.mutual, pressed && Pressed.content]}
+      style={styles.mutual}
     >
       <Avatar name={name} avatarPath={avatarPath} size={MUTUAL_AVATAR_SIZE} />
       <ThemedText type="caption" numberOfLines={1} style={styles.center}>
         {name}
       </ThemedText>
-    </Pressable>
+    </Tappable>
   );
 }
 

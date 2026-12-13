@@ -1,13 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { router } from 'expo-router';
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  type ScrollViewInstance,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Platform, ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { Icon } from '@/components/icon';
@@ -20,8 +13,9 @@ import { ScreenBackground } from '@/components/screen-background';
 import { ScreenHeader } from '@/components/screen-header';
 import { Skeleton } from '@/components/skeleton';
 import { SectionLabel } from '@/components/section-label';
+import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
@@ -173,12 +167,10 @@ export default function ProfileScreen() {
           />
           <View style={styles.padded}>
             <View style={styles.hero}>
-              <Pressable
-                accessibilityRole="button"
+              <Tappable
                 accessibilityLabel={t('profile.changeAvatar')}
                 onPress={() => setAvatarSheet(true)}
                 disabled={uploadingAvatar || !profile}
-                style={({ pressed }) => [pressed && Pressed.content]}
               >
                 <View style={styles.ring}>
                   {profile ? (
@@ -208,7 +200,7 @@ export default function ProfileScreen() {
                     <Icon name="camera" size={16} color={theme.brandText} />
                   )}
                 </View>
-              </Pressable>
+              </Tappable>
               {profileError && !profile ? (
                 <View style={styles.heroError}>
                   <ThemedText style={styles.center}>{loadError('profile')}</ThemedText>
@@ -302,23 +294,18 @@ export default function ProfileScreen() {
               ))}
             </ScrollView>
           ) : cars && !CAN_ADD_CAR ? null : cars ? (
-            <Pressable
-              accessibilityRole="button"
+            <Tappable
               accessibilityLabel={t('profile.firstCar')}
               accessibilityHint={t('profile.firstCarHint')}
               onPress={() => router.push('/cars/new')}
-              style={({ pressed }) => [
-                styles.addCar,
-                { borderColor: theme.border },
-                pressed && Pressed.content,
-              ]}
+              style={[styles.addCar, { borderColor: theme.border }]}
             >
               <Icon name="car-profile" size={24} color={theme.brandOnSurface} />
               <ThemedText type="smallBold">{t('profile.firstCar')}</ThemedText>
               <ThemedText type="caption" themeColor="textSecondary" style={styles.center}>
                 {t('profile.firstCarHint')}
               </ThemedText>
-            </Pressable>
+            </Tappable>
           ) : (
             <View style={styles.carRow}>
               <Skeleton width={CAR_CARD_WIDTH} height={CAR_CARD_WIDTH + 52} radius={Radius.lg} />

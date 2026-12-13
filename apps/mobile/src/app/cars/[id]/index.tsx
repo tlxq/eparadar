@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { Icon } from '@/components/icon';
@@ -15,9 +15,10 @@ import { ScreenHeader } from '@/components/screen-header';
 import { ScreenBackground } from '@/components/screen-background';
 import { SectionLabel } from '@/components/section-label';
 import { Skeleton } from '@/components/skeleton';
+import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
 import { loadError, t } from '@/i18n';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { PostItem } from '@/features/feed/components/post-item';
 import { CAR_COLORS, carColorHex } from '@/features/map/car-colors';
@@ -185,16 +186,11 @@ export default function CarScreen() {
                   }
                 />
               ) : (
-                <Pressable
-                  accessibilityRole="button"
+                <Tappable
                   accessibilityLabel={t('car.showOwner', { name: ownerName })}
                   disabled={!owner}
                   onPress={() => openProfile(car.owner_id)}
-                  style={({ pressed }) => [
-                    styles.ownerRow,
-                    { backgroundColor: theme.backgroundElement },
-                    pressed && Pressed.content,
-                  ]}
+                  style={[styles.ownerRow, { backgroundColor: theme.backgroundElement }]}
                 >
                   {owner ? (
                     <Avatar name={ownerName} avatarPath={owner.avatar_url} size={40} />
@@ -210,7 +206,7 @@ export default function CarScreen() {
                     </ThemedText>
                   </View>
                   <Icon name="caret-right" size={20} color={theme.textSecondary} />
-                </Pressable>
+                </Tappable>
               )}
               <View style={styles.sectionHeader}>
                 <SectionLabel>{t('car.buildLog')}</SectionLabel>
