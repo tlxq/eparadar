@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { router } from 'expo-router';
-import { Platform, ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
+import { ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { Icon } from '@/components/icon';
@@ -48,9 +48,10 @@ import {
   Stat,
 } from '@/features/profile/components/profile-parts';
 import { loadError, t } from '@/i18n';
+import { ON_WEB } from '@/lib/platform';
 const AVATAR_SIZE = 96;
 
-const CAN_ADD_CAR = Platform.OS !== 'web';
+const CAN_ADD_CAR = !ON_WEB;
 
 export default function ProfileScreen() {
   const theme = useTheme();

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as StoreReview from 'expo-store-review';
-import { Platform } from 'react-native';
+import { ON_WEB } from '@/lib/platform';
 
 const RATING_KEY = 'store-rating';
 const MEETUPS_BEFORE_ASK = 3;
@@ -41,7 +41,7 @@ function isDue(state: RatingState, now: number) {
 }
 
 async function askIfDue(state: RatingState, now: number): Promise<RatingState> {
-  if (Platform.OS === 'web' || !isDue(state, now)) return state;
+  if (ON_WEB || !isDue(state, now)) return state;
   try {
     if (!(await StoreReview.isAvailableAsync())) return state;
     await StoreReview.requestReview();

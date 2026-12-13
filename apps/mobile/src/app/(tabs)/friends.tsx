@@ -67,6 +67,9 @@ export default function FriendsScreen() {
                   />
                 }
               />
+              {requestsQuery.isError && !requests ? (
+                <ErrorState message={loadError('friendRequests')} onRetry={requestsQuery.refetch} />
+              ) : null}
               {requests && requests.length > 0 ? (
                 <View style={styles.section}>
                   <SectionLabel style={styles.label}>

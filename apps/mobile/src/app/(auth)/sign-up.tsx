@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { MINIMUM_AGE } from '@eparadar/legal';
 import { Link, router, useFocusEffect } from 'expo-router';
-import { BackHandler, Keyboard, Platform, StyleSheet, type TextInputInstance } from 'react-native';
+import { BackHandler, Keyboard, StyleSheet, type TextInputInstance } from 'react-native';
 
 import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
@@ -18,6 +18,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { ageOn, birthDateError, toBirthDate, type DateParts } from '@/lib/age';
 import { phoneSaysTooYoung } from '@/lib/age-signal';
 import { getErrorMessage } from '@/lib/errors';
+import { ON_WEB } from '@/lib/platform';
+import { goBackOr } from '@/lib/navigation';
 
 const STEPS = ['birthDate', 'account'] as const;
 type Field = 'birthDate' | 'email' | 'password';
@@ -57,14 +59,13 @@ export default function SignUpScreen() {
       setStepIndex(stepIndex - 1);
       return true;
     }
-    if (router.canGoBack()) router.back();
-    else router.replace('/(auth)/start');
+    goBackOr('/(auth)/start');
     return true;
   }, [stepIndex]);
 
   useFocusEffect(
     useCallback(() => {
-      if (Platform.OS === 'web') return;
+      if (ON_WEB) return;
       const subscription = BackHandler.addEventListener('hardwareBackPress', goBack);
       return () => subscription.remove();
     }, [goBack]),

@@ -3,15 +3,15 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AccessibilityInfo, Linking } from 'react-native';
 
 import { useUserId } from '@/hooks/use-user-id';
-import { setLocationSharing, setSharingUntil } from '@/features/map/api';
+import { setSharingUntil } from '@/features/map/api';
 import { getErrorMessage } from '@/lib/errors';
 import { haptic } from '@/lib/haptics';
-import { enableLocationSharing, sharingStartedMessage } from '@/lib/location-sharing';
 import {
-  requestBackgroundLocation,
-  startLocationSharing,
-  stopLocationSharing,
-} from '@/lib/location-task';
+  enableLocationSharing,
+  sharingStartedMessage,
+  turnSharingOff,
+} from '@/lib/location-sharing';
+import { requestBackgroundLocation, startLocationSharing } from '@/lib/location-task';
 import { queryKeys } from '@/lib/query-keys';
 import { chooseSharingUntil, sharingEndText } from '@/lib/sharing-duration';
 import { showToast } from '@/store/toast';
@@ -69,8 +69,7 @@ export function useSharingToggle() {
         }
         background = result.background;
       } else {
-        await stopLocationSharing();
-        await setLocationSharing(userId, false);
+        await turnSharingOff(userId);
       }
       await queryClient.invalidateQueries({ queryKey: queryKeys.myLocation(userId) });
       return { failure: null, background };

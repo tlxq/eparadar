@@ -3,7 +3,7 @@ import type { IconName } from '@eparadar/icons';
 import Constants from 'expo-constants';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ScreenBackground } from '@/components/screen-background';
@@ -11,14 +11,10 @@ import { ScreenHeader } from '@/components/screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { SectionLabel } from '@/components/section-label';
 import { Spacing } from '@/constants/theme';
-import { setLocationSharing } from '@/features/map/api';
 import { confirmSignOut } from '@/features/auth/confirm-sign-out';
 import { getErrorMessage } from '@/lib/errors';
-import {
-  startLocationSharing,
-  stopLocationSharing,
-  stopLocationSharingQuietly,
-} from '@/lib/location-task';
+import { turnSharingOff } from '@/lib/location-sharing';
+import { startLocationSharing, stopLocationSharingQuietly } from '@/lib/location-task';
 import { useMyLocation } from '@/features/map/hooks';
 import { showSharingFailure, useSharingToggle } from '@/features/map/use-sharing-toggle';
 import { sharingEndText } from '@/lib/sharing-duration';
@@ -31,9 +27,10 @@ import { openProblemReport } from '@/store/problem-report';
 import { inviteFriends } from '@/lib/invite';
 import { showToast } from '@/store/toast';
 import { t } from '@/i18n';
+import { ON_WEB } from '@/lib/platform';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '–';
-const ON_PHONE = Platform.OS !== 'web';
+const ON_PHONE = !ON_WEB;
 
 const POLICY_LINKS: {
   href: '/privacy' | '/terms' | '/community';
@@ -63,12 +60,12 @@ export default function SettingsScreen() {
       if (!ON_PHONE || !userId || !sharingEnabled) return;
       Location.getForegroundPermissionsAsync().then(async (permission) => {
         if (permission.status !== 'granted') {
-          await stopLocationSharing();
-          await setLocationSharing(userId, false);
           setError(t('settings.locationOff'));
+          await turnSharingOff(userId).catch(() => undefined);
           refetch();
           return;
         }
+        setError(null);
         const background = await Location.getBackgroundPermissionsAsync();
         setBackgroundGranted(background.status === 'granted');
         if (background.status !== 'granted') {
@@ -83,6 +80,11 @@ export default function SettingsScreen() {
       });
     }, [userId, sharingEnabled, refetch]),
   );
+
+  function handleToggle(value: boolean) {
+    setError(null);
+    return toggleSharing(value);
+  }
 
   async function handleBackground() {
     setError(null);
@@ -132,7 +134,7 @@ export default function SettingsScreen() {
                   hint={t('settings.shareHint')}
                   loading={locationLoading}
                   value={sharingShown}
-                  onValueChange={toggleSharing}
+                  onValueChange={handleToggle}
                   disabled={busy}
                 />
                 {sharingEnabled ? (

@@ -90,6 +90,13 @@ values
   ('00000000-0000-4000-a000-000000000007', 59.3083, 18.0290, true, false, null, false, null, pg_temp.seed_now() - interval '9 minutes'),
   ('00000000-0000-4000-a000-000000000008', 59.3140, 18.0225, true, false, null, false, 'Byter tändstift', pg_temp.seed_now() - interval '6 minutes');
 
+alter table locations disable trigger locations_status_expiry;
+update locations
+set status_set_at = pg_temp.seed_now() - interval '5 minutes',
+    status_expires_at = now() + interval '2 hours'
+where status_text is not null;
+alter table locations enable trigger locations_status_expiry;
+
 insert into posts (id, author_id, car_id, body, created_at)
 values
   ('00000000-0000-4000-d000-000000000001', '00000000-0000-4000-a000-000000000004', '00000000-0000-4000-c000-000000000004',

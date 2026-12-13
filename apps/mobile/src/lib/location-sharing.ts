@@ -1,8 +1,12 @@
 import * as Location from 'expo-location';
 
 import { t } from '@/i18n';
-import { upsertLocation } from '@/features/map/api';
-import { requestLocationPermissions, startLocationSharing } from '@/lib/location-task';
+import { setLocationSharing, upsertLocation } from '@/features/map/api';
+import {
+  requestLocationPermissions,
+  startLocationSharing,
+  stopLocationSharingQuietly,
+} from '@/lib/location-task';
 import { chooseSharingUntil } from '@/lib/sharing-duration';
 
 type EnableResult =
@@ -58,4 +62,12 @@ export async function enableLocationSharing(
   });
   if (permission.background) await startLocationSharing();
   return { ok: true, background: permission.background };
+}
+
+export async function turnSharingOff(userId: string): Promise<void> {
+  try {
+    await setLocationSharing(userId, false);
+  } finally {
+    await stopLocationSharingQuietly();
+  }
 }

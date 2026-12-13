@@ -57,6 +57,7 @@ jest.mock('@/features/auth/api', () => ({
 const mockRequestLocationPermissions = jest.fn();
 const mockStartLocationSharing = jest.fn();
 const mockStopLocationSharing = jest.fn();
+const mockStopQuietly = jest.fn();
 const mockRequestBackgroundLocation = jest.fn();
 
 jest.mock('@/lib/location-task', () => ({
@@ -64,7 +65,7 @@ jest.mock('@/lib/location-task', () => ({
   startLocationSharing: (...args: unknown[]) => mockStartLocationSharing(...args),
   requestBackgroundLocation: (...args: unknown[]) => mockRequestBackgroundLocation(...args),
   stopLocationSharing: (...args: unknown[]) => mockStopLocationSharing(...args),
-  stopLocationSharingQuietly: jest.fn(),
+  stopLocationSharingQuietly: (...args: unknown[]) => mockStopQuietly(...args),
 }));
 
 jest.mock('expo-location', () => ({
@@ -165,7 +166,7 @@ describe('SettingsScreen background sharing', () => {
       granted: false,
       blocked: false,
       cancelled: true,
-      reason: 'Okej, du syns bara när appen är öppen.',
+      reason: 'Du syns bara när appen är öppen.',
     } as never);
 
     const { client, screen } = await renderSettings();
@@ -177,9 +178,7 @@ describe('SettingsScreen background sharing', () => {
     });
 
     await waitFor(() =>
-      expect(useToastStore.getState().toast?.message).toBe(
-        'Okej, du syns bara när appen är öppen.',
-      ),
+      expect(useToastStore.getState().toast?.message).toBe('Du syns bara när appen är öppen.'),
     );
     expect(mockStartLocationSharing).not.toHaveBeenCalled();
     expect(await findByTestId('background-sharing')).toBeTruthy();
@@ -277,6 +276,93 @@ describe('SettingsScreen notifications and blocked', () => {
 
     await waitFor(() => expect(mockSetLocationSharing).toHaveBeenCalledWith('user-1', false));
     await unmount();
+    client.clear();
+  });
+
+  it('stops the device task even when the flag write fails from the switch', async () => {
+    mockFetchMyLocation.mockResolvedValue({
+      user_id: 'user-1',
+      lat: 59.3,
+      lng: 18.1,
+      sharing_enabled: true,
+      updated_at: new Date().toISOString(),
+    } as never);
+    mockSetLocationSharing.mockRejectedValue(new Error('offline') as never);
+
+    const { client, screen } = await renderSettings();
+    const share = await screen.findByTestId('sharing-toggle');
+    await waitFor(() => expect(share.props.value).toBe(true));
+    mockStopQuietly.mockClear();
+    await act(async () => {
+      fireEvent(share, 'valueChange', false);
+    });
+    await waitFor(() => expect(mockSetLocationSharing).toHaveBeenCalledWith('user-1', false));
+    await waitFor(() => expect(mockStopQuietly).toHaveBeenCalled());
+    expect(mockStopLocationSharing).not.toHaveBeenCalled();
+    await screen.unmount();
+    client.clear();
+  });
+
+  it('keeps the screen working when turning sharing off fails after permission is gone', async () => {
+    mockFetchMyLocation.mockResolvedValue({
+      user_id: 'user-1',
+      lat: 59.3,
+      lng: 18.1,
+      sharing_enabled: true,
+      updated_at: new Date().toISOString(),
+    } as never);
+    jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValue({
+      status: 'denied',
+    } as never);
+    mockSetLocationSharing.mockRejectedValue(new Error('offline') as never);
+
+    const unhandled: unknown[] = [];
+    const listener = (reason: unknown) => unhandled.push(reason);
+    process.on('unhandledRejection', listener);
+    const { client, screen } = await renderSettings();
+    expect(
+      await screen.findByText(
+        'Platsen är avstängd i telefonens inställningar, så delningen är av.',
+      ),
+    ).toBeTruthy();
+    await act(async () => {
+      await new Promise((resolve) => setImmediate(resolve));
+    });
+    process.off('unhandledRejection', listener);
+    expect(mockSetLocationSharing).toHaveBeenCalledWith('user-1', false);
+    expect(unhandled).toEqual([]);
+    await screen.unmount();
+    client.clear();
+  });
+
+  it('clears the location-off message when sharing is switched on again', async () => {
+    mockFetchMyLocation.mockResolvedValue({
+      user_id: 'user-1',
+      lat: 59.3,
+      lng: 18.1,
+      sharing_enabled: true,
+      updated_at: new Date().toISOString(),
+    } as never);
+    jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValue({
+      status: 'denied',
+    } as never);
+    mockSetLocationSharing.mockResolvedValue(undefined as never);
+    mockRequestLocationPermissions.mockResolvedValue({
+      granted: false,
+      blocked: false,
+      cancelled: true,
+      reason: 'Avbrutet',
+    } as never);
+
+    const { client, screen } = await renderSettings();
+    const message = 'Platsen är avstängd i telefonens inställningar, så delningen är av.';
+    expect(await screen.findByText(message)).toBeTruthy();
+    const share = await screen.findByTestId('sharing-toggle');
+    await act(async () => {
+      fireEvent(share, 'valueChange', true);
+    });
+    await waitFor(() => expect(screen.queryByText(message)).toBeNull());
+    await screen.unmount();
     client.clear();
   });
 });

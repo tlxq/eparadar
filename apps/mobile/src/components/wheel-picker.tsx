@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import {
-  Platform,
   Pressable,
   ScrollView,
   type ScrollViewInstance,
@@ -13,6 +12,7 @@ import {
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { ON_WEB } from '@/lib/platform';
 
 const ITEM_HEIGHT = 48;
 const VISIBLE_ITEMS = 5;
@@ -96,7 +96,7 @@ export function WheelPicker({ label, items, index, onChange, testID, flex = 1 }:
             scrollRef.current?.scrollTo({ y: shownIndex.current * ITEM_HEIGHT, animated: false })
           }
           scrollEventThrottle={50}
-          onScroll={Platform.OS === 'web' ? settleOnWeb : undefined}
+          onScroll={ON_WEB ? settleOnWeb : undefined}
           onMomentumScrollEnd={settle}
           onScrollEndDrag={(event) => {
             if (!event.nativeEvent.velocity?.y) settle(event);

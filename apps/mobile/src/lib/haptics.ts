@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { Platform } from 'react-native';
+import { ON_WEB } from '@/lib/platform';
 
 type HapticMoment =
   'sharingOn' | 'ghostOn' | 'sent' | 'joined' | 'friendAccepted' | 'refreshCaught' | 'error';
@@ -19,7 +19,7 @@ export const hapticMap: Record<HapticMoment, Feel> = {
 };
 
 export function haptic(moment: HapticMoment) {
-  if (Platform.OS === 'web') return;
+  if (ON_WEB) return;
   const feel = hapticMap[moment];
   const played =
     feel.kind === 'impact' ? Haptics.impactAsync(feel.style) : Haptics.notificationAsync(feel.type);

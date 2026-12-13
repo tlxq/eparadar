@@ -12,7 +12,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { Platform, useColorScheme } from 'react-native';
+import { useColorScheme } from 'react-native';
 
 import '@/lib/location-task';
 import { stopSharingWhenSignedOut } from '@/lib/stop-sharing-on-sign-out';
@@ -45,15 +45,16 @@ import {
 } from '@/lib/push-notifications';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store/auth';
+import { ON_WEB } from '@/lib/platform';
 
 SplashScreen.preventAutoHideAsync();
 
 const RATING_DELAY_MS = 8000;
 const rootScreenLayout = webScreenLayout('root');
-const Frame = Platform.OS === 'web' ? WebFrame : Fragment;
+const Frame = ON_WEB ? WebFrame : Fragment;
 
 function seeThrough(theme: typeof DefaultTheme): typeof DefaultTheme {
-  if (Platform.OS !== 'web') return theme;
+  if (!ON_WEB) return theme;
   return { ...theme, colors: { ...theme.colors, background: 'transparent' } };
 }
 

@@ -145,7 +145,7 @@ export async function startLocationSharing(): Promise<void> {
   });
 }
 
-export async function stopLocationSharing(): Promise<void> {
+async function stopLocationSharing(): Promise<void> {
   const started = await TaskManager.isTaskRegisteredAsync(LOCATION_TASK_NAME);
   if (started) await Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME);
 }

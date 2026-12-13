@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -39,8 +39,9 @@ import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
 import { useUserId } from '@/hooks/use-user-id';
 import { t } from '@/i18n';
+import { ON_WEB } from '@/lib/platform';
+import { dismissOr, goBackOr } from '@/lib/navigation';
 
-const ON_WEB = Platform.OS === 'web';
 const TITLE_REVEAL_Y = 80;
 
 type Person = { id: string; display_name: string; avatar_url: string | null };
@@ -107,7 +108,7 @@ export default function MeetupDetailScreen() {
     }
   }, [openInviteNow]);
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/meetups'));
+  const close = () => goBackOr('/meetups');
 
   async function handleDelete() {
     if (!id) return;
@@ -120,8 +121,7 @@ export default function MeetupDetailScreen() {
     try {
       await deleteMeetup.mutateAsync(id);
       showToast({ message: t('meetup.deleted') });
-      if (router.canDismiss()) router.dismiss();
-      else router.replace(ON_WEB ? '/meetups' : '/karta');
+      dismissOr(ON_WEB ? '/meetups' : '/karta');
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });
     }
@@ -197,8 +197,7 @@ export default function MeetupDetailScreen() {
         },
         reportLabel: t('meetup.report'),
         blockLabel: `${t('common.block')} ${meetup.creator?.display_name ?? t('meetup.creator')}`,
-        onBlocked: () =>
-          router.canDismiss() ? router.dismiss() : router.replace(ON_WEB ? '/meetups' : '/karta'),
+        onBlocked: () => dismissOr(ON_WEB ? '/meetups' : '/karta'),
       });
 
   return (
@@ -252,11 +251,7 @@ export default function MeetupDetailScreen() {
               creatorId={meetup.creator_id}
               creatorName={meetup.creator?.display_name ?? t('meetup.creator')}
               myUserId={userId}
-              onBlocked={() =>
-                router.canDismiss()
-                  ? router.dismiss()
-                  : router.replace(ON_WEB ? '/meetups' : '/karta')
-              }
+              onBlocked={() => dismissOr(ON_WEB ? '/meetups' : '/karta')}
             />
           ) : null}
 

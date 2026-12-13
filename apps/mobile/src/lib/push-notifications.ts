@@ -10,6 +10,7 @@ import { Colors } from '@/constants/theme';
 import { confirm } from '@/lib/confirm';
 import { supabase } from '@/lib/supabase';
 import type { NotificationKind } from '@/features/profile/api';
+import { ON_WEB } from '@/lib/platform';
 
 const PROMPT_SHOWN_KEY = 'epaRadar/notificationPromptShown';
 
@@ -97,7 +98,7 @@ export async function syncPushTokenIfGranted(userId: string): Promise<void> {
 }
 
 export async function unregisterPushToken(): Promise<void> {
-  if (Platform.OS === 'web') return;
+  if (ON_WEB) return;
   try {
     const current = await Notifications.getPermissionsAsync();
     if (current.status !== 'granted') return;
@@ -147,7 +148,7 @@ export function setupNotificationResponseListener(): () => void {
 
 export function setNotificationNavigationReady(ready: boolean): void {
   navigationReady = ready;
-  if (!ready || Platform.OS === 'web') return;
+  if (!ready || ON_WEB) return;
   const response = pendingResponse ?? Notifications.getLastNotificationResponse();
   pendingResponse = null;
   if (response) handleNotificationResponse(response);
@@ -161,7 +162,7 @@ export async function maybeRequestNotificationPermission(
   userId: string,
   reason: NotificationPromptReason,
 ): Promise<void> {
-  if (Platform.OS === 'web') return;
+  if (ON_WEB) return;
   const current = await Notifications.getPermissionsAsync();
   if (current.status === 'granted' || !current.canAskAgain) return;
 

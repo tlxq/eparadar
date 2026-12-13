@@ -1,10 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
-import { AppState, Platform } from 'react-native';
+import { AppState } from 'react-native';
 
 import { signOutWhenAccountGone } from '@/lib/account-gone';
 import { retryWhenTokenTooFresh } from '@/lib/retry-fresh-token';
 import type { Database } from '@/lib/database.types';
+import { ON_WEB } from '@/lib/platform';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_KEY;
@@ -13,7 +14,7 @@ if (!supabaseUrl || !supabaseKey) {
     'EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY must be set (see apps/mobile/.env.example)',
   );
 }
-const isNative = Platform.OS !== 'web';
+const isNative = !ON_WEB;
 
 function isSignOutRequest(input: RequestInfo | URL) {
   const url = input instanceof URL ? input.href : typeof input === 'string' ? input : input.url;
