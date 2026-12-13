@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/avatar';
 import { Skeleton } from '@/components/skeleton';
+import { Tappable } from '@/components/tappable';
 import { MeetupCard } from '@/features/chat/components/meetup-card';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { QUICK_REACTION } from '@/constants/reactions';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useSignedUrl } from '@/hooks/use-signed-url';
 import { useTheme } from '@/hooks/use-theme';
 import { type Conversation, type Message, memberName } from '@/features/chat/api';
@@ -85,20 +86,19 @@ function ChatImage({
   );
 
   return (
-    <Pressable
+    <Tappable
       accessibilityRole="imagebutton"
       accessibilityLabel={t('messageBubble.photo')}
       accessibilityHint={t('messageBubble.photoHint', { emoji: QUICK_REACTION })}
       onPress={onDoubleTap ? handleTap : () => url && onOpen(url)}
       onLongPress={onLongPress}
-      delayLongPress={300}
     >
       {url ? (
         <Image source={{ uri: url }} style={[styles.image, corners]} />
       ) : (
         <Skeleton width={IMAGE_WIDTH} height={IMAGE_HEIGHT} radius={ROUND} />
       )}
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -136,9 +136,8 @@ function ReactionChips({
   return (
     <View style={[styles.reactions, isMine ? styles.reactionsMine : styles.reactionsTheirs]}>
       {groups.map((group) => (
-        <Pressable
+        <Tappable
           key={group.emoji}
-          accessibilityRole="button"
           accessibilityLabel={`${group.emoji} ${group.count}`}
           accessibilityState={{ selected: group.mine }}
           accessibilityHint={
@@ -147,15 +146,13 @@ function ReactionChips({
           disabled={!onToggle}
           onPress={() => onToggle?.(group.emoji)}
           onLongPress={onShowWho}
-          delayLongPress={300}
           hitSlop={{ top: 14, bottom: 14, left: 4, right: 4 }}
-          style={({ pressed }) => [
+          style={[
             styles.reactionChip,
             {
               backgroundColor: theme.backgroundSelected,
               borderColor: group.mine ? theme.brand : theme.background,
             },
-            pressed && Pressed.content,
           ]}
         >
           <ThemedText type="caption">{group.emoji}</ThemedText>
@@ -164,7 +161,7 @@ function ReactionChips({
               {group.count}
             </ThemedText>
           ) : null}
-        </Pressable>
+        </Tappable>
       ))}
     </View>
   );
@@ -347,30 +344,28 @@ export function MessageBubble({
             <MeetupCard meetupId={message.meetup_id} onLongPress={() => onLongPress(message)} />
           ) : null}
           {message.body.trim() && !message.meetup_id ? (
-            <Pressable
-              accessibilityRole="button"
+            <Tappable
+              accessibilityLabel={undefined}
               onPress={
                 message.failed ? () => onRetry(message) : interactive ? handleTap : undefined
               }
               onLongPress={() => onLongPress(message)}
-              delayLongPress={300}
               accessibilityHint={
                 message.failed
                   ? t('messageBubble.tapRetry')
                   : t('messageBubble.hint', { emoji: QUICK_REACTION })
               }
-              style={({ pressed }) => [
+              style={[
                 styles.bubble,
                 corners,
                 { backgroundColor: isMine ? theme.brand : theme.backgroundElement },
                 message.failed && styles.pending,
-                pressed && Pressed.content,
               ]}
             >
               <ThemedText style={isMine ? { color: theme.brandText } : undefined}>
                 {message.body}
               </ThemedText>
-            </Pressable>
+            </Tappable>
           ) : null}
           <ReactionChips
             reactions={message.reactions ?? []}
@@ -380,11 +375,15 @@ export function MessageBubble({
             onShowWho={() => onShowReactors(message)}
           />
           {message.failed ? (
-            <Pressable accessibilityRole="button" onPress={() => onRetry(message)} hitSlop={16}>
+            <Tappable
+              accessibilityLabel={t('messageBubble.failed')}
+              onPress={() => onRetry(message)}
+              hitSlop={16}
+            >
               <ThemedText type="caption" style={{ color: theme.danger }}>
                 {t('messageBubble.failed')}
               </ThemedText>
-            </Pressable>
+            </Tappable>
           ) : showTime ? (
             <ThemedText type="caption" themeColor="textSecondary" style={styles.time}>
               {clock(message.created_at)}
