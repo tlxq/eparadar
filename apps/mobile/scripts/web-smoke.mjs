@@ -145,15 +145,21 @@ const landsOnProfil = (page) =>
 
 const PLAY_INTERRUPTED = 'The play() request was interrupted by a call to pause()';
 
+const retriedByApp = async (res) => {
+  const body = await res.json().catch(() => null);
+  return body?.code === 'PGRST303' && body?.message === 'JWT issued at future';
+};
+
 const watch = async (page, gone = () => false) => {
   const note = (text) => problems.push(`${text} (during "${step}")`);
   page.on('console', (msg) => {
     if (msg.type() === 'error' && !msg.text().startsWith('Failed to load resource'))
       note(`console: ${msg.text()}`);
   });
-  page.on('response', (res) => {
-    if (res.status() >= 400 && !(gone() && [401, 403].includes(res.status())))
-      note(`${res.status()} ${res.request().method()} ${res.url().split('?')[0]}`);
+  page.on('response', async (res) => {
+    if (res.status() < 400 || (gone() && [401, 403].includes(res.status()))) return;
+    if (res.status() === 401 && (await retriedByApp(res))) return;
+    note(`${res.status()} ${res.request().method()} ${res.url().split('?')[0]}`);
   });
   page.on('pageerror', (err) => {
     if (!err.message.startsWith(PLAY_INTERRUPTED)) note(`page: ${err.message}`);
