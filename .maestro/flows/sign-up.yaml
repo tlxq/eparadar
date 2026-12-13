@@ -59,6 +59,10 @@ name: Skapa ett konto och kom igång
 - assertVisible: Ungefärlig plats
 - takeScreenshot: onboarding-plats
 - tapOn: Hoppa över
+- assertVisible: Din bil
+- assertVisible: Lägg till bil
+- takeScreenshot: onboarding-bil
+- tapOn: Hoppa över
 - extendedWaitUntil:
     visible: Inga polare än
     timeout: 15000

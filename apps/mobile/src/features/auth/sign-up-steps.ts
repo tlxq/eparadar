@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-const STEPS = ['birthDate', 'account', 'code', 'name', 'friends', 'location'] as const;
+const STEPS = ['birthDate', 'account', 'code', 'name', 'friends', 'location', 'car'] as const;
 const WEB_STEPS = STEPS.slice(0, STEPS.indexOf('name') + 1);
 
 type SignUpStep = (typeof STEPS)[number];
