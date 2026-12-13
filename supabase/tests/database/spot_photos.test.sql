@@ -20,13 +20,13 @@ select tests.login_as('b5000000-0000-0000-0000-000000000052');
 select lives_ok(
   $$insert into public.spot_photos (spot_id, author_id, path)
     values ('a5000000-0000-0000-0000-0000000000a1', 'b5000000-0000-0000-0000-000000000052',
-            'a5000000-0000-0000-0000-0000000000a1/bob-1.jpg')$$,
+            'a5000000-0000-0000-0000-0000000000a1/b5000000-0000-0000-0000-000000000052-1.jpg')$$,
   'Bob adds a photo to his friend''s Raggställe'
 );
 
 select ok(
   (select expires_at - created_at = interval '24 hours' from public.spot_photos
-    where path = 'a5000000-0000-0000-0000-0000000000a1/bob-1.jpg'),
+    where path = 'a5000000-0000-0000-0000-0000000000a1/b5000000-0000-0000-0000-000000000052-1.jpg'),
   'A spot photo lasts 24 hours'
 );
 
@@ -50,7 +50,7 @@ select is(
 select throws_ok(
   $$insert into public.spot_photos (spot_id, author_id, path)
     values ('a5000000-0000-0000-0000-0000000000a1', 'c5000000-0000-0000-0000-000000000053',
-            'a5000000-0000-0000-0000-0000000000a1/carol.jpg')$$,
+            'a5000000-0000-0000-0000-0000000000a1/c5000000-0000-0000-0000-000000000053-1.jpg')$$,
   '42501',
   null,
   'Carol cannot add photos to a spot she cannot see'
@@ -64,7 +64,7 @@ select is(
   'Alice sees the photo on her own spot'
 );
 
-delete from public.spot_photos where path = 'a5000000-0000-0000-0000-0000000000a1/bob-1.jpg';
+delete from public.spot_photos where path = 'a5000000-0000-0000-0000-0000000000a1/b5000000-0000-0000-0000-000000000052-1.jpg';
 
 select is(
   (select count(*)::int from public.spot_photos),

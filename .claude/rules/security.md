@@ -52,6 +52,12 @@ Supabase client code or the web API.
   (`hooks/use-signed-url.ts`). Logged-in users read only the avatar a profile currently
   shows; car photos are readable by the owner and kompisar only. A new column that points at a
   file holds its storage path, never a URL.
+- Every storage path column is checked against its owner's folder with a check constraint (posts: the
+  author's id as first folder; spot photos: the spot as folder and the uploader's id as file name prefix),
+  so a row cannot point at another user's file and borrow the read policy that follows the row.
+  `supabase/tests/database/storage_path_guard.test.sql` enforces it: it fails for any `public` column named
+  `path`, `*_path` or `*_url` with no `split_part` check on it (or `<table>_<column>_folder` trigger) that is not on
+  the test's short allow list; a new column either gets the check or an allow-list entry with its reason.
 - Every bucket sets `file_size_limit` (10 MB) and `allowed_mime_types` (`image/jpeg`,
   `image/png`, `image/webp`).
 
