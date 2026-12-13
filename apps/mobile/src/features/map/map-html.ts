@@ -224,6 +224,10 @@ export function buildMapHtml(scheme: MapScheme) {
       center: [${SWEDEN_CENTER.lng}, ${SWEDEN_CENTER.lat}],
       zoom: ${SWEDEN_CENTER.zoom},
       attributionControl: false,
+      locale: {
+        'AttributionControl.ToggleAttribution': ${JSON.stringify(t('mapLabels.attribution'))},
+        'AttributionControl.MapFeedback': ${JSON.stringify(t('mapLabels.feedback'))},
+      },
       pitch: ${MAP_PITCH},
       maxPitch: 60,
     });

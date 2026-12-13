@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { buildMapHtml } from '@/features/map/map-html';
+import { t } from '@/i18n';
 import { MAP_PITCH } from '@/features/map/map-style';
 
 const MAP_HTML = buildMapHtml('dark');
@@ -27,6 +28,14 @@ describe('buildMapHtml', () => {
     expect(light).toContain('https://tiles.openfreemap.org/styles/liberty');
     expect(light).not.toContain('https://tiles.openfreemap.org/styles/dark');
     expect(MAP_HTML).toContain("const SCHEME = 'dark'");
+  });
+
+  it('labels the attribution button in Swedish', () => {
+    expect(MAP_HTML).toContain(
+      `'AttributionControl.ToggleAttribution': "${t('mapLabels.attribution')}"`,
+    );
+    expect(MAP_HTML).toContain(`'AttributionControl.MapFeedback': "${t('mapLabels.feedback')}"`);
+    expect(t('mapLabels.attribution')).toBe('Visa kartkällor');
   });
 
   it('tilts the map by default', () => {
