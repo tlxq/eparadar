@@ -1,12 +1,13 @@
 import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { Skeleton } from '@/components/skeleton';
+import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { carLabel } from '@/features/feed/components/post-item';
 import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
 import { usePost } from '@/features/feed/hooks';
@@ -30,17 +31,16 @@ export function SharedPostCard({
 
   if (!post) {
     return (
-      <Pressable
+      <Tappable
         accessibilityLabel={t('sharedPost.gone')}
         onLongPress={onLongPress}
-        delayLongPress={300}
         style={[styles.card, styles.gone, { backgroundColor: theme.backgroundElement }]}
       >
         <Icon name="eye-slash" size={20} color={theme.textSecondary} />
         <ThemedText type="caption" themeColor="textSecondary" style={styles.goneText}>
           {t('sharedPost.gone')}
         </ThemedText>
-      </Pressable>
+      </Tappable>
     );
   }
 
@@ -48,17 +48,11 @@ export function SharedPostCard({
   const car = carLabel(post.car);
 
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Tappable
       accessibilityLabel={t('sharedPost.label', { name })}
       onPress={() => router.push(`/post/${post.id}`)}
       onLongPress={onLongPress}
-      delayLongPress={300}
-      style={({ pressed }) => [
-        styles.card,
-        { backgroundColor: theme.backgroundElement },
-        pressed && Pressed.content,
-      ]}
+      style={[styles.card, { backgroundColor: theme.backgroundElement }]}
     >
       {post.image_signed_url ? (
         <Image source={{ uri: post.image_signed_url }} style={styles.image} />
@@ -81,7 +75,7 @@ export function SharedPostCard({
           </ThemedText>
         ) : null}
       </View>
-    </Pressable>
+    </Tappable>
   );
 }
 

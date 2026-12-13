@@ -2,13 +2,14 @@ import { t } from '@/i18n';
 import { useState } from 'react';
 import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
-import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Platform, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { IconButton } from '@/components/icon-button';
 import { ImageViewer } from '@/components/image-viewer';
+import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { ReactionBar } from '@/features/feed/components/reaction-bar';
 import { useTheme } from '@/hooks/use-theme';
 import { type Post } from '@/features/feed/api';
@@ -44,37 +45,34 @@ export function PostItem({
   return (
     <View style={[styles.post, { borderBottomColor: theme.separator }]}>
       <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
+        <Tappable
           accessibilityLabel={t('detail.showPerson', { name: authorName })}
           disabled={!post.author}
           onPress={() => post.author && openPerson(post.author.id)}
           hitSlop={4}
-          style={({ pressed }) => pressed && Pressed.content}
         >
           <Avatar name={authorName} avatarPath={post.author?.avatar_url} size={40} />
-        </Pressable>
+        </Tappable>
         <View style={styles.headerText}>
-          <Pressable
+          <Tappable
             accessible={false}
             importantForAccessibility="no"
+            accessibilityLabel={undefined}
             disabled={!post.author}
             onPress={() => post.author && openPerson(post.author.id)}
-            style={({ pressed }) => pressed && Pressed.content}
           >
             <ThemedText type="headline" numberOfLines={1}>
               {authorName}
             </ThemedText>
-          </Pressable>
+          </Tappable>
           <View style={styles.meta}>
             {car ? (
               <>
-                <Pressable
-                  accessibilityRole="button"
+                <Tappable
                   accessibilityLabel={t('postItem.showVehicle', { car })}
                   onPress={() => post.car && openCar(post.car.id)}
                   hitSlop={{ top: 16, bottom: 16, left: 8, right: 8 }}
-                  style={({ pressed }) => [styles.car, pressed && Pressed.content]}
+                  style={styles.car}
                 >
                   <Icon name="car-profile" size={16} color={theme.brandOnSurface} />
                   <ThemedText
@@ -84,7 +82,7 @@ export function PostItem({
                   >
                     {car}
                   </ThemedText>
-                </Pressable>
+                </Tappable>
                 <ThemedText type="caption" themeColor="textSecondary">
                   ·
                 </ThemedText>
@@ -106,7 +104,7 @@ export function PostItem({
         ) : null}
       </View>
       {post.image_signed_url ? (
-        <Pressable
+        <Tappable
           accessibilityRole="imagebutton"
           accessibilityLabel={t('postItem.photoLabel', { name: authorName })}
           onPress={() => setViewerOpen(true)}
@@ -115,25 +113,21 @@ export function PostItem({
             source={{ uri: post.image_signed_url }}
             style={[styles.image, { backgroundColor: theme.backgroundElement }]}
           />
-        </Pressable>
+        </Tappable>
       ) : null}
       {post.body ? (
         <ThemedText type={post.image_signed_url ? 'small' : 'default'}>{post.body}</ThemedText>
       ) : null}
       {post.place && Platform.OS !== 'web' ? (
-        <Pressable
-          accessibilityRole="button"
+        <Tappable
+          accessibilityLabel={t('words.showOnMap')}
           onPress={() => showOnMap(post.place!)}
           hitSlop={{ top: 12, bottom: 12 }}
-          style={({ pressed }) => [
-            styles.place,
-            { backgroundColor: theme.backgroundElement },
-            pressed && Pressed.content,
-          ]}
+          style={[styles.place, { backgroundColor: theme.backgroundElement }]}
         >
           <Icon name="map-pin" size={16} color={theme.brandOnSurface} />
           <ThemedText type="caption">{t('words.showOnMap')}</ThemedText>
-        </Pressable>
+        </Tappable>
       ) : null}
       <ReactionBar
         post={post}

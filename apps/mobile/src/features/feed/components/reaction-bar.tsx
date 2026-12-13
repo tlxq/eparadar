@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Icon } from '@/components/icon';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { t } from '@/i18n';
 import { ActionSheet } from '@/components/action-sheet';
 import { ReactorsSheet } from '@/components/reactors-sheet';
 import { Avatar } from '@/components/avatar';
 import { EmojiPicker } from '@/components/emoji-picker';
+import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { REACTIONS } from '@/constants/reactions';
 import { usePostReaction } from '@/features/feed/hooks';
 import { useTheme } from '@/hooks/use-theme';
@@ -33,56 +34,50 @@ export function ReactionBar({ post, onComment }: { post: Post; onComment?: () =>
         if (count === 0) return null;
         const mine = post.reactions.some((r) => r.emoji === emoji && r.user_id === userId);
         return (
-          <Pressable
+          <Tappable
             key={emoji}
-            accessibilityRole="button"
             accessibilityState={{ selected: mine }}
             accessibilityLabel={
               mine ? t('reactions.removeMine', { emoji }) : t('reactions.reactWith', { emoji })
             }
             onPress={() => react(post, emoji)}
             hitSlop={8}
-            style={({ pressed }) => [
+            style={[
               styles.chip,
               {
                 backgroundColor: mine ? theme.backgroundSelected : theme.backgroundElement,
                 borderColor: mine ? theme.brand : 'transparent',
               },
-              pressed && Pressed.content,
             ]}
           >
             <ThemedText type="small">{emoji}</ThemedText>
             <ThemedText type="smallBold" themeColor={mine ? 'text' : 'textSecondary'}>
               {count}
             </ThemedText>
-          </Pressable>
+          </Tappable>
         );
       })}
-      <Pressable
-        accessibilityRole="button"
+      <Tappable
         accessibilityLabel={t('reactions.react')}
         onPress={() => setPickerOpen(true)}
         hitSlop={8}
-        style={({ pressed }) => [
+        style={[
           styles.chip,
           { backgroundColor: theme.backgroundElement, borderColor: 'transparent' },
-          pressed && Pressed.content,
         ]}
       >
         <Icon name="smiley" size={20} color={theme.textSecondary} />
-      </Pressable>
+      </Tappable>
       {onComment ? (
-        <Pressable
-          accessibilityRole="button"
+        <Tappable
           accessibilityLabel={
             comments > 0 ? t('comments.button', { count: comments }) : t('comments.buttonNone')
           }
           onPress={onComment}
           hitSlop={8}
-          style={({ pressed }) => [
+          style={[
             styles.chip,
             { backgroundColor: theme.backgroundElement, borderColor: 'transparent' },
-            pressed && Pressed.content,
           ]}
         >
           <Icon name="chat-circle" size={20} color={theme.textSecondary} />
@@ -91,15 +86,14 @@ export function ReactionBar({ post, onComment }: { post: Post; onComment?: () =>
               {comments}
             </ThemedText>
           ) : null}
-        </Pressable>
+        </Tappable>
       ) : null}
       {people.length > 0 ? (
-        <Pressable
-          accessibilityRole="button"
+        <Tappable
           accessibilityLabel={t('reactions.showWho')}
           onPress={() => setListOpen(true)}
           hitSlop={14}
-          style={({ pressed }) => [styles.who, pressed && Pressed.content]}
+          style={styles.who}
         >
           <View style={styles.faces}>
             {people.slice(0, 3).map((person, index) => (
@@ -116,7 +110,7 @@ export function ReactionBar({ post, onComment }: { post: Post; onComment?: () =>
                   count: people.length - 1,
                 })}
           </ThemedText>
-        </Pressable>
+        </Tappable>
       ) : null}
       <ActionSheet
         visible={pickerOpen}

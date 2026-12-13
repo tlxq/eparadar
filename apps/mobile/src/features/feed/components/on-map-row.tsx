@@ -1,14 +1,15 @@
 import { useMemo } from 'react';
 import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 
 import { t } from '@/i18n';
 import { Avatar } from '@/components/avatar';
 import { SectionLabel } from '@/components/section-label';
+import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { carColorHex } from '@/features/map/car-colors';
 import { latestCarColor } from '@/features/map/markers';
 import { useTheme } from '@/hooks/use-theme';
@@ -80,17 +81,16 @@ export function OnMapRow({
 
   return (
     <View style={styles.container}>
-      <Pressable
-        accessibilityRole="button"
+      <Tappable
         accessibilityLabel={evening?.label ?? t('feed.openMap')}
         onPress={() => (evening ? router.push('/meetups') : router.navigate('/karta'))}
         hitSlop={{ top: 12, bottom: 12 }}
-        style={({ pressed }) => [styles.header, pressed && Pressed.content]}
+        style={styles.header}
       >
         {evening ? <Icon name="moon" size={16} color={theme.brandOnSurface} /> : null}
         <SectionLabel style={styles.headerText}>{evening?.text ?? t('feed.onMapNow')}</SectionLabel>
         <Icon name="caret-right" size={16} color={theme.textSecondary} />
-      </Pressable>
+      </Tappable>
       {friends.length > 0 ? (
         <ScrollView
           horizontal
@@ -102,16 +102,15 @@ export function OnMapRow({
             const status = liveStatus(friend);
             const ring = carColorHex(latestCarColor(friend.profile.cars));
             return (
-              <Pressable
+              <Tappable
                 key={friend.user_id}
-                accessibilityRole="button"
                 accessibilityLabel={
                   status ? t('feed.onMapWithStatus', { name, status }) : t('feed.onMap', { name })
                 }
                 onPress={() =>
                   router.navigate({ pathname: '/karta', params: { focus: friend.user_id } })
                 }
-                style={({ pressed }) => [styles.item, pressed && Pressed.content]}
+                style={styles.item}
               >
                 <View style={[styles.ring, { borderColor: ring }]}>
                   <Avatar name={name} avatarPath={friend.profile.avatar_url} size={AVATAR} />
@@ -131,7 +130,7 @@ export function OnMapRow({
                 <ThemedText type="caption" numberOfLines={1} style={styles.name}>
                   {name.split(' ')[0]}
                 </ThemedText>
-              </Pressable>
+              </Tappable>
             );
           })}
         </ScrollView>

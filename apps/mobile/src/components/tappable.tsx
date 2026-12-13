@@ -15,6 +15,8 @@ type TappableProps = {
   children: ReactNode;
   onPress?: () => void;
   onLongPress?: () => void;
+  accessible?: boolean;
+  importantForAccessibility?: 'auto' | 'yes' | 'no' | 'no-hide-descendants';
   accessibilityLabel: string | undefined;
   accessibilityHint?: string;
   accessibilityRole?: AccessibilityRole;
@@ -30,6 +32,8 @@ export function Tappable({
   children,
   onPress,
   onLongPress,
+  accessible,
+  importantForAccessibility,
   accessibilityLabel,
   accessibilityHint,
   accessibilityRole = 'button',
@@ -44,6 +48,8 @@ export function Tappable({
   return (
     <Pressable
       testID={testID}
+      accessible={accessible}
+      importantForAccessibility={importantForAccessibility}
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
