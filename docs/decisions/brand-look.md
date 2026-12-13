@@ -25,3 +25,16 @@ button has scrolled away.
 
 **Revisit:** when we have real photos of real EPAs (no faces, no plates), they replace the made-up
 ones. The app gets the same look in its own step.
+
+## 2026-12-13: the LGF mark is the status sign on friends' pins
+
+Tom picked the LGF mark (three orange stripes on a small dark round plate, with a white bubble of
+three dots over its corner) as the one sign for "this friend has a status". It sits at the top
+right of the avatar, shows only while the status is active and is the same for every status. A tap
+on the pin opens a small card with the status and how long ago it was set.
+
+Why: one sign says "has a status" at a glance, it is recognisably ours, and it is small enough not
+to cover the avatar. The car colour stays in the avatar ring only.
+
+It replaces the text bubble over friends' pins (your own pin keeps its bubble) and the triangle
+warning icons: a warning is now a round "!", so the triangle only ever means status.

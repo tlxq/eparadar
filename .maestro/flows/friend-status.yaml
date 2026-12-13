@@ -1,0 +1,11 @@
+appId: com.tlxq.eparadar.dev
+name: Kortet över en polares status
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: Karta
+- runFlow: ../subflows/settle-map.yaml
+- tapOn: Ella Ek, status. På väg till macken.*
+- assertVisible: På väg till macken
+- assertVisible: .*sedan
+- takeScreenshot: karta-polare-status
+- back
