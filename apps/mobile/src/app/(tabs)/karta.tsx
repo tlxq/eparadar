@@ -79,6 +79,7 @@ export default function MapScreen() {
     friendLocations,
     myLocation,
     myProfile,
+    myRing,
     spots,
     heat,
     layers,
@@ -491,6 +492,7 @@ export default function MapScreen() {
             top={barTop}
             name={myProfile?.display_name ?? ''}
             avatarPath={myProfile?.avatar_url}
+            ring={myRing}
             ghost={ghost}
             sharingEndsAt={ghost ? null : sharingEndText(myLocation?.sharing_until)}
             onOpenMe={() => setMeSheetOpen(true)}
@@ -696,6 +698,7 @@ export default function MapScreen() {
           visible={meSheetOpen}
           profile={myProfile}
           location={myLocation}
+          ring={myRing}
           onClose={() => setMeSheetOpen(false)}
           onStatus={() => setStatusOpen(true)}
         />

@@ -17,11 +17,12 @@ type MeSheetProps = {
   visible: boolean;
   profile: Profile | null | undefined;
   location: DbRow<'locations'> | null | undefined;
+  ring?: string;
   onClose: () => void;
   onStatus: () => void;
 };
 
-export function MeSheet({ visible, profile, location, onClose, onStatus }: MeSheetProps) {
+export function MeSheet({ visible, profile, location, ring, onClose, onStatus }: MeSheetProps) {
   const { toggleSharing, extendSharing, busy } = useSharingToggle();
   const ghost = !location?.sharing_enabled;
   const endsAt = ghost ? null : sharingEndText(location?.sharing_until);
@@ -64,7 +65,12 @@ export function MeSheet({ visible, profile, location, onClose, onStatus }: MeShe
       header={
         <View style={styles.header}>
           <View style={styles.identity}>
-            <Avatar name={profile?.display_name ?? ''} avatarPath={profile?.avatar_url} size={56} />
+            <Avatar
+              name={profile?.display_name ?? ''}
+              avatarPath={profile?.avatar_url}
+              ring={ring}
+              size={56}
+            />
             <View style={styles.text}>
               <ThemedText type="smallBold">{t('meSheet.howFriendsSeeYou')}</ThemedText>
               {ghost ? (

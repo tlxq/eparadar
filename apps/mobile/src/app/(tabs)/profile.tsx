@@ -40,6 +40,8 @@ import { useMyCars, useMyPostCount, usePersonPosts, useProfile } from '@/feature
 import { PostItem } from '@/features/feed/components/post-item';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { useFriends } from '@/features/friends/hooks';
+import { carColorHex } from '@/features/map/car-colors';
+import { latestCarColor } from '@/features/map/markers';
 import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { ActionSheet } from '@/components/action-sheet';
@@ -178,12 +180,13 @@ export default function ProfileScreen() {
                 disabled={uploadingAvatar || !profile}
                 style={({ pressed }) => [pressed && Pressed.content]}
               >
-                <View style={[styles.ring, { borderColor: theme.brand }]}>
+                <View style={styles.ring}>
                   {profile ? (
                     <Avatar
                       name={profile.display_name}
                       avatarPath={profile.avatar_url}
-                      size={AVATAR_SIZE}
+                      ring={carColorHex(latestCarColor(cars))}
+                      size={AVATAR_SIZE + Spacing.half * 4}
                     />
                   ) : profileError ? (
                     <View
@@ -385,9 +388,6 @@ const styles = StyleSheet.create({
   heroError: { alignItems: 'center', gap: Spacing.three, paddingTop: Spacing.two },
   avatarEmpty: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2 },
   ring: {
-    borderWidth: 2.5,
-    borderRadius: (AVATAR_SIZE + 10) / 2,
-    padding: 2.5,
     marginBottom: Spacing.two,
   },
   avatarBadge: {

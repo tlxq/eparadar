@@ -15,6 +15,7 @@ type MapTopBarProps = {
   top: number;
   name: string;
   avatarPath?: string | null;
+  ring?: string;
   ghost: boolean;
   sharingEndsAt: string | null;
   onOpenMe: () => void;
@@ -24,6 +25,7 @@ export function MapTopBar({
   top,
   name,
   avatarPath,
+  ring,
   ghost,
   sharingEndsAt,
   onOpenMe,
@@ -46,8 +48,8 @@ export function MapTopBar({
         hitSlop={4}
         style={({ pressed }) => [styles.me, pressed && Pressed.control]}
       >
-        <View style={[styles.avatar, { borderColor: theme.text }]}>
-          <Avatar name={name} avatarPath={avatarPath} size={MAP_BUTTON - 4} />
+        <View style={styles.avatar}>
+          <Avatar name={name} avatarPath={avatarPath} ring={ring} size={MAP_BUTTON} />
         </View>
         <View
           style={[
@@ -94,7 +96,6 @@ const styles = StyleSheet.create({
     width: MAP_BUTTON,
     height: MAP_BUTTON,
     borderRadius: Radius.pill,
-    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
     boxShadow: Shadow.sm,

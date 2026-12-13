@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { carColorHex } from '@/features/map/car-colors';
 import { useFriendLocations, useMyLocation } from '@/features/map/hooks';
 import { useMapPosts } from '@/features/feed/hooks';
 import {
   friendMarkers,
+  latestCarColor,
   meetupMarkers,
   meMarker,
   postMarkers,
@@ -124,6 +126,7 @@ export function useMapLayers() {
     friendLocations,
     myLocation,
     myProfile,
+    myRing: carColorHex(latestCarColor(myCars)),
     spots,
     heat: heatCells ?? NO_HEAT,
     layers: { friends, me, meetups: meetupLayer, spots: spotLayer, posts: postLayer },

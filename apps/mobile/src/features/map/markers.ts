@@ -1,4 +1,5 @@
 import { clockText, weekdayText } from '@/lib/time';
+import { avatarFill, avatarInitial } from '@/lib/avatar-look';
 import { carColorHex } from '@/features/map/car-colors';
 import { meetupVibe, SPOT_ICONS, spotIconKey } from '@/features/map/map-icons';
 import { countHereNow, spotTitle, type Spot } from '@/features/map/spots';
@@ -39,6 +40,8 @@ export function friendMarkers(
     lat: f.lat,
     lng: f.lng,
     label: f.profile.display_name,
+    initial: avatarInitial(f.profile.display_name),
+    fill: avatarFill(f.profile.display_name),
     avatarUrl: avatarUrl(avatarUrls, f.profile.avatar_url),
     approximate: f.approximate_enabled,
     ring: carColorHex(latestCarColor(f.profile.cars)),
@@ -76,6 +79,8 @@ export function meMarker({
     lat: position.lat,
     lng: position.lng,
     label: profile.display_name,
+    initial: avatarInitial(profile.display_name),
+    fill: avatarFill(profile.display_name),
     avatarUrl: avatarUrl(avatarUrls, profile.avatar_url),
     ring: carColorHex(latestCarColor(cars)),
     ghost,
