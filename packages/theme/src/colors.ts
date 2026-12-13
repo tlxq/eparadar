@@ -20,6 +20,8 @@ export const Colors = {
     success: '#137438',
     warning: '#915806',
     danger: '#BE2E34',
+    onDanger: '#FFFFFF',
+    onSuccess: '#FFFFFF',
     scrim: '#000000',
     scrimSurface: 'rgba(11, 14, 20, 0.72)',
     onScrim: '#FFFFFF',
@@ -47,6 +49,8 @@ export const Colors = {
     success: '#22C55E',
     warning: '#F5C518',
     danger: '#FF6B6B',
+    onDanger: '#0B0E14',
+    onSuccess: '#0B0E14',
     scrim: '#000000',
     scrimSurface: 'rgba(11, 14, 20, 0.72)',
     onScrim: '#FFFFFF',
@@ -102,6 +106,8 @@ export const AvatarPalette = [
   '#B45309',
   '#15803D',
 ] as const;
+
+export const AvatarInk = '#FFFFFF';
 
 export const NightColors = {
   shadeTop: 'rgba(11, 14, 20, 0.55)',

@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render } from '@testing-library/react-native';
 import { createRef } from 'react';
-import type { TextInputInstance } from 'react-native';
+import { StyleSheet, type TextInputInstance } from 'react-native';
 
 jest.mock('@/hooks/use-color-scheme', () => ({
   useColorScheme: () => 'light',
@@ -9,8 +9,18 @@ jest.mock('@/hooks/use-color-scheme', () => ({
 
 import { SearchField } from '@/components/search-field';
 import { TextField } from '@/components/text-field';
+import { Colors } from '@/constants/theme';
 
 describe('TextField', () => {
+  it('draws the focus border in the brand shade that reads on a light surface', async () => {
+    const view = await render(<TextField label="Namn" value="" onChangeText={jest.fn()} />);
+    const input = view.getByLabelText('Namn');
+    await fireEvent(input, 'focus');
+    expect(StyleSheet.flatten(view.getByLabelText('Namn').props.style).borderColor).toBe(
+      Colors.light.brandOnSurface,
+    );
+  });
+
   it('moves focus to the next field on Enter', async () => {
     const nextRef = createRef<TextInputInstance>();
     const focus = jest.fn();

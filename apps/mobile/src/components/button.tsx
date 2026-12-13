@@ -36,10 +36,12 @@ export function Button({
     tone === 'success' ? theme.success : tone === 'danger' ? theme.danger : theme.brand;
   const onSurfaceColor =
     tone === 'success' ? theme.success : tone === 'danger' ? theme.danger : theme.brandOnSurface;
+  const onSolidColor =
+    tone === 'success' ? theme.onSuccess : tone === 'danger' ? theme.onDanger : theme.brandText;
   const contentColor = disabled
     ? theme.textSecondary
     : variant === 'primary'
-      ? theme.brandText
+      ? onSolidColor
       : onSurfaceColor;
   const backgroundColor =
     variant === 'ghost'

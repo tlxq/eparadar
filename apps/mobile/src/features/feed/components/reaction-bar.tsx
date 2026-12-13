@@ -46,7 +46,7 @@ export function ReactionBar({ post, onComment }: { post: Post; onComment?: () =>
               styles.chip,
               {
                 backgroundColor: mine ? theme.backgroundSelected : theme.backgroundElement,
-                borderColor: mine ? theme.brand : 'transparent',
+                borderColor: mine ? theme.brandOnSurface : 'transparent',
               },
             ]}
           >

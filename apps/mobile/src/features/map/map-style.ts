@@ -1,4 +1,4 @@
-import { Colors, MapColors } from '@eparadar/theme/colors';
+import { AvatarInk, Colors, MapColors } from '@eparadar/theme/colors';
 import { MapPalette } from '@eparadar/theme/map';
 
 export type MapScheme = 'light' | 'dark';
@@ -74,6 +74,7 @@ export function markerTheme(scheme: MapScheme) {
     return {
       ink: c.text,
       onFill: c.brandText,
+      onAvatar: AvatarInk,
       onInk: c.background,
       inkSoft: c.textSecondary,
       accent: c.brandOnSurface,
@@ -96,6 +97,7 @@ export function markerTheme(scheme: MapScheme) {
   return {
     ink: c.text,
     onFill: c.brandText,
+    onAvatar: AvatarInk,
     onInk: c.background,
     inkSoft: c.textSecondary,
     accent: c.brandOnSurface,

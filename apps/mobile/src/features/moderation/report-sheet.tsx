@@ -122,7 +122,7 @@ function ReportSheet({
                 styles.reason,
                 {
                   backgroundColor: selected ? theme.backgroundSelected : theme.backgroundElement,
-                  borderColor: selected ? theme.brand : 'transparent',
+                  borderColor: selected ? theme.brandOnSurface : 'transparent',
                 },
               ]}
             >
@@ -133,7 +133,7 @@ function ReportSheet({
               <Icon
                 name={selected ? 'radio-button' : 'circle'}
                 size={20}
-                color={selected ? theme.brand : theme.textSecondary}
+                color={selected ? theme.brandOnSurface : theme.textSecondary}
               />
             </Tappable>
           );
