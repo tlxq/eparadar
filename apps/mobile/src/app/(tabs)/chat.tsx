@@ -29,6 +29,7 @@ import {
   type Conversation,
 } from '@/features/chat/api';
 import { isMuted, isUnread, readersOf } from '@/lib/chat-state';
+import { HIDE_CARET } from '@/lib/app-env';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
@@ -253,6 +254,7 @@ export default function ChatListScreen() {
                       placeholder={t('chatList.search')}
                       placeholderTextColor={theme.textSecondary}
                       accessibilityLabel={t('chatList.search')}
+                      caretHidden={HIDE_CARET}
                       returnKeyType="search"
                       autoCapitalize="none"
                       autoCorrect={false}

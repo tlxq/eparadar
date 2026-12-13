@@ -5,3 +5,5 @@ export function readAppEnv(value: string | undefined): AppEnv {
 }
 
 export const APP_ENV: AppEnv = readAppEnv(process.env.EXPO_PUBLIC_APP_ENV);
+
+export const HIDE_CARET = process.env.EXPO_PUBLIC_HIDE_CARET === '1';
