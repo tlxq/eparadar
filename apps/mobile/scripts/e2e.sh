@@ -281,6 +281,9 @@ prepare_device() {
     device shell cmd uimode night no >/dev/null
   fi
   device shell settings put global sysui_demo_allowed 1
+  status_bar_demo
+}
+status_bar_demo() {
   demo enter
   demo clock -e hhmm 1200
   demo battery -e level 100 -e plugged false
@@ -348,6 +351,7 @@ for flow in "${flows[@]}"; do
   while [ "$attempt" -lt "$attempts" ]; do
     attempt=$((attempt + 1))
     [ -z "$anchor" ] || set_device_clock "$(date -u -d "$anchor" +%s)" "$clock_zone"
+    status_bar_demo
     maestro --device "$serial" test --format junit --output "$LOG_DIR/report-$name.xml" --debug-output "$LOG_DIR/maestro-$name" "${output[@]}" "$flow" > >(tee "$LOG_DIR/maestro-$name.out") 2>&1 &
     maestro_pid=$!
     if wait "$maestro_pid"; then
