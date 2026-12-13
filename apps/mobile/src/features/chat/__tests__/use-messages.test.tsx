@@ -40,7 +40,9 @@ describe('useMessages', () => {
 
     mockFetch.mockResolvedValue([message('a'), message('b'), message('draft')]);
     await client.invalidateQueries({ queryKey: queryKeys.messages('c1') });
-    await waitFor(() => expect(result.current.data?.map((m) => m.id)).toEqual(['a', 'b', 'draft']));
-    expect(result.current.data?.[2].pending).toBeUndefined();
+    await waitFor(() => {
+      expect(result.current.data?.map((m) => m.id)).toEqual(['a', 'b', 'draft']);
+      expect(result.current.data?.[2].pending).toBeUndefined();
+    });
   });
 });
