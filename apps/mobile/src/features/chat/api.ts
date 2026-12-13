@@ -183,6 +183,8 @@ export async function createConversation(input: {
   return data as string;
 }
 
+const MESSAGES_LIMIT = 1000;
+
 export async function fetchMessages(conversationId: string): Promise<Message[]> {
   const { data, error } = await supabase
     .from('messages')
@@ -190,9 +192,10 @@ export async function fetchMessages(conversationId: string): Promise<Message[]> 
       `*, sender:profiles!messages_sender_id_fkey(${PROFILE_CARD}), reactions:message_reactions(user_id, emoji)`,
     )
     .eq('conversation_id', conversationId)
-    .order('created_at', { ascending: true });
+    .order('created_at', { ascending: false })
+    .limit(MESSAGES_LIMIT);
   if (error) throw error;
-  return (data ?? []) as unknown as Message[];
+  return ((data ?? []) as unknown as Message[]).reverse();
 }
 
 export async function sendMessage(input: {

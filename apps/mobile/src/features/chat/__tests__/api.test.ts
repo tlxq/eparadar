@@ -23,6 +23,7 @@ jest.mock('@/lib/image-upload', () => ({
 import {
   type Conversation,
   fetchConversations,
+  fetchMessages,
   sendMessage,
   setGroupAvatar,
   unsendMessage,
@@ -127,5 +128,28 @@ describe('fetchConversations', () => {
       .mockReturnValueOnce(query({ data: [], error: null }))
       .mockReturnValueOnce(query({ data: null, error: failure }));
     await expect(fetchConversations()).rejects.toEqual(failure);
+  });
+});
+
+describe('fetchMessages', () => {
+  it('asks for the newest messages and returns them oldest first', async () => {
+    const calls: [string, unknown][] = [];
+    const builder = query({
+      data: [{ id: 'm3' }, { id: 'm2' }, { id: 'm1' }],
+      error: null,
+    });
+    for (const name of ['order', 'limit']) {
+      builder[name] = (...args: unknown[]) => {
+        calls.push([name, args]);
+        return builder;
+      };
+    }
+    mockFrom.mockReturnValueOnce(builder);
+    const rows = await fetchMessages('c1');
+    expect(rows.map((row) => row.id)).toEqual(['m1', 'm2', 'm3']);
+    expect(calls).toEqual([
+      ['order', ['created_at', { ascending: false }]],
+      ['limit', [1000]],
+    ]);
   });
 });
