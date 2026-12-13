@@ -65,8 +65,6 @@ const tokenRules = [
 
 // Existing files that still break the three rules above: the cleanup backlog. Fix a file, then remove it here.
 const rawControlBacklog = [
-  'src/features/chat/components/meetup-card.tsx',
-  'src/features/chat/components/message-bubble.tsx',
   'src/features/feed/components/on-map-row.tsx',
   'src/features/feed/components/share-sheet.tsx',
   'src/features/feed/components/comment-list.tsx',
@@ -75,7 +73,6 @@ const rawControlBacklog = [
   'src/features/feed/components/post-item.tsx',
   'src/features/map/car-color-picker.tsx',
   'src/features/map/spot-photo-strip.tsx',
-  'src/features/moderation/report-sheet.tsx',
 ];
 
 const tokenBacklog = [];

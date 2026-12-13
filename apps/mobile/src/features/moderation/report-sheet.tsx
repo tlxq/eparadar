@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Icon } from '@/components/icon';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { FormSheet } from '@/components/form-sheet';
+import { Tappable } from '@/components/tappable';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { REPORT_REASONS, reportContent, type ReportReason } from '@/features/moderation/api';
 import { useBlockPerson } from '@/features/moderation/use-block-person';
 import { useTheme } from '@/hooks/use-theme';
@@ -111,19 +112,18 @@ function ReportSheet({
         {REPORT_REASONS.map((item) => {
           const selected = reason === item.key;
           return (
-            <Pressable
+            <Tappable
               key={item.key}
               accessibilityRole="radio"
               accessibilityLabel={item.label}
               accessibilityState={{ checked: selected }}
               onPress={() => setReason(item.key)}
-              style={({ pressed }) => [
+              style={[
                 styles.reason,
                 {
                   backgroundColor: selected ? theme.backgroundSelected : theme.backgroundElement,
                   borderColor: selected ? theme.brand : 'transparent',
                 },
-                pressed && Pressed.content,
               ]}
             >
               <Icon name={item.icon} size={20} color={theme.text} />
@@ -135,7 +135,7 @@ function ReportSheet({
                 size={20}
                 color={selected ? theme.brand : theme.textSecondary}
               />
-            </Pressable>
+            </Tappable>
           );
         })}
       </View>

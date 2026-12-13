@@ -1,13 +1,14 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { Icon } from '@/components/icon';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 
 import { Skeleton } from '@/components/skeleton';
+import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { meetupVibe } from '@/features/map/map-icons';
 import { fetchSharedMeetup } from '@/features/meetups/api';
 import { formatMeetupTime } from '@/features/meetups/time';
@@ -31,19 +32,16 @@ export function MeetupCard({ meetupId, onLongPress }: MeetupCardProps) {
   if (isLoading) return <Skeleton width={CARD_WIDTH} height={64} radius={Radius.lg} />;
 
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Tappable
       accessibilityLabel={
         meetup ? t('meetupCard.open', { title: meetup.title }) : t('meetupCard.cantOpen')
       }
       disabled={!meetup}
       onPress={() => meetup && router.push(`/meetups/${meetup.id}`)}
       onLongPress={onLongPress}
-      delayLongPress={300}
-      style={({ pressed }) => [
+      style={[
         styles.card,
         { backgroundColor: theme.backgroundElement, borderColor: theme.separator },
-        pressed && Pressed.content,
       ]}
     >
       <View style={[styles.icon, { backgroundColor: theme.backgroundSelected }]}>
@@ -62,7 +60,7 @@ export function MeetupCard({ meetupId, onLongPress }: MeetupCardProps) {
         </ThemedText>
       </View>
       {meetup ? <Icon name="caret-right" size={20} color={theme.textSecondary} /> : null}
-    </Pressable>
+    </Tappable>
   );
 }
 

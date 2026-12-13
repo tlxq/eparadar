@@ -3,6 +3,7 @@ import {
   Pressable,
   type AccessibilityRole,
   type AccessibilityState,
+  type Insets,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -19,6 +20,7 @@ type TappableProps = {
   accessibilityRole?: AccessibilityRole;
   accessibilityState?: AccessibilityState;
   disabled?: boolean;
+  hitSlop?: number | Insets;
   feedback?: 'content' | 'row';
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -33,6 +35,7 @@ export function Tappable({
   accessibilityRole = 'button',
   accessibilityState,
   disabled,
+  hitSlop,
   feedback = 'content',
   style,
   testID,
@@ -46,6 +49,7 @@ export function Tappable({
       accessibilityHint={accessibilityHint}
       accessibilityState={accessibilityState}
       disabled={disabled}
+      hitSlop={hitSlop}
       onPress={onPress}
       onLongPress={onLongPress}
       delayLongPress={onLongPress ? 350 : undefined}
