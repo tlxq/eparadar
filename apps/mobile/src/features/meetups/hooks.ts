@@ -100,6 +100,7 @@ export function useToggleInterest(meetupId: string, myUserId: string | undefined
         void recordMeetupJoined(meetupId);
       }
     },
+    onError: () => showToast({ tone: 'error', message: t('meetup.interestFailed') }),
   });
 }
 
