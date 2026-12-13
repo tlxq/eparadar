@@ -92,6 +92,7 @@ export default function MeetupDetailScreen() {
   const moderationItems = useModerationItems();
   const [shareOpen, setShareOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [justCreated, setJustCreated] = useState(false);
   const autoInviteDone = useRef(false);
   useAutoCheckIn(id);
   const myPosition = useLastKnownPosition();
@@ -100,6 +101,7 @@ export default function MeetupDetailScreen() {
   useEffect(() => {
     if (openInviteNow && !autoInviteDone.current) {
       autoInviteDone.current = true;
+      setJustCreated(true);
       setInviteOpen(true);
     }
   }, [openInviteNow]);
@@ -319,7 +321,11 @@ export default function MeetupDetailScreen() {
         <InviteMeetupSheet
           meetupId={meetup.id}
           invitedIds={meetup.invitedIds}
-          onClose={() => setInviteOpen(false)}
+          justCreated={justCreated}
+          onClose={() => {
+            setInviteOpen(false);
+            setJustCreated(false);
+          }}
         />
       ) : null}
       {shareOpen && !ON_WEB ? (
