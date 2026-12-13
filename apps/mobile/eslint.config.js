@@ -19,6 +19,13 @@ const noLiteralText = [
   },
 ];
 
+const unlabelledTap = {
+  selector:
+    'JSXElement[openingElement.name.name=/^(Pressable|TouchableOpacity|TouchableHighlight|TouchableWithoutFeedback)$/]:not(:has(JSXAttribute[name.name=/^(accessibilityLabel|accessible|aria-label|aria-hidden|importantForAccessibility)$/])):not(:has(JSXSpreadAttribute)):not(:has(JSXOpeningElement[name.name=/^(ThemedText|Text)$/]))',
+  message:
+    'A tap control with no text inside needs accessibilityLabel (or accessible={false} when its parent is the control), or a screen reader says only "button" (.claude/rules/design.md).',
+};
+
 const screenFiles = ['src/app/**/*.{ts,tsx}', 'src/features/**/*.{ts,tsx}'];
 const screenIgnores = ['**/__tests__/**', '**/*.test.{ts,tsx}', 'src/features/dev/**'];
 
@@ -91,7 +98,7 @@ module.exports = [
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['**/__tests__/**', '**/*.test.{ts,tsx}', 'src/features/dev/**'],
     rules: {
-      'no-restricted-syntax': ['error', ...noLiteralText],
+      'no-restricted-syntax': ['error', ...noLiteralText, unlabelledTap],
     },
   },
   {
@@ -112,7 +119,7 @@ module.exports = [
     files: screenFiles,
     ignores: screenIgnores,
     rules: {
-      'no-restricted-syntax': ['error', ...noLiteralText, ...tokenRules],
+      'no-restricted-syntax': ['error', ...noLiteralText, unlabelledTap, ...tokenRules],
     },
   },
   {

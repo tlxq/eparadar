@@ -254,6 +254,19 @@ builds and flows need (Java, Android SDK, Maestro, eas-cli). A tool the check st
 out of that list. The nightly e2e runs with `MISE_ENV=e2e`: `mise.e2e.toml` leaves out what the
 flows don't need (Android SDK, eas-cli, release-please).
 
+### Lint guards in the app
+
+- A tap control (`Pressable`, `Touchable*`) with no `Text` or `ThemedText` inside needs an
+  `accessibilityLabel`, or `accessible={false}` when its parent is the control. It is a local
+  `no-restricted-syntax` rule in `apps/mobile/eslint.config.js`. `eslint-plugin-react-native-a11y` was
+  left out: it has had no release since 2024 and only runs on eslint 8.
+- dependency-cruiser (`apps/mobile/.dependency-cruiser.cjs`, part of the app's `lint`) stops shared code
+  (`components`, `constants`, `hooks`, `i18n`, `lib`, `store`) from importing a feature or a screen, a
+  feature from importing a screen, import cycles, and app code from importing test helpers. The crossings
+  that were already there sit in `.dependency-cruiser-known-violations.json` (#493). A new one fails;
+  fixing one means running `npx depcruise-baseline src --config .dependency-cruiser.cjs` in `apps/mobile`
+  to shrink the file.
+
 ### Package guards
 
 - `.npmrc` sets `strict-allow-scripts=true`: an install script not listed in the root `package.json`

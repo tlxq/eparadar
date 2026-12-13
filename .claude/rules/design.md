@@ -87,7 +87,8 @@ Order: design pitch (`workflow:design-pitch`, with the taste questions) → chec
 ## Accessibility and motion
 
 - Pressables have an `accessibilityRole`, and an `accessibilityLabel` when the
-  visible text does not describe the action.
+  visible text does not describe the action. Lint stops a tap control with no text inside and no
+  `accessibilityLabel` (a local rule in `apps/mobile/eslint.config.js`).
 - Animations take durations, easings and the sheet spring from `useMotion` (tokens in `packages/theme/src/motion.ts`), which also holds the reduced-motion check. Haptics go through `haptic(moment)` in `lib/haptics`.
 
 ## Where UI code goes
