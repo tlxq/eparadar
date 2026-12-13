@@ -14,7 +14,7 @@ const SCREENS = [
   ['flode', 'Se vad gänget hittar på'],
   ['traff', 'Bestäm häng direkt'],
   ['chatt', 'Chatta med kompisarna'],
-  ['karta-spoklage', 'Spökläge när du vill'],
+  ['karta-spoklage', 'Göm dig när du vill'],
   ['epa', 'Visa upp din EPA'],
 ];
 

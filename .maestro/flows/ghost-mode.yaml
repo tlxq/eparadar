@@ -6,16 +6,16 @@ name: Gömd från din bild på kartan
 - runFlow: ../subflows/settle-map.yaml
 - takeScreenshot: karta
 - tapOn: 'Du, Delar din plats. Öppna din plats och status'
-- tapOn: Slå på Gömd
+- tapOn: Göm dig
 - extendedWaitUntil:
     visible: Gömd
     timeout: 10000
 - takeScreenshot: karta-spoklage
 - tapOn: 'Du, Gömd. Öppna din plats och status'
 - extendedWaitUntil:
-    visible: Slå av Gömd
+    visible: Visa dig
     timeout: 10000
-- tapOn: Slå av Gömd
+- tapOn: Visa dig
 - tapOn: Tills jag slutar dela
 - extendedWaitUntil:
     notVisible: Gömd

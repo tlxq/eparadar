@@ -1,9 +1,33 @@
 import { describe, expect, it } from '@jest/globals';
 import i18next from 'i18next';
 
+import { communityRules, privacyPolicy, safety, termsOfUse } from '@eparadar/legal';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import sv from '@/i18n/sv.json';
 
 import { loadError, sentenceStart, t } from '@/i18n';
+
+const OLD_WORDS_SOURCE =
+  'kompis|spökläg|(?<!-)\\bpost(a|ade|en|er|erna)?\\b|placera|\\bspot|pinnen|pinen|pingar|\\bbygge(t|n)?\\b|position';
+const OLD_WORDS = new RegExp(OLD_WORDS_SOURCE, 'i');
+const OLD_WORDS_ALL = new RegExp(OLD_WORDS_SOURCE, 'gi');
+
+const LANDING = 'apps/web/src/content/landing.ts';
+const STORE_DOCS = ['docs/store-listing-sv.md', 'docs/play-background-location-declaration-sv.md'];
+
+const ALLOWED: { file: string; word: string }[] = [];
+
+const texts = (root: unknown): string[] => {
+  const out: string[] = [];
+  const collect = (value: unknown): void => {
+    if (typeof value === 'string') out.push(value);
+    else if (value && typeof value === 'object') Object.values(value).forEach(collect);
+  };
+  collect(root);
+  return out;
+};
 
 describe('i18n', () => {
   it('builds the load error', () => {
@@ -40,15 +64,30 @@ describe('i18n', () => {
   });
 
   it('uses the glossary words (docs/ux.md, words)', () => {
-    const texts: string[] = [];
-    const collect = (value: unknown): void => {
-      if (typeof value === 'string') texts.push(value);
-      else if (value && typeof value === 'object') Object.values(value).forEach(collect);
+    expect(texts(sv).filter((text) => OLD_WORDS.test(text))).toEqual([]);
+  });
+
+  it('uses the glossary words in the legal texts, the landing page and the store docs', () => {
+    const root = join(__dirname, '../../../../..');
+    const sources: Record<string, string[]> = {
+      'packages/legal': texts({ privacyPolicy, termsOfUse, communityRules, safety }),
     };
-    collect(sv);
-    const old =
-      /kompis|spökläg|(?<!-)\bpost(a|en|er|erna)?\b|placera|\bspot|pinnen|pinen|pingar|bygge/i;
-    expect(texts.filter((text) => old.test(text))).toEqual([]);
+    const landing = readFileSync(join(root, LANDING), 'utf8');
+    sources[LANDING] = landing.slice(0, landing.indexOf('\n  en: {')).split('\n');
+    for (const doc of STORE_DOCS) {
+      sources[doc] = readFileSync(join(root, doc), 'utf8').split('\n');
+    }
+    const found = Object.entries(sources).flatMap(([file, lines]) =>
+      lines.flatMap((line) =>
+        (line.match(OLD_WORDS_ALL) ?? [])
+          .filter(
+            (word) =>
+              !ALLOWED.some((rule) => rule.file === file && rule.word === word.toLowerCase()),
+          )
+          .map((word) => `${file}: ${word}`),
+      ),
+    );
+    expect(found).toEqual([]);
   });
 
   it('starts a sentence with a capital', () => {

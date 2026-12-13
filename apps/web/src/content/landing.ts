@@ -29,7 +29,7 @@ export const LANDING = {
     sections: {
       map: {
         h: 'Radarn',
-        p: 'Se varandra. Placera ut en varning. Kolla efter häng. ',
+        p: 'Se varandra. Sätt ut en varning. Kolla efter häng. ',
         alt: 'Kartan med polare, platser och ett häng',
       },
       hang: {

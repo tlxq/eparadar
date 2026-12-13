@@ -2,7 +2,7 @@
 
 ## Kort beskrivning
 
-EPA-communityn för bilar, kompisar, chatt och häng nära dig.
+EPA-communityn för bilar, polare, chatt och häng nära dig.
 
 ## Lång beskrivning
 
@@ -12,8 +12,8 @@ nära dig.
 ### Hitta ditt gäng
 
 - Skapa en profil och lägg till din bil.
-- Lägg till kompisar och se vilka som är ute och kör.
-- Posta i flödet och se vad kompisarna gör.
+- Lägg till polare och se vilka som är ute och kör.
+- Dela i flödet och se vad polarna gör.
 - Chatta privat eller i grupper.
 
 ### Ses ute
@@ -21,13 +21,13 @@ nära dig.
 - Hitta häng på kartan och skapa egna.
 - Visa att du är intresserad av ett häng.
 - Se vilka som är på plats just nu.
-- Placera spots på kartan: ställen, häng och varningar.
+- Sätt ut pins på kartan: ställen, häng och varningar.
 
 ### Plats på dina villkor
 
-Platsdelning är avstängd från början. Om du själv aktiverar den kan dina kompisar
+Platsdelning är avstängd från början. Om du själv aktiverar den kan dina polare
 se din aktuella plats på kartan, även när appen ligger i bakgrunden. Platsen delas aldrig
-offentligt. Du kan slå på spökläge, stänga av delningen i Inställningar eller återkalla
+offentligt. Du kan gömma dig, stänga av delningen i Inställningar eller återkalla
 telefonens behörighet när du vill.
 
 epaRadar är byggt med en mörk, tydlig design för snabba blickar och med integritet som
@@ -37,7 +37,7 @@ https://eparadar.se/integritetspolicy
 
 ## Sökord och kategoriförslag
 
-EPA, EPA-traktor, A-traktor, bilar, bilcommunity, kompisar, chatt, häng, träffar, karta, cruising
+EPA, EPA-traktor, A-traktor, bilar, bilcommunity, polare, chatt, häng, träffar, karta, cruising
 
 Kategori: Socialt
 
