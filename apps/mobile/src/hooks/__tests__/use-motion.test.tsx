@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { renderHook, waitFor } from '@testing-library/react-native';
 import { Duration, ReducedFade } from '@eparadar/theme/motion';
 import { AccessibilityInfo } from 'react-native';
+import { isWorkletFunction } from 'react-native-reanimated';
 
 import { useMotion } from '../use-motion';
 
@@ -23,5 +24,11 @@ describe('useMotion', () => {
     await waitFor(() => expect(result.current.reduced).toBe(false));
     expect(result.current.timing('slow').duration).toBe(Duration.slow);
     expect(result.current.spring.overshootClamping).toBe(true);
+  });
+
+  it('gives an easing that runs on the animation thread', async () => {
+    const { result } = await renderHook(() => useMotion());
+    const { easing } = result.current.timing('fast');
+    expect(isWorkletFunction(easing)).toBe(true);
   });
 });
