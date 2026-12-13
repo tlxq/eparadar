@@ -508,7 +508,10 @@
     "follow": "Följ mig på kartan",
     "sharingUntil": "Delar till {{time}}",
     "sharing": "Delar din plats",
-    "meWithStatus": "Du, {{status}}. Öppna din plats och status"
+    "meetupsCount_one": "Häng, {{count}} kommande",
+    "meetupsCount_other": "Häng, {{count}} kommande",
+    "allMeetups": "Alla häng",
+    "noMeetups": "Inga kommande häng"
   },
   "mapList": {
     "open": "Visa som lista",

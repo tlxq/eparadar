@@ -6,6 +6,7 @@
   "exports": {
     "./colors": "./src/colors.ts",
     "./spacing": "./src/spacing.ts",
+    "./map": "./src/map.ts",
     "./fonts": "./src/fonts.ts",
     "./radius": "./src/radius.ts",
     "./motion": "./src/motion.ts",

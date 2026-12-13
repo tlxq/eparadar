@@ -15,13 +15,12 @@ import { ErrorState } from '@/components/error-state';
 import { ScreenBackground } from '@/components/screen-background';
 import { ThemedText } from '@/components/themed-text';
 import { loadError, t } from '@/i18n';
-import { Spacing } from '@/constants/theme';
+import { MapControl } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { MapActionBar } from '@/features/map/components/map-action-bar';
 import { MapBanner } from '@/features/map/components/map-banner';
 import { MapList } from '@/features/map/components/map-list';
 import { MapListButton } from '@/features/map/components/map-list-button';
-import { MAP_BUTTON } from '@/features/map/components/map-layers-button';
 import { MapTopBar } from '@/features/map/components/map-top-bar';
 import { WarningNearbyBanner } from '@/features/map/components/warning-nearby-banner';
 import { MeSheet } from '@/features/map/components/me-sheet';
@@ -55,7 +54,7 @@ import { getErrorMessage } from '@/lib/errors';
 
 type LatLng = { lat: number; lng: number };
 
-const TOP_GAP = Spacing.two;
+const TOP_GAP = MapControl.gap;
 
 type Placing = SpotKind | 'meet';
 
@@ -70,7 +69,7 @@ export default function MapScreen() {
   const mapHtml = useMemo(() => buildMapHtml(scheme), [scheme]);
   const insets = useSafeAreaInsets();
   const barTop = insets.top + TOP_GAP;
-  const belowTop = barTop + MAP_BUTTON + Spacing.two;
+  const belowTop = barTop + MapControl.size + MapControl.gap;
   const {
     devicePosition,
     deviceMotion,
@@ -490,12 +489,8 @@ export default function MapScreen() {
         {placing ? null : (
           <MapTopBar
             top={barTop}
-            name={myProfile?.display_name ?? ''}
-            avatarPath={myProfile?.avatar_url}
-            ring={myRing}
             ghost={ghost}
             sharingEndsAt={ghost ? null : sharingEndText(myLocation?.sharing_until)}
-            onOpenMe={() => setMeSheetOpen(true)}
           />
         )}
 

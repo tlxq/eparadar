@@ -1,17 +1,14 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Icon } from '@/components/icon';
+import { useCallback, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
-import { ActionSheet, type SheetAction } from '@/components/action-sheet';
-import { ThemedText } from '@/components/themed-text';
-import { t } from '@/i18n';
-import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
+import { MapButton } from '@/components/map-button';
+import { Scrim } from '@/components/scrim';
+import { MapControl, Overlay } from '@/constants/theme';
 import { MeetKindSheet } from '@/features/map/components/meet-kind-sheet';
 import { WarningKindSheet } from '@/features/map/components/warning-kind-sheet';
 import type { MeetupVibe } from '@/features/map/map-icons';
 import type { WarningType } from '@/features/map/spots';
-import { MAP_BUTTON } from '@/features/map/components/map-layers-button';
-import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 
 type MapActionBarProps = {
   bottom: number;
@@ -32,84 +29,68 @@ export function MapActionBar({
   following,
   locating,
 }: MapActionBarProps) {
-  const theme = useTheme();
-  const [addOpen, setAddOpen] = useState(false);
+  const [dialOpen, setDialOpen] = useState(false);
   const [kindOpen, setKindOpen] = useState(false);
   const [warningOpen, setWarningOpen] = useState(false);
+  const closeDial = useCallback(() => setDialOpen(false), []);
 
-  const addItems: SheetAction[] = [
-    {
-      label: t('words.ragga'),
-      icon: 'sparkle',
-      hint: t('map.raggaHint'),
-      onPress: onPlaceRagga,
-    },
-    {
-      label: t('words.warning'),
-      icon: 'warning',
-      hint: t('map.warningHint'),
-      onPress: () => setWarningOpen(true),
-    },
-    {
-      label: t('words.meet'),
-      icon: 'calendar-blank',
-      hint: t('map.meetHint'),
-      onPress: () => setKindOpen(true),
-    },
-  ];
-
-  const locateColor = following ? theme.brandText : theme.text;
+  const pick = (action: () => void) => () => {
+    setDialOpen(false);
+    action();
+  };
 
   return (
     <>
+      {dialOpen ? (
+        <View style={styles.fill} pointerEvents="box-none">
+          <View
+            style={[StyleSheet.absoluteFill, { backgroundColor: Overlay.scrimLight }]}
+            pointerEvents="none"
+          />
+          <Scrim onClose={closeDial} testID="dial-scrim" />
+        </View>
+      ) : null}
       <View style={[styles.column, { bottom }]} pointerEvents="box-none">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={following ? t('mapActions.following') : t('mapActions.follow')}
-          accessibilityState={{ selected: following }}
-          onPress={onLocate}
-          hitSlop={4}
-          style={({ pressed }) => [
-            styles.round,
-            {
-              backgroundColor: following ? theme.brand : theme.backgroundElement,
-              borderColor: following ? theme.brand : theme.border,
-            },
-            pressed && Pressed.control,
-          ]}
-        >
-          <Icon
-            name={
+        {dialOpen ? (
+          <View style={styles.dial} testID="place-dial">
+            <MapButton
+              icon="sparkle"
+              label={t('words.ragga')}
+              accessibilityLabel={t('words.ragga')}
+              onPress={pick(onPlaceRagga)}
+            />
+            <MapButton
+              icon="warning-circle"
+              label={t('words.warning')}
+              accessibilityLabel={t('words.warning')}
+              onPress={pick(() => setWarningOpen(true))}
+            />
+            <MapButton
+              icon="calendar-blank"
+              label={t('words.meet')}
+              accessibilityLabel={t('words.meet')}
+              onPress={pick(() => setKindOpen(true))}
+            />
+          </View>
+        ) : (
+          <MapButton
+            icon={
               locating && !following ? 'dots-three' : following ? 'navigation-arrow' : 'crosshair'
             }
-            size={24}
-            filled={following}
-            color={locateColor}
+            iconFilled={following}
+            variant={following ? 'brand' : 'surface'}
+            accessibilityLabel={following ? t('mapActions.following') : t('mapActions.follow')}
+            onPress={onLocate}
           />
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('words.placeOnMap')}
-          accessibilityState={{ expanded: addOpen }}
-          onPress={() => setAddOpen(true)}
-          style={({ pressed }) => [
-            styles.place,
-            { backgroundColor: theme.brand },
-            pressed && Pressed.control,
-          ]}
-        >
-          <Icon name="plus" size={24} color={theme.brandText} />
-          <ThemedText type="smallBold" style={{ color: theme.brandText }}>
-            {t('words.place')}
-          </ThemedText>
-        </Pressable>
+        )}
+        <MapButton
+          icon={dialOpen ? 'x' : 'plus'}
+          variant={dialOpen ? 'surface' : 'brand'}
+          expanded={dialOpen}
+          accessibilityLabel={dialOpen ? t('common.close') : t('words.placeOnMap')}
+          onPress={() => setDialOpen((open) => !open)}
+        />
       </View>
-      <ActionSheet
-        visible={addOpen}
-        title={t('words.placeOnMap')}
-        actions={addItems}
-        onClose={() => setAddOpen(false)}
-      />
       <MeetKindSheet visible={kindOpen} onClose={() => setKindOpen(false)} onPick={onPlaceMeet} />
       <WarningKindSheet
         visible={warningOpen}
@@ -121,29 +102,12 @@ export function MapActionBar({
 }
 
 const styles = StyleSheet.create({
+  fill: { ...StyleSheet.absoluteFill },
   column: {
     position: 'absolute',
-    right: Spacing.three,
+    right: MapControl.edge,
     alignItems: 'flex-end',
-    gap: Spacing.two,
+    gap: MapControl.gap,
   },
-  round: {
-    width: MAP_BUTTON,
-    height: MAP_BUTTON,
-    borderRadius: Radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: Shadow.sm,
-  },
-  place: {
-    height: MAP_BUTTON,
-    borderRadius: Radius.pill,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-    paddingLeft: Spacing.three,
-    paddingRight: Spacing.four,
-    boxShadow: Shadow.sm,
-  },
+  dial: { alignItems: 'flex-end', gap: MapControl.gap },
 });

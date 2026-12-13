@@ -5,18 +5,22 @@ name: Gömd från din bild på kartan
 - tapOn: Karta
 - runFlow: ../subflows/settle-map.yaml
 - takeScreenshot: karta
-- tapOn: 'Du, Delar din plats. Öppna din plats och status'
-- tapOn: Göm dig
-- extendedWaitUntil:
-    visible: Gömd
-    timeout: 10000
-- takeScreenshot: karta-spoklage
-- tapOn: 'Du, Gömd. Öppna din plats och status'
+- tapOn:
+    id: ghost-button
+- tapOn:
+    text: Göm dig
+    index: 1
 - extendedWaitUntil:
     visible: Visa dig
     timeout: 10000
-- tapOn: Visa dig
+- takeScreenshot: karta-spoklage
+- tapOn:
+    id: ghost-button
+- assertVisible: Gömd
+- tapOn:
+    text: Visa dig
+    index: 1
 - tapOn: Tills jag slutar dela
 - extendedWaitUntil:
-    notVisible: Gömd
+    visible: Göm dig
     timeout: 10000

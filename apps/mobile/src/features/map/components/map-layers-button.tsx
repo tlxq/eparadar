@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
 import type { IconName } from '@eparadar/icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/icon';
 
+import { MapButton } from '@/components/map-button';
 import { Sheet } from '@/components/sheet';
 import { Switch } from '@/components/switch';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
+import { MapControl, Spacing } from '@/constants/theme';
 import { useMapFilters, type MapLayer } from '@/features/map/use-map-filters';
 import { useTheme } from '@/hooks/use-theme';
-
-export const MAP_BUTTON = 48;
 
 type ThemeColor = 'text' | 'brandOnSurface' | 'info' | 'warning';
 
@@ -42,29 +41,12 @@ export function MapLayersButton() {
 
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
+      <MapButton
+        icon="stack"
+        dot={someHidden}
         accessibilityLabel={someHidden ? t('mapFilters.openSomeHidden') : t('mapFilters.open')}
-        onPress={() => {
-          setOpen(true);
-        }}
-        hitSlop={4}
-        style={({ pressed }) => [
-          styles.button,
-          { backgroundColor: theme.backgroundElement, borderColor: theme.border },
-          pressed && Pressed.control,
-        ]}
-      >
-        <Icon name="stack" size={24} color={theme.text} />
-        {someHidden ? (
-          <View
-            style={[
-              styles.dot,
-              { backgroundColor: theme.brand, borderColor: theme.backgroundElement },
-            ]}
-          />
-        ) : null}
-      </Pressable>
+        onPress={() => setOpen(true)}
+      />
       <Sheet visible={open} onClose={() => setOpen(false)}>
         <ThemedText type="caption" themeColor="textSecondary" style={styles.title}>
           {t('mapFilters.title')}
@@ -95,30 +77,12 @@ export function MapLayersButton() {
 }
 
 const styles = StyleSheet.create({
-  button: {
-    width: MAP_BUTTON,
-    height: MAP_BUTTON,
-    borderRadius: Radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: Shadow.sm,
-  },
-  dot: {
-    position: 'absolute',
-    top: Spacing.one,
-    right: Spacing.one,
-    width: 12,
-    height: 12,
-    borderRadius: Radius.pill,
-    borderWidth: 2,
-  },
   title: { paddingHorizontal: Spacing.two, paddingBottom: Spacing.one },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
-    minHeight: 56,
+    minHeight: MapControl.size + Spacing.two,
     paddingHorizontal: Spacing.two,
   },
   label: { flex: 1 },
