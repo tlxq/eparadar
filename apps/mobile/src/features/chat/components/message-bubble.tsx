@@ -1,18 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/avatar';
-import { Skeleton } from '@/components/skeleton';
 import { Tappable } from '@/components/tappable';
+import { ChatImage, chatImageStyle } from '@/features/chat/components/chat-image';
 import { MeetupCard } from '@/features/chat/components/meetup-card';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { QUICK_REACTION } from '@/constants/reactions';
 import { Radius, Spacing } from '@/constants/theme';
-import { useSignedUrl } from '@/hooks/use-signed-url';
 import { useTheme } from '@/hooks/use-theme';
-import { type Conversation, type Message, memberName } from '@/features/chat/api';
-import { readersOf } from '@/lib/chat-state';
+import { type Message } from '@/features/chat/api';
 import { clockText, formatDayDivider, MINUTE_MS } from '@/lib/time';
+import { ReactionChips } from '@/features/chat/components/reaction-chips';
+import { useTaps } from '@/features/chat/components/use-taps';
 import { SharedPostCard } from '@/features/feed/components/shared-post-card';
 
 const GROUP_WINDOW_MS = 5 * MINUTE_MS;
@@ -33,140 +33,6 @@ function continues(a: Message | undefined, b: Message | undefined) {
   return !!a && !!b && a.sender_id === b.sender_id && gapMs(a, b) < GROUP_WINDOW_MS;
 }
 
-const MAX_READER_AVATARS = 5;
-
-const IMAGE_WIDTH = 220;
-
-const IMAGE_HEIGHT = 165;
-
-const DOUBLE_TAP_MS = 260;
-
-function useTaps(onSingle: () => void, onDouble: () => void) {
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
-  );
-
-  return () => {
-    if (timer.current) {
-      clearTimeout(timer.current);
-      timer.current = null;
-      onDouble();
-      return;
-    }
-    timer.current = setTimeout(() => {
-      timer.current = null;
-      onSingle();
-    }, DOUBLE_TAP_MS);
-  };
-}
-
-function ChatImage({
-  path,
-  corners,
-  onOpen,
-  onDoubleTap,
-  onLongPress,
-}: {
-  path: string;
-  corners: object;
-  onOpen: (url: string) => void;
-  onDoubleTap?: () => void;
-  onLongPress: () => void;
-}) {
-  const { data: url } = useSignedUrl('chat-images', path);
-
-  const handleTap = useTaps(
-    () => url && onOpen(url),
-    () => onDoubleTap?.(),
-  );
-
-  return (
-    <Tappable
-      accessibilityRole="imagebutton"
-      accessibilityLabel={t('messageBubble.photo')}
-      accessibilityHint={t('messageBubble.photoHint', { emoji: QUICK_REACTION })}
-      onPress={onDoubleTap ? handleTap : () => url && onOpen(url)}
-      onLongPress={onLongPress}
-    >
-      {url ? (
-        <Image source={{ uri: url }} style={[styles.image, corners]} />
-      ) : (
-        <Skeleton width={IMAGE_WIDTH} height={IMAGE_HEIGHT} radius={ROUND} />
-      )}
-    </Tappable>
-  );
-}
-
-function groupReactions(reactions: Message['reactions'], myUserId: string | undefined) {
-  const groups: { emoji: string; count: number; mine: boolean }[] = [];
-  for (const reaction of reactions) {
-    let group = groups.find((item) => item.emoji === reaction.emoji);
-    if (!group) {
-      group = { emoji: reaction.emoji, count: 0, mine: false };
-      groups.push(group);
-    }
-    group.count += 1;
-    if (reaction.user_id === myUserId) group.mine = true;
-  }
-  return groups;
-}
-
-function ReactionChips({
-  reactions,
-  myUserId,
-  isMine,
-  onToggle,
-  onShowWho,
-}: {
-  reactions: Message['reactions'];
-  myUserId: string | undefined;
-  isMine: boolean;
-  onToggle?: (emoji: string) => void;
-  onShowWho?: () => void;
-}) {
-  const theme = useTheme();
-  if (reactions.length === 0) return null;
-  const groups = groupReactions(reactions, myUserId);
-
-  return (
-    <View style={[styles.reactions, isMine ? styles.reactionsMine : styles.reactionsTheirs]}>
-      {groups.map((group) => (
-        <Tappable
-          key={group.emoji}
-          accessibilityLabel={`${group.emoji} ${group.count}`}
-          accessibilityState={{ selected: group.mine }}
-          accessibilityHint={
-            group.mine ? t('messageBubble.removeReaction') : t('messageBubble.sameReaction')
-          }
-          disabled={!onToggle}
-          onPress={() => onToggle?.(group.emoji)}
-          onLongPress={onShowWho}
-          hitSlop={{ top: 14, bottom: 14, left: 4, right: 4 }}
-          style={[
-            styles.reactionChip,
-            {
-              backgroundColor: theme.backgroundSelected,
-              borderColor: group.mine ? theme.brand : theme.background,
-            },
-          ]}
-        >
-          <ThemedText type="caption">{group.emoji}</ThemedText>
-          {group.count > 1 ? (
-            <ThemedText type="caption" themeColor="textSecondary">
-              {group.count}
-            </ThemedText>
-          ) : null}
-        </Tappable>
-      ))}
-    </View>
-  );
-}
-
 export function TypingBubble({ label }: { label: string }) {
   const theme = useTheme();
   return (
@@ -182,54 +48,6 @@ export function TypingBubble({ label }: { label: string }) {
       <ThemedText type="caption" themeColor="textSecondary">
         {label}
       </ThemedText>
-    </View>
-  );
-}
-
-function clock(iso: string) {
-  return clockText(new Date(iso));
-}
-
-export function ReadReceipt({
-  conversation,
-  message,
-  myUserId,
-}: {
-  conversation: Conversation;
-  message: Message;
-  myUserId: string;
-}) {
-  const readers = readersOf(conversation, message, myUserId);
-  if (readers.length === 0) return null;
-
-  if (!conversation.is_group) {
-    if (message.sender_id !== myUserId) return null;
-    return (
-      <ThemedText type="caption" themeColor="textSecondary" style={styles.seen}>
-        {t('messageBubble.seen', { time: clock(readers[0].last_read_at!) })}
-      </ThemedText>
-    );
-  }
-
-  const extra = readers.length - MAX_READER_AVATARS;
-  return (
-    <View
-      style={styles.readers}
-      accessibilityLabel={t('messageBubble.readBy', { names: readers.map(memberName).join(', ') })}
-    >
-      {readers.slice(0, MAX_READER_AVATARS).map((reader) => (
-        <Avatar
-          key={reader.user_id}
-          name={memberName(reader)}
-          avatarPath={reader.profiles?.avatar_url ?? null}
-          size={16}
-        />
-      ))}
-      {extra > 0 ? (
-        <ThemedText type="caption" themeColor="textSecondary">
-          +{extra}
-        </ThemedText>
-      ) : null}
     </View>
   );
 }
@@ -319,7 +137,7 @@ export function MessageBubble({
             <View>
               <Image
                 source={{ uri: message.localImageUri }}
-                style={[styles.image, corners]}
+                style={[chatImageStyle, corners]}
                 accessibilityLabel={
                   message.failed ? t('messageBubble.photoFailed') : t('messageBubble.photoSending')
                 }
@@ -386,7 +204,7 @@ export function MessageBubble({
             </Tappable>
           ) : showTime ? (
             <ThemedText type="caption" themeColor="textSecondary" style={styles.time}>
-              {clock(message.created_at)}
+              {clockText(new Date(message.created_at))}
             </ThemedText>
           ) : null}
         </View>
@@ -399,25 +217,7 @@ const styles = StyleSheet.create({
   groupStart: { marginTop: Spacing.two },
   bubbleColumn: { maxWidth: '78%', gap: Spacing.half, alignItems: 'flex-start' },
   bubbleColumnMine: { alignItems: 'flex-end' },
-  image: { width: IMAGE_WIDTH, height: IMAGE_HEIGHT, borderRadius: ROUND },
-  reactions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.one,
-    marginTop: -Spacing.two,
-  },
-  reactionChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.half,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.half,
-    borderRadius: Radius.pill,
-    borderWidth: 2,
-  },
   time: { paddingHorizontal: Spacing.two },
-  reactionsMine: { alignSelf: 'flex-end', marginRight: Spacing.two },
-  reactionsTheirs: { alignSelf: 'flex-start', marginLeft: Spacing.two },
   typingRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -437,14 +237,6 @@ const styles = StyleSheet.create({
   bubbleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.two },
   bubbleRowMine: { justifyContent: 'flex-end' },
   pending: { opacity: 0.6 },
-  seen: { alignSelf: 'flex-end', paddingTop: Spacing.one },
-  readers: {
-    flexDirection: 'row',
-    alignSelf: 'flex-end',
-    alignItems: 'center',
-    gap: Spacing.half,
-    paddingTop: Spacing.one,
-  },
   avatarSpacer: { width: AVATAR_SIZE },
   bubble: {
     maxWidth: '100%',
