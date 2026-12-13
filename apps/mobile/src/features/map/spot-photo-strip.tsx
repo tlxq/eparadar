@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Image } from 'expo-image';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { DropdownButton } from '@/components/dropdown-menu';
 import { Skeleton } from '@/components/skeleton';
+import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
@@ -97,7 +98,7 @@ export function SpotPhotoStrip({
         contentContainerStyle={styles.row}
       >
         {photos.map((photo, index) => (
-          <Pressable
+          <Tappable
             key={photo.id}
             accessibilityRole="imagebutton"
             accessibilityLabel={t('spotPhotos.openLabel', { name: spotName })}
@@ -123,7 +124,7 @@ export function SpotPhotoStrip({
                 />
               </View>
             ) : null}
-          </Pressable>
+          </Tappable>
         ))}
       </ScrollView>
       {viewerIndex !== null ? (

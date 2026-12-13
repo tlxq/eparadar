@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { Icon } from '@/components/icon';
 import { ListRow } from '@/components/list-row';
 import { Sheet } from '@/components/sheet';
+import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
-import { Pressed, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { CarPaint } from '@eparadar/theme/colors';
 import { CAR_COLORS, carColorHex } from '@/features/map/car-colors';
 import { useProfile } from '@/features/profile/hooks';
@@ -71,17 +72,17 @@ export function CarColorPicker({ value, onChange, disabled }: CarColorPickerProp
             const isSelected = color.key === value;
             return (
               <View key={color.key} style={styles.cell}>
-                <Pressable
+                <Tappable
                   accessibilityRole="radio"
                   accessibilityLabel={color.label}
                   accessibilityState={{ selected: isSelected, disabled }}
                   disabled={disabled}
                   onPress={() => pick(color.key)}
-                  style={({ pressed }) => [
+                  feedback="control"
+                  style={[
                     styles.swatch,
                     { backgroundColor: color.hex, borderColor: theme.border },
                     isSelected && { borderColor: theme.text, borderWidth: 3 },
-                    pressed && Pressed.control,
                   ]}
                 >
                   {isSelected ? (
@@ -93,7 +94,7 @@ export function CarColorPicker({ value, onChange, disabled }: CarColorPickerProp
                       }
                     />
                   ) : null}
-                </Pressable>
+                </Tappable>
               </View>
             );
           })}
