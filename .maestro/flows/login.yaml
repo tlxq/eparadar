@@ -2,6 +2,7 @@ appId: com.tlxq.eparadar.dev
 name: Logga in
 ---
 - runFlow: ../subflows/launch-app.yaml
+- runFlow: ../subflows/settle.yaml
 - takeScreenshot: start
 - tapOn: Logga in
 - extendedWaitUntil:
