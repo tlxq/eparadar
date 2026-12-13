@@ -83,7 +83,7 @@ export function CarForm({ car }: { car?: Car }) {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['cars'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.allCars() });
       queryClient.invalidateQueries({ queryKey: queryKeys.posts() });
       queryClient.invalidateQueries({ queryKey: queryKeys.friendLocations(userId) });
       showToast({
