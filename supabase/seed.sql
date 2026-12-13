@@ -93,7 +93,7 @@ values
 alter table locations disable trigger locations_status_expiry;
 update locations
 set status_set_at = pg_temp.seed_now() - interval '5 minutes',
-    status_expires_at = pg_temp.seed_now() + interval '55 minutes'
+    status_expires_at = now() + interval '2 hours'
 where status_text is not null;
 alter table locations enable trigger locations_status_expiry;
 
