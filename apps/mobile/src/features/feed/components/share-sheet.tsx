@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 
@@ -8,6 +8,7 @@ import { t } from '@/i18n';
 import { ActionSheet } from '@/components/action-sheet';
 import { ConversationAvatar } from '@/components/conversation-avatar';
 import { Skeleton } from '@/components/skeleton';
+import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useConversations } from '@/features/chat/hooks';
@@ -77,23 +78,20 @@ export function ShareSheetHost() {
             (conversations ?? []).map((conversation) => {
               const title = conversationTitle(conversation, userId!);
               return (
-                <Pressable
+                <Tappable
                   key={conversation.id}
-                  accessibilityRole="button"
                   accessibilityLabel={t('shareSheet.sendTo', { title })}
                   disabled={!!sendingTo}
                   onPress={() => send(conversation.id, title)}
-                  style={({ pressed }) => [
-                    styles.row,
-                    pressed && { backgroundColor: theme.backgroundSelected },
-                  ]}
+                  feedback="row"
+                  style={styles.row}
                 >
                   <ConversationAvatar conversation={conversation} myUserId={userId!} size={40} />
                   <ThemedText type="headline" numberOfLines={1} style={styles.title}>
                     {title}
                   </ThemedText>
                   {sendingTo === conversation.id ? <Loader color={theme.textSecondary} /> : null}
-                </Pressable>
+                </Tappable>
               );
             })
           )}

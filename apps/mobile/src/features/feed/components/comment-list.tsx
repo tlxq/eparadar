@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { Avatar } from '@/components/avatar';
 import { IconButton } from '@/components/icon-button';
+import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
-import { Pressed, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { type Post, type PostComment } from '@/features/feed/api';
 import { useDeleteComment } from '@/features/feed/hooks';
 import {
@@ -61,22 +62,21 @@ export function CommentList({
       {comments.map((comment) => {
         const name = comment.author?.display_name ?? t('words.unknownUser');
         return (
-          <Pressable
+          <Tappable
             key={comment.id}
             accessible={false}
+            accessibilityLabel={undefined}
             onLongPress={() => setSelected(comment)}
             style={styles.row}
           >
-            <Pressable
-              accessibilityRole="button"
+            <Tappable
               accessibilityLabel={t('detail.showPerson', { name })}
               disabled={!comment.author}
               onPress={() => comment.author && openPerson(comment.author.id)}
               hitSlop={4}
-              style={({ pressed }) => pressed && Pressed.content}
             >
               <Avatar name={name} avatarPath={comment.author?.avatar_url} size={32} />
-            </Pressable>
+            </Tappable>
             <View style={styles.text}>
               <View style={styles.meta}>
                 <ThemedText type="smallBold" numberOfLines={1} style={styles.name}>
@@ -88,17 +88,16 @@ export function CommentList({
               </View>
               <ThemedText type="small">{comment.body}</ThemedText>
               {comment.author_id !== userId ? (
-                <Pressable
-                  accessibilityRole="button"
+                <Tappable
                   accessibilityLabel={t('comments.replyTo', { name })}
                   onPress={() => onReply(name.split(' ')[0])}
                   hitSlop={{ top: 12, bottom: 12, left: 8, right: 16 }}
-                  style={({ pressed }) => [styles.reply, pressed && Pressed.content]}
+                  style={styles.reply}
                 >
                   <ThemedText type="caption" themeColor="textSecondary">
                     {t('comments.reply')}
                   </ThemedText>
-                </Pressable>
+                </Tappable>
               ) : null}
             </View>
             <IconButton
@@ -108,7 +107,7 @@ export function CommentList({
               accessibilityLabel={t('comments.more')}
               onPress={() => setSelected(comment)}
             />
-          </Pressable>
+          </Tappable>
         );
       })}
       <ActionSheet
