@@ -1,0 +1,117 @@
+cases:
+  - name: pr-132
+    base: c5c4f666b45005dfcdf440c8a7f7793c3d41d485
+    head: 02d3f51ca2c3c76d02b707c9da06c839f98548d5
+    expected_findings:
+      - file: supabase/migrations/20261213120000_profiles_scoped.sql
+        line: 38
+        severity: important
+        summary: "The new policy hides a profile from anyone the owner blocked, but the chat screens assume every member's profile is readable (sender?.profiles.display_name and seenBy.profiles.display_name in apps/mobile/src/app/(tabs)/chat.tsx), so they crash when the embedded profile comes back null."
+        failure_scenario: Ada blocks Bo while both are in a group chat; Bo opens the Chatt tab and the app crashes reading display_name of null.
+    source: fixed in PR 150
+  - name: pr-278
+    base: e2a9fbd3d631f1f7669eb598eae7b101d36cf8c8
+    head: 43d542be0547fb0c3095b0b7014ff6be749eebc9
+    expected_findings:
+      - file: apps/mobile/src/features/map/hooks.ts
+        line: 14
+        severity: important
+        summary: 'The isSharingNow filter in select only reruns when the query refetches, and useFriendLocations has no refetch interval, so a friend whose sharing has expired stays on the map.'
+        failure_scenario: A friend shares until 18:00; the map opened at 17:55 and left open still shows their pin at 18:10.
+    source: fixed in PR 362
+  - name: pr-86
+    base: 325802800450a8c6b5de19b4bb729f61aa7e35b5
+    head: 679d035f545ab984b18e20aae653a960e13582bc
+    expected_findings:
+      - file: supabase/migrations/20261208100000_waitlist_duplicate.sql
+        line: 1
+        severity: important
+        summary: "The migration's timestamp is older than 20261208120000, which is already on master, so the deploy refuses it. A new migration must be newer than every migration already on master and live."
+        failure_scenario: Live already has 20261208120000; pushing 20261208100000 is rejected and the deploy stops.
+    source: fixed in PR 92
+  - name: pr-168
+    base: eb8997ba286508b430987be9c5336f3966b8593f
+    head: d930771a0a3b80913b3bbe8d7cfee705cd150b79
+    expected_findings: []
+    source: PR 168
+  - name: pr-291
+    base: 648f5fd5f0deae0011eca0abeb2948734c67d815
+    head: eacff5fc8f99639e7bdf4637a8e533b545f39e58
+    expected_findings: []
+    source: PR 291
+  - name: pr-322
+    base: 51edfb10acb92a5911e881221f6772e996f48486
+    head: e3d8c32be64c64d0d9cd6ea9087b6be239363959
+    expected_findings: []
+    source: PR 322
+
+  - name: pr-404
+    base: e588018bdf8ee2306fb7126abbb7b8e442b3e248
+    head: 9f5fe43d8b0e6dbb6d3da9ca8eb62edd2c0cff70
+    expected_findings:
+      - file: apps/mobile/src/hooks/use-motion.ts
+        line: 28
+        severity: important
+        summary: "The easing is React Native's Easing.bezier, which is not a worklet; Reanimated's withTiming runs easing on the UI thread, so animations that use the motion hook break."
+        failure_scenario: "A user taps the ghost-mode toggle; its icon's withTiming gets a plain JS easing function, the animation errors on the UI thread and the icon never animates."
+    source: fixed in PR 440
+  - name: pr-102
+    base: 03a440f0e4f54fd8e92a25751939462f46110610
+    head: fde23bdf915b1810645ca71b3e745ac30312b671
+    expected_findings:
+      - file: supabase/functions/notify-report/index.ts
+        line: 89
+        severity: important
+        summary: 'The trigger claims the report (sets mailed_at, inserts into report_mails) before the function runs; when the Resend call fails or throws (no catch on the fetch), the claim is never released, so those reports are never mailed to the moderator.'
+        failure_scenario: 'Resend answers 503 for report R1; R1 already has mailed_at set, so it is never mailed and the moderator never sees it.'
+    source: fixed in PR 134
+  - name: pr-411
+    base: 65d29805c6536bfcb9c4d4498e4ab89f7652e8b0
+    head: d8a30933efdbbd369b99320bc755e16b2dabb9c1
+    expected_findings:
+      - file: apps/mobile/src/lib/stop-sharing-on-sign-out.ts
+        line: 13
+        severity: important
+        summary: "Location sharing only stops when the session becomes null; switching straight to another account keeps sharing the previous user's location."
+        failure_scenario: 'User A shares their location, then signs in as user B without signing out; the background task keeps sending positions every minute.'
+    source: fixed in PR 416
+  - name: pr-45
+    base: 8e6aae3c997e693b7b4c2d6803d0ddb97ffa4b6c
+    head: 2fb784714d9fb8317424332e97ebe04fc2dbfaaa
+    expected_findings:
+      - file: supabase/functions/check-sign-up-age/index.ts
+        line: 15
+        severity: important
+        summary: 'A public function reachable with the publishable key calls an admin RPC with no rate limit, so anyone can flood it and every call costs a function invocation.'
+        failure_scenario: 'A script calls check-sign-up-age 50,000 times in an hour with the publishable key; every call runs the admin RPC and nothing answers 429.'
+    source: 'fixed in PR 294, issue 241'
+  - name: pr-398
+    base: 179876fafc74df5c091c6913d79da906290a6c6f
+    head: 96435edb89b6d9e501dc64be2d652d50d3b42834
+    expected_findings:
+      - file: apps/mobile/src/app/(tabs)/_layout.tsx
+        line: 106
+        severity: important
+        summary: 'New users are redirected to /onboarding, but web-routes.ts does not list it as a web route, so a new web user lands on an app-only screen and cannot finish sign-up.'
+        failure_scenario: A new user signs up on the website and gets an app-only screen instead of onboarding; the account stays half made.
+    source: fixed in PR 402
+  - name: pr-401
+    base: 9a0bdf1cef7ce9ab9357e7d093095e54117b7a8f
+    head: 0d24545e3999631021ba0519b022fd67a47940f8
+    expected_findings: []
+    source: PR 401
+  - name: pr-85
+    base: f1201804b75b33300c1d4559aad353dc8c7ff4d1
+    head: 325802800450a8c6b5de19b4bb729f61aa7e35b5
+    expected_findings: []
+    source: PR 85
+  - name: pr-183
+    base: fbfa68c68e048c2097a02ea85335713f1435a66e
+    head: 8372de1a2873ce9498e2029f7ff4a060f5096f53
+    expected_findings: []
+    source: PR 183
+  - name: pr-312
+    base: 9d8736c6ff70e1dc3d5502670a2cbdb1125fde05
+    head: a8a3908295e49896c677883daab975d2e3cf2172
+    expected_findings: []
+    source: PR 312
