@@ -23,7 +23,7 @@ const LAYERS: {
   { layer: 'friends', label: t('words.friends'), icon: 'users', color: 'text' },
   { layer: 'ragg', label: t('words.ragga'), icon: 'sparkle', color: 'brandOnSurface' },
   { layer: 'meets', label: t('mapFilters.meets'), icon: 'calendar-blank', color: 'info' },
-  { layer: 'warnings', label: t('mapFilters.warnings'), icon: 'warning', color: 'warning' },
+  { layer: 'warnings', label: t('mapFilters.warnings'), icon: 'warning-circle', color: 'warning' },
 ];
 
 export function MapLayersButton() {

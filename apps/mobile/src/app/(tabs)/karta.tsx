@@ -23,6 +23,7 @@ import { MapList } from '@/features/map/components/map-list';
 import { MapListButton } from '@/features/map/components/map-list-button';
 import { MapTopBar } from '@/features/map/components/map-top-bar';
 import { WarningNearbyBanner } from '@/features/map/components/warning-nearby-banner';
+import { FriendStatusCard, hasActiveStatus } from '@/features/map/components/friend-status-card';
 import { MeMenu } from '@/features/map/components/me-menu';
 import { MeetKindSheet } from '@/features/map/components/meet-kind-sheet';
 import { PlacingControls } from '@/features/map/components/placing-controls';
@@ -110,6 +111,12 @@ export default function MapScreen() {
   const hasCentered = useRef(!!focus || !!focusLat);
   const wantFollowRef = useRef(false);
   const overviewRef = useRef<{ lat?: number; lng?: number } | null>({});
+  const [friendAnchor, setFriendAnchor] = useState<{
+    id: string;
+    x: number;
+    y: number;
+    at: number;
+  } | null>(null);
   const [meAnchor, setMeAnchor] = useState<{ x: number; y: number } | null>(null);
   const [holdPoint, setHoldPoint] = useState<LatLng | null>(null);
   const [movingMeetupId, setMovingMeetupId] = useState<string | null>(null);
@@ -410,7 +417,17 @@ export default function MapScreen() {
         wantFollowRef.current = !!msg.following;
         setFollowing(!!msg.following);
       } else if (msg.type === 'FRIEND_TAP') {
-        openPerson(msg.id, { fromMap: true });
+        const tapped = shown.friends.find((f) => f.id === msg.id);
+        if (tapped && hasActiveStatus(tapped)) {
+          setFriendAnchor({
+            id: msg.id,
+            x: Number(msg.x) || 0,
+            y: Number(msg.y) || 0,
+            at: Date.now(),
+          });
+        } else {
+          openPerson(msg.id, { fromMap: true });
+        }
       } else if (msg.type === 'ME_TAP') {
         setMeAnchor({ x: Number(msg.x) || 0, y: Number(msg.y) || 0 });
       } else if (msg.type === 'POST_TAP') {
@@ -607,7 +624,7 @@ export default function MapScreen() {
             },
             {
               label: t('words.warning'),
-              icon: 'warning',
+              icon: 'warning-circle',
               hint: t('map.warningHint'),
               onPress: () => addAtHoldPoint('varning'),
             },
@@ -687,6 +704,12 @@ export default function MapScreen() {
             }}
           />
         ) : null}
+        <FriendStatusCard
+          friend={shown.friends.find((f) => f.id === friendAnchor?.id) ?? null}
+          anchor={friendAnchor}
+          onClose={() => setFriendAnchor(null)}
+          onOpenProfile={(id) => openPerson(id, { fromMap: true })}
+        />
         <MeMenu
           visible={meAnchor !== null}
           anchor={meAnchor}

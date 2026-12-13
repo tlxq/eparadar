@@ -45,7 +45,7 @@ export function WarningNearbyBanner({ warning, top, onClose }: WarningNearbyBann
       ]}
     >
       <View style={styles.head}>
-        <Icon name="warning" size={20} color={theme.warning} />
+        <Icon name="warning-circle" size={20} color={theme.warning} />
         <ThemedText type="smallBold" style={styles.title} numberOfLines={1}>
           {t('nearbyWarning.title', { title: warning.title, where })}
         </ThemedText>

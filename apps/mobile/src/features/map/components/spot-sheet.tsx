@@ -154,7 +154,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
               kindLabel={spot.kind === 'ragg' ? t('words.ragga') : t('words.warning')}
               kindIcon={
                 <Icon
-                  name={spot.kind === 'ragg' ? 'sparkle' : 'warning'}
+                  name={spot.kind === 'ragg' ? 'sparkle' : 'warning-circle'}
                   size={16}
                   color={theme.text}
                 />

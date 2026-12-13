@@ -91,6 +91,15 @@ export function buildMapHtml(scheme: MapScheme) {
       content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
       border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 6px solid ${M.bubbleBg};
     }
+    .lgf-sign {
+      position: absolute; top: -9px; right: -13px; width: 30px; height: 28px; pointer-events: none;
+      filter: drop-shadow(0 2px 4px ${M.shadow});
+    }
+    .lgf-sign .plate { fill: ${NIGHT.background}; stroke: ${NIGHT.text}; stroke-opacity: 0.9; stroke-width: 3; }
+    .lgf-sign .stripes { fill: none; stroke: ${NIGHT.brand}; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+    .lgf-sign .pill { fill: ${NIGHT.text}; stroke: ${NIGHT.background}; stroke-width: 4; }
+    .lgf-sign .dots { fill: ${NIGHT.background}; }
+    .z-town .lgf-sign { top: -7px; right: -11px; width: 26px; height: 24px; }
     .bubble { position: relative; width: 48px; height: 48px; }
     .z-town .bubble { width: 34px; height: 34px; }
     .ring {
@@ -486,9 +495,25 @@ export function buildMapHtml(scheme: MapScheme) {
     function isStale(p) {
       return !!p.updatedAt && Date.now() - p.updatedAt >= ${STALE_MS};
     }
+    function hasActiveStatus(p) {
+      return !!p.status && !!p.statusExpiresAt && p.statusExpiresAt > Date.now();
+    }
     function statusHtml(p) {
-      if (step !== 'street' || !p.status || !p.statusExpiresAt || p.statusExpiresAt <= Date.now()) return '';
+      if (step !== 'street' || !hasActiveStatus(p)) return '';
       return '<span class="status-bubble">' + escapeHtml(shortStatus(p.status, ${STATUS_MAX_CHARS})) + '</span>';
+    }
+    function signHtml(p) {
+      if (step === 'region' || !hasActiveStatus(p)) return '';
+      return '<svg class="lgf-sign" viewBox="0 0 116 108" aria-hidden="true"><circle class="plate" cx="50" cy="50" r="47"/>' +
+        '<g transform="translate(50 50) scale(.8) translate(-50 -52)"><path class="stripes" d="M57.6 24L80.4 63M72.8 76L27.2 76M19.6 63L42.4 24"/></g>' +
+        '<rect class="pill" x="58" y="74" width="54" height="30" rx="15"/>' +
+        '<g class="dots"><circle cx="72" cy="89" r="4.8"/><circle cx="85" cy="89" r="4.8"/><circle cx="98" cy="89" r="4.8"/></g></svg>';
+    }
+    function friendAria(f) {
+      const name = String(f.label || '');
+      return hasActiveStatus(f)
+        ? ${JSON.stringify(t('mapLabels.friendWithStatus'))}.replace('{{name}}', name).replace('{{status}}', f.status)
+        : ${JSON.stringify(t('mapLabels.friend'))}.replace('{{name}}', name);
     }
     function personHtml(p, below, isMe) {
       if (step === 'region' && !isMe) return '<div class="dot"></div>';
@@ -496,7 +521,7 @@ export function buildMapHtml(scheme: MapScheme) {
         ? '<div class="car"><span data-heading="' + (p.heading == null ? '' : p.heading) + '">' + carTop(p.ring) + '</span></div>'
         : '<div class="bubble"><div class="ring">' + faceHtml(p) + '</div></div>';
       const badge = isMe && p.ghost ? '<span class="ghost-badge">' + ${JSON.stringify(ICON_GHOST)} + '</span>' : '';
-      return statusHtml(p) + body + badge + (below || '');
+      return (isMe ? statusHtml(p) : signHtml(p)) + body + badge + (below || '');
     }
     function applyHeadings(el) {
       el.querySelectorAll('[data-heading]').forEach(function (node) {
@@ -627,16 +652,20 @@ export function buildMapHtml(scheme: MapScheme) {
           const el = friendMarkers[id].getElement();
           setClasses(el, cls);
           el.innerHTML = html;
+          el.setAttribute('aria-label', friendAria(f));
           el.style.setProperty('--ring', f.ring);
           friendMarkers[id].setLngLat([f.lng, f.lat]);
         } else {
           const el = makeEl(cls, html);
+          el.setAttribute('role', 'button');
+          el.setAttribute('aria-label', friendAria(f));
           el.style.setProperty('--ring', f.ring);
           el.addEventListener('click', function (e) {
             e.stopPropagation();
             const current = friends.find(function (x) { return x.id === id; });
             if (current) map.easeTo({ center: [current.lng, current.lat], zoom: Math.max(map.getZoom(), 15) });
-            sendToNative({ type: 'FRIEND_TAP', id: id });
+            const r = el.getBoundingClientRect();
+            sendToNative({ type: 'FRIEND_TAP', id: id, x: r.left + r.width / 2, y: r.top });
           });
           friendMarkers[id] = new maplibregl.Marker({ element: el }).setLngLat([f.lng, f.lat]).addTo(map);
         }

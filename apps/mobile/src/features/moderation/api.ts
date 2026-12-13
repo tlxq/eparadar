@@ -23,7 +23,7 @@ export const REPORT_REASONS: {
 }[] = [
   { key: 'mobbning', label: t('report.reasons.mobbning'), icon: 'smiley-sad' },
   { key: 'hat', label: t('report.reasons.hat'), icon: 'megaphone' },
-  { key: 'hot', label: t('report.reasons.hot'), icon: 'warning' },
+  { key: 'hot', label: t('report.reasons.hot'), icon: 'warning-circle' },
   { key: 'sexuellt', label: t('report.reasons.sexuellt'), icon: 'eye-slash' },
   { key: 'farligt', label: t('report.reasons.farligt'), icon: 'car' },
   { key: 'spam', label: t('report.reasons.spam'), icon: 'envelope-simple' },

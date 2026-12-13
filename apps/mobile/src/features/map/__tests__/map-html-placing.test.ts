@@ -32,6 +32,7 @@ function loadMapPage() {
     },
     getContainer: () => container,
     unproject: ([x, y]: [number, number]) => ({ lng: x / 10, lat: y / 10 }),
+    project: ([lng, lat]: [number, number]) => ({ x: lng * 10, y: lat * 10 }),
     getZoom: () => zoom,
     getPadding: () => ({ top: 0, bottom: 0 }),
   };
@@ -189,5 +190,63 @@ describe('the own pin', () => {
     page.post({ type: 'SET_ME', me });
     pin().dispatchEvent(new page.window.MouseEvent('click', { bubbles: true }));
     expect(page.sent).toContainEqual({ type: 'ME_TAP', x: 0, y: 0 });
+  });
+});
+
+describe('the status sign on a friend pin', () => {
+  let page: ReturnType<typeof loadMapPage>;
+  const HOUR = 3_600_000;
+  const friend = (id: string, extra: object) => ({
+    id,
+    lat: 10 * Number(id),
+    lng: 20 * Number(id),
+    ring: '#ff8a3d',
+    fill: '#333',
+    initial: 'E',
+    label: 'Ella Ek',
+    updatedAt: Date.now(),
+    status: null,
+    statusExpiresAt: null,
+    ...extra,
+  });
+  beforeEach(() => {
+    page = loadMapPage();
+  });
+  afterEach(() => page.window.close());
+
+  const pins = () => Array.from(page.container.querySelectorAll<HTMLElement>('.mk.person'));
+
+  it('shows while the status is active and names it in the label', () => {
+    page.post({
+      type: 'SET_FRIENDS',
+      friends: [friend('1', { status: 'Vid macken', statusExpiresAt: Date.now() + HOUR })],
+    });
+    expect(pins()[0].querySelector('.lgf-sign circle')).not.toBeNull();
+    expect(pins()[0].getAttribute('aria-label')).toContain('Vid macken');
+    expect(pins()[0].querySelector('.status-bubble')).toBeNull();
+  });
+
+  it('is hidden without a status and once it has expired', () => {
+    page.post({
+      type: 'SET_FRIENDS',
+      friends: [
+        friend('1', {}),
+        friend('2', { status: 'Vid macken', statusExpiresAt: Date.now() - 1000 }),
+      ],
+    });
+    expect(pins()).toHaveLength(2);
+    pins().forEach((pin) => {
+      expect(pin.querySelector('.lgf-sign')).toBeNull();
+      expect(pin.getAttribute('aria-label')).not.toContain('status');
+    });
+  });
+
+  it('sends where the friend was tapped', () => {
+    page.post({
+      type: 'SET_FRIENDS',
+      friends: [friend('1', { status: 'Vid macken', statusExpiresAt: Date.now() + HOUR })],
+    });
+    pins()[0].dispatchEvent(new page.window.MouseEvent('click', { bubbles: true }));
+    expect(page.sent).toContainEqual({ type: 'FRIEND_TAP', id: '1', x: 0, y: 0 });
   });
 });
