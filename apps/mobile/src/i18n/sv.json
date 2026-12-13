@@ -94,6 +94,7 @@
     "friends": "polarna",
     "map": "kartan",
     "feed": "flödet",
+    "comments": "kommentarerna",
     "profile": "profilen",
     "chats": "chattarna",
     "vehicle": "bilen",
@@ -670,16 +671,29 @@
     "title": "Inlägg",
     "notLoggedIn": "Du måste vara inloggad."
   },
+  "comments": {
+    "title": "Kommentarer",
+    "empty": "Inga kommentarer än. Skriv den första.",
+    "placeholder": "Skriv en kommentar…",
+    "field": "Kommentar",
+    "send": "Skicka kommentaren",
+    "reply": "Svara",
+    "replyTo": "Svara {{name}}",
+    "more": "Fler val för kommentaren",
+    "report": "Rapportera kommentaren",
+    "remove": "Ta bort",
+    "removed": "Kommentaren är borttagen.",
+    "button_one": "Kommentera, {{count}} kommentar",
+    "button_other": "Kommentera, {{count}} kommentarer",
+    "buttonNone": "Kommentera"
+  },
   "reactions": {
-    "none": "Ingen har reagerat än.",
     "removed": "Din {{emoji}} är borttagen.",
-    "unknown": "Okänd",
     "removeMine": "Ta bort din {{emoji}}",
     "reactWith": "Reagera med {{emoji}}",
     "react": "Reagera",
     "showWho": "Visa vem som reagerade",
-    "people": "{{name}} och {{count}} till",
-    "title": "Reaktioner"
+    "people": "{{name}} och {{count}} till"
   },
   "sharedPost": {
     "gone": "Inlägget är borta eller syns bara för personens polare.",
@@ -1142,6 +1156,7 @@
     },
     "targets": {
       "post": "Inlägg",
+      "comment": "Kommentar",
       "message": "Chattmeddelande",
       "profile": "Profil",
       "spot": "Pin",
@@ -1152,6 +1167,7 @@
     },
     "titles": {
       "post": "Varför rapporterar du inlägget?",
+      "comment": "Varför rapporterar du kommentaren?",
       "message": "Varför rapporterar du meddelandet?",
       "profile": "Varför rapporterar du personen?",
       "spot": "Varför rapporterar du ”{{name}}”?",
@@ -1188,6 +1204,8 @@
     "friendRequestsHint": "När någon vill bli polare med dig.",
     "meets": "Häng",
     "meetsHint": "När någon bjuder in dig eller vill med på ditt häng.",
+    "comments": "Kommentarer",
+    "commentsHint": "När någon kommenterar ditt inlägg.",
     "loadError": "Kunde inte ladda aviseringarna."
   },
   "postGrid": {

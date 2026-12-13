@@ -10,7 +10,7 @@ screens.
 ## Fields
 
 - The label stays visible above the field. The field is empty until you type.
-- A placeholder only in search boxes ("Sök i chattar") and the message and post boxes ("Skriv ett meddelande…", "Vad händer med kärran?"), like the big apps' composers. Never an
+- A placeholder only in search boxes ("Sök i chattar") and the message, post and comment boxes ("Skriv ett meddelande…", "Vad händer med kärran?", "Skriv en kommentar…"), like the big apps' composers. Never an
   example value (a name, a car, a year, an email). A hint goes below the field when one is needed. The lint
   stops a placeholder outside those files (`apps/mobile/eslint.config.js`).
 - A form shows the chosen value, not every option: one row with the current value, a tap opens a sheet with the

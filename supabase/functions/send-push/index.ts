@@ -48,7 +48,7 @@ async function blockedWith(supabase: SupabaseClient, userId: string): Promise<Se
   );
 }
 
-type PushKind = "messages" | "friend_requests" | "meets";
+type PushKind = "messages" | "friend_requests" | "meets" | "comments";
 
 async function withPushOn(
   supabase: SupabaseClient,
@@ -197,6 +197,26 @@ export default {
       body = `${inviter?.display_name ?? "Någon"} bjöd in dig till ${meetup.title}`;
       kind = "meets";
       data = { type: "meetup_invite", meetupId: invite.meetup_id };
+    } else if (payload.table === "post_comments" && payload.type === "INSERT") {
+      const comment = payload.record as { post_id: string; author_id: string; body: string };
+      const { data: post } = await supabase
+        .from("posts")
+        .select("author_id")
+        .eq("id", comment.post_id)
+        .single();
+      if (!post || post.author_id === comment.author_id) return Response.json({ skipped: true });
+      const { data: commenter } = await supabase
+        .from("profiles")
+        .select("display_name")
+        .eq("id", comment.author_id)
+        .single();
+
+      recipientIds = [post.author_id];
+      actorId = comment.author_id;
+      title = `${commenter?.display_name ?? "Någon"} kommenterade ditt inlägg`;
+      body = comment.body.length > 100 ? `${comment.body.slice(0, 100)}…` : comment.body;
+      kind = "comments";
+      data = { type: "post_comment", postId: comment.post_id };
     } else {
       return Response.json({ skipped: true });
     }

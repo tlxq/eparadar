@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 import {
   buildModerationItems,
+  commentReportTarget,
   messageReportTarget,
   spotPhotoReportTarget,
 } from '@/features/moderation/use-moderation-items';
@@ -105,5 +106,13 @@ describe('spotPhotoReportTarget', () => {
     expect(
       spotPhotoReportTarget({ id: 'p1', author_id: 'u2', author: { display_name: 'Kim' } }).name,
     ).toBe('Kim');
+  });
+});
+
+describe('commentReportTarget', () => {
+  it('reports the comment and its author', () => {
+    expect(
+      commentReportTarget({ id: 'c1', author_id: 'u2', author: { display_name: 'Kim' } }),
+    ).toEqual({ type: 'comment', id: 'c1', userId: 'u2', name: 'Kim' });
   });
 });

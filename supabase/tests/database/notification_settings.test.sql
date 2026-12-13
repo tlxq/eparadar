@@ -1,6 +1,6 @@
 begin;
 
-select plan(10);
+select plan(11);
 
 select tests.create_user('6c000001-0000-0000-0000-000000000000', 'test_notif_owner', 'Owner');
 select tests.create_user('6c000002-0000-0000-0000-000000000000', 'test_notif_friend', 'Friend');
@@ -32,6 +32,12 @@ select results_eq(
   $$select messages, friend_requests, meets from public.notification_settings$$,
   $$values (false, true, false)$$,
   'the owner reads their own settings'
+);
+
+select is(
+  (select comments from public.notification_settings),
+  true,
+  'comments notifications are on by default'
 );
 
 select throws_ok(

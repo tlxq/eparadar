@@ -1,6 +1,6 @@
 begin;
 
-select plan(22);
+select plan(24);
 
 select is(
   (select count(*)::int
@@ -23,6 +23,8 @@ select has_index('public', 'meetup_checkins', 'meetup_checkins_user_id_idx', 'us
 select has_index('public', 'meetup_interests', 'meetup_interests_user_id_idx', 'user_id', 'meetup_interests.user_id is indexed');
 select has_index('public', 'meetup_invites', 'meetup_invites_invitee_id_idx', 'invitee_id', 'meetup_invites.invitee_id is indexed');
 select has_index('public', 'meetup_invites', 'meetup_invites_inviter_id_idx', 'inviter_id', 'meetup_invites.inviter_id is indexed');
+select has_index('public', 'post_comments', 'post_comments_post_id_idx', ARRAY['post_id', 'created_at'], 'post_comments.post_id is indexed');
+select has_index('public', 'post_comments', 'post_comments_author_id_idx', 'author_id', 'post_comments.author_id is indexed');
 select has_index('public', 'meetups', 'meetups_creator_id_idx', 'creator_id', 'meetups.creator_id is indexed');
 select has_index('public', 'message_reactions', 'message_reactions_user_id_idx', 'user_id', 'message_reactions.user_id is indexed');
 select has_index('public', 'messages', 'messages_sender_id_idx', 'sender_id', 'messages.sender_id is indexed');

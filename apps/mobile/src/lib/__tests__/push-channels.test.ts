@@ -19,7 +19,12 @@ jest.mock('expo-notifications', () => ({
 
 describe('push channels', () => {
   it('has one channel per notification setting, named like the setting', () => {
-    expect(PUSH_CHANNELS.map((c) => c.id).sort()).toEqual(['friend_requests', 'meets', 'messages']);
+    expect(PUSH_CHANNELS.map((c) => c.id).sort()).toEqual([
+      'comments',
+      'friend_requests',
+      'meets',
+      'messages',
+    ]);
     expect(PUSH_CHANNELS.find((c) => c.id === 'messages')).toMatchObject({
       name: 'Meddelanden',
       importance: AndroidImportance.HIGH,
@@ -30,7 +35,7 @@ describe('push channels', () => {
     Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
     jest.mocked(Notifications.setNotificationChannelAsync).mockClear();
     await setupPushChannels();
-    expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledTimes(3);
+    expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledTimes(4);
     expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledWith(
       'friend_requests',
       expect.objectContaining({ name: 'Förfrågningar från polare' }),

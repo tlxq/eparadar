@@ -26,7 +26,15 @@ jest.mock('@/lib/supabase', () => ({
   },
 }));
 
-import { addPostReaction, createPost, deletePost, fetchPosts } from '@/features/feed/api';
+import {
+  addComment,
+  addPostReaction,
+  commentCount,
+  createPost,
+  deleteComment,
+  deletePost,
+  fetchPosts,
+} from '@/features/feed/api';
 
 const failure = { code: '42501', message: 'denied' };
 
@@ -91,5 +99,25 @@ describe('deletePost', () => {
     mockFrom.mockReturnValueOnce(query({ data: [], error: null }));
     await expect(deletePost({ id: 'p1', image_url: 'me/a.jpg' })).rejects.toThrow();
     expect(mockRemove).not.toHaveBeenCalled();
+  });
+});
+
+describe('comments', () => {
+  it('reads the count from the post', () => {
+    expect(commentCount({ comments: [{ count: 3 }] })).toBe(3);
+    expect(commentCount({ comments: [] })).toBe(0);
+  });
+
+  it('saves a comment in post_comments', async () => {
+    mockFrom.mockReturnValueOnce(query({ error: null }));
+    await addComment({ postId: 'p1', authorId: 'me', body: '  hej  ' });
+    expect(mockFrom).toHaveBeenCalledWith('post_comments');
+  });
+
+  it('throws when saving or deleting fails', async () => {
+    mockFrom.mockReturnValueOnce(query({ error: failure }));
+    await expect(addComment({ postId: 'p1', authorId: 'me', body: 'hej' })).rejects.toBeDefined();
+    mockFrom.mockReturnValueOnce(query({ error: failure }));
+    await expect(deleteComment('c1')).rejects.toBeDefined();
   });
 });

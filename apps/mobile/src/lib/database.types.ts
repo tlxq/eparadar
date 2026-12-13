@@ -523,13 +523,6 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: 'meetup_invites_meetup_id_fkey';
-            columns: ['meetup_id'];
-            isOneToOne: false;
-            referencedRelation: 'meetups';
-            referencedColumns: ['id'];
-          },
-          {
             foreignKeyName: 'meetup_invites_invitee_id_fkey';
             columns: ['invitee_id'];
             isOneToOne: false;
@@ -541,6 +534,20 @@ export type Database = {
             columns: ['inviter_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'meetup_invites_meetup_id_fkey';
+            columns: ['meetup_id'];
+            isOneToOne: false;
+            referencedRelation: 'meetups';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'meetup_invites_meetup_id_fkey';
+            columns: ['meetup_id'];
+            isOneToOne: false;
+            referencedRelation: 'meetups_with_stats';
             referencedColumns: ['id'];
           },
         ];
@@ -679,6 +686,13 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
+            foreignKeyName: 'messages_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'messages_sender_id_fkey';
             columns: ['sender_id'];
             isOneToOne: false;
@@ -718,6 +732,7 @@ export type Database = {
       };
       notification_settings: {
         Row: {
+          comments: boolean;
           friend_requests: boolean;
           meets: boolean;
           messages: boolean;
@@ -725,6 +740,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          comments?: boolean;
           friend_requests?: boolean;
           meets?: boolean;
           messages?: boolean;
@@ -732,6 +748,7 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          comments?: boolean;
           friend_requests?: boolean;
           meets?: boolean;
           messages?: boolean;
@@ -744,6 +761,45 @@ export type Database = {
             columns: ['user_id'];
             isOneToOne: true;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      post_comments: {
+        Row: {
+          author_id: string;
+          body: string;
+          created_at: string;
+          id: string;
+          post_id: string;
+        };
+        Insert: {
+          author_id: string;
+          body: string;
+          created_at?: string;
+          id?: string;
+          post_id: string;
+        };
+        Update: {
+          author_id?: string;
+          body?: string;
+          created_at?: string;
+          id?: string;
+          post_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'post_comments_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'post_comments_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
             referencedColumns: ['id'];
           },
         ];
@@ -1000,6 +1056,27 @@ export type Database = {
           },
         ];
       };
+      rate_limit_attempts: {
+        Row: {
+          attempted_at: string;
+          id: number;
+          ip_hash: string;
+          scope: string;
+        };
+        Insert: {
+          attempted_at?: string;
+          id?: never;
+          ip_hash: string;
+          scope: string;
+        };
+        Update: {
+          attempted_at?: string;
+          id?: never;
+          ip_hash?: string;
+          scope?: string;
+        };
+        Relationships: [];
+      };
       report_mails: {
         Row: {
           id: number;
@@ -1247,27 +1324,6 @@ export type Database = {
           },
         ];
       };
-      rate_limit_attempts: {
-        Row: {
-          attempted_at: string;
-          id: number;
-          ip_hash: string;
-          scope: string;
-        };
-        Insert: {
-          attempted_at?: string;
-          id?: never;
-          ip_hash: string;
-          scope: string;
-        };
-        Update: {
-          attempted_at?: string;
-          id?: never;
-          ip_hash?: string;
-          scope?: string;
-        };
-        Relationships: [];
-      };
     };
     Views: {
       meetups_with_stats: {
@@ -1322,10 +1378,6 @@ export type Database = {
       };
     };
     Functions: {
-      answer_meetup_invite: {
-        Args: { p_going: boolean; p_meetup_id: string };
-        Returns: undefined;
-      };
       add_conversation_members: {
         Args: { p_conversation_id: string; p_user_ids: string[] };
         Returns: number;
@@ -1352,6 +1404,10 @@ export type Database = {
       admin_remove_reported_content: {
         Args: { p_report_id: string };
         Returns: boolean;
+      };
+      answer_meetup_invite: {
+        Args: { p_going: boolean; p_meetup_id: string };
+        Returns: undefined;
       };
       block_user: {
         Args: { target_user_id: string };
@@ -1386,6 +1442,10 @@ export type Database = {
       check_minimum_age: { Args: { p_birth_date: string }; Returns: boolean };
       check_sign_up_age: {
         Args: { p_birth_date: string; p_email: string };
+        Returns: boolean;
+      };
+      claim_existing_account_mail: {
+        Args: { p_email: string };
         Returns: boolean;
       };
       clear_delete_account_attempts: {
@@ -1428,6 +1488,10 @@ export type Database = {
         Returns: boolean;
       };
       hash_email: { Args: { p_email: string }; Returns: string };
+      hit_rate_limit: {
+        Args: { p_ip: string; p_max: number; p_scope: string };
+        Returns: boolean;
+      };
       invite_to_meetup: {
         Args: { p_invitee_ids: string[]; p_meetup_id: string };
         Returns: number;
@@ -1446,10 +1510,6 @@ export type Database = {
       is_friend: { Args: { a: string; b: string }; Returns: boolean };
       is_group_member: {
         Args: { p_conversation_id: string; p_user_id: string };
-        Returns: boolean;
-      };
-      hit_rate_limit: {
-        Args: { p_ip: string; p_max: number; p_scope: string };
         Returns: boolean;
       };
       leave_conversation: {
@@ -1486,8 +1546,8 @@ export type Database = {
       purge_expired_post_places: { Args: never; Returns: undefined };
       purge_expired_problem_reports: { Args: never; Returns: number };
       purge_friend_code_attempts: { Args: never; Returns: undefined };
-      purge_unconfirmed_signups: { Args: never; Returns: undefined };
       purge_rate_limit_attempts: { Args: never; Returns: undefined };
+      purge_unconfirmed_signups: { Args: never; Returns: undefined };
       queue_orphan_storage_files: { Args: never; Returns: number };
       redeem_friend_code: {
         Args: { friend_code: string };

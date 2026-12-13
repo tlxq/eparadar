@@ -105,10 +105,11 @@ export type Post = DbRow<'posts'> & {
   car: Pick<Car, 'id' | 'make' | 'model' | 'nickname' | 'photo_url'> | null;
   reactions: PostReaction[];
   place: PostPlace | null;
+  comments: { count: number }[];
 };
 
 const POST_SELECT =
-  `*, author:profiles!posts_author_id_fkey(${PROFILE_CARD}), car:cars(id, make, model, nickname, photo_url), reactions:post_reactions(user_id, emoji, profile:profiles!post_reactions_user_id_fkey(${PROFILE_CARD_NO_USERNAME})), place:post_places(lat, lng, expires_at)` as const;
+  `*, author:profiles!posts_author_id_fkey(${PROFILE_CARD}), car:cars(id, make, model, nickname, photo_url), reactions:post_reactions(user_id, emoji, profile:profiles!post_reactions_user_id_fkey(${PROFILE_CARD_NO_USERNAME})), place:post_places(lat, lng, expires_at), comments:post_comments(count)` as const;
 
 export const POSTS_PAGE_SIZE = 20;
 
@@ -186,4 +187,41 @@ export async function createPost(input: {
 export async function deletePost(post: Pick<Post, 'id' | 'image_url'>): Promise<void> {
   await deleteOwnRow('posts', post.id);
   if (post.image_url) await supabase.storage.from('post-images').remove([post.image_url]);
+}
+
+export const MAX_COMMENT_LENGTH = 500;
+
+export type PostComment = Pick<
+  DbRow<'post_comments'>,
+  'id' | 'post_id' | 'author_id' | 'body' | 'created_at'
+> & {
+  author: ProfileSummary | null;
+};
+
+export function commentCount(post: Pick<Post, 'comments'>) {
+  return post.comments?.[0]?.count ?? 0;
+}
+
+export async function fetchComments(postId: string): Promise<PostComment[]> {
+  const { data, error } = await supabase
+    .from('post_comments')
+    .select(
+      `id, post_id, author_id, body, created_at, author:profiles!post_comments_author_id_fkey(${PROFILE_CARD})`,
+    )
+    .eq('post_id', postId)
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as unknown as PostComment[];
+}
+
+export async function addComment(input: { postId: string; authorId: string; body: string }) {
+  const { error } = await supabase
+    .from('post_comments')
+    .insert({ post_id: input.postId, author_id: input.authorId, body: input.body.trim() });
+  if (error) throw error;
+}
+
+export async function deleteComment(commentId: string) {
+  const { error } = await supabase.from('post_comments').delete().eq('id', commentId);
+  if (error) throw error;
 }

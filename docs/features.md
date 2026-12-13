@@ -50,13 +50,14 @@ screen. Screens are under `apps/mobile/src/app/`. Limits and expiry times are en
 
 ### 4. Feed (Hem)
 
-| Feature       | What the user can do                                                                                   | Screen                             |
-| ------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------- |
-| Friends' feed | Read posts from yourself and your friends                                                              | `(tabs)/feed.tsx`                  |
-| New post      | Text, a photo, a tagged car and an optional place on the map (24 h); asks before throwing away a draft | `post/new.tsx`                     |
-| Post page     | Open one post                                                                                          | `post/[id].tsx`                    |
-| Reactions     | One per person, 6 emojis: ❤️ 😂 😮 😢 🔥 👍                                                            | `(tabs)/feed.tsx`, `post/[id].tsx` |
-| Share to chat | Send a post into a chat                                                                                | `(tabs)/feed.tsx`, `post/[id].tsx` |
+| Feature       | What the user can do                                                                                                                                         | Screen                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| Friends' feed | Read posts from yourself and your friends                                                                                                                    | `(tabs)/feed.tsx`                  |
+| New post      | Text, a photo, a tagged car and an optional place on the map (24 h); asks before throwing away a draft                                                       | `post/new.tsx`                     |
+| Post page     | Open one post with its comments                                                                                                                              | `post/[id].tsx`                    |
+| Comments      | A flat list under a post, reply with @name, report, block, delete (yours, or any on your own post); a push to the post's author, behind a Kommentarer switch | `post/[id].tsx`, `(tabs)/feed.tsx` |
+| Reactions     | One per person, 6 emojis: ❤️ 😂 😮 😢 🔥 👍                                                                                                                  | `(tabs)/feed.tsx`, `post/[id].tsx` |
+| Share to chat | Send a post into a chat                                                                                                                                      | `(tabs)/feed.tsx`, `post/[id].tsx` |
 
 ### 5. Chat
 

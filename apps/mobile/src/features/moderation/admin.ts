@@ -22,6 +22,7 @@ export type AdminReport = {
 
 export const TARGET_LABELS: Record<ReportTargetType, string> = {
   post: t('report.targets.post'),
+  comment: t('report.targets.comment'),
   message: t('report.targets.message'),
   profile: t('report.targets.profile'),
   spot: t('report.targets.spot'),
