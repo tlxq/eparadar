@@ -165,7 +165,7 @@ describe('SettingsScreen background sharing', () => {
       granted: false,
       blocked: false,
       cancelled: true,
-      reason: 'Okej, du syns bara när appen är öppen.',
+      reason: 'Du syns bara när appen är öppen.',
     } as never);
 
     const { client, screen } = await renderSettings();
@@ -177,9 +177,7 @@ describe('SettingsScreen background sharing', () => {
     });
 
     await waitFor(() =>
-      expect(useToastStore.getState().toast?.message).toBe(
-        'Okej, du syns bara när appen är öppen.',
-      ),
+      expect(useToastStore.getState().toast?.message).toBe('Du syns bara när appen är öppen.'),
     );
     expect(mockStartLocationSharing).not.toHaveBeenCalled();
     expect(await findByTestId('background-sharing')).toBeTruthy();
