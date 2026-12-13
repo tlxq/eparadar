@@ -70,6 +70,7 @@ export function HeaderBar({
           {onTitlePress ? (
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
               accessibilityHint={titleHint}
               onPress={onTitlePress}
               style={({ pressed }) => pressed && Pressed.content}

@@ -1,0 +1,211 @@
+[
+  {
+    "type": "cycle",
+    "from": "src/features/chat/api.ts",
+    "to": "src/lib/chat-state.ts",
+    "unresolvedTo": "@/lib/chat-state",
+    "dependencyTypes": ["aliased", "aliased-tsconfig", "aliased-tsconfig-paths", "local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/lib/chat-state.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/features/chat/api.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "type-only",
+          "import"
+        ]
+      }
+    ]
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/auth-shell.tsx",
+    "to": "src/features/auth/components/night-backdrop.tsx",
+    "unresolvedTo": "@/features/auth/components/night-backdrop",
+    "dependencyTypes": ["aliased", "aliased-tsconfig", "aliased-tsconfig-paths", "local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-imports-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/auth-shell.tsx",
+    "to": "src/features/auth/use-wide-auth.ts",
+    "unresolvedTo": "@/features/auth/use-wide-auth",
+    "dependencyTypes": ["aliased", "aliased-tsconfig", "aliased-tsconfig-paths", "local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-imports-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/conversation-avatar.tsx",
+    "to": "src/features/chat/api.ts",
+    "unresolvedTo": "@/features/chat/api",
+    "dependencyTypes": ["aliased", "aliased-tsconfig", "aliased-tsconfig-paths", "local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-imports-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/env-badge.tsx",
+    "to": "src/features/auth/api.ts",
+    "unresolvedTo": "@/features/auth/api",
+    "dependencyTypes": ["aliased", "aliased-tsconfig", "aliased-tsconfig-paths", "local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-imports-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/env-badge.tsx",
+    "to": "src/features/dev/test-users.ts",
+    "unresolvedTo": "@/features/dev/test-users",
+    "dependencyTypes": ["aliased", "aliased-tsconfig", "aliased-tsconfig-paths", "local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-imports-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/web-frame.tsx",
+    "to": "src/features/auth/confirm-sign-out.ts",
+    "unresolvedTo": "@/features/auth/confirm-sign-out",
+    "dependencyTypes": ["aliased", "aliased-tsconfig", "aliased-tsconfig-paths", "local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-imports-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/hooks/use-post-pages.ts",
+    "to": "src/features/feed/api.ts",
+    "unresolvedTo": "@/features/feed/api",
+    "dependencyTypes": ["aliased", "aliased-tsconfig", "aliased-tsconfig-paths", "local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-imports-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/lib/chat-state.ts",
+    "to": "src/features/chat/api.ts",
+    "unresolvedTo": "@/features/chat/api",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "type-only",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "shared-imports-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/lib/location-sharing.ts",
+    "to": "src/features/map/api.ts",
+    "unresolvedTo": "@/features/map/api",
+    "dependencyTypes": ["aliased", "aliased-tsconfig", "aliased-tsconfig-paths", "local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-imports-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/lib/location-task.ts",
+    "to": "src/features/map/api.ts",
+    "unresolvedTo": "@/features/map/api",
+    "dependencyTypes": ["aliased", "aliased-tsconfig", "aliased-tsconfig-paths", "local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-imports-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/lib/location-task.ts",
+    "to": "src/features/map/motion.ts",
+    "unresolvedTo": "@/features/map/motion",
+    "dependencyTypes": ["aliased", "aliased-tsconfig", "aliased-tsconfig-paths", "local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-imports-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/lib/push-notifications.ts",
+    "to": "src/features/profile/api.ts",
+    "unresolvedTo": "@/features/profile/api",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "type-only",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "shared-imports-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/lib/session-change.ts",
+    "to": "src/features/map/use-map-filters.ts",
+    "unresolvedTo": "@/features/map/use-map-filters",
+    "dependencyTypes": ["aliased", "aliased-tsconfig", "aliased-tsconfig-paths", "local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-imports-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/store/report-sheet.ts",
+    "to": "src/features/moderation/api.ts",
+    "unresolvedTo": "@/features/moderation/api",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "type-only",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "shared-imports-feature"
+    }
+  }
+]
