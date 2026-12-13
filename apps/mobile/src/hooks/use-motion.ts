@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AccessibilityInfo, Easing as RNEasing } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
+import { Easing as WorkletEasing } from 'react-native-reanimated';
 import { Duration, Easing, ReducedFade, Spring } from '@eparadar/theme/motion';
 
 type Speed = keyof typeof Duration;
@@ -25,7 +26,7 @@ export function useMotion() {
       const [x1, y1, x2, y2] = reduced ? ReducedFade.easing : curve;
       return {
         duration: reduced ? ReducedFade.duration : Duration[speed],
-        easing: RNEasing.bezier(x1, y1, x2, y2),
+        easing: WorkletEasing.bezierFn(x1, y1, x2, y2),
       };
     };
     return {

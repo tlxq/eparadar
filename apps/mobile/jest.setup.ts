@@ -10,7 +10,11 @@ jest.mock('react-native-reanimated', () => {
   return {
     __esModule: true,
     default: { Image, View, createAnimatedComponent: <T>(component: T) => component },
-    Easing: { linear: (value: number) => value },
+    Easing: {
+      linear: (value: number) => value,
+      bezierFn: () => Object.assign((value: number) => value, { __workletHash: 1 }),
+    },
+    isWorkletFunction: (value: unknown) => typeof value === 'function' && '__workletHash' in value,
     Extrapolation: { CLAMP: 'clamp' },
     interpolate: (value: number, input: number[], output: number[]) =>
       value <= input[0] ? output[0] : output[output.length - 1],
