@@ -33,6 +33,16 @@ describe('DeleteAccountScreen', () => {
     expect(mockBack).toHaveBeenCalledTimes(1);
   });
 
+  it('puts the safe button above the destructive one', async () => {
+    const screen = await render(
+      <QueryWrapper>
+        <DeleteAccountScreen />
+      </QueryWrapper>,
+    );
+    const text = JSON.stringify(screen.toJSON());
+    expect(text.indexOf('Behåll kontot')).toBeLessThan(text.indexOf('Radera kontot'));
+  });
+
   it('goes home when there is nothing to go back to', async () => {
     mockCanGoBack = false;
     const screen = await render(

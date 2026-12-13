@@ -87,17 +87,17 @@ export default function DeleteAccountScreen() {
               onSubmitEditing={handleDelete}
             />
             <Button
+              label={t('deleteAccount.keep')}
+              disabled={busy}
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+            />
+            <Button
               label={t('deleteAccount.delete')}
               icon="trash"
               tone="danger"
+              variant="secondary"
               loading={busy}
               onPress={handleDelete}
-            />
-            <Button
-              label={t('deleteAccount.keep')}
-              variant="secondary"
-              disabled={busy}
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             />
           </ScrollView>
         </KeyboardAvoider>
