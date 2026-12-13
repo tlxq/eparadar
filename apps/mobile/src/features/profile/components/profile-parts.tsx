@@ -80,7 +80,7 @@ export function Stat({ value, label, onPress, hint }: StatProps) {
           {value}
         </ThemedText>
       )}
-      <ThemedText type="caption" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary" style={styles.statLabel}>
         {label(value ?? 0)}
       </ThemedText>
     </Tappable>
@@ -171,6 +171,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
     borderRadius: Radius.lg,
   },
+  statLabel: { textAlign: 'center', paddingHorizontal: Spacing.one },
   statValue: { fontVariant: ['tabular-nums'] },
   carCard: { borderRadius: Radius.lg, overflow: 'hidden' },
   carTitle: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },

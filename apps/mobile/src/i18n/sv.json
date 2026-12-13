@@ -775,13 +775,10 @@
     "showingVehicles": "Visar bilar",
     "showingMutual": "Visar gemensamma polare",
     "showingPosts": "Visar inläggen",
-    "noMutual": "Inga gemensamma polare än.",
     "posts": "Inlägg",
     "showMore": "Visa fler",
     "notFriendsTitle": "Ni är inte polare än",
-    "notFriendsMessage": "Bilar, inlägg, bio och polare syns när du och {{name}} är polare.",
-    "noCars": "{{name}} har inga bilar än.",
-    "they": "Hen"
+    "notFriendsMessage": "Bilar, inlägg, bio och polare syns när du och {{name}} är polare."
   },
   "personSheet": {
     "reportStatus": "Rapportera statusen",

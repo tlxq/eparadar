@@ -104,6 +104,9 @@ function PersonProfile({ personId }: { personId: string }) {
   const requested = !!outgoing?.some((r) => r.addressee_id === personId);
   const location = locations?.find((l) => l.user_id === personId) ?? null;
 
+  const hasCarsSection = !cars || cars.length > 0;
+  const mutualFriends = mutualQuery.data;
+  const hasMutualSection = !mutualFriends || mutualFriends.length > 0;
   const hasPostsSection = postsQuery.isLoading || postsQuery.isError || posts.length > 0;
 
   function scrollTo(section: Section) {
@@ -233,13 +236,13 @@ function PersonProfile({ personId }: { personId: string }) {
                 value={cars?.length}
                 label={(count: number) => t('counts.vehicles', { count })}
                 hint={t('person.showingVehicles')}
-                onPress={() => scrollTo('cars')}
+                onPress={hasCarsSection ? () => scrollTo('cars') : undefined}
               />
               <Stat
                 value={mutualQuery.data?.length}
                 label={(count: number) => t('counts.mutualFriends', { count })}
                 hint={t('person.showingMutual')}
-                onPress={() => scrollTo('mutual')}
+                onPress={hasMutualSection ? () => scrollTo('mutual') : undefined}
               />
               <Stat
                 value={postCountQuery.data}
@@ -251,7 +254,7 @@ function PersonProfile({ personId }: { personId: string }) {
           ) : null}
         </View>
 
-        {isFriend ? (
+        {isFriend && hasCarsSection ? (
           <View
             onLayout={(event) => {
               offsets.current.cars = event.nativeEvent.layout.y;
@@ -274,12 +277,6 @@ function PersonProfile({ personId }: { personId: string }) {
                   />
                 ))}
               </ScrollView>
-            ) : cars ? (
-              <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
-                {t('person.noCars', {
-                  name: name || t('person.they'),
-                })}
-              </ThemedText>
             ) : carsQuery.isError ? (
               <ErrorState message={loadError('vehicles')} onRetry={carsQuery.refetch} />
             ) : (
@@ -296,45 +293,43 @@ function PersonProfile({ personId }: { personId: string }) {
 
         {isFriend ? (
           <>
-            <View
-              onLayout={(event) => {
-                offsets.current.mutual = event.nativeEvent.layout.y;
-              }}
-              style={styles.section}
-            >
-              <SectionLabel style={styles.label}>{t('words.mutualFriends')}</SectionLabel>
-              {mutualQuery.data && mutualQuery.data.length > 0 ? (
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.mutualRow}
-                >
-                  {mutualQuery.data.map((friend) => (
-                    <MutualFriend
-                      key={friend.id}
-                      name={friend.display_name}
-                      avatarPath={friend.avatar_url}
-                      onPress={() => openProfile(friend.id)}
-                    />
-                  ))}
-                </ScrollView>
-              ) : mutualQuery.data ? (
-                <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
-                  {t('person.noMutual')}
-                </ThemedText>
-              ) : (
-                <View style={styles.mutualRow}>
-                  {[0, 1, 2, 3].map((index) => (
-                    <Skeleton
-                      key={index}
-                      width={MUTUAL_AVATAR_SIZE}
-                      height={MUTUAL_AVATAR_SIZE}
-                      radius={MUTUAL_AVATAR_SIZE / 2}
-                    />
-                  ))}
-                </View>
-              )}
-            </View>
+            {hasMutualSection ? (
+              <View
+                onLayout={(event) => {
+                  offsets.current.mutual = event.nativeEvent.layout.y;
+                }}
+                style={styles.section}
+              >
+                <SectionLabel style={styles.label}>{t('words.mutualFriends')}</SectionLabel>
+                {mutualQuery.data && mutualQuery.data.length > 0 ? (
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.mutualRow}
+                  >
+                    {mutualQuery.data.map((friend) => (
+                      <MutualFriend
+                        key={friend.id}
+                        name={friend.display_name}
+                        avatarPath={friend.avatar_url}
+                        onPress={() => openProfile(friend.id)}
+                      />
+                    ))}
+                  </ScrollView>
+                ) : (
+                  <View style={styles.mutualRow}>
+                    {[0, 1, 2, 3].map((index) => (
+                      <Skeleton
+                        key={index}
+                        width={MUTUAL_AVATAR_SIZE}
+                        height={MUTUAL_AVATAR_SIZE}
+                        radius={MUTUAL_AVATAR_SIZE / 2}
+                      />
+                    ))}
+                  </View>
+                )}
+              </View>
+            ) : null}
 
             {hasPostsSection ? (
               <View
@@ -468,7 +463,6 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: Spacing.two },
   section: { gap: Spacing.two },
   label: { paddingHorizontal: Spacing.three },
-  note: { paddingHorizontal: Spacing.three },
   carRow: { flexDirection: 'row', gap: Spacing.two, paddingHorizontal: Spacing.three },
   mutualRow: { flexDirection: 'row', gap: Spacing.three, paddingHorizontal: Spacing.three },
   mutual: { width: MUTUAL_WIDTH, alignItems: 'center', gap: Spacing.one },

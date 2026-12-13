@@ -1,7 +1,12 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render } from '@testing-library/react-native';
 
 const mockBack = jest.fn();
+let mockFriend = false;
+let mockProfile: unknown = null;
+let mockCars: unknown[] | undefined;
+let mockMutual: unknown[] | undefined;
+const mockStatPresses: Record<string, boolean> = {};
 const mockIdle = { data: undefined, isError: false, isSuccess: false, refetch: jest.fn() };
 
 jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'light' }));
@@ -14,14 +19,15 @@ jest.mock('expo-router', () => ({
   router: { back: () => mockBack(), canGoBack: () => true, replace: jest.fn() },
   useLocalSearchParams: () => ({ id: 'gone' }),
 }));
+jest.mock('@/components/avatar', () => ({ Avatar: () => null }));
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
 jest.mock('@/features/profile/hooks', () => ({
-  usePersonProfile: () => ({ ...mockIdle, isSuccess: true, data: null }),
-  useIsFriend: () => ({ isFriend: false }),
-  usePersonCars: () => mockIdle,
-  useMutualFriends: () => mockIdle,
-  usePersonPostCount: () => mockIdle,
-  usePersonPosts: () => mockIdle,
+  usePersonProfile: () => ({ ...mockIdle, isSuccess: true, data: mockProfile }),
+  useIsFriend: () => ({ isFriend: mockFriend }),
+  usePersonCars: () => ({ ...mockIdle, data: mockCars }),
+  useMutualFriends: () => ({ ...mockIdle, data: mockMutual }),
+  usePersonPostCount: () => ({ ...mockIdle, data: 0 }),
+  usePersonPosts: () => ({ ...mockIdle, data: { pages: [] } }),
 }));
 jest.mock('@/features/friends/hooks', () => ({
   useOutgoingRequests: () => mockIdle,
@@ -34,7 +40,10 @@ jest.mock('@/features/profile/components/post-grid', () => ({
 }));
 jest.mock('@/features/profile/components/profile-parts', () => ({
   CarCard: () => null,
-  Stat: () => null,
+  Stat: ({ hint, onPress }: { hint: string; onPress?: () => void }) => {
+    mockStatPresses[hint] = !!onPress;
+    return null;
+  },
 }));
 jest.mock('@/features/moderation/use-moderation-items', () => ({
   useModerationItems: () => () => [],
@@ -46,10 +55,43 @@ jest.mock('@/features/chat/use-start-chat', () => ({
 import PersonScreen from '@/app/person/[id]';
 
 describe('PersonScreen', () => {
+  beforeEach(() => {
+    mockFriend = false;
+    mockProfile = null;
+  });
+
   it('offers a way back when the person does not exist', async () => {
     const screen = await render(<PersonScreen />);
     expect(screen.getByText('Profilen finns inte')).toBeTruthy();
     await fireEvent.press(screen.getByText('Tillbaka'));
     expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+
+  describe('as a friend', () => {
+    const profile = { id: 'p', display_name: 'Kim', username: 'kim', avatar_url: null, bio: null };
+
+    it('hides loaded empty sections and their stat taps', async () => {
+      mockFriend = true;
+      mockProfile = profile;
+      mockCars = [];
+      mockMutual = [];
+      const screen = await render(<PersonScreen />);
+      expect(screen.queryByText('Bilar')).toBeNull();
+      expect(screen.queryByText('Polare')).toBeNull();
+      expect(screen.queryByText(/har inga bilar/)).toBeNull();
+      expect(screen.queryByText(/Inga gemensamma polare/)).toBeNull();
+      expect(mockStatPresses['Visar bilar']).toBe(false);
+      expect(mockStatPresses['Visar gemensamma polare']).toBe(false);
+    });
+
+    it('keeps the sections while they load', async () => {
+      mockFriend = true;
+      mockProfile = profile;
+      mockCars = undefined;
+      mockMutual = undefined;
+      await render(<PersonScreen />);
+      expect(mockStatPresses['Visar bilar']).toBe(true);
+      expect(mockStatPresses['Visar gemensamma polare']).toBe(true);
+    });
   });
 });
