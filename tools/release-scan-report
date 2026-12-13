@@ -1,0 +1,99 @@
+#!/usr/bin/env node
+const fs = require('node:fs');
+
+const MIN_FPS_SHARE = 0.7;
+const MAX_RAM_MB = 600;
+
+const median = (values) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+};
+const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
+const round = (value) => Math.round(value);
+
+function speed(results, refreshRate) {
+  const problems = [];
+  const failed = results.iterations.filter((it) => it.status !== 'SUCCESS').length;
+  if (failed) problems.push(`${failed} of ${results.iterations.length} Flashlight runs failed`);
+
+  const runs = results.iterations
+    .filter((it) => it.status === 'SUCCESS')
+    .map((it) => {
+      const fps = it.measures.map((m) => m.fps).filter((v) => typeof v === 'number');
+      const ram = it.measures.map((m) => m.ram).filter((v) => typeof v === 'number');
+      const cpu = it.measures.map((m) =>
+        Object.values(m.cpu?.perName ?? {}).reduce((sum, v) => sum + v, 0),
+      );
+      return {
+        fps: mean(fps),
+        lowestFps: Math.min(...fps),
+        cpu: mean(cpu),
+        ram: mean(ram),
+        peakRam: Math.max(...ram),
+      };
+    });
+  if (!runs.length) return { lines: [], problems: [...problems, 'no Flashlight run passed'] };
+
+  const fps = median(runs.map((r) => r.fps));
+  const peakRam = Math.max(...runs.map((r) => r.peakRam));
+  const lines = [
+    `FPS: median ${round(fps)} of ${refreshRate} Hz, lowest ${round(Math.min(...runs.map((r) => r.lowestFps)))}`,
+    `CPU: median ${round(median(runs.map((r) => r.cpu)))} %`,
+    `RAM: median ${round(median(runs.map((r) => r.ram)))} MB, peak ${round(peakRam)} MB`,
+  ];
+  if (fps < refreshRate * MIN_FPS_SHARE) {
+    problems.push(
+      `median FPS ${round(fps)} is under ${round(refreshRate * MIN_FPS_SHARE)} (${MIN_FPS_SHARE * 100} % of ${refreshRate} Hz)`,
+    );
+  }
+  if (peakRam > MAX_RAM_MB) problems.push(`peak RAM ${round(peakRam)} MB is over ${MAX_RAM_MB} MB`);
+  return { lines, problems };
+}
+
+const findingKey = (section, title) => `${section}: ${title}`;
+
+function security(scorecard, knownText) {
+  const known = new Set(
+    knownText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith('#')),
+  );
+  const found = ['high', 'warning'].flatMap((level) =>
+    (scorecard[level] ?? []).map((f) => ({ level, key: findingKey(f.section, f.title) })),
+  );
+  const fresh = found.filter((f) => !known.has(f.key));
+  const gone = [...known].filter((key) => !found.some((f) => f.key === key));
+  const lines = [
+    `MobSF: score ${scorecard.security_score}, ${found.length} high or warning findings, ${found.length - fresh.length} known`,
+    ...gone.map((key) => `MobSF no longer finds (remove it from tools/release-scan.known): ${key}`),
+  ];
+  const problems = fresh.map((f) => `new MobSF ${f.level}: ${f.key}`);
+  return { lines, problems };
+}
+
+function main(argv) {
+  const [flashlightFile, refreshRate, scorecardFile, knownFile] = argv;
+  if (!knownFile) {
+    console.error(
+      'Usage: release-scan-report <flashlight results.json> <refresh Hz> <mobsf scorecard.json> <known file>',
+    );
+    return 2;
+  }
+  const parts = [
+    speed(JSON.parse(fs.readFileSync(flashlightFile, 'utf8')), Number(refreshRate)),
+    security(
+      JSON.parse(fs.readFileSync(scorecardFile, 'utf8')),
+      fs.readFileSync(knownFile, 'utf8'),
+    ),
+  ];
+  for (const line of parts.flatMap((p) => p.lines)) console.log(line);
+  const problems = parts.flatMap((p) => p.problems);
+  for (const problem of problems) console.error(`release-scan: ${problem}`);
+  return problems.length ? 1 : 0;
+}
+
+if (require.main === module) process.exit(main(process.argv.slice(2)));
+
+module.exports = { speed, security };
