@@ -708,18 +708,21 @@ export type Database = {
         Row: {
           lat: number;
           lng: number;
+          open: boolean;
           seen_at: string;
           user_id: string;
         };
         Insert: {
           lat: number;
           lng: number;
+          open?: boolean;
           seen_at?: string;
           user_id: string;
         };
         Update: {
           lat?: number;
           lng?: number;
+          open?: boolean;
           seen_at?: string;
           user_id?: string;
         };
@@ -1526,6 +1529,10 @@ export type Database = {
       };
       meetup_here_now_count: { Args: { p_meetup_id: string }; Returns: number };
       meetup_interest_count: { Args: { p_meetup_id: string }; Returns: number };
+      metres_between: {
+        Args: { lat1: number; lat2: number; lng1: number; lng2: number };
+        Returns: number;
+      };
       mutual_friends: {
         Args: { p_user_id: string };
         Returns: {
