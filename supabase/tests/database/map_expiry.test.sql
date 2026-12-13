@@ -28,7 +28,7 @@ update public.spots set expires_at = now() - interval '1 minute'
   where id = '7e0000a2-0000-0000-0000-000000000002';
 
 insert into public.spot_photos (id, spot_id, author_id, path) values
-  ('7e0000b1-0000-0000-0000-000000000001', '7e0000a1-0000-0000-0000-000000000001', '7e000001-0000-0000-0000-000000000001', '7e0000a1-0000-0000-0000-000000000001/old.jpg');
+  ('7e0000b1-0000-0000-0000-000000000001', '7e0000a1-0000-0000-0000-000000000001', '7e000001-0000-0000-0000-000000000001', '7e0000a1-0000-0000-0000-000000000001/7e000001-0000-0000-0000-000000000001-old.jpg');
 
 update public.spot_photos set expires_at = now() - interval '1 minute'
   where id = '7e0000b1-0000-0000-0000-000000000001';
@@ -161,7 +161,7 @@ select is(
 
 select is(
   (select count(*)::int from public.take_storage_cleanup()
-    where path = '7e0000a1-0000-0000-0000-000000000001/old.jpg'),
+    where path = '7e0000a1-0000-0000-0000-000000000001/7e000001-0000-0000-0000-000000000001-old.jpg'),
   1,
   'the file of an expired spot photo is queued for removal'
 );

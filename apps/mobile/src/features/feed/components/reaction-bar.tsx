@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Icon } from '@/components/icon';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { t } from '@/i18n';
 import { ActionSheet } from '@/components/action-sheet';
+import { ReactorsSheet } from '@/components/reactors-sheet';
 import { Avatar } from '@/components/avatar';
 import { EmojiPicker } from '@/components/emoji-picker';
 import { ThemedText } from '@/components/themed-text';
@@ -12,21 +13,8 @@ import { REACTIONS } from '@/constants/reactions';
 import { usePostReaction } from '@/features/feed/hooks';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
+import { groupReactors } from '@/features/feed/reactors';
 import { commentCount, type Post } from '@/features/feed/api';
-
-function whoReacted(post: Post) {
-  const byPerson = new Map<string, { name: string; avatarPath: string | null; emojis: string[] }>();
-  post.reactions.forEach((reaction) => {
-    const entry = byPerson.get(reaction.user_id) ?? {
-      name: reaction.profile?.display_name ?? t('reactions.unknown'),
-      avatarPath: reaction.profile?.avatar_url ?? null,
-      emojis: [],
-    };
-    entry.emojis.push(reaction.emoji);
-    byPerson.set(reaction.user_id, entry);
-  });
-  return [...byPerson.entries()];
-}
 
 export function ReactionBar({ post, onComment }: { post: Post; onComment?: () => void }) {
   const theme = useTheme();
@@ -35,7 +23,7 @@ export function ReactionBar({ post, onComment }: { post: Post; onComment?: () =>
   const [listOpen, setListOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const myEmojis = post.reactions.filter((r) => r.user_id === userId).map((r) => r.emoji);
-  const people = whoReacted(post);
+  const people = groupReactors(post.reactions, userId);
   const comments = commentCount(post);
 
   return (
@@ -114,17 +102,17 @@ export function ReactionBar({ post, onComment }: { post: Post; onComment?: () =>
           style={({ pressed }) => [styles.who, pressed && Pressed.content]}
         >
           <View style={styles.faces}>
-            {people.slice(0, 3).map(([id, person], index) => (
-              <View key={id} style={index > 0 && styles.overlap}>
+            {people.slice(0, 3).map((person, index) => (
+              <View key={person.userId} style={index > 0 && styles.overlap}>
                 <Avatar name={person.name} avatarPath={person.avatarPath} size={20} />
               </View>
             ))}
           </View>
           <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1}>
             {people.length === 1
-              ? people[0][1].name.split(' ')[0]
+              ? people[0].name.split(' ')[0]
               : t('reactions.people', {
-                  name: people[0][1].name.split(' ')[0],
+                  name: people[0].name.split(' ')[0],
                   count: people.length - 1,
                 })}
           </ThemedText>
@@ -144,25 +132,7 @@ export function ReactionBar({ post, onComment }: { post: Post; onComment?: () =>
           />
         }
       />
-      <ActionSheet
-        visible={listOpen}
-        title={t('reactions.title')}
-        onClose={() => setListOpen(false)}
-        actions={[]}
-        header={
-          <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
-            {people.map(([id, person]) => (
-              <View key={id} style={styles.person}>
-                <Avatar name={person.name} avatarPath={person.avatarPath} size={36} />
-                <ThemedText type="headline" numberOfLines={1} style={styles.personName}>
-                  {person.name}
-                </ThemedText>
-                <ThemedText>{person.emojis.join(' ')}</ThemedText>
-              </View>
-            ))}
-          </ScrollView>
-        }
-      />
+      <ReactorsSheet reactors={listOpen ? people : null} onClose={() => setListOpen(false)} />
     </View>
   );
 }
@@ -188,8 +158,4 @@ const styles = StyleSheet.create({
   },
   faces: { flexDirection: 'row' },
   overlap: { marginLeft: -6 },
-  list: { maxHeight: 360 },
-  listContent: { gap: Spacing.two, paddingBottom: Spacing.two },
-  person: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: 48 },
-  personName: { flex: 1 },
 });

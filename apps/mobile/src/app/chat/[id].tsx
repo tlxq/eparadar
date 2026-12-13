@@ -59,7 +59,8 @@ import {
 } from '@/features/chat/components/message-bubble';
 import { buildImageDraft, deliverDraft } from '@/features/chat/image-draft';
 import { ImagePreview } from '@/features/chat/components/image-preview';
-import { ReactorsSheet } from '@/features/chat/components/reactors-sheet';
+import { ReactorsSheet } from '@/components/reactors-sheet';
+import { reactorsOfMessage } from '@/features/chat/reactors';
 import { loadError, t } from '@/i18n';
 import { confirmDestructive } from '@/lib/confirm';
 import { openReport } from '@/store/report-sheet';
@@ -643,9 +644,7 @@ export default function ConversationScreen() {
           onClose={() => setMuteOpen(false)}
         />
         <ReactorsSheet
-          message={reactorsOf}
-          conversation={conversation}
-          myUserId={userId}
+          reactors={reactorsOf ? reactorsOfMessage(reactorsOf, conversation, userId) : null}
           onClose={() => setReactorsOf(null)}
         />
         <ImagePreview
