@@ -20,19 +20,12 @@ import {
   stopLocationSharingQuietly,
 } from '@/lib/location-task';
 import { useMyLocation } from '@/features/map/hooks';
-import { PrecisionPicker } from '@/features/map/components/precision-picker';
-import { useSharingPrecision } from '@/features/map/use-sharing-precision';
 import { showSharingFailure, useSharingToggle } from '@/features/map/use-sharing-toggle';
 import { sharingEndText } from '@/lib/sharing-duration';
 import { useUserId } from '@/hooks/use-user-id';
 import { shareMyData } from '@/features/profile/export';
 import { NotificationSection } from '@/features/profile/components/notification-section';
-import {
-  LinkRow,
-  PickerRow,
-  SettingsGroup,
-  SwitchRow,
-} from '@/features/profile/components/settings-rows';
+import { LinkRow, SettingsGroup, SwitchRow } from '@/features/profile/components/settings-rows';
 import { useIsAdmin } from '@/features/moderation/admin';
 import { openProblemReport } from '@/store/problem-report';
 import { inviteFriends } from '@/lib/invite';
@@ -61,7 +54,6 @@ export default function SettingsScreen() {
   const { data: location, refetch, isPending: locationLoading } = useMyLocation();
   const sharingEnabled = location?.sharing_enabled ?? false;
   const sharingShown = pending ?? sharingEnabled;
-  const precision = useSharingPrecision(location?.approximate_enabled ?? false);
   const endsAt = sharingEndText(location?.sharing_until);
   const [backgroundGranted, setBackgroundGranted] = useState<boolean | null>(null);
   const [exporting, setExporting] = useState(false);
@@ -155,14 +147,6 @@ export default function SettingsScreen() {
                     onPress={extendSharing}
                   />
                 ) : null}
-                <PickerRow title={t('precision.label')} dimmed={!sharingEnabled}>
-                  <PrecisionPicker
-                    approximate={precision.approximate}
-                    onChange={precision.setApproximate}
-                    disabled={!sharingEnabled || precision.busy}
-                    hint={sharingEnabled ? undefined : t('settings.approximateGhostHint')}
-                  />
-                </PickerRow>
               </SettingsGroup>
               {error ? <ThemedText type="error">{error}</ThemedText> : null}
 

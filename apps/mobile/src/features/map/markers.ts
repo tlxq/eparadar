@@ -43,7 +43,6 @@ export function friendMarkers(
     initial: avatarInitial(f.profile.display_name),
     fill: avatarFill(f.profile.display_name),
     avatarUrl: avatarUrl(avatarUrls, f.profile.avatar_url),
-    approximate: f.approximate_enabled,
     ring: carColorHex(latestCarColor(f.profile.cars)),
     heading: f.heading,
     moving: f.moving,
@@ -85,7 +84,6 @@ export function meMarker({
     avatarUrl: avatarUrl(avatarUrls, profile.avatar_url),
     ring: carColorHex(latestCarColor(cars)),
     ghost,
-    approximate: !ghost && !!location?.approximate_enabled,
     moving: motion.moving,
     heading: motion.heading,
     status: ghost ? null : (location?.status_text ?? null),
@@ -124,8 +122,7 @@ export function spotMarkers(
   photoCounts: Record<string, number> | undefined,
   myUserId: string | null = null,
 ) {
-  const people = friends.filter((f) => !f.approximate);
-  const present = me && !me.ghost ? [...people, { lat: me.lat, lng: me.lng }] : people;
+  const present = me && !me.ghost ? [...friends, { lat: me.lat, lng: me.lng }] : friends;
   return (spots ?? []).map((spot) => ({
     id: spot.id,
     kind: spot.kind,

@@ -70,15 +70,15 @@ describe('meMarker', () => {
     expect(unsigned?.avatarUrl).toBeNull();
   });
 
-  it('hides status and approximate flag in ghost mode', () => {
+  it('hides the status in ghost mode', () => {
     const me = meMarker({
       devicePosition: null,
       motion: still,
-      location: location({ sharing_enabled: false, approximate_enabled: true }),
+      location: location({ sharing_enabled: false }),
       profile,
       cars: [],
     });
-    expect(me).toMatchObject({ ghost: true, approximate: false, status: null });
+    expect(me).toMatchObject({ ghost: true, status: null });
   });
 
   it('is null without a position or profile', () => {

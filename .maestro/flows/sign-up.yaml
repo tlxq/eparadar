@@ -56,7 +56,7 @@ name: Skapa ett konto och kom igång
 - takeScreenshot: onboarding-kompisar
 - tapOn: Nästa
 - assertVisible: Synas på kartan\?
-- assertVisible: Ungefärlig plats
+- assertVisible: Dina polare ser var du är, aldrig någon annan
 - takeScreenshot: onboarding-plats
 - tapOn: Hoppa över
 - assertVisible: Din bil

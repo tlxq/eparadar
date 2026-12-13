@@ -92,10 +92,7 @@ export function MapList({
   onOpenMeetup,
   onOpenPost,
 }: MapListProps) {
-  const friends = byDistance(
-    layers.friends.filter((f) => !f.approximate),
-    position,
-  ).concat(layers.friends.filter((f) => f.approximate));
+  const friends = byDistance(layers.friends, position);
   const ragg = byDistance(
     layers.spots.filter((s) => s.kind === 'ragg'),
     position,
@@ -138,7 +135,7 @@ export function MapList({
                         title={f.label}
                         subtitle={join([
                           status,
-                          f.approximate ? t('precision.approximate') : distanceText(f, position),
+                          distanceText(f, position),
                           timeAgo(Math.max(0, now - f.updatedAt)),
                         ])}
                         onPress={() => onOpenFriend(f.id)}

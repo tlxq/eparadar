@@ -445,7 +445,7 @@
     "failed": "Kunde inte radera kontot. Testa igen."
   },
   "onboarding": {
-    "locationFacts": ["Bara dina polare ser dig, aldrig någon annan"],
+    "locationFacts": ["Dina polare ser var du är, aldrig någon annan"],
     "mapOff": "Kartan är av. Du slår på den i Inställningar.",
     "skip": "Hoppa över",
     "carTitle": "Din bil",
@@ -473,13 +473,6 @@
     "friendsBadge_one": "Polare, {{count}} förfrågan",
     "friendsBadge_other": "Polare, {{count}} förfrågningar"
   },
-  "precision": {
-    "label": "Vad ser polarna?",
-    "approximate": "Ungefärlig plats",
-    "exact": "Exakt plats",
-    "approximateHint": "Polarna ser bara ett område på ca 300 m, inte exakt var du är.",
-    "exactHint": "Polarna ser exakt var du är medan du delar."
-  },
   "friendCard": {
     "hint": "Öppna profil"
   },
@@ -489,8 +482,6 @@
     "ghostFirst": "Visa dig först",
     "status": "Status",
     "noStatus": "Ingen",
-    "exact": "Exakt",
-    "approximate": "Ungefär",
     "sharesUntil": "Delar till"
   },
   "mapActions": {
@@ -1076,7 +1067,6 @@
     "export": "Ladda ner mina uppgifter",
     "help": "Hjälp",
     "reportProblem": "Rapportera ett problem",
-    "approximateGhostHint": "Gäller när du delar din plats.",
     "version": "Version {{version}}",
     "account": "Konto",
     "changePassword": "Byt lösenord",

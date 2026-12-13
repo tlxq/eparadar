@@ -85,23 +85,6 @@ export function SwitchRow({
   );
 }
 
-export function PickerRow({
-  title,
-  dimmed,
-  children,
-}: {
-  title: string;
-  dimmed?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <View style={[styles.pickerRow, dimmed && styles.rowDisabled]}>
-      <ThemedText type="headline">{title}</ThemedText>
-      {children}
-    </View>
-  );
-}
-
 type LinkRowProps = {
   label: string;
   icon: IconName;
@@ -165,7 +148,6 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: Spacing.half },
   busyHint: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   rowDisabled: { opacity: 0.55 },
-  pickerRow: { gap: Spacing.two, padding: Spacing.three },
   linkRow: {
     flexDirection: 'row',
     alignItems: 'center',

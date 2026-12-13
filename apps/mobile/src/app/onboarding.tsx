@@ -6,7 +6,6 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
-import { SectionLabel } from '@/components/section-label';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -21,7 +20,6 @@ import {
   setNameAndUsername,
   type Profile,
 } from '@/features/profile/api';
-import { PrecisionPicker } from '@/features/map/components/precision-picker';
 import { useMyCars, useProfile } from '@/features/profile/hooks';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
@@ -168,29 +166,17 @@ function FriendsStep() {
   );
 }
 
-function LocationStep({
-  approximate,
-  onChange,
-}: {
-  approximate: boolean;
-  onChange: (approximate: boolean) => void;
-}) {
+function LocationStep() {
   const theme = useTheme();
   return (
-    <>
-      <View style={styles.choice}>
-        <SectionLabel>{t('precision.label')}</SectionLabel>
-        <PrecisionPicker approximate={approximate} onChange={onChange} />
-      </View>
-      <View style={styles.facts}>
-        {LOCATION_FACTS.map((fact) => (
-          <View key={fact} style={styles.fact}>
-            <Icon name="check-circle" size={20} color={theme.success} />
-            <ThemedText style={styles.flex}>{fact}</ThemedText>
-          </View>
-        ))}
-      </View>
-    </>
+    <View style={styles.facts}>
+      {LOCATION_FACTS.map((fact) => (
+        <View key={fact} style={styles.fact}>
+          <Icon name="check-circle" size={20} color={theme.success} />
+          <ThemedText style={styles.flex}>{fact}</ThemedText>
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -200,7 +186,6 @@ export default function OnboardingScreen() {
   const { data: profile } = useProfile();
   const { data: cars } = useMyCars();
   const [step, setStep] = useState<Step>('name');
-  const [approximate, setApproximate] = useState(true);
   const [sharing, setSharing] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [shared, setShared] = useState(false);
@@ -245,7 +230,7 @@ export default function OnboardingScreen() {
     }
     setSharing(true);
     try {
-      const result = await enableLocationSharing(userId, { explained: true, approximate });
+      const result = await enableLocationSharing(userId, { explained: true });
       if (result.ok) {
         setShared(true);
         queryClient.invalidateQueries({ queryKey: queryKeys.myLocation(userId) });
@@ -322,7 +307,7 @@ export default function OnboardingScreen() {
           </>
         }
       >
-        <LocationStep approximate={approximate} onChange={setApproximate} />
+        <LocationStep />
       </AuthShell>
     );
   }
@@ -361,7 +346,6 @@ export default function OnboardingScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  choice: { gap: Spacing.two },
   facts: { gap: Spacing.three },
   fact: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
 });

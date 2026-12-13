@@ -54,11 +54,11 @@ export const privacyPolicy: LegalDocument = {
       blocks: [
         [
           'Platsdelning är av från början och slås bara på om du själv väljer det. När du slår på den väljer du hur länge: 1 timme, 8 timmar eller tills du stänger av. När tiden är ute slutar dina polare se dig.',
-          'När den är på ser bara dina polare var du är, med exakt plats. Du kan välja ungefärlig plats i Inställningar.',
+          'När den är på ser bara dina polare var du är, med exakt plats.',
           'Bakgrundsplats används bara om du har gett telefonen den behörigheten och har platsdelning på. Telefonen visar då en avisering.',
           'Pins och häng du sätter ut på kartan syns bara för dina polare.',
           'En inbjudan till ett häng ser bara den som bjöds in. Den som skapade hänget ser vilka som vill med, men aldrig vilka som svarade att de inte kan.',
-          'Väljer du att sätta ut ett inlägg på kartan sparas platsen där du var när du delade det. Bara dina polare ser det, och platsen raderas efter 24 timmar. Inlägget finns kvar i flödet utan plats. Har du valt ungefärlig plats avrundas platsen.',
+          'Väljer du att sätta ut ett inlägg på kartan sparas platsen där du var när du delade det. Bara dina polare ser det, och platsen raderas efter 24 timmar. Inlägget finns kvar i flödet utan plats.',
           'Du stänger av delningen genom att trycka på dig själv på kartan eller i Inställningar.',
         ],
       ],
