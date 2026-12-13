@@ -164,7 +164,7 @@ if [ "$reset" = 1 ]; then
     mkdir -p supabase/.temp
     {
       echo "select set_config('app.seed_anchor', '$anchor', false);"
-      cat supabase/seed.sql
+      cat supabase/seed.sql apps/mobile/scripts/picture-fixtures.sql
     } >supabase/.temp/picture-seed.sql
     seed=(--sql-paths ./.temp/picture-seed.sql)
   fi
@@ -231,7 +231,7 @@ start_metro() {
   [ -n "$publishable_key" ] || fail "No publishable key found in supabase status."
   (
     cd apps/mobile
-    EXPO_PUBLIC_APP_ENV=local EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_KEY="$publishable_key" \
+    EXPO_PUBLIC_HIDE_CARET="${pictures:+1}" EXPO_PUBLIC_APP_ENV=local EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_KEY="$publishable_key" \
       exec setsid npx expo start --dev-client --port "$METRO_PORT"
   ) >>"$LOG_DIR/metro.log" 2>&1 &
   metro_pid=$!
