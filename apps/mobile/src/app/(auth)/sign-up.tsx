@@ -19,6 +19,7 @@ import { ageOn, birthDateError, toBirthDate, type DateParts } from '@/lib/age';
 import { phoneSaysTooYoung } from '@/lib/age-signal';
 import { getErrorMessage } from '@/lib/errors';
 import { ON_WEB } from '@/lib/platform';
+import { goBackOr } from '@/lib/navigation';
 
 const STEPS = ['birthDate', 'account'] as const;
 type Field = 'birthDate' | 'email' | 'password';
@@ -58,8 +59,7 @@ export default function SignUpScreen() {
       setStepIndex(stepIndex - 1);
       return true;
     }
-    if (router.canGoBack()) router.back();
-    else router.replace('/(auth)/start');
+    goBackOr('/(auth)/start');
     return true;
   }, [stepIndex]);
 

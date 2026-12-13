@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Icon } from '@/components/icon';
-import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
@@ -18,6 +17,7 @@ import { deleteAccount } from '@/features/auth/api';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
+import { goBackOr } from '@/lib/navigation';
 
 const WHAT_GOES = t('deleteAccount.whatGoes', { returnObjects: true });
 
@@ -86,11 +86,7 @@ export default function DeleteAccountScreen() {
               returnKeyType="done"
               onSubmitEditing={handleDelete}
             />
-            <Button
-              label={t('deleteAccount.keep')}
-              disabled={busy}
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            />
+            <Button label={t('deleteAccount.keep')} disabled={busy} onPress={() => goBackOr('/')} />
             <Button
               label={t('deleteAccount.delete')}
               icon="trash"

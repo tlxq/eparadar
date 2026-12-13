@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
-import { router } from 'expo-router';
 import { Linking, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -14,6 +13,7 @@ import { RedeemPanel } from '@/features/friends/components/redeem-result';
 import { parseScannedFriendCode } from '@/features/friends/friend-code';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
+import { goBackOr } from '@/lib/navigation';
 
 const FRAME_SIZE = 240;
 const CORNER = 44;
@@ -64,8 +64,7 @@ export default function ScanFriendCodeScreen() {
   }
 
   function done() {
-    if (router.canGoBack()) router.back();
-    else router.replace('/friends');
+    goBackOr('/friends');
   }
 
   if (scanned) {
