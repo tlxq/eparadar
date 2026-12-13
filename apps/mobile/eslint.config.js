@@ -63,14 +63,6 @@ const tokenRules = [
   },
 ];
 
-// Existing files that still break the three rules above: the cleanup backlog. Fix a file, then remove it here.
-const rawControlBacklog = [
-  'src/features/map/car-color-picker.tsx',
-  'src/features/map/spot-photo-strip.tsx',
-];
-
-const tokenBacklog = [];
-
 const chatExempt = [
   'src/features/chat/use-start-chat.ts',
   'src/app/chat/new.tsx',
@@ -104,21 +96,21 @@ module.exports = [
   },
   {
     files: screenFiles,
-    ignores: [...chatExempt, ...rawControlBacklog, ...screenIgnores],
+    ignores: [...chatExempt, ...screenIgnores],
     rules: {
       'no-restricted-imports': ['error', { paths: [chatImportPath, rawControlsPath] }],
     },
   },
   {
     files: chatExempt.filter((f) => !f.endsWith('api.ts')),
-    ignores: [...rawControlBacklog, ...screenIgnores],
+    ignores: screenIgnores,
     rules: {
       'no-restricted-imports': ['error', { paths: [rawControlsPath] }],
     },
   },
   {
     files: screenFiles,
-    ignores: [...tokenBacklog, ...screenIgnores],
+    ignores: screenIgnores,
     rules: {
       'no-restricted-syntax': ['error', ...noLiteralText, ...tokenRules],
     },

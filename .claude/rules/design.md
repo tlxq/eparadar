@@ -25,7 +25,7 @@ the code does it.
   component. The one exception is the initials in `Avatar`, which scale with the avatar's size.
 - Colours that exist in one mode only: `MapColors` (one dark palette for the map parts that do not change with the mode; the map style itself follows light and dark from `MapPalette` in `@eparadar/theme/map`, `docs/decisions/map-3d-on-openfreemap.md`), `CarPaint` (real
   paint colours) and `AvatarPalette`. Everything else has a `light` and a `dark` value.
-- ESLint enforces this in `apps/mobile/src/app` and `src/features`: no raw `Pressable`/`TouchableOpacity`/`Button`, no number literals for font size, padding, margin, gap or corners, no hex colours. Files that still break it are listed in `apps/mobile/eslint.config.js` (`rawControlBacklog`, `tokenBacklog`); fix one, then take it off the list.
+- ESLint enforces this in `apps/mobile/src/app` and `src/features`: no raw `Pressable`/`TouchableOpacity`/`Button`, no number literals for font size, padding, margin, gap or corners, no hex colours. A tap surface that is not a button, row or chip uses `Tappable`.
 - The app follows the phone's light or dark setting. Screens are designed and checked in dark
   first, and must work in both.
 

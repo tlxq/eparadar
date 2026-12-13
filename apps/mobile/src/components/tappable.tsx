@@ -23,7 +23,7 @@ type TappableProps = {
   accessibilityState?: AccessibilityState;
   disabled?: boolean;
   hitSlop?: number | Insets;
-  feedback?: 'content' | 'row';
+  feedback?: 'content' | 'row' | 'control';
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
@@ -62,7 +62,11 @@ export function Tappable({
       style={({ pressed }) => [
         style,
         pressed &&
-          (feedback === 'row' ? { backgroundColor: theme.backgroundSelected } : Pressed.content),
+          (feedback === 'row'
+            ? { backgroundColor: theme.backgroundSelected }
+            : feedback === 'control'
+              ? Pressed.control
+              : Pressed.content),
       ]}
     >
       {children}
