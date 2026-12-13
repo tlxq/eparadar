@@ -615,6 +615,7 @@
   "feed": {
     "loadFailed": "Kunde inte ladda flödet.",
     "loadingMore": "Laddar fler inlägg",
+    "newPosts": "Nya inlägg",
     "title": "Flöde",
     "noFriendsTitle": "Flödet är tomt utan polare",
     "noFriendsMessage": "Här ser du inlägg från dina polare. Lägg till några så fylls det på.",
