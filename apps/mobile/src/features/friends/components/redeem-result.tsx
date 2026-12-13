@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     bottom: -2,
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: Radius.pill,
     borderWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',

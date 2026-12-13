@@ -157,5 +157,5 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
   },
   faces: { flexDirection: 'row' },
-  overlap: { marginLeft: -6 },
+  overlap: { marginLeft: -Spacing.one },
 });

@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     bottom: Spacing.two + 2,
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: Radius.pill,
     borderWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',

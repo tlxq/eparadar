@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
   meta: { alignItems: 'flex-end', gap: Spacing.one, minWidth: 40 },
   metaTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   metaStrong: { fontFamily: Fonts.inter.bold },
-  unreadDot: { width: 12, height: 12, borderRadius: 6 },
+  unreadDot: { width: 12, height: 12, borderRadius: Radius.pill },
   metaSpacer: { height: 16 },
   skeleton: { paddingHorizontal: Spacing.three, gap: Spacing.four, paddingTop: Spacing.two },
   skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },

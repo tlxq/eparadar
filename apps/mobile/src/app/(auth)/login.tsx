@@ -164,7 +164,7 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  link: { alignSelf: 'center', paddingVertical: 14 },
+  link: { alignSelf: 'center', paddingVertical: Spacing.twoHalf + Spacing.half },
   testLabel: { marginTop: Spacing.four },
-  forgot: { alignSelf: 'flex-end', paddingVertical: 14 },
+  forgot: { alignSelf: 'flex-end', paddingVertical: Spacing.twoHalf + Spacing.half },
 });
