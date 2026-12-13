@@ -26,7 +26,15 @@ function showOnMap(place: NonNullable<Post['place']>) {
   });
 }
 
-export function PostItem({ post, onMore }: { post: Post; onMore?: () => void }) {
+export function PostItem({
+  post,
+  onMore,
+  inDetail,
+}: {
+  post: Post;
+  onMore?: () => void;
+  inDetail?: boolean;
+}) {
   const theme = useTheme();
   const [viewerOpen, setViewerOpen] = useState(false);
   const authorName = post.author?.display_name ?? t('words.unknownUser');
@@ -127,7 +135,10 @@ export function PostItem({ post, onMore }: { post: Post; onMore?: () => void }) 
           <ThemedText type="caption">{t('postItem.showOnMap')}</ThemedText>
         </Pressable>
       ) : null}
-      <ReactionBar post={post} />
+      <ReactionBar
+        post={post}
+        onComment={inDetail ? undefined : () => router.push(`/post/${post.id}`)}
+      />
       <ImageViewer
         uri={viewerOpen ? (post.image_signed_url ?? null) : null}
         label={t('postItem.photo', { name: authorName })}

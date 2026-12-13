@@ -47,6 +47,19 @@ export function messageReportTarget(message: {
   };
 }
 
+export function commentReportTarget(comment: {
+  id: string;
+  author_id: string;
+  author?: { display_name: string } | null;
+}): ReportTarget {
+  return {
+    type: 'comment',
+    id: comment.id,
+    userId: comment.author_id,
+    name: comment.author?.display_name ?? null,
+  };
+}
+
 export function spotPhotoReportTarget(photo: {
   id: string;
   author_id: string;

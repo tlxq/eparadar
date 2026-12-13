@@ -72,18 +72,18 @@ export async function updateProfile(input: {
   if (error) throw error;
 }
 
-export type NotificationKind = 'messages' | 'friend_requests' | 'meets';
+export type NotificationKind = 'messages' | 'friend_requests' | 'meets' | 'comments';
 
 export type NotificationSettings = Record<NotificationKind, boolean>;
 
 export async function fetchNotificationSettings(userId: string): Promise<NotificationSettings> {
   const { data, error } = await supabase
     .from('notification_settings')
-    .select('messages, friend_requests, meets')
+    .select('messages, friend_requests, meets, comments')
     .eq('user_id', userId)
     .maybeSingle();
   if (error) throw error;
-  return data ?? { messages: true, friend_requests: true, meets: true };
+  return data ?? { messages: true, friend_requests: true, meets: true, comments: true };
 }
 
 export async function setNotificationSetting(

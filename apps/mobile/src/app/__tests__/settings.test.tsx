@@ -118,6 +118,7 @@ beforeEach(() => {
     messages: true,
     friend_requests: true,
     meets: true,
+    comments: true,
   } as never);
   mockFetchBlocked.mockResolvedValue([] as never);
 });

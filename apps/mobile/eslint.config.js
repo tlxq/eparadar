@@ -64,6 +64,7 @@ module.exports = [
       'src/app/chat/[[]id].tsx',
       'src/app/group/add-members.tsx',
       'src/app/post/new.tsx',
+      'src/features/feed/components/comment-composer.tsx',
       'src/features/chat/components/image-preview.tsx',
     ],
     rules: {
@@ -74,7 +75,7 @@ module.exports = [
             {
               propName: 'placeholder',
               message:
-                'A field shows its label, not an example (docs/ux.md, fields). Placeholders only in search boxes and the message box: add the file to this list in eslint.config.js.',
+                'A field shows its label, not an example (docs/ux.md, fields). Placeholders only in search boxes and the message, post and comment boxes: add the file to this list in eslint.config.js.',
             },
           ],
         },

@@ -27,6 +27,11 @@ const KINDS: { kind: NotificationKind; title: string; hint: string }[] = [
     title: t('notificationSettings.meets'),
     hint: t('notificationSettings.meetsHint'),
   },
+  {
+    kind: 'comments',
+    title: t('notificationSettings.comments'),
+    hint: t('notificationSettings.commentsHint'),
+  },
 ];
 
 export function NotificationSection() {

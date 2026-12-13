@@ -12,7 +12,7 @@ import { REACTIONS } from '@/constants/reactions';
 import { usePostReaction } from '@/features/feed/hooks';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
-import { type Post } from '@/features/feed/api';
+import { commentCount, type Post } from '@/features/feed/api';
 
 function whoReacted(post: Post) {
   const byPerson = new Map<string, { name: string; avatarPath: string | null; emojis: string[] }>();
@@ -28,7 +28,7 @@ function whoReacted(post: Post) {
   return [...byPerson.entries()];
 }
 
-export function ReactionBar({ post }: { post: Post }) {
+export function ReactionBar({ post, onComment }: { post: Post; onComment?: () => void }) {
   const theme = useTheme();
   const userId = useUserId();
   const react = usePostReaction();
@@ -36,6 +36,7 @@ export function ReactionBar({ post }: { post: Post }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const myEmojis = post.reactions.filter((r) => r.user_id === userId).map((r) => r.emoji);
   const people = whoReacted(post);
+  const comments = commentCount(post);
 
   return (
     <View style={styles.row}>
@@ -82,6 +83,28 @@ export function ReactionBar({ post }: { post: Post }) {
       >
         <Icon name="smiley" size={20} color={theme.textSecondary} />
       </Pressable>
+      {onComment ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            comments > 0 ? t('comments.button', { count: comments }) : t('comments.buttonNone')
+          }
+          onPress={onComment}
+          hitSlop={8}
+          style={({ pressed }) => [
+            styles.chip,
+            { backgroundColor: theme.backgroundElement, borderColor: 'transparent' },
+            pressed && Pressed.content,
+          ]}
+        >
+          <Icon name="chat-circle" size={20} color={theme.textSecondary} />
+          {comments > 0 ? (
+            <ThemedText type="smallBold" themeColor="textSecondary">
+              {comments}
+            </ThemedText>
+          ) : null}
+        </Pressable>
+      ) : null}
       {people.length > 0 ? (
         <Pressable
           accessibilityRole="button"
@@ -145,7 +168,7 @@ export function ReactionBar({ post }: { post: Post }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.two },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',

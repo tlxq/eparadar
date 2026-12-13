@@ -7,6 +7,7 @@ export const queryKeys = {
   meetupDetail: (meetupId: string | undefined) => ['meetupDetail', meetupId] as const,
   posts: () => ['posts'] as const,
   post: (postId: string | undefined) => ['posts', 'one', postId] as const,
+  postComments: (postId: string | undefined) => ['post-comments', postId] as const,
   mapPosts: () => ['posts', 'map'] as const,
   authorPosts: (userId: string | undefined) => ['posts', 'author', userId] as const,
   myPostCount: (userId: string | undefined) => ['posts', 'count', userId] as const,

@@ -16,6 +16,7 @@
 - **Supabase**: Postgres with row-level security on every table, Realtime for the map, chats,
   friend requests and meetups, database triggers that call `send-push`, private storage buckets ([avatars too](decisions/private-avatars.md)), and
   Edge Functions. Migrations reach the live project only through an Approve on GitHub ([why](decisions/migrations-by-approve.md)).
+- Comments on posts live in `post_comments`: readable by whoever can see the post, not blocked either way, and not in the realtime publication; the post page refetches them.
 - **Shared packages**: `packages/theme` (colours, type, spacing, logo) and `packages/legal` (age
   limit, contact details, the legal texts) are used by both the app and the website.
 

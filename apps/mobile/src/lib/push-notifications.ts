@@ -46,6 +46,12 @@ export const PUSH_CHANNELS: {
     description: t('notificationSettings.meetsHint'),
     importance: AndroidImportance.DEFAULT,
   },
+  {
+    id: 'comments',
+    name: t('notificationSettings.comments'),
+    description: t('notificationSettings.commentsHint'),
+    importance: AndroidImportance.DEFAULT,
+  },
 ];
 
 export async function setupPushChannels(): Promise<void> {
@@ -115,6 +121,8 @@ function navigateForNotificationData(data: Record<string, unknown> | undefined):
     typeof data.meetupId === 'string'
   ) {
     router.push(`/meetups/${data.meetupId}`);
+  } else if (data.type === 'post_comment' && typeof data.postId === 'string') {
+    router.push(`/post/${data.postId}`);
   }
 }
 
