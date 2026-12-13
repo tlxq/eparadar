@@ -50,6 +50,7 @@ export function friendMarkers(
     updatedAt: new Date(f.updated_at).getTime(),
     status: f.status_text,
     statusExpiresAt: f.status_expires_at ? new Date(f.status_expires_at).getTime() : null,
+    statusSetAt: f.status_set_at ? new Date(f.status_set_at).getTime() : null,
   }));
 }
 
