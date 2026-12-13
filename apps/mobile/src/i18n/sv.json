@@ -960,6 +960,7 @@
     "button": "Bjud in polare",
     "title": "Bjud in polare",
     "who": "Välj vilka som ska få en inbjudan. Bara du ser vilka som tackar ja.",
+    "whoCreated": "Hänget ligger på kartan. Välj vilka som ska få en inbjudan. Bara du ser vilka som tackar ja.",
     "selected_one": "{{count}} vald",
     "selected_other": "{{count}} valda",
     "send": "Bjud in",

@@ -20,10 +20,16 @@ import { loadError, t } from '@/i18n';
 type InviteMeetupSheetProps = {
   meetupId: string;
   invitedIds: string[];
+  justCreated?: boolean;
   onClose: () => void;
 };
 
-export function InviteMeetupSheet({ meetupId, invitedIds, onClose }: InviteMeetupSheetProps) {
+export function InviteMeetupSheet({
+  meetupId,
+  invitedIds,
+  justCreated = false,
+  onClose,
+}: InviteMeetupSheetProps) {
   const theme = useTheme();
   const userId = useUserId();
   const { data: friends, isLoading, isError, refetch } = useFriends();
@@ -65,7 +71,7 @@ export function InviteMeetupSheet({ meetupId, invitedIds, onClose }: InviteMeetu
       }}
     >
       <ThemedText type="small" themeColor="textSecondary">
-        {t('meetupInvite.who')}
+        {t(justCreated ? 'meetupInvite.whoCreated' : 'meetupInvite.who')}
       </ThemedText>
       {isLoading ? (
         <SkeletonList rows={4} />

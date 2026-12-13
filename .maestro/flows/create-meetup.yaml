@@ -22,10 +22,8 @@ name: Skapa ett häng på kartan
     text: Skapa häng
     index: -1
 - extendedWaitUntil:
-    visible: Hänget ligger på kartan.
+    visible: 'Hänget ligger på kartan\..*'
     timeout: 15000
+- assertVisible: Bjud in polare
 - assertNotVisible: Nytt häng
 - assertNotVisible: '.*Kunde inte.*'
-- extendedWaitUntil:
-    visible: Bjud in polare
-    timeout: 10000
