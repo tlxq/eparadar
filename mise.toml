@@ -72,6 +72,10 @@ description = "EAS production build for Android without the e2e check (release:b
 dir = "apps/mobile"
 run = "eas build --profile production --platform android"
 
+[tasks."release:scan"]
+description = "Release APK against the local stack on the connected phone: Flashlight speed (FPS, CPU, RAM) and a MobSF scan, failing on slow frames, high RAM or a new MobSF finding (needs Docker; desk only)"
+run = "tools/quiet release-scan tools/release-scan"
+
 [tasks."release:tag"]
 description = "Tag the merged release PR and make its GitHub release (release-please, no new release PR)"
 run = 'release-please github-release --repo-url "${RELEASE_REPO:-tlxq/eparadar}" --token "$(gh auth token)"'

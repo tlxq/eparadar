@@ -1,0 +1,27 @@
+# MobSF high and warning findings accepted for the release scan, one 'section: title' per line.
+# The debug certificate and cleartext traffic come from the local scan build itself.
+certificate: Application signed with debug certificate
+certificate: Certificate algorithm vulnerable to hash collision
+manifest: App can be installed on a vulnerable unpatched Android version 7.0, [minSdk=24]
+manifest: Clear text traffic is Enabled For App[android:usesCleartextTraffic=true]
+code: The App uses the encryption mode CBC with PKCS5/PKCS7 padding. This configuration is vulnerable to padding oracle attacks.
+manifest: Application Data can be Backed up [android:allowBackup=true]
+manifest: Service (com.google.android.gms.auth.api.signin.RevocationBoundService) is Protected by a permission, but the protection level of the permission should be checked. Permission: com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION [android:exported=true]
+manifest: Broadcast Receiver (com.google.firebase.iid.FirebaseInstanceIdReceiver) is Protected by a permission, but the protection level of the permission should be checked. Permission: com.google.android.c2dm.permission.SEND [android:exported=true]
+manifest: Broadcast Receiver (androidx.profileinstaller.ProfileInstallReceiver) is Protected by a permission, but the protection level of the permission should be checked. Permission: android.permission.DUMP [android:exported=true]
+code: Files may contain hardcoded sensitive information like usernames, passwords, keys etc.
+code: App creates temp file. Sensitive information should never be written into a temp file.
+code: The App uses an insecure Random Number Generator.
+code: App uses SQLite Database and execute raw SQL query. Untrusted user input in raw SQL queries can cause SQL Injection. Also sensitive information should be encrypted and written to the database.
+code: App can read/write to External Storage. Any App can read data written to External Storage.
+code: MD5 is a weak hash known to have hash collisions.
+code: SHA-1 is a weak hash known to have hash collisions.
+code: IP Address disclosure
+code: A React Native @ReactMethod native module performs file system or command execution operations. Methods annotated with @ReactMethod are exposed over the JavaScript-to-Native bridge; ensure file paths and arguments are strictly validated and confined to expected directories.
+code: Insecure WebView Implementation. Execution of user controlled code in WebView is a critical Security Hole.
+code: Ensure that user controlled URLs never reaches the Webview. Enabling file access from URLs in WebView can leak sensitive information from the file system.
+code: Dynamic JavaScript code execution via eval(), new Function(), or setTimeout/setInterval with a string argument was detected. Executing dynamically constructed strings can lead to arbitrary code execution inside the application context.
+code: Cleartext HTTP URL detected in JavaScript code. Network traffic over HTTP is vulnerable to eavesdropping and tampering; use HTTPS instead.
+code: Dynamic URL passed to Linking.openURL() or InAppBrowser.open(). Ensure the URL scheme and host are strictly allowlisted before opening external or deep-linked URLs.
+trackers: Application contains Privacy Trackers
+secrets: This app may contain hardcoded secrets

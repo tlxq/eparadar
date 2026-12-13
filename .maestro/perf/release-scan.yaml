@@ -1,0 +1,38 @@
+appId: com.tlxq.eparadar.dev
+---
+- launchApp:
+    stopApp: true
+    clearState: true
+- extendedWaitUntil:
+    visible: Styr upp kvällens.*
+    timeout: 30000
+- tapOn: Logga in
+- extendedWaitUntil:
+    visible: Välkommen tillbaka
+    timeout: 15000
+- tapOn: E-post
+- inputText: test@test.se
+- tapOn: Lösenord
+- inputText: testtest
+- hideKeyboard
+- tapOn: Logga in
+- extendedWaitUntil:
+    visible: '(Göm dig|Visa dig).*'
+    timeout: 30000
+- runFlow: ../subflows/settle-map.yaml
+- swipe: { start: '50%, 50%', end: '20%, 30%' }
+- swipe: { start: '30%, 40%', end: '70%, 60%' }
+- swipe: { start: '60%, 30%', end: '40%, 70%' }
+- tapOn: 'Chatt.*'
+- extendedWaitUntil:
+    visible: Sök i chattar
+    timeout: 10000
+- tapOn: Saga Lind
+- extendedWaitUntil:
+    visible: 'Skriv ett meddelande.*'
+    timeout: 10000
+- scroll
+- back
+- extendedWaitUntil:
+    visible: Sök i chattar
+    timeout: 10000

@@ -288,6 +288,7 @@ flows don't need (Android SDK, eas-cli, release-please).
 ```sh
 mise run release:pr        # tag a merged release PR, then open or update the next one
 mise run release:tag       # tag a merged release PR and make its GitHub release (no new PR)
+mise run release:scan      # speed and MobSF scan of a release APK on the phone (release PR)
 mise run release:build     # production bundle for the Play Store (EAS cloud build)
 mise run release:submit    # latest production build to the Play closed test track (alpha)
 mise run release:pictures [tag]  # the release's e2e pictures framed for the Play listing (docs/assets/store/)
@@ -320,7 +321,7 @@ A release starts with `mise run release:pr`. release-please reads the Convention
 the last release (`apps/web` left out) and keeps one release PR open. It bumps the version in
 `package.json`, `apps/mobile/package.json`, `apps/mobile/app.json` and the lockfile, and writes
 `CHANGELOG.md`. release-please makes its commit through the GitHub API, unsigned, and the ruleset takes only signed
-commits, so `tools/release-pr` signs it again on the desk and force-pushes the release branch. Before the merge, run the e2e workflow on the release PR against the last release (`gh workflow run e2e.yml --ref <release branch> -f against=<last tag>`): the page shows every screen against the last release's pictures, and Tom looks at it. Merge it when `check` is green and Tom has looked. The next `release:pr` tags the merge `vX.Y.Z` and makes
+commits, so `tools/release-pr` signs it again on the desk and force-pushes the release branch. Before the merge, run the e2e workflow on the release PR against the last release (`gh workflow run e2e.yml --ref <release branch> -f against=<last tag>`): the page shows every screen against the last release's pictures, and Tom looks at it. Run `mise run release:scan` on the desk with the phone on: it builds a release APK against the local stack, measures the `.maestro/perf/release-scan.yaml` flow with Flashlight five times and scans the APK with MobSF in Docker. It fails when the median FPS is under 70 % of the screen's rate, RAM peaks over 600 MB or MobSF reports a high or warning finding not in `tools/release-scan.known` (an accepted one goes there with the PR that accepts it). The phone's dev app is replaced, so `mise run phone` reinstalls the dev build after. Merge it when `check` is green and Tom has looked. The next `release:pr` tags the merge `vX.Y.Z` and makes
 the GitHub release. Then run `release:build`. EAS counts the build numbers and builds only what is committed
 (`requireCommit` in `eas.json`), so commit first. A local Android build rewrites library manifests in
 `node_modules`, so `apps/mobile/.fingerprintignore` leaves them out of the fingerprint, or EAS stops

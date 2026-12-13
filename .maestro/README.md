@@ -9,6 +9,9 @@ test-user list, shown only in a local dev build.
 `mise run e2e` also starts the edge functions when they are down. `mise run e2e` runs them all and starts Supabase, the
 emulator and Metro if they are not running; `mise run e2e -- .maestro/flows/chat.yaml` runs one.
 
+`perf/release-scan.yaml` is not an e2e flow: `mise run release:scan` runs it on the phone with Flashlight to
+measure speed (see the release section of `docs/development.md`).
+
 ## Add a flow
 
 1. Make `flows/<task>.yaml` with `appId: com.tlxq.eparadar.dev` and a Swedish `name`.

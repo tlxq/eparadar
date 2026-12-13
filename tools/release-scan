@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
+. tools/lib/stack.sh
+
+flashlight_tool="github:bamlab/flashlight@0.21.0"
+mobsf_image="opensecurity/mobile-security-framework-mobsf:v4.7.1@sha256:1b45341273da0e3e520a979903b5c75a5814d165e31e3093fe20540ae70dec96"
+bundle_id="com.tlxq.eparadar.dev"
+iterations="${SCAN_ITERATIONS:-5}"
+out="$root/.cache/release-scan"
+android="$root/apps/mobile/android"
+mobsf_name="eparadar-release-scan"
+
+die() {
+  echo "release-scan: $*" >&2
+  exit 1
+}
+
+serial="${ANDROID_SERIAL:-$(adb devices | awk 'NR > 1 && $2 == "device" && $1 !~ /^emulator-/ { print $1; exit }')}"
+[ -n "$serial" ] || die "connect the phone over USB or wireless adb; the emulator can't measure speed."
+case "$serial" in emulator-*) die "$serial is an emulator; the scan needs a real phone." ;; esac
+docker info >/dev/null 2>&1 || die "start Docker first (MobSF runs in it)."
+supabase_up || die "start the local stack first (supabase start or mise run dev)."
+key="$(supabase_key)"
+[ -n "$key" ] || die "could not read the local Supabase key."
+
+rm -rf "$out"
+mkdir -p "$out"
+
+cleanup() {
+  rm -rf "$android/app/src/release"
+  docker rm -f "$mobsf_name" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+echo "Building the release APK against the local stack..."
+(cd "$root/apps/mobile" && npx expo prebuild --platform android --no-install --clean >/dev/null)
+mkdir -p "$android/app/src/release"
+cp "$android/app/src/debug/AndroidManifest.xml" "$android/app/src/release/AndroidManifest.xml"
+(
+  cd "$android"
+  EXPO_NO_DOTENV=1 EXPO_PUBLIC_APP_ENV=local EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_KEY="$key" \
+    ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 -q
+)
+apk="$out/release.apk"
+cp "$android/app/build/outputs/apk/release/app-release.apk" "$apk"
+if grep -q '\.supabase\.co' < <(unzip -p "$apk" assets/index.android.bundle); then
+  die "the APK points at a hosted Supabase project; it must use the local stack."
+fi
+
+echo "Measuring speed on $serial..."
+adb -s "$serial" install -r "$apk" >/dev/null
+adb -s "$serial" reverse "tcp:$SUPABASE_PORT" "tcp:$SUPABASE_PORT" >/dev/null
+hz="$(adb -s "$serial" shell dumpsys display | grep -oE 'fps=[0-9.]+' | cut -d= -f2 | sort -n | tail -n 1)"
+hz="$(printf '%.0f' "${hz:-60}")"
+mise install "$flashlight_tool" >/dev/null
+flashlight="$(find "$(mise where "$flashlight_tool")" -type f -name 'flashlight*' -perm -u+x | head -n 1)"
+[ -n "$flashlight" ] || die "could not find the Flashlight binary."
+ANDROID_SERIAL="$serial" "$flashlight" test \
+  --bundleId "$bundle_id" \
+  --testCommand "maestro --device $serial test $root/.maestro/perf/release-scan.yaml" \
+  --iterationCount "$iterations" \
+  --resultsFilePath "$out/flashlight.json" \
+  --resultsTitle "release scan $(git -C "$root" rev-parse --short HEAD)"
+
+echo "Scanning the APK with MobSF..."
+api_key="$(openssl rand -hex 32)"
+docker rm -f "$mobsf_name" >/dev/null 2>&1 || true
+docker run -d --rm --name "$mobsf_name" -e MOBSF_API_KEY="$api_key" -p 127.0.0.1:8000:8000 "$mobsf_image" >/dev/null
+for _ in $(seq 100); do
+  curl -fs -o /dev/null http://127.0.0.1:8000/api_docs && break
+  sleep 3
+done
+auth="Authorization: $api_key"
+hash="$(curl -fs -F "file=@$apk" -H "$auth" http://127.0.0.1:8000/api/v1/upload | node -e 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => console.log(JSON.parse(s).hash))')"
+curl -fs -X POST --data "hash=$hash" -H "$auth" http://127.0.0.1:8000/api/v1/scan -o "$out/mobsf-scan.json"
+curl -fs -X POST --data "hash=$hash" -H "$auth" http://127.0.0.1:8000/api/v1/scorecard -o "$out/mobsf-scorecard.json"
+
+echo "Reinstall the dev build before the next phone check (mise run phone does it)."
+"$root/tools/release-scan-report" "$out/flashlight.json" "$hz" "$out/mobsf-scorecard.json" "$root/tools/release-scan.known"
