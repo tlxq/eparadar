@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { router } from 'expo-router';
 import { FlatList, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Chip } from '@/components/chip';
 import { BrandRefreshControl } from '@/components/brand-refresh-control';
 import { Loader } from '@/components/loader';
 import { EmptyState } from '@/components/empty-state';
@@ -18,6 +19,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { useFriendLocations } from '@/features/map/hooks';
 import { ErrorState } from '@/components/error-state';
 import { useQueryErrorToast } from '@/hooks/use-query-error-toast';
+import { useNewPostsPill } from '@/features/feed/hooks';
 import { PostItem } from '@/features/feed/components/post-item';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { OnMapRow } from '@/features/feed/components/on-map-row';
@@ -59,6 +61,14 @@ export default function FeedScreen() {
   const hasFriends = (friends?.length ?? 0) > 0;
 
   const pull = usePullRefresh(refetch);
+  const listRef = useRef<FlatList<Post>>(null);
+  const newPosts = useNewPostsPill(posts);
+
+  function showNewPosts() {
+    newPosts.clear();
+    listRef.current?.scrollToOffset({ offset: 0, animated: true });
+    refetch();
+  }
 
   useQueryErrorToast(isError && posts.length > 0, t('feed.loadFailed'), refetch);
 
@@ -68,6 +78,7 @@ export default function FeedScreen() {
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <FlatList
+          ref={listRef}
           data={posts}
           onEndReached={() => {
             if (hasNextPage && !isFetchingNextPage) fetchNextPage();
@@ -134,6 +145,11 @@ export default function FeedScreen() {
             )
           }
         />
+        {newPosts.count > 0 ? (
+          <View style={styles.pill} pointerEvents="box-none">
+            <Chip selected label={t('feed.newPosts')} onPress={showNewPosts} />
+          </View>
+        ) : null}
       </SafeAreaView>
       <PostActionsSheet post={selected} onClose={() => setSelected(null)} />
       {ON_WEB ? null : (
@@ -150,6 +166,7 @@ export default function FeedScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   safeArea: { flex: 1 },
+  pill: { position: 'absolute', top: Spacing.two, left: 0, right: 0, alignItems: 'center' },
   headerBlock: { paddingHorizontal: Spacing.three },
   postHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   skeleton: { paddingHorizontal: Spacing.three, gap: Spacing.five, paddingTop: Spacing.two },

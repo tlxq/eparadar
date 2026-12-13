@@ -1,4 +1,5 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
+import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js';
 import {
   useMutation,
   useQuery,
@@ -20,6 +21,7 @@ import {
   type PostComment,
   type PostReaction,
 } from '@/features/feed/api';
+import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useProfile } from '@/features/profile/hooks';
 import { useUserId } from '@/hooks/use-user-id';
 import { getErrorMessage } from '@/lib/errors';
@@ -169,4 +171,54 @@ export function useDeleteComment(postId: string) {
     },
     [queryClient, postId],
   );
+}
+
+type RealtimePayload = RealtimePostgresChangesPayload<Record<string, unknown>>;
+
+export function useNewPostsPill(posts: Post[]) {
+  const userId = useUserId();
+  const [incoming, setIncoming] = useState<string[]>([]);
+
+  useRealtimeTable({
+    channelName: 'feed-new-posts',
+    table: 'posts',
+    event: 'INSERT',
+    enabled: !!userId,
+    onChange: (payload) => {
+      const row: Record<string, unknown> = payload.new;
+      const id = row.id;
+      if (typeof id !== 'string' || row.author_id === userId) return;
+      setIncoming((current) => (current.includes(id) ? current : [...current, id]));
+    },
+  });
+
+  const loaded = new Set(posts.map((post) => post.id));
+  const count = incoming.filter((id) => !loaded.has(id)).length;
+  const clear = useCallback(() => setIncoming([]), []);
+
+  return { count, clear };
+}
+
+export function usePostLive(postId: string | undefined) {
+  const queryClient = useQueryClient();
+
+  const refresh = (payload: RealtimePayload) => {
+    const row: Record<string, unknown> = payload.eventType === 'DELETE' ? payload.old : payload.new;
+    if (row.post_id && row.post_id !== postId) return;
+    queryClient.invalidateQueries({ queryKey: queryKeys.postComments(postId) });
+    queryClient.invalidateQueries({ queryKey: queryKeys.post(postId) });
+  };
+
+  useRealtimeTable({
+    channelName: `post-comments-${postId}`,
+    table: 'post_comments',
+    enabled: !!postId,
+    onChange: refresh,
+  });
+  useRealtimeTable({
+    channelName: `post-reactions-${postId}`,
+    table: 'post_reactions',
+    enabled: !!postId,
+    onChange: refresh,
+  });
 }

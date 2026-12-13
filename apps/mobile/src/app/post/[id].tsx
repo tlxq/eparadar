@@ -15,7 +15,7 @@ import { CommentComposer } from '@/features/feed/components/comment-composer';
 import { CommentList } from '@/features/feed/components/comment-list';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { PostItem } from '@/features/feed/components/post-item';
-import { useAddComment, useComments, usePost } from '@/features/feed/hooks';
+import { useAddComment, useComments, usePost, usePostLive } from '@/features/feed/hooks';
 import { type Post } from '@/features/feed/api';
 import { loadError, t } from '@/i18n';
 
@@ -24,6 +24,7 @@ export default function PostScreen() {
   const [selected, setSelected] = useState<Post | null>(null);
   const { data: post, isLoading, isError, refetch } = usePost(id);
   const { data: comments, isError: commentsError, refetch: refetchComments } = useComments(id);
+  usePostLive(id);
   const addComment = useAddComment(id);
   const [draft, setDraft] = useState('');
   const input = useRef<ComponentRef<typeof TextInput>>(null);
