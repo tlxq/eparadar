@@ -164,7 +164,7 @@ if [ "$reset" = 1 ]; then
     mkdir -p supabase/.temp
     {
       echo "select set_config('app.seed_anchor', '$anchor', false);"
-      cat supabase/seed.sql
+      cat supabase/seed.sql apps/mobile/scripts/picture-fixtures.sql
     } >supabase/.temp/picture-seed.sql
     seed=(--sql-paths ./.temp/picture-seed.sql)
   fi
@@ -231,7 +231,7 @@ start_metro() {
   [ -n "$publishable_key" ] || fail "No publishable key found in supabase status."
   (
     cd apps/mobile
-    EXPO_PUBLIC_APP_ENV=local EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_KEY="$publishable_key" \
+    EXPO_PUBLIC_HIDE_CARET="${pictures:+1}" EXPO_PUBLIC_APP_ENV=local EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_KEY="$publishable_key" \
       exec setsid npx expo start --dev-client --port "$METRO_PORT"
   ) >>"$LOG_DIR/metro.log" 2>&1 &
   metro_pid=$!
@@ -281,6 +281,9 @@ prepare_device() {
     device shell cmd uimode night no >/dev/null
   fi
   device shell settings put global sysui_demo_allowed 1
+  status_bar_demo
+}
+status_bar_demo() {
   demo enter
   demo clock -e hhmm 1200
   demo battery -e level 100 -e plugged false
@@ -348,6 +351,7 @@ for flow in "${flows[@]}"; do
   while [ "$attempt" -lt "$attempts" ]; do
     attempt=$((attempt + 1))
     [ -z "$anchor" ] || set_device_clock "$(date -u -d "$anchor" +%s)" "$clock_zone"
+    status_bar_demo
     maestro --device "$serial" test --format junit --output "$LOG_DIR/report-$name.xml" --debug-output "$LOG_DIR/maestro-$name" "${output[@]}" "$flow" > >(tee "$LOG_DIR/maestro-$name.out") 2>&1 &
     maestro_pid=$!
     if wait "$maestro_pid"; then
