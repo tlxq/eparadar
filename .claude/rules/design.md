@@ -43,6 +43,18 @@ Editing follows `docs/ux.md` (Fields): one thing is a `FormSheet` (title, Avbryt
 
 Tab icons are Phosphor through `Icon` (regular, fill when active; sizes 16, 20, 24; `docs/decisions/icons.md`). A new icon is added to `names.json`, never as another icon set. Waiting spinners are `Loader`.
 
+## New screen
+
+Build from the shared parts in `apps/mobile/src/components`:
+
+- Bottom sheet: `Sheet`; a list of choices: `ActionSheet`.
+- The one edit pattern: a row with the current value (`ListRow`); a tap opens `FormSheet` for one thing, or a pushed screen with `FormScreen` for many.
+- Form fields: `TextField` (also `PasswordField`, `SearchField`).
+- Pictures of people: `Avatar`.
+- The person row: `ListRow` with `Avatar` as `leading` (see `app/chat/new.tsx`); there is no separate person-row component.
+
+Order: design pitch (`workflow:design-pitch`, with the taste questions) → check the words with `workflow:signum` and the glossary in `docs/ux.md` → build → `eparadar-verify` → one phone look before merge.
+
 ## Swedish text
 
 - Words and the glossary: `docs/ux.md` (Words, Swedish). Check new text against the glossary before adding it to `sv.json`.
@@ -70,10 +82,7 @@ Tab icons are Phosphor through `Icon` (regular, fill when active; sizes 16, 20, 
 - App text lives in `apps/mobile/src/i18n/sv.json`, one key per text, read with `t('…')` from
   `@/i18n` (plurals as `_one`/`_other` keys with `count`). Shared words (`Avbryt`, `Spara`,
   `Ta bort`) are under `common`, app words under `words`. Why: `docs/decisions/i18n.md`.
-- Word list (the full glossary is in `docs/ux.md`): friends are "polare", posts are "inlägg"
-  ("Dela"), the nearby feature is "Radarn", anything on the map is a "pin" (kinds "Ställe", "Häng",
-  "Varning") and a sentence about one uses its name in ”…” (`spotTitle`), putting it there is
-  "Sätt ut", ghost mode is "Gömd", the vehicle is "EPA" in labels and "bilen" in chatty copy.
+- The word list lives only in `docs/ux.md` (Words, Swedish). Check new text against it; do not copy it here.
 
 ## Accessibility and motion
 

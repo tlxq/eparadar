@@ -21,6 +21,7 @@ emulator and Metro if they are not running; `mise run e2e -- .maestro/flows/chat
 4. Wait with the subflows instead of fixed sleeps:
    - `settle.yaml` after a navigation or a list loading,
    - `settle-map.yaml` before anything on the map tab,
+   - an element that only shows once the data is in, for the loaded screen: never a fixed sleep, and never only the screen title (it shows before the data).
 5. Add `- takeScreenshot: <screen>` once per screen. `mise run pictures` uses these names for the
    before/after page, so keep a name when the screen stays the same.
 6. End where the next flow can start (`- back`), and leave the demo data as it was, or the flows
