@@ -19,13 +19,13 @@ frivilligt delade positionen under dessa tillfällen.
 
 ## Hur aktiveras funktionen?
 
-Platsdelning är avstängd som standard (spökläge). Användaren stänger själv av spökläget via
+Platsdelning är avstängd som standard (Gömd). Användaren visar sig själv via
 sin bild på kartan. Appen förklarar först vad delningen innebär ("Dela din plats?") och ber sedan
 om platsåtkomst medan appen används. I introduktionen står samma förklaring på skärmen "Synas på kartan?", och knappen "Dela med kompisar" ber direkt om platsåtkomst. Direkt efter det förklarar appen bakgrundsdelningen
 ("Dela även när appen är stängd?", med knappen "Inte nu") innan Android ber om "Tillåt
 alltid". Har användaren sagt nej visar Inställningar raden "Dela även när appen är stängd",
 som visar samma förklaring innan Android frågar. Säger användaren nej delas platsen bara medan appen är öppen. Appen visar en foreground-service-notis medan bakgrundsdelningen är aktiv.
-Användaren kan slå på spökläge via sin bild på kartan eller återkalla behörigheten i Androids
+Användaren kan gömma sig via sin bild på kartan eller återkalla behörigheten i Androids
 inställningar.
 
 ## Vem kan se platsen?

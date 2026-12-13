@@ -27,7 +27,7 @@ nära dig.
 
 Platsdelning är avstängd från början. Om du själv aktiverar den kan dina kompisar
 se din aktuella plats på kartan, även när appen ligger i bakgrunden. Platsen delas aldrig
-offentligt. Du kan slå på spökläge, stänga av delningen i Inställningar eller återkalla
+offentligt. Du kan gömma dig, stänga av delningen i Inställningar eller återkalla
 telefonens behörighet när du vill.
 
 epaRadar är byggt med en mörk, tydlig design för snabba blickar och med integritet som
