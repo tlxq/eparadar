@@ -4,7 +4,7 @@ export const privacyPolicy: LegalDocument = {
   title: 'Integritetspolicy',
   updated: '11 december 2026',
   intro: [
-    'Den här policyn beskriver hur epaRadar hanterar personuppgifter i mobilappen och på eparadar.se. epaRadar är en app för dig med EPA-traktor: du kan skapa en profil, visa upp din EPA, hitta kompisar, chatta, ordna häng och dela din plats med kompisar.',
+    'Den här policyn beskriver hur epaRadar hanterar personuppgifter i mobilappen och på eparadar.se. epaRadar är en app för dig med EPA-traktor: du kan skapa en profil, visa upp din EPA, hitta polare, chatta, ordna häng och dela din plats med polare.',
   ],
   sections: [
     {
@@ -16,7 +16,7 @@ export const privacyPolicy: LegalDocument = {
     {
       heading: 'Vem appen är till för',
       blocks: [
-        `Du måste vara minst ${MINIMUM_AGE} år för att använda epaRadar. Vi frågar efter ditt födelsedatum när du skapar konto. Vi kontrollerar det och sparar bara födelseåret. Om du är under gränsen får du inget konto, och vi sparar inget om dig. Om du redan hade loggat in med en bekräftad e-postadress sparar vi en avidentifierad kod av adressen (ett hashvärde, inte själva adressen), så att kontot inte kan användas. På iPhone och Android kan vi också fråga telefonen om du är under gränsen. Telefonen svarar bara med ett åldersintervall, och vi sparar inte svaret. Många som använder appen är minderåriga, så allt som visar var du är är privat från början och delas bara med dina kompisar.`,
+        `Du måste vara minst ${MINIMUM_AGE} år för att använda epaRadar. Vi frågar efter ditt födelsedatum när du skapar konto. Vi kontrollerar det och sparar bara födelseåret. Om du är under gränsen får du inget konto, och vi sparar inget om dig. Om du redan hade loggat in med en bekräftad e-postadress sparar vi en avidentifierad kod av adressen (ett hashvärde, inte själva adressen), så att kontot inte kan användas. På iPhone och Android kan vi också fråga telefonen om du är under gränsen. Telefonen svarar bara med ett åldersintervall, och vi sparar inte svaret. Många som använder appen är minderåriga, så allt som visar var du är är privat från början och delas bara med dina polare.`,
         'Av säkerhetsskäl delas användarna in i två åldersgrupper efter födelseår: den yngre gruppen är de som fyller högst 18 år i år, den äldre de som fyller 19 år eller mer. De två grupperna kan inte hitta, lägga till eller skriva till varandra. Vi använder det sparade födelseåret för det.',
       ],
     },
@@ -26,12 +26,12 @@ export const privacyPolicy: LegalDocument = {
         [
           'Konto: e-postadress, lösenord (krypterat) och födelseår (inte hela födelsedatumet). Födelseåret syns bara för dig.',
           'Profil: visningsnamn, användarnamn, profiltext, profilbild och dina EPA:or med bilder.',
-          'Kompisar: vilka du är kompis med, kompisförfrågningar, blockeringar och tillfälliga kompiskoder (QR).',
-          'Innehåll: poster med bilder, reaktioner och kommentarer på poster, chattmeddelanden (även poster och häng du skickar i en chatt), bilder i chatten, reaktioner, gruppchattar och vilka chattar du har tystat.',
-          'Karta: din position, riktning och om du rör dig när platsdelning är på, din status, spots du placerar (Ställe och Varning) med bilder, om du svarar att en varning finns kvar eller är borta, poster du släpper på kartan, häng du skapar (namn, tid, plats och beskrivning), intresse, incheckningar och inbjudningar till häng (vem som bjöd in vem och om du svarade att du vill med eller inte kan).',
-          'Radarn: din position i ungefär 20 sekunder medan du själv letar.',
+          'Polare: vilka du är polare med, förfrågningar om att bli polare, blockeringar och tillfälliga polarkoder (QR).',
+          'Innehåll: inlägg med bilder, reaktioner och kommentarer på inlägg, chattmeddelanden (även inlägg och häng du skickar i en chatt), bilder i chatten, reaktioner, gruppchattar och vilka chattar du har tystat.',
+          'Karta: din plats, riktning och om du rör dig när platsdelning är på, din status, pins du sätter ut (Ställe och Varning) med bilder, om du svarar att en varning finns kvar eller är borta, inlägg du sätter ut på kartan, häng du skapar (namn, tid, plats och beskrivning), intresse, incheckningar och inbjudningar till häng (vem som bjöd in vem och om du svarade att du vill med eller inte kan).',
+          'Radarn: din plats i ungefär 20 sekunder medan du själv letar.',
           'Rapporter: när du rapporterar något sparar vi en kopia av innehållet, din anledning och det du skriver till oss. Rapporterna läses av epaRadars admin i appen, som kan ta bort innehåll som bryter mot reglerna. Den du rapporterar får aldrig veta vem som rapporterade.',
-          'Problemrapporter: när du rapporterar ett problem i appen sparar vi det du skriver, appversion, telefonmodell, vilken skärm du var på och, om du väljer det, en bild. Efter att du skakat telefonen är bilden en skärmbild av skärmen du var på, och den visar det som fanns på skärmen, till exempel kartan med dina kompisars platser eller meddelanden. Du ser bilden innan du skickar. Rapporten mejlas till oss.',
+          'Problemrapporter: när du rapporterar ett problem i appen sparar vi det du skriver, appversion, telefonmodell, vilken skärm du var på och, om du väljer det, en bild. Efter att du skakat telefonen är bilden en skärmbild av skärmen du var på, och den visar det som fanns på skärmen, till exempel kartan med dina polares platser eller meddelanden. Du ser bilden innan du skickar. Rapporten mejlas till oss.',
           'Teknik: en token för aviseringar, vilka sorters aviseringar du har stängt av, när du öppnar appen och felrapporter när appen kraschar. För att stoppa missbruk räknar vi hur många gånger samma IP-adress skapar konto: vi sparar bara ett oåterkalleligt kodat värde av adressen, inte adressen själv.',
         ],
       ],
@@ -39,7 +39,7 @@ export const privacyPolicy: LegalDocument = {
     {
       heading: 'Varför vi behandlar uppgifterna',
       blocks: [
-        'För att driva ditt konto, visa ditt och dina kompisars innehåll, leverera chatt, karta och häng, skicka aviseringar, hålla appen säker, hantera rapporter och hitta och rätta fel, både de du rapporterar och de som får appen att krascha. Har du skapat konto på webben innan appen finns att ladda ner mejlar vi dig en gång när den är ute.',
+        'För att driva ditt konto, visa ditt och dina polares innehåll, leverera chatt, karta och häng, skicka aviseringar, hålla appen säker, hantera rapporter och hitta och rätta fel, både de du rapporterar och de som får appen att krascha. Har du skapat konto på webben innan appen finns att ladda ner mejlar vi dig en gång när den är ute.',
       ],
     },
     {
@@ -52,12 +52,12 @@ export const privacyPolicy: LegalDocument = {
       heading: 'Din plats',
       blocks: [
         [
-          'Platsdelning är av från början och slås bara på om du själv väljer det. När du slår på den väljer du hur länge: 1 timme, 8 timmar eller tills du stänger av. När tiden är ute slutar dina kompisar se dig.',
-          'När den är på ser bara dina kompisar var du är, med exakt position. Du kan välja ungefärlig position i Inställningar.',
+          'Platsdelning är av från början och slås bara på om du själv väljer det. När du slår på den väljer du hur länge: 1 timme, 8 timmar eller tills du stänger av. När tiden är ute slutar dina polare se dig.',
+          'När den är på ser bara dina polare var du är, med exakt plats. Du kan välja ungefärlig plats i Inställningar.',
           'Bakgrundsplats används bara om du har gett telefonen den behörigheten och har platsdelning på. Telefonen visar då en avisering.',
-          'Spots och häng du placerar på kartan syns bara för dina kompisar.',
+          'Pins och häng du sätter ut på kartan syns bara för dina polare.',
           'En inbjudan till ett häng ser bara den som bjöds in. Den som skapade hänget ser vilka som vill med, men aldrig vilka som svarade att de inte kan.',
-          'Väljer du att släppa en post på kartan sparas platsen där du var när du postade. Bara dina kompisar ser den, och platsen raderas efter 24 timmar. Posten finns kvar i flödet utan plats. Har du valt ungefärlig position avrundas platsen.',
+          'Väljer du att sätta ut ett inlägg på kartan sparas platsen där du var när du delade det. Bara dina polare ser det, och platsen raderas efter 24 timmar. Inlägget finns kvar i flödet utan plats. Har du valt ungefärlig plats avrundas platsen.',
           'Du stänger av delningen genom att trycka på dig själv på kartan eller i Inställningar.',
         ],
       ],
@@ -66,12 +66,12 @@ export const privacyPolicy: LegalDocument = {
       heading: 'Hur länge vi sparar',
       blocks: [
         [
-          'Din position: raderas efter 12 timmar utan uppdatering.',
-          'Status: 1 timme. Varningar: 2 timmar, eller tills fem har svarat att den är borta. Dina svar på en varning raderas med varningen. Ställen, bilder på dem och platsen för poster på kartan: 24 timmar.',
+          'Din plats: raderas efter 12 timmar utan uppdatering.',
+          'Status: 1 timme. Varningar: 2 timmar, eller tills fem har svarat att den är borta. Dina svar på en varning raderas med varningen. Ställen, bilder på dem och platsen för inlägg på kartan: 24 timmar.',
           'Häng raderas ett dygn efter att de började, tillsammans med intresse, incheckningar och inbjudningar.',
           'Radarn: 2 minuter.',
           'Räknaren mot missbruk (kodad IP-adress): 10 minuter.',
-          'Konto, profil, poster, reaktioner, kommentarer och meddelanden: tills du tar bort dem eller raderar kontot.',
+          'Konto, profil, inlägg, reaktioner, kommentarer och meddelanden: tills du tar bort dem eller raderar kontot.',
           'Konto där e-postadressen inte bekräftas inom 7 dagar: raderas automatiskt.',
           'Rapporter: så länge vi behöver dem för att hantera ärendet.',
           'Problemrapporter och bilder i dem: 30 dagar.',
@@ -82,7 +82,7 @@ export const privacyPolicy: LegalDocument = {
     {
       heading: 'Vem som ser vad',
       blocks: [
-        'Poster, spots, häng och din position syns bara för dina kompisar. Nya chattar kan bara startas mellan kompisar. Ditt profilkort (visningsnamn, användarnamn och profilbild) syns för andra inloggade användare så att ni kan hitta varandra. Din profiltext och dina EPA:or syns bara för dig och dina kompisar. Rapporterat innehåll syns också för epaRadars admin, men admin ser inte din plats eller dina spots på kartan om ni inte är kompisar. Ingenting syns för den som inte är inloggad. Vi säljer inte personuppgifter och använder dem inte för reklam.',
+        'Inlägg, pins, häng och din plats syns bara för dina polare. Nya chattar kan bara startas mellan polare. Ditt profilkort (visningsnamn, användarnamn och profilbild) syns för andra inloggade användare så att ni kan hitta varandra. Din profiltext och dina EPA:or syns bara för dig och dina polare. Rapporterat innehåll syns också för epaRadars admin, men admin ser inte din plats eller dina pins på kartan om ni inte är polare. Ingenting syns för den som inte är inloggad. Vi säljer inte personuppgifter och använder dem inte för reklam.',
       ],
     },
     {

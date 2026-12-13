@@ -49,8 +49,8 @@ export const safety: LegalDocument = {
       blocks: [
         [
           `Du måste vara minst ${MINIMUM_AGE} år, och vi frågar efter födelsedatum när du skapar konto.`,
-          'Din plats är av från början och syns bara för dina kompisar, aldrig för alla.',
-          'Bara kompisar kan skriva till dig.',
+          'Din plats är av från början och syns bara för dina polare, aldrig för alla.',
+          'Bara polare kan skriva till dig.',
           'Du kan blockera och rapportera på varje skärm med innehåll från andra.',
         ],
       ],
