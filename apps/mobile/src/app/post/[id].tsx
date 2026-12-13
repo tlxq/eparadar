@@ -28,11 +28,18 @@ export default function PostScreen() {
   const addComment = useAddComment(id);
   const [draft, setDraft] = useState('');
   const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const showNewComment = useRef(false);
 
   function send() {
     const body = draft.trim();
     if (!body) return;
-    addComment.mutate(body, { onSuccess: () => setDraft('') });
+    addComment.mutate(body, {
+      onSuccess: () => {
+        setDraft('');
+        showNewComment.current = true;
+      },
+    });
   }
 
   function reply(name: string) {
@@ -61,7 +68,16 @@ export default function PostScreen() {
           />
         ) : (
           <KeyboardAvoider style={styles.container}>
-            <ScrollView keyboardShouldPersistTaps="handled" style={styles.container}>
+            <ScrollView
+              ref={scroll}
+              keyboardShouldPersistTaps="handled"
+              style={styles.container}
+              onContentSizeChange={() => {
+                if (!showNewComment.current) return;
+                showNewComment.current = false;
+                scroll.current?.scrollToEnd({ animated: true });
+              }}
+            >
               <PostItem post={post} onMore={() => setSelected(post)} inDetail />
               <PostReactors post={post} />
               {commentsError && !comments ? (
