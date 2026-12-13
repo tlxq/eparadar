@@ -11,10 +11,11 @@ import { t } from '@/i18n';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { isUnread } from '@/lib/chat-state';
 import { queryKeys } from '@/lib/query-keys';
-import { subscribeTyping } from '@/lib/typing';
+import { setTypingPeers, subscribeTyping } from '@/lib/typing';
 import { useProfile } from '@/features/profile/hooks';
 import { useMyBirthYear } from '@/features/profile/age';
 import { useFriendRequests } from '@/features/friends/hooks';
+import { memberName } from '@/features/chat/api';
 import { useConversations } from '@/features/chat/hooks';
 import { useUserId } from '@/hooks/use-user-id';
 
@@ -52,6 +53,16 @@ export default function TabsLayout() {
     : 0;
 
   const conversationIds = (conversations ?? []).map((conversation) => conversation.id).join(',');
+
+  useEffect(() => {
+    for (const conversation of conversations ?? []) {
+      const others = new Map<string, string>();
+      for (const member of conversation.conversation_members) {
+        if (member.user_id !== userId) others.set(member.user_id, memberName(member));
+      }
+      setTypingPeers(conversation.id, others);
+    }
+  }, [conversations, userId]);
 
   useEffect(() => {
     if (!conversationIds) return;

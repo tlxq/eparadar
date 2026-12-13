@@ -7,15 +7,35 @@ const SEND_INTERVAL_MS = 2000;
 const channels = new Map<string, RealtimeChannel>();
 const lastSent = new Map<string, number>();
 
-type TypingPayload = { userId: string; name: string; stopped?: boolean };
+const peers = new Map<string, Map<string, string>>();
+
+type TypingEvent = { userId: string; name: string; stopped: boolean };
+
+export function setTypingPeers(conversationId: string, members: Map<string, string>) {
+  peers.set(conversationId, members);
+}
+
+export function parseTypingPayload(
+  payload: unknown,
+  knownPeers: Map<string, string> | undefined,
+): TypingEvent | null {
+  if (!payload || typeof payload !== 'object' || !knownPeers) return null;
+  const { userId, stopped } = payload as { userId?: unknown; stopped?: unknown };
+  if (typeof userId !== 'string') return null;
+  const name = knownPeers.get(userId);
+  if (name === undefined) return null;
+  return { userId, name, stopped: stopped === true };
+}
 
 export function subscribeTyping(conversationId: string): () => void {
   if (channels.has(conversationId)) return () => undefined;
 
   const channel = supabase
-    .channel(`typing:${conversationId}`, { config: { broadcast: { self: false } } })
+    .channel(`typing:${conversationId}`, { config: { private: true, broadcast: { self: false } } })
     .on('broadcast', { event: 'typing' }, ({ payload }) => {
-      const { userId, name, stopped } = payload as TypingPayload;
+      const event = parseTypingPayload(payload, peers.get(conversationId));
+      if (!event) return;
+      const { userId, name, stopped } = event;
       const store = useTypingStore.getState();
       if (stopped) store.clear(conversationId, userId);
       else store.mark(conversationId, userId, name);
@@ -25,6 +45,7 @@ export function subscribeTyping(conversationId: string): () => void {
   channels.set(conversationId, channel);
   return () => {
     channels.delete(conversationId);
+    peers.delete(conversationId);
     supabase.removeChannel(channel);
   };
 }
