@@ -2,7 +2,7 @@ import { t } from '@/i18n';
 import { useState } from 'react';
 import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
-import { Image, Platform, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { IconButton } from '@/components/icon-button';
@@ -15,6 +15,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { type Post } from '@/features/feed/api';
 import { formatPostAge } from '@/lib/time';
 import { openCar, openPerson } from '@/store/person-sheet';
+import { ON_WEB } from '@/lib/platform';
 
 export function carLabel(car: Post['car']) {
   return car ? (car.nickname ?? `${car.make} ${car.model}`) : null;
@@ -118,7 +119,7 @@ export function PostItem({
       {post.body ? (
         <ThemedText type={post.image_signed_url ? 'small' : 'default'}>{post.body}</ThemedText>
       ) : null}
-      {post.place && Platform.OS !== 'web' ? (
+      {post.place && !ON_WEB ? (
         <Tappable
           accessibilityLabel={t('words.showOnMap')}
           onPress={() => showOnMap(post.place!)}

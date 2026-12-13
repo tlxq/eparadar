@@ -3,6 +3,7 @@ import { Platform, StyleSheet, Text, type TextProps, type TextStyle } from 'reac
 
 import { Fonts, ThemeColor, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { ON_WEB } from '@/lib/platform';
 
 type ThemedTextProps = TextProps & {
   ref?: ComponentProps<typeof Text>['ref'];
@@ -39,7 +40,7 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
       lineBreakStrategyIOS="standard"
       style={[
         { color: theme[resolvedColor] },
-        Platform.OS === 'web' && (heading ? wrap.balance : wrap.pretty),
+        ON_WEB && (heading ? wrap.balance : wrap.pretty),
         styles[type],
         style,
       ]}

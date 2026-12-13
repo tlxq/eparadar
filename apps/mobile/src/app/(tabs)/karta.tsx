@@ -52,6 +52,7 @@ import { openPerson } from '@/store/person-sheet';
 import { showToast, showUndoToast } from '@/store/toast';
 import { setMapStatus } from '@/features/map/status';
 import { getErrorMessage } from '@/lib/errors';
+import { ON_WEB } from '@/lib/platform';
 
 type LatLng = { lat: number; lng: number };
 
@@ -449,7 +450,7 @@ export default function MapScreen() {
     }
   };
 
-  if (Platform.OS === 'web') {
+  if (ON_WEB) {
     return (
       <ScreenBackground style={styles.container}>
         <SafeAreaView style={styles.safeArea}>

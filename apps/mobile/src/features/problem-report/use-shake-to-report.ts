@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useSegments } from 'expo-router';
 import { Accelerometer } from 'expo-sensors';
-import { Platform } from 'react-native';
 import { captureScreen } from 'react-native-view-shot';
 
 import { isShake, screenName, SHAKE_COOLDOWN_MS } from '@/features/problem-report/context';
 import { openProblemReport, useProblemReportStore } from '@/store/problem-report';
+import { ON_WEB } from '@/lib/platform';
 
 export function useShakeToReport() {
   const segments = useSegments();
@@ -17,7 +17,7 @@ export function useShakeToReport() {
   }, [name]);
 
   useEffect(() => {
-    if (Platform.OS === 'web') return;
+    if (ON_WEB) return;
     let lastShake = 0;
     let capturing = false;
     Accelerometer.setUpdateInterval(100);

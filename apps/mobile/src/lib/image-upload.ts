@@ -1,8 +1,8 @@
-import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import { decode } from 'base64-arraybuffer';
 
 import { supabase } from '@/lib/supabase';
+import { ON_WEB } from '@/lib/platform';
 
 function extensionFromUri(uri: string): string {
   const match = /\.([a-zA-Z0-9]+)(?:\?.*)?$/.exec(uri);
@@ -14,10 +14,9 @@ export async function uploadFile(bucket: string, pathPrefix: string, uri: string
   const path = `${pathPrefix}.${ext}`;
   const contentType = ext === 'png' ? 'image/png' : 'image/jpeg';
 
-  const body =
-    Platform.OS === 'web'
-      ? await (await fetch(uri)).blob()
-      : decode(await FileSystem.readAsStringAsync(uri, { encoding: 'base64' }));
+  const body = ON_WEB
+    ? await (await fetch(uri)).blob()
+    : decode(await FileSystem.readAsStringAsync(uri, { encoding: 'base64' }));
 
   const { error } = await supabase.storage
     .from(bucket)

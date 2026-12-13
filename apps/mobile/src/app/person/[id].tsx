@@ -1,6 +1,6 @@
 import { useMemo, useRef, type ReactNode } from 'react';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { Platform, ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
+import { ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Icon } from '@/components/icon';
@@ -40,8 +40,8 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { openCar, openProfile } from '@/store/person-sheet';
+import { ON_WEB } from '@/lib/platform';
 
-const ON_WEB = Platform.OS === 'web';
 const AVATAR_SIZE = 96;
 const BIG_CAR_WIDTH = 240;
 const TITLE_REVEAL_Y = 140;
