@@ -688,15 +688,12 @@
     "buttonNone": "Kommentera"
   },
   "reactions": {
-    "none": "Ingen har reagerat än.",
     "removed": "Din {{emoji}} är borttagen.",
-    "unknown": "Okänd",
     "removeMine": "Ta bort din {{emoji}}",
     "reactWith": "Reagera med {{emoji}}",
     "react": "Reagera",
     "showWho": "Visa vem som reagerade",
-    "people": "{{name}} och {{count}} till",
-    "title": "Reaktioner"
+    "people": "{{name}} och {{count}} till"
   },
   "sharedPost": {
     "gone": "Inlägget är borta eller syns bara för personens polare.",
