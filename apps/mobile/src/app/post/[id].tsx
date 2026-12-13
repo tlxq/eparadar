@@ -14,7 +14,6 @@ import { Radius, Spacing } from '@/constants/theme';
 import { CommentComposer } from '@/features/feed/components/comment-composer';
 import { CommentList } from '@/features/feed/components/comment-list';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
-import { PostReactors } from '@/features/feed/components/post-reactors';
 import { PostItem } from '@/features/feed/components/post-item';
 import { useAddComment, useComments, usePost } from '@/features/feed/hooks';
 import { type Post } from '@/features/feed/api';
@@ -79,7 +78,6 @@ export default function PostScreen() {
               }}
             >
               <PostItem post={post} onMore={() => setSelected(post)} inDetail />
-              <PostReactors post={post} />
               {commentsError && !comments ? (
                 <ErrorState message={loadError('comments')} onRetry={refetchComments} />
               ) : comments && comments.length === 0 ? (
