@@ -1,5 +1,6 @@
 import * as Linking from 'expo-linking';
 
+import { setLocationSharing } from '@/features/map/api';
 import { t } from '@/i18n';
 import { unregisterPushToken } from '@/lib/push-notifications';
 import { supabase } from '@/lib/supabase';
@@ -198,7 +199,18 @@ export async function signIn(email: string, password: string) {
   if (error) throw error;
 }
 
+async function turnSharingOffQuietly(): Promise<void> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    const userId = data.session?.user.id;
+    if (userId) await setLocationSharing(userId, false);
+  } catch {
+    return;
+  }
+}
+
 export async function signOut() {
+  await turnSharingOffQuietly();
   await unregisterPushToken();
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
