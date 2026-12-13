@@ -116,6 +116,7 @@ export function markerTheme(scheme: MapScheme) {
     const c = Colors.light;
     return {
       ink: c.text,
+      onFill: c.brandText,
       onInk: c.background,
       inkSoft: c.textSecondary,
       accent: c.brandOnSurface,
@@ -137,6 +138,7 @@ export function markerTheme(scheme: MapScheme) {
   const c = Colors.dark;
   return {
     ink: c.text,
+    onFill: c.brandText,
     onInk: c.background,
     inkSoft: c.textSecondary,
     accent: c.brandOnSurface,

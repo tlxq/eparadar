@@ -99,7 +99,8 @@ export function buildMapHtml(scheme: MapScheme) {
     }
     .z-town .ring { border-width: 2.5px; }
     .ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .initials { color: ${M.ink}; font-weight: 800; font-size: 15px; text-transform: uppercase; }
+    .initials { color: ${M.onFill}; font-weight: 800; font-size: 15px; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .photo-pin .initials { background: ${M.surface}; color: ${M.ink}; text-transform: uppercase; }
     .z-town .initials { font-size: 12px; }
     .dot {
       width: 14px; height: 14px; border-radius: 50%; background: var(--ring);
@@ -468,7 +469,7 @@ export function buildMapHtml(scheme: MapScheme) {
     function faceHtml(p) {
       return p.avatarUrl
         ? '<img alt="avatar" src="' + escapeHtml(p.avatarUrl) + '" />'
-        : '<span class="initials">' + initials(p.label) + '</span>';
+        : '<span class="initials" style="background:' + escapeHtml(p.fill) + '">' + escapeHtml(p.initial) + '</span>';
     }
     function isDriving(p) {
       const fresh = !p.updatedAt || Date.now() - p.updatedAt < ${MOVING_FRESH_MS};
