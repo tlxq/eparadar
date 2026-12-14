@@ -109,6 +109,11 @@
     "reportThanks": "Tack, rapporten är skickad. {{name}} får inte veta att du rapporterade.",
     "reportThanksUnnamed": "Tack, rapporten är skickad. Ingen får veta att du rapporterade."
   },
+  "notFound": {
+    "title": "Sidan finns inte",
+    "message": "Länken är fel eller för gammal.",
+    "toStart": "Till start"
+  },
   "web": {
     "appOnlyTitle": "Finns i appen",
     "appOnlyMessage": "Här på webben ser du flödet, hängen och ditt konto. Resten gör du i appen på telefonen.",
