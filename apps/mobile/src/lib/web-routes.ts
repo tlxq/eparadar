@@ -23,10 +23,13 @@ const TABS = ['feed', 'karta', 'friends', 'profile'];
 
 const AUTH = ['start', 'login', 'sign-up', 'forgot-password', 'check-email'];
 
+const SETUP = ['onboarding', 'age', 'age-refused'];
+
 export const WEB_ROUTES = {
   root: new Set(ROOT),
   tabs: new Set(TABS),
   auth: new Set(AUTH),
+  setup: new Set(SETUP),
 };
 
 export type WebNavigator = keyof typeof WEB_ROUTES;

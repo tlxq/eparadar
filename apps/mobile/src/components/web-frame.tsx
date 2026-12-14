@@ -70,6 +70,7 @@ export function WebFrame({
   const signedIn = useAuthStore((state) => !!state.session);
   const pathname = usePathname();
   const wide = !signedIn && WEB_ROUTES.auth.has(pathname.slice(1));
+  const inSetup = WEB_ROUTES.setup.has(pathname.slice(1));
 
   return (
     <LinearGradient colors={[theme.gradientTop, theme.background]} style={styles.page}>
@@ -95,7 +96,7 @@ export function WebFrame({
           ) : null}
         </View>
       </View>
-      {signedIn ? <WebNav friendRequests={friendRequests} /> : null}
+      {signedIn && !inSetup ? <WebNav friendRequests={friendRequests} /> : null}
       <View testID="web-column" style={[styles.column, wide && styles.authColumn]}>
         {children}
       </View>
