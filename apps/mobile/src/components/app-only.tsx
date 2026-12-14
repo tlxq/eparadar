@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { Linking, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -40,14 +40,22 @@ export function AppOnly() {
 
 type ScreenLayout = (props: { route: { name: string }; children: ReactElement }) => ReactElement;
 
+function HiddenWhenBlurred({ children }: { children: ReactElement }) {
+  const focused = useIsFocused();
+  return <View style={[styles.scene, !focused && styles.hidden]}>{children}</View>;
+}
+
 export function webScreenLayout(navigator: WebNavigator): ScreenLayout | undefined {
   if (!ON_WEB) return undefined;
   return function WebScreen({ route, children }) {
-    return onWeb(navigator, route.name) ? children : <AppOnly />;
+    const screen = onWeb(navigator, route.name) ? children : <AppOnly />;
+    return navigator === 'tabs' ? <HiddenWhenBlurred>{screen}</HiddenWhenBlurred> : screen;
   };
 }
 
 const styles = StyleSheet.create({
   container: { justifyContent: 'center' },
   back: { alignItems: 'center' },
+  scene: { flex: 1 },
+  hidden: { display: 'none' },
 });
