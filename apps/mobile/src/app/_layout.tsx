@@ -38,6 +38,7 @@ import { queryClient } from '@/lib/queryClient';
 import { applySession } from '@/lib/session-change';
 import { recordAppDay } from '@/lib/store-rating';
 import { useWhatsNew } from '@/lib/whats-new';
+import { useWebLocationSync } from '@/features/map/use-web-location-sync';
 import { clearWebReturn, signedInHome } from '@/lib/web-return';
 import {
   setNotificationNavigationReady,
@@ -55,6 +56,7 @@ const rootScreenLayout = webScreenLayout('root');
 
 function AppWebFrame({ children }: { children: ReactNode }) {
   const { data: requests } = useFriendRequests();
+  useWebLocationSync();
   return <WebFrame friendRequests={requests?.length ?? 0}>{children}</WebFrame>;
 }
 

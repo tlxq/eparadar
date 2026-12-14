@@ -320,6 +320,7 @@
   "sharing": {
     "startedBackground": "Dina polare ser dig på kartan.",
     "startedForeground": "Dina polare ser dig när appen är öppen. Slå på ”Dela även när appen är stängd” i Inställningar.",
+    "startedWeb": "Dina polare ser dig medan fliken är öppen.",
     "noPosition": "Kunde inte hitta var du är. Öppna kartan och testa igen.",
     "explainerTitle": "Dela din plats?",
     "explainer": "Dina polare ser var du är på kartan medan du kör. Ingen annan ser dig. När du är gömd syns du inte alls.",
@@ -1061,6 +1062,7 @@
     "background": "Dela även när appen är stängd",
     "share": "Dela min plats",
     "shareHint": "Av betyder Gömd: ingen ser var du är.",
+    "shareHintWeb": "Delar plats medan fliken är öppen. Av betyder Gömd: ingen ser var du är.",
     "notifications": "Aviseringar",
     "admin": "Admin",
     "adminScreen": "Medlemmar och rapporter",
