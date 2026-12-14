@@ -51,6 +51,7 @@ import { openPerson } from '@/store/person-sheet';
 import { showToast, showUndoToast } from '@/store/toast';
 import { setMapStatus } from '@/features/map/status';
 import { getErrorMessage } from '@/lib/errors';
+import { ON_WEB } from '@/lib/platform';
 
 type LatLng = { lat: number; lng: number };
 
@@ -514,13 +515,24 @@ export default function MapScreen() {
             icon="map-pin"
             iconColor={theme.brandOnSurface}
             title={
-              locationAccess === 'off' ? t('map.locationOffTitle') : t('map.locationDeniedTitle')
+              locationAccess === 'off'
+                ? t('map.locationOffTitle')
+                : ON_WEB && locationAccess === 'blocked'
+                  ? t('map.locationBlockedWebTitle')
+                  : t('map.locationDeniedTitle')
             }
-            message={t('map.locationMessage')}
+            message={
+              ON_WEB && locationAccess === 'blocked'
+                ? t('map.locationBlockedWebMessage')
+                : t('map.locationMessage')
+            }
             actionLabel={
-              locationAccess === 'ask' || (locationAccess === 'off' && Platform.OS === 'android')
-                ? t('map.turnOnLocation')
-                : t('common.openSettings')
+              ON_WEB && locationAccess === 'blocked'
+                ? t('common.retry')
+                : locationAccess === 'ask' ||
+                    (locationAccess === 'off' && Platform.OS === 'android')
+                  ? t('map.turnOnLocation')
+                  : t('common.openSettings')
             }
             onAction={fixLocation}
           />
