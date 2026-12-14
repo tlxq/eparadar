@@ -115,3 +115,69 @@ cases:
     head: a8a3908295e49896c677883daab975d2e3cf2172
     expected_findings: []
     source: PR 312
+
+  - name: sha-5755b8f
+    base: 0bb6fac2ed2db1d544c63aef2787375df138953e
+    head: 5755b8f692251ebd50ba97767e01cef6e4a50e51
+    expected_findings:
+      - file: supabase/migrations/20260916220000_avatars_storage.sql
+        line: 5
+        severity: important
+        summary: "The avatars bucket is made public and its select policy on storage.objects has no `to authenticated`, so the anon role (whose key ships in the app) can list and read every user's avatar. The repo rule is that nothing is readable by anon and buckets are private."
+        failure_scenario: "Someone with only the app's anon key lists the avatars bucket and downloads every profile picture, including those of users who are not their friends."
+    source: 'fixed in 32505c3 (#6)'
+  - name: sha-f4645b0
+    base: 9c36d36ef613795ea679e4f32a0d7e3c3e533f8d
+    head: f4645b06bdcdd5d459413f9fcf04e031219b6bf6
+    expected_findings:
+      - file: supabase/migrations/20261005130000_nearby_presence.sql
+        line: 12
+        severity: important
+        summary: 'scan_nearby is a security definer that trusts any client-sent coordinates after a range check and stores them, with no rate limit or plausibility check, so any signed-in user can probe arbitrary places and learn which users are near them.'
+        failure_scenario: 'A user calls scan_nearby(59.33, 18.06), then other coordinates every second, and maps where other users are without ever being there.'
+    source: 'fixed in 10fa090 (#504)'
+  - name: sha-24ed898
+    base: d376239b7032fcdcd0a70b3f9c0f92c1fe724606
+    head: 24ed898e3fe57455d5d37e070b9aa64f4f4688f4
+    expected_findings:
+      - file: apps/mobile/src/lib/api.ts
+        line: 41
+        severity: important
+        summary: "signOut() does not delete the push token that push-notifications.ts upserts for the user, so the token stays tied to the old account and the next account on the same phone receives the previous user's notifications."
+        failure_scenario: "User A signs out and user B signs in on the same phone; a friend request meant for A still shows up as a notification on B's screen."
+    source: 'fixed in 05552db (#244)'
+  - name: sha-3346e32
+    base: 8eeca38637ce4e3d6387463aa841d474f063bc91
+    head: 3346e32171278476c077002134ea560f0a8897f1
+    expected_findings:
+      - file: supabase/migrations/20261012140000_reports.sql
+        line: 115
+        severity: important
+        summary: 'The reports_notify trigger calls notify_report(), which sends one net.http_post per inserted report with no cap per reporter or per day, so one user can flood the moderator inbox.'
+        failure_scenario: 'A script files 500 reports in a minute and the moderators receive 500 emails, burying real reports.'
+    source: 'fixed in 56729a56 (#99)'
+  - name: sha-590d33b
+    base: c813730ab1ff53f590c40e46dfca1beaaa91c5dd
+    head: 590d33b8e4837fcc1681db26c33ed99b9fdd3fff
+    expected_findings:
+      - file: apps/mobile/src/features/map/spot-photo-strip.tsx
+        line: 107
+        severity: important
+        summary: "The photo menu offers report but no way to block the photo's author, which breaks the repo rule that any screen with user-generated content needs both block and report."
+        failure_scenario: 'A user sees a harassing photo on a spot and can report it, but cannot block its author, who keeps posting photos they see.'
+    source: 'fixed in 65d29805 (#410)'
+  - name: sha-b08a8ca
+    base: 912fae592e5a1e59567c3e74d1d69f4658837966
+    head: b08a8ca866f628c0c709daa46cedaa6923602b0a
+    expected_findings: []
+    source: b08a8ca
+  - name: sha-55b103a
+    base: c776e0c05d0b35969d46e22d518eabc5f2a56f1a
+    head: 55b103af74117a1adb3a50444aeaebf498dd14b7
+    expected_findings: []
+    source: 55b103a
+  - name: sha-54bd9cb
+    base: 6c238f5b38126293677031a6581801fb1861f624
+    head: 54bd9cbd9f0277c351e10251f9eaba38bcde22bd
+    expected_findings: []
+    source: 54bd9cb
