@@ -59,6 +59,13 @@ export function useOutgoingRequests() {
   });
 }
 
+export function useHasNoPolare() {
+  const friends = useFriends().data;
+  const incoming = useFriendRequests().data;
+  const outgoing = useOutgoingRequests().data;
+  return friends?.length === 0 && incoming?.length === 0 && outgoing?.length === 0;
+}
+
 export function useBlockUser() {
   const queryClient = useQueryClient();
 

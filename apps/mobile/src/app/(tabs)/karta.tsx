@@ -42,7 +42,7 @@ import { hiddenFriendCount, useMapFilters, visibleLayers } from '@/features/map/
 import { useMapLayers } from '@/features/map/use-map-layers';
 import { useAfterClose } from '@/features/map/use-after-close';
 import { useNearbyWarning } from '@/features/map/use-nearby-warning';
-import { useFriends } from '@/features/friends/hooks';
+import { useHasNoPolare } from '@/features/friends/hooks';
 import { updateMeetup } from '@/features/meetups/api';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { useUserId } from '@/hooks/use-user-id';
@@ -90,8 +90,7 @@ export default function MapScreen() {
   const hiddenFriends = hiddenFriendCount(layers.friends, hiddenLayers);
   const [friendsHintClosed, setFriendsHintClosed] = useState(false);
   const [noFriendsClosed, setNoFriendsClosed] = useState(false);
-  const { data: friends } = useFriends();
-  const noFriends = friends?.length === 0;
+  const noFriends = useHasNoPolare();
   const ghost = !myLocation?.sharing_enabled;
   const nearbyWarning = useNearbyWarning({
     position: devicePosition,
