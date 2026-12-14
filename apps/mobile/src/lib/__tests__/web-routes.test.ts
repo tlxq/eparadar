@@ -3,6 +3,10 @@ import { describe, expect, it } from '@jest/globals';
 import { onWeb } from '@/lib/web-routes';
 
 describe('onWeb', () => {
+  it('lets the bare address send a visitor to log in or sign up', () => {
+    expect(onWeb('root', 'index')).toBe(true);
+  });
+
   it('opens the feed, the meetups and the profiles', () => {
     expect(onWeb('tabs', 'feed')).toBe(true);
     expect(onWeb('root', 'meetups/index')).toBe(true);
@@ -24,7 +28,7 @@ describe('onWeb', () => {
   });
 
   it('keeps the map, chat and new things in the app', () => {
-    for (const name of ['chat', 'map']) expect(onWeb('tabs', name)).toBe(false);
+    for (const name of ['chat', 'karta']) expect(onWeb('tabs', name)).toBe(false);
     for (const name of ['meetups/create', 'meetups/edit', 'post/create', 'chat/[id]'])
       expect(onWeb('root', name)).toBe(false);
   });
