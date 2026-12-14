@@ -22,3 +22,4 @@ why, and what would change it.
 - [The website's look is night photos and the orange LGF triangle](brand-look.md)
 - [One icon set: Phosphor, and the triangle loader](icons.md)
 - [The 3D map look stays on OpenFreeMap](map-3d-on-openfreemap.md)
+- [The Figma file mirrors the code](figma-mirrors-code.md)
