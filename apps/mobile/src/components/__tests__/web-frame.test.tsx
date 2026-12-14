@@ -94,3 +94,21 @@ describe('WebFrame column', () => {
     expect(start).toBe(await columnWidth());
   });
 });
+
+describe('WebFrame menu', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    signIn(true);
+  });
+
+  it('opens Polare from the menu', async () => {
+    const view = await render(<WebFrame>{null}</WebFrame>);
+    await fireEvent.press(view.getByText(t('words.friends')));
+    expect(mockNavigate).toHaveBeenCalledWith('/friends');
+  });
+
+  it('counts waiting friend requests on Polare', async () => {
+    const view = await render(<WebFrame friendRequests={2}>{null}</WebFrame>);
+    expect(view.getByLabelText(t('tabs.friendsBadge', { count: 2 }))).toBeTruthy();
+  });
+});

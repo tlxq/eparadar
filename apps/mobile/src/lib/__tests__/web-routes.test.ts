@@ -18,8 +18,13 @@ describe('onWeb', () => {
     expect(onWeb('root', 'admin')).toBe(true);
   });
 
-  it('keeps the map, chat, friends and new things in the app', () => {
-    for (const name of ['chat', 'map', 'friends']) expect(onWeb('tabs', name)).toBe(false);
+  it('opens Polare so a class mate can accept a request on the web', () => {
+    expect(onWeb('tabs', 'friends')).toBe(true);
+    expect(onWeb('root', 'friends/add')).toBe(false);
+  });
+
+  it('keeps the map, chat and new things in the app', () => {
+    for (const name of ['chat', 'map']) expect(onWeb('tabs', name)).toBe(false);
     for (const name of ['meetups/create', 'meetups/edit', 'post/create', 'chat/[id]'])
       expect(onWeb('root', name)).toBe(false);
   });
