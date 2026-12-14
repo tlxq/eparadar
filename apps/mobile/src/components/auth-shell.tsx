@@ -35,10 +35,9 @@ const COMPACT_BAND_HEIGHT = 48;
 const FADE_HEIGHT = 32;
 const POSTER_BLUR = 12;
 
-function PhotoHeader({ top }: { top?: ReactNode }) {
+function PhotoHeader({ top, compact }: { top?: ReactNode; compact: boolean }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const compact = useKeyboardOpen();
   return (
     <View
       testID="photo-header"
@@ -101,27 +100,46 @@ export function AuthShell(props: AuthShellProps) {
 }
 
 function PhoneShell({ title, subtitle, children, footer, top }: AuthShellProps) {
-  const [pastBand, setPastBand] = useState(false);
+  const theme = useTheme();
+  const compact = useKeyboardOpen();
+  const [offset, setOffset] = useState(0);
+  const [viewHeight, setViewHeight] = useState(0);
+  const [contentHeight, setContentHeight] = useState(0);
+  const pastBand = !compact && offset > BAND_HEIGHT;
+  const moreBelow = contentHeight - offset - viewHeight > 1;
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) =>
-    setPastBand(event.nativeEvent.contentOffset.y > BAND_HEIGHT);
+    setOffset(event.nativeEvent.contentOffset.y);
+  const header = <PhotoHeader top={top} compact={compact} />;
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.container}>
         <KeyboardAvoider style={styles.container}>
           <StatusBar style={pastBand ? 'auto' : 'light'} />
+          {compact ? header : null}
           <ScrollView
+            testID="auth-scroll"
             contentContainerStyle={styles.scroll}
             keyboardShouldPersistTaps="handled"
             onScroll={onScroll}
+            onLayout={(event) => setViewHeight(event.nativeEvent.layout.height)}
+            onContentSizeChange={(_, height) => setContentHeight(height)}
             scrollEventThrottle={16}
           >
-            <PhotoHeader top={top} />
+            {compact ? null : header}
             <View style={styles.body}>
               <Titles title={title} subtitle={subtitle} />
               <View style={styles.fields}>{children}</View>
             </View>
           </ScrollView>
-          <View style={styles.footer}>{footer}</View>
+          <View
+            testID="auth-footer"
+            style={[
+              styles.footer,
+              { borderTopColor: moreBelow ? theme.separator : theme.backgroundClear },
+            ]}
+          >
+            {footer}
+          </View>
         </KeyboardAvoider>
       </SafeAreaView>
     </ScreenBackground>
@@ -151,6 +169,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.three,
     paddingBottom: Spacing.three,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   wide: { flex: 1, flexDirection: 'row', gap: Spacing.five, padding: Spacing.four },
   panel: { flex: 1, borderRadius: Radius.lg },
