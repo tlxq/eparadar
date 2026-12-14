@@ -10,6 +10,7 @@ type ListRowProps = {
   subtitle?: string | null;
   leading?: ReactNode;
   trailing?: ReactNode;
+  action?: ReactNode;
   onPress?: () => void;
   onLongPress?: () => void;
   accessibilityLabel?: string;
@@ -25,6 +26,7 @@ export function ListRow({
   subtitle,
   leading,
   trailing,
+  action,
   onPress,
   onLongPress,
   accessibilityLabel,
@@ -64,10 +66,15 @@ export function ListRow({
   );
 
   if (!onPress) {
-    return <View style={styles.row}>{content}</View>;
+    return (
+      <View style={styles.row}>
+        {content}
+        {action}
+      </View>
+    );
   }
 
-  return (
+  const pressable = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
@@ -75,10 +82,23 @@ export function ListRow({
       onPress={onPress}
       onLongPress={onLongPress}
       delayLongPress={onLongPress ? 350 : undefined}
-      style={({ pressed }) => [styles.row, pressed && { backgroundColor: theme.backgroundElement }]}
+      style={({ pressed }) => [
+        styles.row,
+        action ? styles.grow : null,
+        pressed && { backgroundColor: theme.backgroundElement },
+      ]}
     >
       {content}
     </Pressable>
+  );
+
+  if (!action) return pressable;
+
+  return (
+    <View style={styles.split}>
+      {pressable}
+      <View style={styles.action}>{action}</View>
+    </View>
   );
 }
 
@@ -92,5 +112,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
   },
   text: { flex: 1, gap: Spacing.half },
+  grow: { flex: 1 },
+  split: { flexDirection: 'row', alignItems: 'center' },
+  action: { paddingRight: Spacing.three },
   strongTitle: { fontFamily: Fonts.inter.extraBold },
 });

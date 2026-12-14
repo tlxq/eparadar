@@ -146,7 +146,7 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
       leading={
         <Avatar name={friend.display_name} avatarPath={friend.avatar_url} size={AVATAR_SIZE} />
       }
-      trailing={
+      action={
         <View style={styles.actions}>
           <IconButton
             icon="chat-circle"
