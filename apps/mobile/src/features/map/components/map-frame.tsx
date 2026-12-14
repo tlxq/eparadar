@@ -3,7 +3,7 @@ import { WebView } from 'react-native-webview';
 
 import type { MapFrameProps } from './map-frame.types';
 
-export type { MapFrameHandle, MapFrameProps } from './map-frame.types';
+export type { MapFrameHandle } from './map-frame.types';
 
 export function MapFrame({ ref, html, style, onMessage }: MapFrameProps) {
   const webview = useRef<WebView<object>>(null);

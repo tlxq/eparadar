@@ -6,7 +6,7 @@ import { t } from '@/i18n';
 
 import type { MapFrameProps } from './map-frame.types';
 
-export type { MapFrameHandle, MapFrameProps } from './map-frame.types';
+export type { MapFrameHandle } from './map-frame.types';
 
 const BRIDGE =
   '<script>window.ReactNativeWebView={postMessage:function(d){window.parent.postMessage(d,"*")}};</script>';
