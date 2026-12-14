@@ -7,7 +7,7 @@ style. MapLibre's JS and CSS are inlined from the `maplibre-gl` package at insta
 
 **Why:** no Google Maps API key or billing account, and one map that works the same on Android and
 iOS. Inlining means the map works without a third-party script host and the version is pinned and
-scanned (`tools/osv-gate --ships maplibre-gl`).
+scanned (`tools/osv-gate --ships maplibre-gl`). The same page runs on the web in a sandboxed frame (`web-app.md`).
 
 **What would change it:** a native MapLibre module once the WebView is the slow part of the map
 screen, measured on a phone.

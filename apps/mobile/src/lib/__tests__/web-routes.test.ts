@@ -27,8 +27,12 @@ describe('onWeb', () => {
     expect(onWeb('root', 'friends/add')).toBe(false);
   });
 
-  it('keeps the map, chat and new things in the app', () => {
-    for (const name of ['chat', 'karta']) expect(onWeb('tabs', name)).toBe(false);
+  it('opens the map on the web', () => {
+    expect(onWeb('tabs', 'karta')).toBe(true);
+  });
+
+  it('keeps chat and new things in the app', () => {
+    expect(onWeb('tabs', 'chat')).toBe(false);
     for (const name of ['meetups/create', 'meetups/edit', 'post/create', 'chat/[id]'])
       expect(onWeb('root', name)).toBe(false);
   });

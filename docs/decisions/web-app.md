@@ -1,8 +1,8 @@
 # The app's own screens run on the web at app.eparadar.se, growing towards what the app does
 
 **Chosen:** the app's own screens run on the web through Expo web, on their own Vercel project at
-app.eparadar.se, in one column up to 600 px with a slim top bar and a row of links (Flöde, Häng,
-Polare, Profil). The goal is that the web does what the app does, one screen at a time, as long as
+app.eparadar.se, in one column up to 600 px with a slim top bar and a row of links (Flöde, Karta,
+Häng, Polare, Profil). The goal is that the web does what the app does, one screen at a time, as long as
 each screen keeps the same privacy rules there. Open today:
 
 - Flöde, with the posts and the reactions (the app has reactions, not comments).
@@ -12,23 +12,24 @@ each screen keeps the same privacy rules there. Open today:
 - The profiles of other people (the page and the sheet), and the cars.
 - The account: Profil, Inställningar, export, delete account, the legal texts, sign-in and sign-up.
 - Admin: new members and reports, for admins only.
+- Karta: the same map as the app, with friends who share their place, in a sandboxed frame
+  (see below).
 - Location sharing, from the same "Dela plats" switch in Inställningar, but only while the tab is
   open and showing (see below).
 
-Every other route says "Finns i appen": the map, check-ins, chat and making a new post or häng. The
+Every other route says "Finns i appen": check-ins, chat and making a new post or häng. The
 allowlist is `apps/mobile/src/lib/web-routes.ts`. The screens are the app's own, so the data calls,
 the row level security and block and report on every screen with other people's content are the
 same as on the phone; nothing new is public.
 
-Inside the open screens the web still hides what would show where someone else is: friend
-locations are not fetched, "Här nu" and the live banner on a häng are not shown, a häng's check-in
+Outside Karta the web still hides what would show where someone else is: "Här nu" and the live banner on a häng are not shown, a häng's check-in
 is never sent, and "Visa på karta", the place button on a post, chat and share are left out.
 
 **Sharing from the web is foreground only.** With "Dela plats" on, the browser watches the position
 while the tab is open and visible and sends it at most every 30 seconds, the same as the app in the
 foreground. When the tab is hidden or closed it stops; nothing runs in the background. Sharing stays
-opt-in, off by default and friends-only, the chosen time (1 hour, 8 hours or until you turn it off)
-ends it on the server, and a position not updated for 12 hours is deleted, as on the phone. The
+opt-in, off by default and friends-only, a two-minute lease, renewed while the tab is open, ends it
+on the server soon after the tab closes, and a position not updated for 12 hours is deleted, as on the phone. The
 browser asks for location only when the switch is turned on.
 
 **Why:** the big apps put account settings, the feed, events, profiles and friends on the web, so
@@ -47,6 +48,14 @@ The Playwright smoke test (`mise run e2e:web`) builds the web app and needs Supa
 Storage, so it runs in the nightly e2e workflow with the Maestro flows, not in `check`, which starts
 only the database.
 
-**What would change it:** the map or chat on the web (the map would show friends' positions in a
-browser, and chat needs push to be useful), a browser that can share location in the background (we
+**The map runs in a sandboxed frame.** On the web the map page the phone loads into its WebView
+goes into an `<iframe sandbox="allow-scripts" srcdoc>` (`map-frame.web.tsx`), so the map's code
+cannot reach the app, its session or its storage, and talks to it only through `postMessage`. A
+srcdoc frame takes the app's CSP, so the map's inline scripts are allowed by their hash, and
+`worker-src` allows `blob:` and `data:` (MapLibre makes its worker from a `data:` URL in a frame
+with no origin). `map-frame-web.test.ts` fails when a map script changes and `vercel.json` lacks
+its hash. The map seen on the web shows the same friends the app shows, under the same row level
+security, the same expiry and the same ghost mode.
+
+**What would change it:** chat on the web (it needs push to be useful), a browser that can share location in the background (we
 would still keep it foreground only), or a screen that needs a native module.
