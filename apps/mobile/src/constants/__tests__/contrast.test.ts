@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { Colors } from '@eparadar/theme/colors';
+import { AvatarInk, AvatarPalette, Colors } from '@eparadar/theme/colors';
 
 type Theme = (typeof Colors)['light' | 'dark'];
 type Token = keyof Theme;
@@ -55,10 +55,12 @@ const TEXT_ON_SURFACES: Token[] = [
 const TEXT_ON_FILL: [Token, Token][] = [
   ['brandText', 'brand'],
   ['onBadge', 'badge'],
+  ['onDanger', 'danger'],
+  ['onSuccess', 'success'],
   ['onScrim', 'scrimSurface'],
   ['qrInk', 'qrPaper'],
 ];
-const PARTS_ON_SURFACES: Token[] = ['border', 'badge'];
+const PARTS_ON_SURFACES: Token[] = ['border', 'badge', 'brandOnSurface'];
 
 function pairs(theme: Theme) {
   const rows: { fg: string; bg: string; ratio: number; min: number }[] = [];
@@ -78,6 +80,13 @@ function pairs(theme: Theme) {
 }
 
 describe('contrast', () => {
+  it('keeps the initials readable on every avatar colour', () => {
+    const low = AvatarPalette.map((fill) => ({ fill, ratio: contrast(AvatarInk, fill) }))
+      .filter((p) => p.ratio < 4.5)
+      .map((p) => `${p.fill}: ${p.ratio.toFixed(2)}`);
+    expect(low).toEqual([]);
+  });
+
   it('matches the WCAG figures for known pairs', () => {
     expect(contrast('#000000', '#FFFFFF')).toBeCloseTo(21, 5);
     expect(contrast('#777777', '#FFFFFF')).toBeLessThan(4.5);

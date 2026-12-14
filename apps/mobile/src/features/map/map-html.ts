@@ -109,7 +109,7 @@ export function buildMapHtml(scheme: MapScheme) {
     }
     .z-town .ring { border-width: 2.5px; }
     .ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .initials { color: ${M.onFill}; font-weight: 800; font-size: 15px; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .initials { color: ${M.onAvatar}; font-weight: 800; font-size: 15px; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
     .photo-pin .initials { background: ${M.surface}; color: ${M.ink}; text-transform: uppercase; }
     .z-town .initials { font-size: 12px; }
     .dot {

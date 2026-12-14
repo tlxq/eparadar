@@ -133,6 +133,12 @@ export function RedeemPanel({ code, onScanAgain, onDone }: Props) {
 
   const badgeColor =
     copy?.tone === 'success' ? theme.success : copy?.tone === 'error' ? theme.danger : theme.brand;
+  const onBadgeColor =
+    copy?.tone === 'success'
+      ? theme.onSuccess
+      : copy?.tone === 'error'
+        ? theme.onDanger
+        : theme.brandText;
   const failed = copy?.tone === 'error';
   const canChat =
     !!result?.user_id && (result.outcome === 'accepted' || result.outcome === 'already_friends');
@@ -169,7 +175,7 @@ export function RedeemPanel({ code, onScanAgain, onDone }: Props) {
                       { backgroundColor: badgeColor, borderColor: theme.background },
                     ]}
                   >
-                    <Icon name={copy.icon} size={16} color={theme.background} />
+                    <Icon name={copy.icon} size={16} color={onBadgeColor} />
                   </View>
                 ) : null}
               </View>

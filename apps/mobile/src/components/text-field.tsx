@@ -70,7 +70,7 @@ export function TextField({
 }: TextFieldProps) {
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
-  const borderColor = error ? theme.danger : focused ? theme.brand : theme.border;
+  const borderColor = error ? theme.danger : focused ? theme.brandOnSurface : theme.border;
   const fullLabel = label && optional ? `${label} ${t('common.optional')}` : label;
   const count =
     counter && props.maxLength ? (

@@ -2,8 +2,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Badge } from '@/components/badge';
 import { ThemedText } from '@/components/themed-text';
-import { Pressed, Radius, Spacing, Typography } from '@/constants/theme';
+import { Pressed, Spacing, Typography } from '@/constants/theme';
 import { useTabItemHeight } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -62,17 +63,11 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
             <View style={styles.icon}>
               {options.tabBarIcon?.({ focused, color, size: 24 })}
               {badge !== undefined ? (
-                <View
-                  importantForAccessibility="no-hide-descendants"
-                  style={[
-                    styles.badge,
-                    { backgroundColor: theme.badge, borderColor: theme.tabBar },
-                  ]}
-                >
-                  <ThemedText type="caption" style={[styles.badgeText, { color: theme.onBadge }]}>
-                    {typeof badge === 'number' && badge > 99 ? '99+' : badge}
-                  </ThemedText>
-                </View>
+                <Badge
+                  label={typeof badge === 'number' && badge > 99 ? '99+' : badge}
+                  borderColor={theme.tabBar}
+                  style={styles.badge}
+                />
               ) : null}
             </View>
             <ThemedText type="caption" style={[styles.label, { color }]} numberOfLines={1}>
@@ -86,7 +81,6 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
 }
 
 const ICON_WIDTH = 56;
-const BADGE = 18;
 
 const styles = StyleSheet.create({
   bar: {
@@ -114,13 +108,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -Spacing.one,
     right: Spacing.one,
-    minWidth: BADGE,
-    minHeight: BADGE,
-    paddingHorizontal: Spacing.one,
-    borderRadius: Radius.pill,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
-  badgeText: Typography.badge,
 });

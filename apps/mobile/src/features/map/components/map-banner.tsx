@@ -46,7 +46,7 @@ export function MapBanner({
       ]}
     >
       <View style={styles.icon}>
-        <Icon name={icon} size={24} color={iconColor ?? theme.brand} />
+        <Icon name={icon} size={24} color={iconColor ?? theme.brandOnSurface} />
       </View>
       <View style={styles.body}>
         <ThemedText type="smallBold">{title}</ThemedText>

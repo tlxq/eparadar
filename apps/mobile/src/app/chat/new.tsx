@@ -207,7 +207,7 @@ export default function NewChatScreen() {
                     name={isSelected ? 'check-circle' : 'circle'}
                     filled={isSelected}
                     size={24}
-                    color={isSelected ? theme.brand : theme.border}
+                    color={isSelected ? theme.brandOnSurface : theme.border}
                   />
                 }
                 accessibilityLabel={

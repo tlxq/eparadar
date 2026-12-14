@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { IconName } from '@eparadar/icons';
 
+import { Badge } from '@/components/badge';
 import { Icon, type IconSize } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { MapControl, Pressed, Radius, Shadow, Spacing } from '@/constants/theme';
@@ -22,8 +23,6 @@ type MapButtonProps = {
   label?: string;
   testID?: string;
 };
-
-const BADGE_MIN = Spacing.four - Spacing.two;
 
 export function MapButton({
   accessibilityLabel,
@@ -74,11 +73,11 @@ export function MapButton({
         />
       ) : null}
       {badge ? (
-        <View style={[styles.badge, { backgroundColor: theme.info }]}>
-          <ThemedText type="small" style={{ color: theme.brandText }}>
-            {badge > 9 ? '9+' : badge}
-          </ThemedText>
-        </View>
+        <Badge
+          label={badge > 9 ? '9+' : badge}
+          borderColor={backgroundColor}
+          style={styles.badge}
+        />
       ) : null}
     </Pressable>
   );
@@ -131,11 +130,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -Spacing.one,
     right: -Spacing.one,
-    minWidth: BADGE_MIN,
-    height: BADGE_MIN,
-    paddingHorizontal: Spacing.one,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

@@ -4,7 +4,7 @@ import { StyleSheet, Text } from 'react-native';
 
 import { MapButton } from '@/components/map-button';
 import { Popover } from '@/components/popover';
-import { MapControl } from '@/constants/theme';
+import { Colors, MapControl } from '@/constants/theme';
 
 jest.mock('@/hooks/use-color-scheme', () => ({
   useColorScheme: () => 'dark',
@@ -34,7 +34,10 @@ describe('MapButton', () => {
         onPress={jest.fn()}
       />,
     );
-    expect(view.getByText('9+')).toBeTruthy();
+    expect(view.getByText('9+', { includeHiddenElements: true })).toBeTruthy();
+    expect(
+      StyleSheet.flatten(view.getByText('9+', { includeHiddenElements: true }).props.style).color,
+    ).toBe(Colors.dark.onBadge);
     expect(view.getByText('Etikett')).toBeTruthy();
   });
 });

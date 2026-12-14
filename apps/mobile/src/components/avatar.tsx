@@ -3,7 +3,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useSignedUrl } from '@/hooks/use-signed-url';
-import { useTheme } from '@/hooks/use-theme';
+import { AvatarInk } from '@eparadar/theme/colors';
 import { avatarFill, avatarInitial } from '@/lib/avatar-look';
 
 type AvatarProps = {
@@ -45,7 +45,6 @@ export function Avatar({ name, size = 36, imageUrl, avatarPath, ring }: AvatarPr
 type AvatarFaceProps = Omit<AvatarProps, 'ring' | 'size'> & { size: number };
 
 function AvatarFace({ name, size, imageUrl, avatarPath }: AvatarFaceProps) {
-  const theme = useTheme();
   const { data: signedAvatar } = useSignedUrl('avatars', imageUrl ? null : avatarPath);
   const source = imageUrl ?? signedAvatar;
 
@@ -78,7 +77,7 @@ function AvatarFace({ name, size, imageUrl, avatarPath }: AvatarFaceProps) {
     >
       <ThemedText
         type="smallBold"
-        style={{ fontSize: size * 0.42, lineHeight: size * 0.5, color: theme.brandText }}
+        style={{ fontSize: size * 0.42, lineHeight: size * 0.5, color: AvatarInk }}
       >
         {avatarInitial(name)}
       </ThemedText>
