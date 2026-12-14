@@ -197,3 +197,6 @@ update posts set image_url = author_id || '/tvattad.jpg' where id = '00000000-00
 
 insert into friend_codes (user_id, code, expires_at)
 values ('00000000-0000-4000-a000-000000000001', 'ABCD23', '2100-01-01');
+
+insert into admins (user_id)
+values ('00000000-0000-4000-a000-000000000001');
