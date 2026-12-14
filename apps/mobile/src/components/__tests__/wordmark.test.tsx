@@ -24,6 +24,7 @@ describe('Wordmark', () => {
     const svg = screen.getByTestId('wordmark-svg');
     expect(svg.props.accessibilityValue.text).toBe(Colors.light.text);
     expect(svg.props.accessibilityHint).toContain(Colors.light.brand);
+    expect(svg.props.accessibilityHint).not.toContain('aria-label');
   });
 
   it('follows a forced dark scheme without leaking it to siblings', async () => {

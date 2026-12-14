@@ -103,7 +103,7 @@ write(web('favicon.svg'), favicon);
 write(web('wordmark.svg'), wordmark.replaceAll('currentColor', TEXT));
 write(
   here('../../../apps/mobile/src/components/wordmark-xml.ts'),
-  `export const WORDMARK_XML =\n  '${wordmark.replace(ORANGE, '{brand}')}';\nexport const WORDMARK_RATIO = ${wordmarkWidth / wordmarkHeight};`,
+  `export const WORDMARK_XML =\n  '${wordmark.replace(ORANGE, '{brand}').replace(' role="img" aria-label="epaRadar"', '')}';\nexport const WORDMARK_RATIO = ${wordmarkWidth / wordmarkHeight};`,
 );
 
 console.log('Icons written');

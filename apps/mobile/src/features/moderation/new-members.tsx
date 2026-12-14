@@ -80,7 +80,7 @@ export function NewMembers() {
                 size={AVATAR_SIZE}
               />
             }
-            trailing={<MemberAction member={member} status={statusOf(member.id)} />}
+            action={<MemberAction member={member} status={statusOf(member.id)} />}
             onPress={() => openProfile(member.id)}
             accessibilityLabel={member.display_name}
           />

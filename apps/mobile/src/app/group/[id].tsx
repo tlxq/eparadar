@@ -252,7 +252,7 @@ export default function GroupInfoScreen() {
                             size={44}
                           />
                         }
-                        trailing={
+                        action={
                           member.role === 'admin' ? (
                             <View style={[styles.badge, { backgroundColor: `${theme.brand}2E` }]}>
                               <ThemedText type="caption" themeColor="brandOnSurface">
