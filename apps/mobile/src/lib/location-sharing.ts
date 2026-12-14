@@ -8,7 +8,7 @@ import {
   stopLocationSharingQuietly,
 } from '@/lib/location-task';
 import { ON_WEB } from '@/lib/platform';
-import { chooseSharingUntil } from '@/lib/sharing-duration';
+import { chooseSharingUntil, webLeaseUntil } from '@/lib/sharing-duration';
 
 type EnableResult =
   | { ok: true; background: boolean }
@@ -42,7 +42,7 @@ export async function enableLocationSharing(
       cancelled: permission.cancelled,
     };
   }
-  const until = await chooseSharingUntil();
+  const until = ON_WEB ? webLeaseUntil() : await chooseSharingUntil();
   if (until === undefined) {
     return { ok: false, reason: t('sharing.cancelled'), blocked: false, cancelled: true };
   }

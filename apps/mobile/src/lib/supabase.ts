@@ -7,13 +7,15 @@ import { retryWhenTokenTooFresh } from '@/lib/retry-fresh-token';
 import type { Database } from '@/lib/database.types';
 import { ON_WEB } from '@/lib/platform';
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_KEY;
-if (!supabaseUrl || !supabaseKey) {
+const envUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const envKey = process.env.EXPO_PUBLIC_SUPABASE_KEY;
+if (!envUrl || !envKey) {
   throw new Error(
     'EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY must be set (see apps/mobile/.env.example)',
   );
 }
+export const supabaseUrl: string = envUrl;
+export const supabaseKey: string = envKey;
 const isNative = !ON_WEB;
 
 function isSignOutRequest(input: RequestInfo | URL) {

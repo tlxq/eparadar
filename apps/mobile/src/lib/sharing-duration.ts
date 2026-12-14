@@ -4,6 +4,18 @@ import { clockText } from '@/lib/time';
 
 const HOUR_MS = 60 * 60 * 1000;
 const DURATIONS = [HOUR_MS, 8 * HOUR_MS, null] as const;
+const WEB_LEASE_MS = 2 * 60 * 1000;
+export const WEB_LEAVE_MS = 15 * 1000;
+
+export function webLeaseUntil(now = Date.now(), lease = WEB_LEASE_MS): string {
+  return new Date(now + lease).toISOString();
+}
+
+export function isWebLease(until: string | null | undefined, now = Date.now()): boolean {
+  if (!until) return false;
+  const left = new Date(until).getTime() - now;
+  return left > 0 && left <= WEB_LEASE_MS + 30 * 1000;
+}
 
 export function isSharingNow(
   location: { sharing_enabled: boolean; sharing_until: string | null } | null | undefined,
