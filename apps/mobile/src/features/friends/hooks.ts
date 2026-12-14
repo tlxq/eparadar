@@ -15,6 +15,7 @@ import {
   friendRequestToast,
 } from '@/features/friends/friend-request';
 import { useUndoableRemoval } from '@/features/friends/use-undoable-removal';
+import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useUserId } from '@/hooks/use-user-id';
 import { getErrorMessage } from '@/lib/errors';
 import { haptic } from '@/lib/haptics';
@@ -134,4 +135,31 @@ export function useDeclineFriendRequest() {
       errorMessage: t('friends.declineFailed'),
     });
   };
+}
+
+export function useFriendshipsLive(userId: string | undefined) {
+  const queryClient = useQueryClient();
+
+  function invalidateFriendships() {
+    queryClient.invalidateQueries({ queryKey: queryKeys.friends(userId) });
+    queryClient.invalidateQueries({ queryKey: queryKeys.friendRequests(userId) });
+    queryClient.invalidateQueries({ queryKey: queryKeys.outgoingRequests(userId) });
+    queryClient.invalidateQueries({ queryKey: queryKeys.friendLocations(userId) });
+  }
+
+  useRealtimeTable({
+    channelName: `friendships:requester:${userId}`,
+    table: 'friendships',
+    filter: `requester_id=eq.${userId}`,
+    enabled: !!userId,
+    onChange: invalidateFriendships,
+  });
+
+  useRealtimeTable({
+    channelName: `friendships:addressee:${userId}`,
+    table: 'friendships',
+    filter: `addressee_id=eq.${userId}`,
+    enabled: !!userId,
+    onChange: invalidateFriendships,
+  });
 }

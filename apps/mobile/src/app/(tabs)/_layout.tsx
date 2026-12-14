@@ -14,7 +14,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { setTypingPeers, subscribeTyping } from '@/lib/typing';
 import { useProfile } from '@/features/profile/hooks';
 import { useMyBirthYear } from '@/features/profile/age';
-import { useFriendRequests } from '@/features/friends/hooks';
+import { useFriendRequests, useFriendshipsLive } from '@/features/friends/hooks';
 import { memberName } from '@/features/chat/api';
 import { useConversations } from '@/features/chat/hooks';
 import { useUserId } from '@/hooks/use-user-id';
@@ -103,27 +103,7 @@ export default function TabsLayout() {
     },
   });
 
-  function invalidateFriendships() {
-    queryClient.invalidateQueries({ queryKey: queryKeys.friends(userId) });
-    queryClient.invalidateQueries({ queryKey: queryKeys.friendRequests(userId) });
-    queryClient.invalidateQueries({ queryKey: queryKeys.outgoingRequests(userId) });
-  }
-
-  useRealtimeTable({
-    channelName: `friendships:requester:${userId}`,
-    table: 'friendships',
-    filter: `requester_id=eq.${userId}`,
-    enabled: !!userId,
-    onChange: invalidateFriendships,
-  });
-
-  useRealtimeTable({
-    channelName: `friendships:addressee:${userId}`,
-    table: 'friendships',
-    filter: `addressee_id=eq.${userId}`,
-    enabled: !!userId,
-    onChange: invalidateFriendships,
-  });
+  useFriendshipsLive(userId);
 
   if (birthYearLoaded && birthYear === null) {
     return <Redirect href="/age" />;
