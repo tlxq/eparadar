@@ -17,6 +17,7 @@ const ROOT = [
   'community',
   'onboarding',
   'admin',
+  '+not-found',
 ];
 
 const TABS = ['feed', 'karta', 'friends', 'profile'];

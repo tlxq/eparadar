@@ -31,6 +31,10 @@ describe('onWeb', () => {
     expect(onWeb('tabs', 'karta')).toBe(true);
   });
 
+  it('shows the not-found page for a link that leads nowhere', () => {
+    expect(onWeb('root', '+not-found')).toBe(true);
+  });
+
   it('keeps chat and new things in the app', () => {
     expect(onWeb('tabs', 'chat')).toBe(false);
     for (const name of ['meetups/create', 'meetups/edit', 'post/create', 'chat/[id]'])
