@@ -61,8 +61,21 @@ out of git.
 ## Every day
 
 ```sh
-mise run dev
+mise run ep
 ```
+
+A menu for the daily tasks below; each also runs without it (`mise run ep help`):
+
+| Command                | Runs                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `mise run ep start`    | `mise run dev`                                                                    |
+| `mise run ep phone`    | `mise run phone` (its arguments too, like `--env production`)                     |
+| `mise run ep status`   | `tools/stack status`                                                              |
+| `mise run ep qr [url]` | a QR code in the terminal, by default for `https://app.eparadar.se`               |
+| `mise run ep test`     | a menu: mobile, web, db, tools or all (`mise run ep test all` = `mise run check`) |
+| `mise run ep stop`     | `tools/stack stop`                                                                |
+
+`mise run dev` (Start everything):
 
 One screen with a pane each for the local database, the Edge Functions, Metro and the website
 (`localhost:4321`). Pick a pane with the arrow keys; `i` lets you type into it (`r` in Metro reloads

@@ -1,0 +1,6 @@
+#!/usr/bin/env node
+const { execFileSync } = require('node:child_process');
+const { main } = require('./lib/ep.js');
+
+process.chdir(execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim());
+main(process.argv.slice(2)).then((code) => process.exit(code));
