@@ -113,45 +113,45 @@ export default function SettingsScreen() {
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <ScreenHeader title={t('settings.title')} />
         <ScrollView contentContainerStyle={styles.content}>
+          <SectionLabel style={styles.sectionLabel}>{t('settings.location')}</SectionLabel>
+          <SettingsGroup>
+            {ON_PHONE && sharingEnabled && backgroundGranted === false ? (
+              <LinkRow
+                testID="background-sharing"
+                icon="navigation-arrow"
+                label={t('settings.background')}
+                role="button"
+                chevron
+                busy={busy}
+                onPress={handleBackground}
+              />
+            ) : null}
+            <SwitchRow
+              testID="sharing-toggle"
+              title={t('settings.share')}
+              hint={ON_WEB ? t('settings.shareHintWeb') : t('settings.shareHint')}
+              loading={locationLoading}
+              value={sharingShown}
+              onValueChange={handleToggle}
+              disabled={busy}
+            />
+            {sharingEnabled ? (
+              <LinkRow
+                testID="sharing-duration"
+                icon="clock"
+                label={t('sharing.durationLabel')}
+                value={endsAt ? t('sharing.endsAt', { time: endsAt }) : t('sharing.untilOff')}
+                role="button"
+                chevron
+                busy={busy}
+                onPress={extendSharing}
+              />
+            ) : null}
+          </SettingsGroup>
+          {error ? <ThemedText type="error">{error}</ThemedText> : null}
+
           {ON_PHONE ? (
             <>
-              <SectionLabel style={styles.sectionLabel}>{t('settings.location')}</SectionLabel>
-              <SettingsGroup>
-                {sharingEnabled && backgroundGranted === false ? (
-                  <LinkRow
-                    testID="background-sharing"
-                    icon="navigation-arrow"
-                    label={t('settings.background')}
-                    role="button"
-                    chevron
-                    busy={busy}
-                    onPress={handleBackground}
-                  />
-                ) : null}
-                <SwitchRow
-                  testID="sharing-toggle"
-                  title={t('settings.share')}
-                  hint={t('settings.shareHint')}
-                  loading={locationLoading}
-                  value={sharingShown}
-                  onValueChange={handleToggle}
-                  disabled={busy}
-                />
-                {sharingEnabled ? (
-                  <LinkRow
-                    testID="sharing-duration"
-                    icon="clock"
-                    label={t('sharing.durationLabel')}
-                    value={endsAt ? t('sharing.endsAt', { time: endsAt }) : t('sharing.untilOff')}
-                    role="button"
-                    chevron
-                    busy={busy}
-                    onPress={extendSharing}
-                  />
-                ) : null}
-              </SettingsGroup>
-              {error ? <ThemedText type="error">{error}</ThemedText> : null}
-
               <SectionLabel style={styles.sectionLabel}>{t('settings.notifications')}</SectionLabel>
               <NotificationSection />
             </>

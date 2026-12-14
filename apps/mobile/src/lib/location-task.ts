@@ -6,6 +6,7 @@ import { Colors } from '@/constants/theme';
 import { motionFromCoords } from '@/features/map/motion';
 import { upsertLocation } from '@/features/map/api';
 import { confirm } from '@/lib/confirm';
+import { ON_WEB } from '@/lib/platform';
 import { supabase } from '@/lib/supabase';
 
 const LOCATION_TASK_NAME = 'eparadar-background-location';
@@ -85,6 +86,7 @@ export async function requestLocationPermissions({
     if (foreground.status !== 'granted') return denied(!foreground.canAskAgain);
     fresh = true;
   }
+  if (ON_WEB) return { granted: true, background: false };
   let background = await Location.getBackgroundPermissionsAsync();
   if (background.status !== 'granted' && fresh && background.canAskAgain) {
     if (await confirm(BACKGROUND_EXPLAINER)) {
@@ -127,6 +129,7 @@ export async function requestBackgroundLocation(): Promise<BackgroundResult> {
 }
 
 export async function startLocationSharing(): Promise<void> {
+  if (ON_WEB) return;
   const background = await Location.getBackgroundPermissionsAsync();
   if (background.status !== 'granted') return;
   const alreadyStarted = await TaskManager.isTaskRegisteredAsync(LOCATION_TASK_NAME);

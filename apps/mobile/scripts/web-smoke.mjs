@@ -195,12 +195,45 @@ try {
       throw new Error('the tab bar is showing');
   });
 
-  await check('Inställningar has no Plats or Aviseringar', async () => {
+  await check('Inställningar has Plats and no Aviseringar', async () => {
     await page.goto(`${base}/settings`);
     await page.getByText('Ladda ner mina uppgifter').waitFor();
-    for (const section of ['Plats', 'Aviseringar'])
-      if (await page.getByText(section, { exact: true }).count())
-        throw new Error(`${section} is showing`);
+    await page.getByText('Plats', { exact: true }).waitFor();
+    if (await page.getByText('Aviseringar', { exact: true }).count())
+      throw new Error('Aviseringar is showing');
+  });
+
+  await check('Dela plats on the web reaches a friend while the tab is open', async () => {
+    const sharer = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      permissions: ['geolocation'],
+      geolocation: { latitude: 59.3293, longitude: 18.0686 },
+    });
+    const tab = await sharer.newPage();
+    await watch(tab);
+    try {
+      await signIn(tab, base, 'test@test.se');
+      await landsOnProfil(tab);
+      await tab.goto(`${base}/settings`);
+      await tab.getByText('Delar plats medan fliken är öppen', { exact: false }).waitFor();
+      await tab.getByTestId('sharing-toggle').getByRole('switch').click();
+      await tab.getByText('1 timme', { exact: true }).click();
+      await tab.getByText('Dina polare ser dig medan fliken är öppen.').waitFor();
+      const token = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
+        method: 'POST',
+        headers: { apikey: serviceKey, 'content-type': 'application/json' },
+        body: JSON.stringify({ email: 'ella@test.se', password: 'testtest' }),
+      }).then((r) => r.json());
+      const seen = await fetch(
+        `${supabaseUrl}/rest/v1/locations?select=lat,lng,sharing_enabled&user_id=eq.00000000-0000-4000-a000-000000000001`,
+        { headers: { apikey: serviceKey, authorization: `Bearer ${token.access_token}` } },
+      ).then((r) => r.json());
+      const row = seen[0];
+      if (!row?.sharing_enabled || Math.abs(row.lat - 59.3293) > 0.001)
+        throw new Error(`Ella sees ${JSON.stringify(seen)}`);
+    } finally {
+      await sharer.close();
+    }
   });
 
   await check('Ladda ner mina uppgifter downloads a file', async () => {

@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
 export const privacyPolicy: LegalDocument = {
   title: 'Integritetspolicy',
-  updated: '13 december 2026',
+  updated: '14 december 2026',
   intro: [
     'Den här policyn beskriver hur epaRadar hanterar personuppgifter i mobilappen och på eparadar.se. epaRadar är en app för dig med EPA-traktor: du kan skapa en profil, visa upp din EPA, hitta polare, chatta, ordna häng och dela din plats med polare.',
   ],
@@ -56,6 +56,7 @@ export const privacyPolicy: LegalDocument = {
           'Platsdelning är av från början och slås bara på om du själv väljer det. När du slår på den väljer du hur länge: 1 timme, 8 timmar eller tills du stänger av. När tiden är ute slutar dina polare se dig.',
           'När den är på ser bara dina polare var du är, med exakt plats.',
           'Bakgrundsplats används bara om du har gett telefonen den behörigheten och har platsdelning på. Telefonen visar då en avisering.',
+          'På app.eparadar.se delar webbläsaren din plats bara medan fliken är öppen och syns. Stänger du fliken eller byter till en annan slutar den skicka, och webben använder aldrig bakgrundsplats.',
           'Pins och häng du sätter ut på kartan syns bara för dina polare.',
           'En inbjudan till ett häng ser bara den som bjöds in. Den som skapade hänget ser vilka som vill med, men aldrig vilka som svarade att de inte kan.',
           'Väljer du att sätta ut ett inlägg på kartan sparas platsen där du var när du delade det. Bara dina polare ser det, och platsen raderas efter 24 timmar. Inlägget finns kvar i flödet utan plats.',
@@ -83,7 +84,7 @@ export const privacyPolicy: LegalDocument = {
     {
       heading: 'Vem som ser vad',
       blocks: [
-        'Inlägg, pins, häng och din plats syns bara för dina polare. Nya chattar kan bara startas mellan polare. Ditt profilkort (visningsnamn, användarnamn och profilbild) syns för andra inloggade användare så att ni kan hitta varandra. Din profiltext och dina EPA:or syns bara för dig och dina polare. Rapporterat innehåll syns också för epaRadars admin, men admin ser inte din plats eller dina pins på kartan om ni inte är polare. Ingenting syns för den som inte är inloggad. Vi säljer inte personuppgifter och använder dem inte för reklam.',
+        'Inlägg, pins, häng och din plats syns bara för dina polare. Nya chattar kan bara startas mellan polare. Ditt profilkort (visningsnamn, användarnamn och profilbild) syns för andra inloggade användare så att ni kan hitta varandra. Din profiltext och dina EPA:or syns bara för dig och dina polare. Rapporterat innehåll syns också för epaRadars admin, men admin ser inte din plats eller dina pins på kartan om ni inte är polare. Admin ser också de nyaste medlemmarnas namn, användarnamn och när de gick med, för att hålla koll på nya konton. Ingenting syns för den som inte är inloggad. Vi säljer inte personuppgifter och använder dem inte för reklam.',
       ],
     },
     {

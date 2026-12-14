@@ -7,6 +7,7 @@ import {
   startLocationSharing,
   stopLocationSharingQuietly,
 } from '@/lib/location-task';
+import { ON_WEB } from '@/lib/platform';
 import { chooseSharingUntil } from '@/lib/sharing-duration';
 
 type EnableResult =
@@ -24,6 +25,7 @@ async function currentPosition() {
 }
 
 export function sharingStartedMessage(background: boolean) {
+  if (ON_WEB) return t('sharing.startedWeb');
   return background ? t('sharing.startedBackground') : t('sharing.startedForeground');
 }
 
