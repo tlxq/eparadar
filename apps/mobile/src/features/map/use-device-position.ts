@@ -25,8 +25,8 @@ export async function locationGranted({ ask }: { ask: boolean }): Promise<boolea
 }
 
 export async function fixLocationAccess(access: LocationAccess): Promise<boolean> {
-  if (access === 'ask') {
-    await Location.requestForegroundPermissionsAsync();
+  if (access === 'ask' || Platform.OS === 'web') {
+    await Location.requestForegroundPermissionsAsync().catch(() => undefined);
   } else if (access === 'off' && Platform.OS === 'android') {
     await Location.enableNetworkProviderAsync().catch(() => undefined);
   } else {

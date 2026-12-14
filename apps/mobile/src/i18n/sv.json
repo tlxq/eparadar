@@ -127,6 +127,8 @@
     "locationDeniedTitle": "Appen får inte se din plats",
     "locationMessage": "Slå på den så hittar kartan dig. Polarna ser dig bara när du delar din plats.",
     "turnOnLocation": "Slå på plats",
+    "locationBlockedWebTitle": "Webbläsaren stoppar din plats",
+    "locationBlockedWebMessage": "Tillåt plats för sidan vid adressfältet och testa igen. Polarna ser dig bara när du delar din plats.",
     "heatTitle": "Här brukar folk vara på kvällen",
     "heatMessage": "Det orangea skenet visar var minst två polare har varit de senaste timmarna. Det visar aldrig vem.",
     "gotIt": "Fattar",
