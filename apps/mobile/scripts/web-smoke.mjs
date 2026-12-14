@@ -150,11 +150,14 @@ const retriedByApp = async (res) => {
   return body?.code === 'PGRST303' && body?.message === 'JWT issued at future';
 };
 
+const STALE_CHUNK = 'a screen file gone after a deploy reloads the page once';
+
 const watch = async (page, gone = () => false) => {
   const note = (text) => problems.push(`${text} (during "${step}")`);
   page.on('console', (msg) => {
-    if (msg.type() === 'error' && !msg.text().startsWith('Failed to load resource'))
-      note(`console: ${msg.text()}`);
+    if (msg.type() !== 'error' || msg.text().startsWith('Failed to load resource')) return;
+    if (step === STALE_CHUNK && msg.text().startsWith('AsyncRequireError')) return;
+    note(`console: ${msg.text()}`);
   });
   page.on('response', async (res) => {
     if (res.status() < 400 || (gone() && [401, 403].includes(res.status()))) return;
@@ -201,6 +204,23 @@ try {
     await page.getByText('Plats', { exact: true }).waitFor();
     if (await page.getByText('Aviseringar', { exact: true }).count())
       throw new Error('Aviseringar is showing');
+  });
+
+  await check(STALE_CHUNK, async () => {
+    const gone = await fetch(`${base}/_expo/static/js/web/settings-gone.js`);
+    if (gone.status !== 404) throw new Error(`a missing screen file answers ${gone.status}`);
+    await page.goto(`${base}/profile`);
+    await landsOnProfil(page);
+    let dropped = false;
+    await page.route('**/_expo/static/js/web/settings-*.js', (route) => {
+      if (dropped) return route.continue();
+      dropped = true;
+      return route.abort();
+    });
+    await page.getByRole('button', { name: 'Inställningar' }).first().click();
+    await page.getByText('Ladda ner mina uppgifter').waitFor();
+    await page.unroute('**/_expo/static/js/web/settings-*.js');
+    if (!dropped) throw new Error('the settings file was never asked for');
   });
 
   await check('Dela plats on the web reaches a friend while the tab is open', async () => {
