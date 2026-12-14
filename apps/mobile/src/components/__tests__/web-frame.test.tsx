@@ -27,11 +27,6 @@ jest.mock('expo-linear-gradient', () => ({
 }));
 jest.mock('@/features/auth/confirm-sign-out', () => ({ confirmSignOut: jest.fn() }));
 
-let mockRequests: unknown[] = [];
-jest.mock('@/features/friends/hooks', () => ({
-  useFriendRequests: () => ({ data: mockRequests }),
-}));
-
 function signIn(signedIn: boolean) {
   useAuthStore.setState({ session: signedIn ? ({} as never) : null });
 }
@@ -104,7 +99,6 @@ describe('WebFrame menu', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     signIn(true);
-    mockRequests = [];
   });
 
   it('opens Polare from the menu', async () => {
@@ -114,8 +108,7 @@ describe('WebFrame menu', () => {
   });
 
   it('counts waiting friend requests on Polare', async () => {
-    mockRequests = [{ id: 'a' }, { id: 'b' }];
-    const view = await render(<WebFrame>{null}</WebFrame>);
+    const view = await render(<WebFrame friendRequests={2}>{null}</WebFrame>);
     expect(view.getByLabelText(t('tabs.friendsBadge', { count: 2 }))).toBeTruthy();
   });
 });

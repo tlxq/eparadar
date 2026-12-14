@@ -9,7 +9,6 @@ import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { confirmSignOut } from '@/features/auth/confirm-sign-out';
-import { useFriendRequests } from '@/features/friends/hooks';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 import { WEBSITE_URL } from '@/lib/app-version';
@@ -26,11 +25,9 @@ const NAV = [
   { href: '/profile', label: 'tabs.profile' },
 ] as const;
 
-function WebNav() {
+function WebNav({ friendRequests }: { friendRequests: number }) {
   const theme = useTheme();
   const pathname = usePathname();
-  const { data: requests } = useFriendRequests();
-  const pendingCount = requests?.length ?? 0;
   return (
     <View
       accessibilityLabel={t('web.navLabel')}
@@ -39,7 +36,7 @@ function WebNav() {
       <View style={styles.navInner}>
         {NAV.map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-          const count = item.href === '/friends' ? pendingCount : 0;
+          const count = item.href === '/friends' ? friendRequests : 0;
           return (
             <Pressable
               key={item.href}
@@ -61,7 +58,13 @@ function WebNav() {
   );
 }
 
-export function WebFrame({ children }: { children: ReactNode }) {
+export function WebFrame({
+  children,
+  friendRequests = 0,
+}: {
+  children: ReactNode;
+  friendRequests?: number;
+}) {
   const theme = useTheme();
   const signedIn = useAuthStore((state) => !!state.session);
   const pathname = usePathname();
@@ -91,7 +94,7 @@ export function WebFrame({ children }: { children: ReactNode }) {
           ) : null}
         </View>
       </View>
-      {signedIn ? <WebNav /> : null}
+      {signedIn ? <WebNav friendRequests={friendRequests} /> : null}
       <View testID="web-column" style={[styles.column, wide && styles.authColumn]}>
         {children}
       </View>

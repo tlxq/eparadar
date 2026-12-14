@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -26,6 +26,7 @@ import { ToastHost } from '@/components/toast-host';
 import { WhatsNewSheet } from '@/components/whats-new-sheet';
 import { UpdateRequired } from '@/components/update-required';
 import { WebFrame } from '@/components/web-frame';
+import { useFriendRequests } from '@/features/friends/hooks';
 import { useAuthLinks } from '@/features/auth/use-auth-links';
 import { ReportSheetHost } from '@/features/moderation/report-sheet';
 import { PersonSheetHost } from '@/features/people/person-sheet';
@@ -51,7 +52,13 @@ SplashScreen.preventAutoHideAsync();
 
 const RATING_DELAY_MS = 8000;
 const rootScreenLayout = webScreenLayout('root');
-const Frame = ON_WEB ? WebFrame : Fragment;
+
+function AppWebFrame({ children }: { children: ReactNode }) {
+  const { data: requests } = useFriendRequests();
+  return <WebFrame friendRequests={requests?.length ?? 0}>{children}</WebFrame>;
+}
+
+const Frame = ON_WEB ? AppWebFrame : Fragment;
 
 function seeThrough(theme: typeof DefaultTheme): typeof DefaultTheme {
   if (!ON_WEB) return theme;
