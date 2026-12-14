@@ -54,12 +54,14 @@ Android phone or emulator.
 
 ```sh
 mise run setup
-mise run dev
+mise run ep
 ```
 
-`setup` installs everything once and fills a local database with demo data. `dev` opens one screen
-with a pane each for the database, the Edge Functions, Metro and the website, and puts the dev app
-on the phone. Quitting it stops everything it started. `mise tasks` lists the rest. Sign in as
+`setup` installs everything once and fills a local database with demo data. `ep` opens a menu:
+start everything, the phone or emulator, status, a QR code to the web app, tests and stop.
+Start everything opens one screen with a pane each for the database, the Edge Functions, Metro and
+the website, and puts the dev app on the phone. Quitting it stops everything it started.
+`mise run ep help` lists the commands, `mise tasks` the rest. Sign in as
 `test@test.se` with the password `testtest`. The demo data has ten made-up people around Södermalm
 in Stockholm, with cars, posts, meetups and chats. The checks to run before a pull request are
 listed under Workflow in [CLAUDE.md](CLAUDE.md). Everything else is in
