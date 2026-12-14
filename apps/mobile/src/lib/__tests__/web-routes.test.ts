@@ -14,6 +14,10 @@ describe('onWeb', () => {
     expect(onWeb('root', 'onboarding')).toBe(true);
   });
 
+  it('opens the admin screen so an admin can add new members from the web', () => {
+    expect(onWeb('root', 'admin')).toBe(true);
+  });
+
   it('keeps the map, chat, friends and new things in the app', () => {
     for (const name of ['chat', 'map', 'friends']) expect(onWeb('tabs', name)).toBe(false);
     for (const name of ['meetups/create', 'meetups/edit', 'post/create', 'chat/[id]'])
