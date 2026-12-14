@@ -4,6 +4,9 @@ Everything the app and the website do today, one line per feature: what the user
 screen. Screens are under `apps/mobile/src/app/`. Limits and expiry times are enforced on the server
 (`supabase/migrations/`). Print it with `mise run features:print`.
 
+The same screens run in the browser at app.eparadar.se, all but check-ins, chat and making a new
+post or häng; location sharing there only works while the tab is open ([which and why](decisions/web-app.md)).
+
 ## Part A: In the app
 
 ### 1. Getting started
