@@ -18,7 +18,7 @@ const ROOT = [
   'admin',
 ];
 
-const TABS = ['index', 'feed', 'profile'];
+const TABS = ['index', 'feed', 'friends', 'profile'];
 
 const AUTH = ['start', 'login', 'sign-up', 'forgot-password', 'check-email'];
 

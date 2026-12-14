@@ -11,6 +11,7 @@ import { loadError, t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 import { useFriendRequests, useFriends, useOutgoingRequests } from '@/features/friends/hooks';
 import { inviteFriends } from '@/lib/invite';
+import { ON_WEB } from '@/lib/platform';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useUserId } from '@/hooks/use-user-id';
 import { ErrorState } from '@/components/error-state';
@@ -60,11 +61,13 @@ export default function FriendsScreen() {
                 root
                 title={t('words.friends')}
                 actions={
-                  <IconButton
-                    icon="user-plus"
-                    accessibilityLabel={t('words.addFriend')}
-                    onPress={() => router.push('/friends/add')}
-                  />
+                  !ON_WEB ? (
+                    <IconButton
+                      icon="user-plus"
+                      accessibilityLabel={t('words.addFriend')}
+                      onPress={() => router.push('/friends/add')}
+                    />
+                  ) : undefined
                 }
               />
               {requestsQuery.isError && !requests ? (
@@ -104,17 +107,25 @@ export default function FriendsScreen() {
               <EmptyState
                 icon="users"
                 title={t('friends.emptyTitle')}
-                message={t('friends.emptyMessage')}
-                action={{
-                  label: t('words.addFriend'),
-                  icon: 'user-plus',
-                  onPress: () => router.push('/friends/add'),
-                }}
-                secondaryAction={{
-                  label: t('invite.action'),
-                  icon: 'share-network',
-                  onPress: () => void inviteFriends(),
-                }}
+                message={t(!ON_WEB ? 'friends.emptyMessage' : 'friends.emptyMessageWeb')}
+                action={
+                  !ON_WEB
+                    ? {
+                        label: t('words.addFriend'),
+                        icon: 'user-plus',
+                        onPress: () => router.push('/friends/add'),
+                      }
+                    : undefined
+                }
+                secondaryAction={
+                  !ON_WEB
+                    ? {
+                        label: t('invite.action'),
+                        icon: 'share-network',
+                        onPress: () => void inviteFriends(),
+                      }
+                    : undefined
+                }
               />
             )
           }

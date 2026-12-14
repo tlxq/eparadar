@@ -695,6 +695,7 @@
     "yours": "Dina polare · {{n}}",
     "emptyTitle": "Inga polare än",
     "emptyMessage": "Lägg till folk du mött på ett häng eller som dina polare redan känner.",
+    "emptyMessageWeb": "Lägg till polare i appen. Förfrågningar du får syns här.",
     "declineName": "Neka {{name}}",
     "requestRemoved": "Förfrågan till {{name}} är borttagen.",
     "cancelFailed": "Kunde inte avbryta förfrågan. Testa igen.",

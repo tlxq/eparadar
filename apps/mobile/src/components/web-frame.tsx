@@ -4,10 +4,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router, usePathname } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { confirmSignOut } from '@/features/auth/confirm-sign-out';
+import { useFriendRequests } from '@/features/friends/hooks';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 import { WEBSITE_URL } from '@/lib/app-version';
@@ -20,12 +22,15 @@ const AUTH_WIDTH = 1040;
 const NAV = [
   { href: '/feed', label: 'tabs.feed' },
   { href: '/meetups', label: 'words.meet' },
+  { href: '/friends', label: 'words.friends' },
   { href: '/profile', label: 'tabs.profile' },
 ] as const;
 
 function WebNav() {
   const theme = useTheme();
   const pathname = usePathname();
+  const { data: requests } = useFriendRequests();
+  const pendingCount = requests?.length ?? 0;
   return (
     <View
       accessibilityLabel={t('web.navLabel')}
@@ -34,10 +39,12 @@ function WebNav() {
       <View style={styles.navInner}>
         {NAV.map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const count = item.href === '/friends' ? pendingCount : 0;
           return (
             <Pressable
               key={item.href}
               accessibilityRole="link"
+              accessibilityLabel={count > 0 ? t('tabs.friendsBadge', { count }) : undefined}
               accessibilityState={{ selected: active }}
               onPress={() => router.navigate(item.href)}
               style={[styles.navItem, active && { borderBottomColor: theme.brandOnSurface }]}
@@ -45,6 +52,7 @@ function WebNav() {
               <ThemedText type="smallBold" themeColor={active ? 'text' : 'textSecondary'}>
                 {t(item.label)}
               </ThemedText>
+              {count > 0 ? <Badge label={count} borderColor={theme.background} /> : null}
             </Pressable>
           );
         })}
@@ -116,7 +124,9 @@ const styles = StyleSheet.create({
   },
   navItem: {
     minHeight: 48,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
     borderBottomWidth: 2,
     borderBottomColor: 'transparent',
   },
