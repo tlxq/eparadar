@@ -95,6 +95,7 @@ type LinkRowProps = {
   chevron?: boolean;
   busy?: boolean;
   value?: string;
+  hint?: string;
   testID?: string;
 };
 
@@ -107,6 +108,7 @@ export function LinkRow({
   chevron,
   busy,
   value,
+  hint,
   testID,
 }: LinkRowProps) {
   const theme = useTheme();
@@ -114,7 +116,7 @@ export function LinkRow({
     <Tappable
       testID={testID}
       accessibilityRole={role}
-      accessibilityLabel={value ? `${label} ${value}` : label}
+      accessibilityLabel={[label, hint, value].filter(Boolean).join(' ')}
       accessibilityState={busy ? { busy } : undefined}
       disabled={busy}
       onPress={onPress}
@@ -122,9 +124,24 @@ export function LinkRow({
       style={styles.linkRow}
     >
       <Icon name={icon} size={24} color={danger ? theme.danger : theme.brandOnSurface} />
-      <ThemedText type="headline" themeColor={danger ? 'danger' : undefined} style={styles.rowText}>
-        {label}
-      </ThemedText>
+      {hint ? (
+        <View style={styles.rowText}>
+          <ThemedText type="headline" themeColor={danger ? 'danger' : undefined}>
+            {label}
+          </ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {hint}
+          </ThemedText>
+        </View>
+      ) : (
+        <ThemedText
+          type="headline"
+          themeColor={danger ? 'danger' : undefined}
+          style={styles.rowText}
+        >
+          {label}
+        </ThemedText>
+      )}
       {value ? (
         <ThemedText type="small" themeColor="textSecondary" style={styles.linkValue}>
           {value}

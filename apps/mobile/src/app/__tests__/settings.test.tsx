@@ -68,6 +68,11 @@ jest.mock('@/lib/location-task', () => ({
   stopLocationSharingQuietly: (...args: unknown[]) => mockStopQuietly(...args),
 }));
 
+const mockIsAdmin = jest.fn(() => ({ data: false }));
+jest.mock('@/features/moderation/admin', () => ({
+  useIsAdmin: () => mockIsAdmin(),
+}));
+
 jest.mock('expo-location', () => ({
   getLastKnownPositionAsync: jest.fn(),
   getBackgroundPermissionsAsync: jest.fn(),
@@ -120,6 +125,34 @@ beforeEach(() => {
     comments: true,
   } as never);
   mockFetchBlocked.mockResolvedValue([] as never);
+  mockIsAdmin.mockReturnValue({ data: false });
+});
+
+describe('SettingsScreen admin entry', () => {
+  it('puts Admin first for admins and opens the admin screen', async () => {
+    mockFetchMyLocation.mockResolvedValue(null as never);
+    mockIsAdmin.mockReturnValue({ data: true });
+    const { client, screen } = await renderSettings();
+    const entry = await screen.findByTestId('admin-entry');
+    expect(screen.getByText('Nya medlemmar och rapporter')).toBeTruthy();
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree.indexOf('"admin-entry"')).toBeLessThan(tree.indexOf('"sharing-toggle"'));
+    await act(async () => {
+      fireEvent.press(entry);
+    });
+    expect(mockPush).toHaveBeenCalledWith('/admin');
+    await screen.unmount();
+    client.clear();
+  });
+
+  it('shows no admin entry to other people', async () => {
+    mockFetchMyLocation.mockResolvedValue(null as never);
+    const { client, screen } = await renderSettings();
+    await screen.findByTestId('sharing-toggle');
+    expect(screen.queryByTestId('admin-entry')).toBeNull();
+    await screen.unmount();
+    client.clear();
+  });
 });
 
 describe('SettingsScreen privacy section', () => {

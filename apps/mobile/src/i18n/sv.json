@@ -1070,7 +1070,7 @@
     "shareHintWeb": "Delar plats medan fliken är öppen. Av betyder Gömd: ingen ser var du är.",
     "notifications": "Aviseringar",
     "admin": "Admin",
-    "adminScreen": "Medlemmar och rapporter",
+    "adminHint": "Nya medlemmar och rapporter",
     "privacySection": "Integritet",
     "exporting": "Hämtar dina uppgifter…",
     "export": "Ladda ner mina uppgifter",
@@ -1097,7 +1097,8 @@
     "emptyMessage": "Allt är lugnt.",
     "newMembers": "Nya medlemmar",
     "noNewMembers": "Inga nya medlemmar än.",
-    "addFriend": "Lägg till som polare",
+    "addFriend": "Lägg till",
+    "addFriendLabel": "Lägg till {{name}} som polare",
     "requestSent": "Förfrågan skickad",
     "isFriend": "Polare",
     "reportsTitle": "Rapporter"
