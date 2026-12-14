@@ -31,6 +31,11 @@ found=()
 seen=" "
 for entry in "${listed[@]}"; do
   read -r _ serial model <<<"$entry"
+  kind="$(adb -s "$serial" shell getprop ro.build.characteristics 2>/dev/null | tr -d "\r" || true)"
+  if [ -z "$wanted" ] && [[ ",$kind," == *,tv,* ]]; then
+    echo "Skipping $model ($serial): it is a TV." >&2
+    continue
+  fi
   hardware="$(adb -s "$serial" shell getprop ro.serialno 2>/dev/null | tr -d "\r" || true)"
   hardware="${hardware:-$serial}"
   case "$seen" in
