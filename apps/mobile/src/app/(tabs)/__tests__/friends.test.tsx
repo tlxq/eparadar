@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render } from '@testing-library/react-native';
 
 jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'light' }));
@@ -22,6 +22,8 @@ jest.mock('@/store/pending-removals', () => ({
 }));
 
 const mockRefetchRequests = jest.fn();
+let mockRequests: { data: unknown; isError: boolean } = { data: undefined, isError: true };
+let mockOutgoing: unknown[] = [];
 jest.mock('@/features/friends/hooks', () => ({
   useFriends: () => ({
     data: [],
@@ -30,12 +32,11 @@ jest.mock('@/features/friends/hooks', () => ({
     refetch: jest.fn(),
   }),
   useFriendRequests: () => ({
-    data: undefined,
+    ...mockRequests,
     isLoading: false,
-    isError: true,
     refetch: mockRefetchRequests,
   }),
-  useOutgoingRequests: () => ({ data: [] }),
+  useOutgoingRequests: () => ({ data: mockOutgoing }),
 }));
 jest.mock('@/features/friends/components/friend-rows', () => ({
   FriendRow: () => null,
@@ -47,6 +48,11 @@ jest.mock('@/features/friends/components/friend-rows', () => ({
 import FriendsScreen from '@/app/(tabs)/friends';
 
 describe('FriendsScreen', () => {
+  beforeEach(() => {
+    mockRequests = { data: undefined, isError: true };
+    mockOutgoing = [];
+  });
+
   it('says the requests could not load and retries', async () => {
     const screen = await render(<FriendsScreen />);
     expect(
@@ -54,5 +60,22 @@ describe('FriendsScreen', () => {
     ).toBeTruthy();
     await fireEvent.press(screen.getByText('Testa igen'));
     expect(mockRefetchRequests).toHaveBeenCalled();
+  });
+
+  it('says there are no polare only when nothing is waiting', async () => {
+    mockRequests = { data: [], isError: false };
+    const empty = await render(<FriendsScreen />);
+    expect(empty.getByText('Inga polare än')).toBeTruthy();
+    empty.unmount();
+
+    mockRequests = { data: [{ id: 'r1' }], isError: false };
+    const incoming = await render(<FriendsScreen />);
+    expect(incoming.queryByText('Inga polare än')).toBeNull();
+    incoming.unmount();
+
+    mockRequests = { data: [], isError: false };
+    mockOutgoing = [{ id: 'o1' }];
+    const outgoing = await render(<FriendsScreen />);
+    expect(outgoing.queryByText('Inga polare än')).toBeNull();
   });
 });

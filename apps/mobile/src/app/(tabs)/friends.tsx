@@ -43,6 +43,7 @@ export default function FriendsScreen() {
   useQueryErrorToast(isError && !!friends, t('friends.loadFailed'), refetch);
 
   const friendCount = friends?.length ?? 0;
+  const hasRequests = (requests?.length ?? 0) + (outgoingRequests?.length ?? 0) > 0;
 
   return (
     <ScreenBackground style={styles.container}>
@@ -103,7 +104,7 @@ export default function FriendsScreen() {
               <FriendsSkeleton />
             ) : isError ? (
               <ErrorState message={loadError('friends')} onRetry={refetch} />
-            ) : (
+            ) : hasRequests ? undefined : (
               <EmptyState
                 icon="users"
                 title={t('friends.emptyTitle')}

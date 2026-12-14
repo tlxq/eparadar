@@ -111,4 +111,10 @@ describe('WebFrame menu', () => {
     const view = await render(<WebFrame friendRequests={2}>{null}</WebFrame>);
     expect(view.getByLabelText(t('tabs.friendsBadge', { count: 2 }))).toBeTruthy();
   });
+
+  it.each(['/onboarding', '/age', '/age-refused'])('hides the menu on %s', async (path) => {
+    mockPath = path;
+    const view = await render(<WebFrame>{null}</WebFrame>);
+    expect(view.queryByText(t('words.friends'))).toBeNull();
+  });
 });
