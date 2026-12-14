@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { MINIMUM_AGE } from '@eparadar/legal';
 import { Link, router, useFocusEffect } from 'expo-router';
-import { BackHandler, Keyboard, StyleSheet, type TextInputInstance } from 'react-native';
+import { BackHandler, Keyboard, type TextInputInstance } from 'react-native';
 
 import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
@@ -150,30 +150,11 @@ export default function SignUpScreen() {
       subtitle={COPY[step].subtitle}
       top={<AuthTopBar onBack={goBack} {...signUpProgress(step)} />}
       footer={
-        <>
-          {isLast ? (
-            <ThemedText type="caption" themeColor="textSecondary" style={styles.consent}>
-              {t('signUp.consentStart')}{' '}
-              <Link href="/terms" style={{ color: theme.brandOnSurface }}>
-                {t('signUp.terms')}
-              </Link>{' '}
-              {t('signUp.and')}{' '}
-              <Link href="/community" style={{ color: theme.brandOnSurface }}>
-                {t('signUp.community')}
-              </Link>
-              {t('signUp.privacyIntro')}{' '}
-              <Link href="/privacy" style={{ color: theme.brandOnSurface }}>
-                {t('signUp.privacy')}
-              </Link>
-              .
-            </ThemedText>
-          ) : null}
-          <Button
-            label={isLast ? t('auth.signUp') : t('common.next')}
-            onPress={next}
-            loading={loading}
-          />
-        </>
+        <Button
+          label={isLast ? t('auth.signUp') : t('common.next')}
+          onPress={next}
+          loading={loading}
+        />
       }
     >
       {step === 'birthDate' ? (
@@ -212,12 +193,23 @@ export default function SignUpScreen() {
             onSubmitEditing={next}
             error={errors.password}
           />
+          <ThemedText type="caption" themeColor="textSecondary">
+            {t('signUp.consentStart')}{' '}
+            <Link href="/terms" style={{ color: theme.brandOnSurface }}>
+              {t('signUp.terms')}
+            </Link>{' '}
+            {t('signUp.and')}{' '}
+            <Link href="/community" style={{ color: theme.brandOnSurface }}>
+              {t('signUp.community')}
+            </Link>
+            {t('signUp.privacyIntro')}{' '}
+            <Link href="/privacy" style={{ color: theme.brandOnSurface }}>
+              {t('signUp.privacy')}
+            </Link>
+            .
+          </ThemedText>
         </>
       )}
     </AuthShell>
   );
 }
-
-const styles = StyleSheet.create({
-  consent: { textAlign: 'center' },
-});

@@ -126,7 +126,7 @@ export function LinkRow({
         {label}
       </ThemedText>
       {value ? (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="small" themeColor="textSecondary" style={styles.linkValue}>
           {value}
         </ThemedText>
       ) : null}
@@ -153,5 +153,7 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     minHeight: 52,
     paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
   },
+  linkValue: { flexShrink: 1, maxWidth: '45%', textAlign: 'right' },
 });
