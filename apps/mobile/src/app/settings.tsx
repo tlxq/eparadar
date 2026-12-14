@@ -135,7 +135,7 @@ export default function SettingsScreen() {
               onValueChange={handleToggle}
               disabled={busy}
             />
-            {sharingEnabled ? (
+            {sharingEnabled && !ON_WEB ? (
               <LinkRow
                 testID="sharing-duration"
                 icon="clock"

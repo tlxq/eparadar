@@ -1,7 +1,7 @@
 import type { Car } from '@/features/cars/api';
 import { type ProfileSummary, PROFILE_CARD } from '@/features/profile/api';
 import type { DbRow, DbTables } from '@/lib/db-types';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseKey, supabaseUrl } from '@/lib/supabase';
 
 type LocationRow = DbRow<'locations'>;
 
@@ -69,6 +69,20 @@ export async function setSharingUntil(userId: string, until: string | null): Pro
     .update({ sharing_until: until, updated_at: new Date().toISOString() })
     .eq('user_id', userId);
   if (error) throw error;
+}
+
+export function setSharingUntilOnLeave(userId: string, accessToken: string, until: string) {
+  fetch(`${supabaseUrl}/rest/v1/locations?user_id=eq.${userId}`, {
+    method: 'PATCH',
+    keepalive: true,
+    headers: {
+      apikey: supabaseKey,
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal',
+    },
+    body: JSON.stringify({ sharing_until: until }),
+  }).catch(() => undefined);
 }
 
 export async function fetchFriendLocations(userId: string): Promise<FriendLocation[]> {

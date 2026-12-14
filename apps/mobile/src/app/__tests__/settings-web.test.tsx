@@ -84,6 +84,11 @@ describe('SettingsScreen on the web', () => {
         'Dina polare ser dig medan fliken är öppen.',
       ),
     );
+    const { sharingUntil } = mockUpsertLocation.mock.calls[0][0] as { sharingUntil: string };
+    const left = new Date(sharingUntil).getTime() - Date.now();
+    expect(left).toBeGreaterThan(60 * 1000);
+    expect(left).toBeLessThanOrEqual(2 * 60 * 1000);
+    expect(screen.queryByTestId('sharing-duration')).toBeNull();
     expect(mockStartLocationSharing).not.toHaveBeenCalled();
     expect(screen.queryByTestId('background-sharing')).toBeNull();
     expect(screen.queryByText('Notiser')).toBeNull();

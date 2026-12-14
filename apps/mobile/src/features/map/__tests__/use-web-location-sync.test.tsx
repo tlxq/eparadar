@@ -19,6 +19,21 @@ jest.mock('@/features/map/use-sharing-expiry', () => ({
 jest.mock('@/features/map/use-foreground-location-sync', () => ({
   useForegroundLocationSync: (args: unknown) => mockSync(args),
 }));
+const mockSetUntil = jest.fn<(userId: string, until: string) => Promise<void>>();
+const mockOnLeave = jest.fn();
+const mockSetQueryData = jest.fn();
+jest.mock('@/features/map/api', () => ({
+  setSharingUntil: (userId: string, until: string) => mockSetUntil(userId, until),
+  setSharingUntilOnLeave: (...args: unknown[]) => mockOnLeave(...args),
+}));
+jest.mock('@/lib/supabase', () => ({
+  supabase: {
+    auth: { getSession: () => Promise.resolve({ data: { session: { access_token: 'token-1' } } }) },
+  },
+}));
+jest.mock('@tanstack/react-query', () => ({
+  useQueryClient: () => ({ setQueryData: mockSetQueryData }),
+}));
 jest.mock('expo-location', () => ({
   Accuracy: { High: 4 },
   watchPositionAsync: (options: unknown, callback: (update: unknown) => void) =>
@@ -33,6 +48,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockLocation = null;
   mockWatch.mockResolvedValue({ remove: mockRemove });
+  mockSetUntil.mockResolvedValue(undefined);
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
     changeListener = listener as (state: string) => void;
     return { remove: jest.fn() } as never;
@@ -74,5 +90,63 @@ describe('useWebLocationSync', () => {
       changeListener?.('active');
     });
     expect(mockWatch).toHaveBeenCalledTimes(2);
+  });
+
+  it('renews a web lease every minute while the tab is visible', async () => {
+    jest.useFakeTimers({ now: new Date('2030-01-01T12:00:00Z') });
+    try {
+      mockLocation = { sharing_enabled: true, sharing_until: '2030-01-01T12:02:00.000Z' };
+      await renderHook(() => useWebLocationSync());
+      await act(async () => {});
+      expect(mockSetUntil).toHaveBeenLastCalledWith('user-1', '2030-01-01T12:02:00.000Z');
+      expect(mockSetQueryData).toHaveBeenCalledWith(['myLocation', 'user-1'], expect.any(Function));
+
+      await act(async () => {
+        jest.advanceTimersByTime(60 * 1000);
+      });
+      expect(mockSetUntil).toHaveBeenLastCalledWith('user-1', '2030-01-01T12:03:00.000Z');
+
+      await act(async () => {
+        changeListener?.('background');
+      });
+      const calls = mockSetUntil.mock.calls.length;
+      await act(async () => {
+        jest.advanceTimersByTime(5 * 60 * 1000);
+      });
+      expect(mockSetUntil).toHaveBeenCalledTimes(calls);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('leaves a longer share from the phone alone', async () => {
+    mockLocation = { sharing_enabled: true, sharing_until: '2099-01-01T00:00:00Z' };
+    await renderHook(() => useWebLocationSync());
+    await act(async () => {});
+    expect(mockSetUntil).not.toHaveBeenCalled();
+  });
+
+  it('ends the share soon after the tab closes', async () => {
+    mockLocation = {
+      sharing_enabled: true,
+      sharing_until: new Date(Date.now() + 2 * 60 * 1000).toISOString(),
+    };
+    const listeners: Record<string, () => void> = {};
+    Object.assign(window, {
+      addEventListener: (type: string, listener: () => void) => {
+        listeners[type] = listener;
+      },
+      removeEventListener: jest.fn(),
+    });
+    await renderHook(() => useWebLocationSync());
+    await act(async () => {});
+
+    const before = Date.now();
+    await act(async () => {
+      listeners.pagehide?.();
+    });
+    expect(mockOnLeave).toHaveBeenCalledWith('user-1', 'token-1', expect.any(String));
+    const until = new Date(mockOnLeave.mock.calls[0][2] as string).getTime();
+    expect(until - before).toBeLessThanOrEqual(16 * 1000);
   });
 });
