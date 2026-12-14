@@ -3,13 +3,42 @@ set -euo pipefail
 
 wanted="${1:-}"
 
-mapfile -t found < <(
+mapfile -t listed < <(
   adb devices -l | awk 'NR > 1 && $2 == "device" && $1 !~ /\._adb-tls-connect\._tcp$/ {
     model = ""
-    for (i = 3; i <= NF; i++) if ($i ~ /^model:/) model = substr($i, 7)
-    print $1, model
-  }' | grep -i -- "$wanted" || true
+    usb = 0
+    for (i = 3; i <= NF; i++) {
+      if ($i ~ /^model:/) model = substr($i, 7)
+      if ($i ~ /^usb:/) usb = 1
+    }
+    print usb, $1, model
+  }' | sort -k1,1nr -s | grep -i -- "$wanted" || true
 )
+
+if [ -z "$wanted" ] && [ -n "${ANDROID_SERIAL:-}" ]; then
+  for entry in "${listed[@]}"; do
+    read -r _ serial model <<<"$entry"
+    if [ "$serial" = "$ANDROID_SERIAL" ]; then
+      echo "$serial $model"
+      exit 0
+    fi
+  done
+  echo "ANDROID_SERIAL is $ANDROID_SERIAL, but no such phone is connected." >&2
+  exit 1
+fi
+
+found=()
+seen=" "
+for entry in "${listed[@]}"; do
+  read -r _ serial model <<<"$entry"
+  hardware="$(adb -s "$serial" shell getprop ro.serialno 2>/dev/null | tr -d "\r" || true)"
+  hardware="${hardware:-$serial}"
+  case "$seen" in
+    *" $hardware "*) continue ;;
+  esac
+  seen+="$hardware "
+  found+=("$serial $model")
+done
 
 if [ -z "$wanted" ] && [ "${#found[@]}" -gt 1 ]; then
   phones=()

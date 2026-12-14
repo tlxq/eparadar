@@ -140,6 +140,7 @@ first time (`npx playwright-core install chromium`).
 | Force a rebuild   | `mise run phone -- --build`                            |
 | Live database     | `mise run phone -- --env production`                   |
 | Pick a phone      | `mise run phone -- --device <model>`                   |
+| Same phone always | `ANDROID_SERIAL=<adb serial> mise run phone`           |
 | Not on home Wi-Fi | `PHONE_HOST=<tailscale name> mise run phone -- <port>` |
 
 Run every command through `mise exec --` so the pinned Node, Java and Android versions are used.
