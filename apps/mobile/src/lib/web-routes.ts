@@ -1,4 +1,5 @@
 const ROOT = [
+  'index',
   '(auth)',
   '(tabs)',
   'cars/[id]/index',
@@ -18,7 +19,7 @@ const ROOT = [
   'admin',
 ];
 
-const TABS = ['index', 'feed', 'friends', 'profile'];
+const TABS = ['feed', 'friends', 'profile'];
 
 const AUTH = ['start', 'login', 'sign-up', 'forgot-password', 'check-email'];
 

@@ -27,6 +27,7 @@ import { t } from '@/i18n';
 import { getErrorMessage } from '@/lib/errors';
 import { enableLocationSharing, sharingStartedMessage } from '@/lib/location-sharing';
 import { queryKeys } from '@/lib/query-keys';
+import { signedInHome } from '@/lib/web-return';
 import { showToast } from '@/store/toast';
 import { ON_WEB } from '@/lib/platform';
 
@@ -216,7 +217,7 @@ export default function OnboardingScreen() {
     try {
       await completeOnboarding(userId);
       await queryClient.invalidateQueries({ queryKey: queryKeys.profile(userId) });
-      router.replace('/karta');
+      router.replace(signedInHome());
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });
       setFinishing(false);
