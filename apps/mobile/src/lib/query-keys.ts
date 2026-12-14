@@ -43,4 +43,5 @@ export const queryKeys = {
   eveningHeat: (userId: string | undefined) => ['eveningHeat', userId] as const,
   isAdmin: (userId: string | undefined) => ['isAdmin', userId] as const,
   adminReports: () => ['adminReports'] as const,
+  newMembers: () => ['newMembers'] as const,
 };

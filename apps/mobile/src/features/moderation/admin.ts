@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { t } from '@/i18n';
+import { PROFILE_CARD } from '@/features/profile/api';
 import { useUserId } from '@/hooks/use-user-id';
 import { queryKeys } from '@/lib/query-keys';
 import { supabase } from '@/lib/supabase';
@@ -19,6 +20,17 @@ export type AdminReport = {
   reported_username: string | null;
   reported_display_name: string | null;
 };
+
+export type NewMember = {
+  id: string;
+  username: string;
+  display_name: string;
+  avatar_url: string | null;
+  created_at: string;
+};
+
+const NEW_MEMBERS_LIMIT = 20;
+const NEW_MEMBERS_REFRESH_MS = 10_000;
 
 export const TARGET_LABELS: Record<ReportTargetType, string> = {
   post: t('report.targets.post'),
@@ -48,6 +60,16 @@ async function fetchOpenReports(): Promise<AdminReport[]> {
   return (data ?? []) as AdminReport[];
 }
 
+async function fetchNewMembers(): Promise<NewMember[]> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select(`${PROFILE_CARD}, created_at`)
+    .order('created_at', { ascending: false })
+    .limit(NEW_MEMBERS_LIMIT);
+  if (error) throw error;
+  return (data ?? []) as NewMember[];
+}
+
 export function useIsAdmin() {
   const userId = useUserId();
   return useQuery({
@@ -60,6 +82,14 @@ export function useIsAdmin() {
 
 export function useOpenReports() {
   return useQuery({ queryKey: queryKeys.adminReports(), queryFn: fetchOpenReports });
+}
+
+export function useNewMembers() {
+  return useQuery({
+    queryKey: queryKeys.newMembers(),
+    queryFn: fetchNewMembers,
+    refetchInterval: NEW_MEMBERS_REFRESH_MS,
+  });
 }
 
 export function useMarkHandled() {

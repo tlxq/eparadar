@@ -157,13 +157,13 @@ export default function SettingsScreen() {
             </>
           ) : null}
 
-          {ON_PHONE && isAdmin ? (
+          {isAdmin ? (
             <>
               <SectionLabel style={styles.sectionLabel}>{t('settings.admin')}</SectionLabel>
               <SettingsGroup>
                 <LinkRow
                   icon="shield"
-                  label={t('settings.reports')}
+                  label={t('settings.adminScreen')}
                   chevron
                   onPress={() => router.push('/admin')}
                 />

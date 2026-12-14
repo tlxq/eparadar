@@ -20,6 +20,7 @@ import {
   useRemoveReported,
   type AdminReport,
 } from '@/features/moderation/admin';
+import { NewMembers } from '@/features/moderation/new-members';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useQueryErrorToast } from '@/hooks/use-query-error-toast';
 import { useTheme } from '@/hooks/use-theme';
@@ -143,9 +144,12 @@ export default function AdminScreen() {
               <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
             }
             ListHeaderComponent={
-              <ThemedText type="small" themeColor="textSecondary" style={styles.intro}>
-                {t('admin.intro')}
-              </ThemedText>
+              <View style={styles.header}>
+                <NewMembers />
+                <ThemedText type="small" themeColor="textSecondary" style={styles.intro}>
+                  {t('admin.intro')}
+                </ThemedText>
+              </View>
             }
             ListEmptyComponent={
               <EmptyState
@@ -165,6 +169,7 @@ export default function AdminScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
+  header: { gap: Spacing.two },
   intro: { paddingHorizontal: Spacing.one },
   card: { borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.two },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

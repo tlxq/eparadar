@@ -1062,7 +1062,7 @@
     "shareHint": "Av betyder Gömd: ingen ser var du är.",
     "notifications": "Aviseringar",
     "admin": "Admin",
-    "reports": "Rapporter",
+    "adminScreen": "Medlemmar och rapporter",
     "privacySection": "Integritet",
     "exporting": "Hämtar dina uppgifter…",
     "export": "Ladda ner mina uppgifter",
@@ -1086,7 +1086,13 @@
     "refreshError": "Kunde inte uppdatera rapporterna.",
     "intro": "Öppna rapporter. Den rapporterade ser aldrig vem som rapporterade.",
     "emptyTitle": "Inga öppna rapporter",
-    "emptyMessage": "Allt är lugnt."
+    "emptyMessage": "Allt är lugnt.",
+    "newMembers": "Nya medlemmar",
+    "noNewMembers": "Inga nya medlemmar än.",
+    "addFriend": "Lägg till som polare",
+    "requestSent": "Förfrågan skickad",
+    "isFriend": "Polare",
+    "reportsTitle": "Rapporter"
   },
   "profile": {
     "avatarUploadError": "Kunde inte ladda upp bilden. {{error}}",
