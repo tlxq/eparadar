@@ -60,12 +60,13 @@ describe('NewMembers', () => {
     const screen = await render(<NewMembers />);
     expect(screen.getByText('Polare')).toBeTruthy();
     expect(screen.getByText('Förfrågan skickad')).toBeTruthy();
-    expect(screen.getAllByText('Lägg till som polare')).toHaveLength(1);
+    expect(screen.getAllByText('Lägg till')).toHaveLength(1);
+    expect(screen.getByLabelText('Lägg till Kim Test som polare')).toBeTruthy();
   });
 
   it('sends a friend request on a tap', async () => {
     const screen = await render(<NewMembers />);
-    fireEvent.press(screen.getByText('Lägg till som polare'));
+    fireEvent.press(screen.getByText('Lägg till'));
     expect(mockSend).toHaveBeenCalledWith({ userId: 'kim', name: 'Kim Test' });
   });
 

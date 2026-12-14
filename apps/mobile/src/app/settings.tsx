@@ -113,6 +113,19 @@ export default function SettingsScreen() {
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <ScreenHeader title={t('settings.title')} />
         <ScrollView contentContainerStyle={styles.content}>
+          {isAdmin ? (
+            <SettingsGroup>
+              <LinkRow
+                testID="admin-entry"
+                icon="shield"
+                label={t('settings.admin')}
+                hint={t('settings.adminHint')}
+                chevron
+                onPress={() => router.push('/admin')}
+              />
+            </SettingsGroup>
+          ) : null}
+
           <SectionLabel style={styles.sectionLabel}>{t('settings.location')}</SectionLabel>
           <SettingsGroup>
             {ON_PHONE && sharingEnabled && backgroundGranted === false ? (
@@ -154,20 +167,6 @@ export default function SettingsScreen() {
             <>
               <SectionLabel style={styles.sectionLabel}>{t('settings.notifications')}</SectionLabel>
               <NotificationSection />
-            </>
-          ) : null}
-
-          {isAdmin ? (
-            <>
-              <SectionLabel style={styles.sectionLabel}>{t('settings.admin')}</SectionLabel>
-              <SettingsGroup>
-                <LinkRow
-                  icon="shield"
-                  label={t('settings.adminScreen')}
-                  chevron
-                  onPress={() => router.push('/admin')}
-                />
-              </SettingsGroup>
             </>
           ) : null}
 

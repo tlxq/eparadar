@@ -35,6 +35,7 @@ function MemberAction({ member, status }: { member: NewMember; status: MemberSta
   return (
     <Button
       label={t('admin.addFriend')}
+      accessibilityLabel={t('admin.addFriendLabel', { name: member.display_name })}
       icon="user-plus"
       size="sm"
       variant="secondary"
