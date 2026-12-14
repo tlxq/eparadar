@@ -212,12 +212,25 @@ try {
     const tab = await sharer.newPage();
     await watch(tab);
     try {
+      await fetch(
+        `${supabaseUrl}/rest/v1/locations?user_id=eq.00000000-0000-4000-a000-000000000001`,
+        {
+          method: 'PATCH',
+          headers: {
+            apikey: serviceKey,
+            authorization: `Bearer ${serviceKey}`,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({ sharing_enabled: false, sharing_until: null }),
+        },
+      ).then((r) => {
+        if (!r.ok) throw new Error(`could not hide test@test.se: ${r.status}`);
+      });
       await signIn(tab, base, 'test@test.se');
       await landsOnProfil(tab);
       await tab.goto(`${base}/settings`);
       await tab.getByText('Delar plats medan fliken är öppen', { exact: false }).waitFor();
       await tab.getByTestId('sharing-toggle').getByRole('switch').click();
-      await tab.getByText('1 timme', { exact: true }).click();
       await tab.getByText('Dina polare ser dig medan fliken är öppen.').waitFor();
       const token = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
         method: 'POST',
@@ -250,9 +263,15 @@ try {
     await page.getByText('Hämta appen').waitFor();
   });
 
-  await check('the web frame links Flöde, Häng and Profil', async () => {
+  await check('Karta draws the map inside the web frame', async () => {
+    await page.goto(`${base}/karta`);
+    await page.getByTestId('map-idle').waitFor({ timeout: 30000 });
+    await page.frameLocator('iframe[title="Karta"]').locator('canvas.maplibregl-canvas').waitFor();
+  });
+
+  await check('the web frame links Flöde, Karta, Häng and Profil', async () => {
     await page.goto(`${base}/profile`);
-    for (const name of ['Flöde', 'Häng', 'Profil'])
+    for (const name of ['Flöde', 'Karta', 'Häng', 'Profil'])
       await page.getByRole('link', { name }).first().waitFor();
   });
 

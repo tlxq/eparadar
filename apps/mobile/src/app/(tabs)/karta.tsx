@@ -3,14 +3,12 @@ import * as Location from 'expo-location';
 import { Platform, StyleSheet, useColorScheme, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MapColors } from '@eparadar/theme/colors';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { ActionSheet } from '@/components/action-sheet';
-import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { ScreenBackground } from '@/components/screen-background';
 import { ThemedText } from '@/components/themed-text';
@@ -19,6 +17,7 @@ import { MapControl } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { MapActionBar } from '@/features/map/components/map-action-bar';
 import { MapBanner } from '@/features/map/components/map-banner';
+import { MapFrame, type MapFrameHandle } from '@/features/map/components/map-frame';
 import { MapList } from '@/features/map/components/map-list';
 import { MapListButton } from '@/features/map/components/map-list-button';
 import { MapTopBar } from '@/features/map/components/map-top-bar';
@@ -52,7 +51,6 @@ import { openPerson } from '@/store/person-sheet';
 import { showToast, showUndoToast } from '@/store/toast';
 import { setMapStatus } from '@/features/map/status';
 import { getErrorMessage } from '@/lib/errors';
-import { ON_WEB } from '@/lib/platform';
 
 type LatLng = { lat: number; lng: number };
 
@@ -64,7 +62,7 @@ export default function MapScreen() {
   const focused = useIsFocused();
   const tabBarInset = useTabBarInset();
   const userId = useUserId();
-  const webviewRef = useRef<WebView<object>>(null);
+  const webviewRef = useRef<MapFrameHandle>(null);
   const queryClient = useQueryClient();
   const theme = useTheme();
   const scheme = mapScheme(useColorScheme());
@@ -401,9 +399,9 @@ export default function MapScreen() {
     webviewRef.current?.reload();
   };
 
-  const handleWebViewMessage = (event: WebViewMessageEvent) => {
+  const handleWebViewMessage = (data: string) => {
     try {
-      const msg = JSON.parse(event.nativeEvent.data);
+      const msg = JSON.parse(data);
       if (msg.type === 'MAP_READY') {
         setMapReady(true);
         sendAll();
@@ -450,16 +448,6 @@ export default function MapScreen() {
     }
   };
 
-  if (ON_WEB) {
-    return (
-      <ScreenBackground style={styles.container}>
-        <SafeAreaView style={styles.safeArea}>
-          <EmptyState icon="map-trifold" title={t('map.webTitle')} message={t('map.webMessage')} />
-        </SafeAreaView>
-      </ScreenBackground>
-    );
-  }
-
   const locationOff =
     locationAccess === 'ask' || locationAccess === 'blocked' || locationAccess === 'off';
   const selectedSpot = spots?.find((spot) => spot.id === selectedSpotId) ?? null;
@@ -469,10 +457,9 @@ export default function MapScreen() {
     <ScreenBackground style={styles.container}>
       {focused ? <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} /> : null}
       <View style={styles.safeArea} testID={mapIdle ? 'map-idle' : 'map-busy'}>
-        <WebView
+        <MapFrame
           ref={webviewRef}
-          originWhitelist={['*']}
-          source={{ html: mapHtml }}
+          html={mapHtml}
           style={styles.webview}
           onMessage={handleWebViewMessage}
         />

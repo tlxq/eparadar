@@ -20,6 +20,7 @@ import { useMyCars, useProfile } from '@/features/profile/hooks';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useSignedUrls } from '@/hooks/use-signed-url';
 import { useUserId } from '@/hooks/use-user-id';
+import { ON_WEB } from '@/lib/platform';
 import { queryKeys } from '@/lib/query-keys';
 
 const NO_HEAT: HeatCell[] = [];
@@ -33,10 +34,11 @@ export function useMapLayers() {
   const { data: meetups } = useMeetups();
   const { data: myLocation } = useMyLocation();
   const { data: myProfile } = useProfile();
-  useSharingExpiry(myLocation?.sharing_enabled ? myLocation.sharing_until : null);
+  const syncHere = !ON_WEB && !!myLocation?.sharing_enabled;
+  useSharingExpiry(syncHere ? myLocation?.sharing_until : null);
   useForegroundLocationSync({
     userId,
-    enabled: !!myLocation?.sharing_enabled,
+    enabled: syncHere,
     position: device.position,
     motion: device.motion,
   });
