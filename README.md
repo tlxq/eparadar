@@ -4,7 +4,8 @@
 </picture>
 
 Friends on a live map. Only friends see where you are. A Swedish app for young drivers of EPA and
-A-traktor cars: add friends, share where you are with them only, and plan meetups.
+A-traktor cars: add friends, share where you are with them only, and plan meetups. It runs on the
+phone and in the browser at [app.eparadar.se](https://app.eparadar.se).
 
 [eparadar.se](https://eparadar.se) · in development, on its way to Google Play and the App Store
 
@@ -44,7 +45,7 @@ taken apart, so the rules live in the database instead.
 
 ## Stack
 
-React Native with Expo · Supabase (Postgres, row-level security, Realtime, Edge Functions, pgTAP) ·
+React Native with Expo (also on the web) · Supabase (Postgres, row-level security, Realtime, Edge Functions, pgTAP) ·
 Astro on Vercel · TypeScript · Maestro
 
 ## Run it
