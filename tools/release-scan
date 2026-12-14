@@ -46,7 +46,7 @@ cp "$android/app/src/debug/AndroidManifest.xml" "$android/app/src/release/Androi
 )
 apk="$out/release.apk"
 cp "$android/app/build/outputs/apk/release/app-release.apk" "$apk"
-if grep -q '\.supabase\.co' < <(unzip -p "$apk" assets/index.android.bundle); then
+if names_hosted_project <(unzip -p "$apk" assets/index.android.bundle); then
   die "the APK points at a hosted Supabase project; it must use the local stack."
 fi
 

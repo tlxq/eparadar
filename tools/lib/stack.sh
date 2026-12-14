@@ -69,6 +69,10 @@ stop_supabase() {
   supabase --workdir "$STACK_ROOT" stop >/dev/null 2>&1 || true
 }
 
+names_hosted_project() {
+  grep -aqE '[a-z0-9]{20}\.supabase\.co' "$1"
+}
+
 supabase_key() {
   supabase --workdir "$STACK_ROOT" status -o env 2>/dev/null |
     sed -n 's/^PUBLISHABLE_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' || true

@@ -39,3 +39,23 @@ test('prints only the local project id when a remote also has one', () => {
 test('reads the repo config', () => {
   assert.match(project(root), /^[a-z0-9_-]+\n$/);
 });
+
+const namesHosted = (text) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stack-'));
+  made.push(dir);
+  const file = path.join(dir, 'bundle');
+  fs.writeFileSync(file, text);
+  return (
+    spawnSync('bash', ['-c', `. tools/lib/stack.sh; names_hosted_project "${file}"`], {
+      cwd: root,
+    }).status === 0
+  );
+};
+
+test('finds a hosted project address in a bundle', () => {
+  assert.strictEqual(namesHosted('url\0https://abcdefghijklmnopqrst.supabase.co\0'), true);
+});
+
+test('ignores the library wildcard host and the local stack', () => {
+  assert.strictEqual(namesHosted('x\0*.supabase.coalesce\0http://127.0.0.1:54321\0'), false);
+});
