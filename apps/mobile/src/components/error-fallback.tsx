@@ -9,6 +9,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 import { reportError } from '@/lib/crash-reports';
+import { reloadForNewVersion } from '@/lib/new-version';
 
 type ErrorFallbackProps = {
   error: Error;
@@ -23,7 +24,7 @@ export function ErrorFallback({ error, retry }: ErrorFallbackProps) {
   }, []);
 
   useEffect(() => {
-    reportError(error);
+    if (!reloadForNewVersion(error)) reportError(error);
   }, [error]);
 
   return (
