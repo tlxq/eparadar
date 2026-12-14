@@ -5,7 +5,6 @@ certificate: Certificate algorithm vulnerable to hash collision
 manifest: App can be installed on a vulnerable unpatched Android version 7.0, [minSdk=24]
 manifest: Clear text traffic is Enabled For App[android:usesCleartextTraffic=true]
 code: The App uses the encryption mode CBC with PKCS5/PKCS7 padding. This configuration is vulnerable to padding oracle attacks.
-manifest: Application Data can be Backed up [android:allowBackup=true]
 manifest: Service (com.google.android.gms.auth.api.signin.RevocationBoundService) is Protected by a permission, but the protection level of the permission should be checked. Permission: com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION [android:exported=true]
 manifest: Broadcast Receiver (com.google.firebase.iid.FirebaseInstanceIdReceiver) is Protected by a permission, but the protection level of the permission should be checked. Permission: com.google.android.c2dm.permission.SEND [android:exported=true]
 manifest: Broadcast Receiver (androidx.profileinstaller.ProfileInstallReceiver) is Protected by a permission, but the protection level of the permission should be checked. Permission: android.permission.DUMP [android:exported=true]
