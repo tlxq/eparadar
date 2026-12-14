@@ -26,6 +26,226 @@ The database decides who sees what. Every read goes through a policy that checks
 (`is_friend`), so a changed app or the public anon key gets nothing more. The rules are in
 `supabase/migrations` and tested in `supabase/tests/database`.
 
+## Database
+
+Every table in `public`, with its links. `||--o{` is one-to-many (one profile has many posts),
+`||--o|` is one-to-one. Every table has row-level security; a column marked `expires` is
+cleared by a server job on a timer (see "What runs on a timer"). Left out: the bookkeeping tables (`admins`,
+`analytics_events`, `rate_limit_attempts`, `friend_code_attempts`, `delete_account_attempts`,
+`age_refusals`, `report_mails`, `storage_cleanup`).
+
+```mermaid
+erDiagram
+    profiles ||--o| user_ages : "born"
+    profiles ||--o| profile_bios : "has"
+    profiles ||--o| notification_settings : "has"
+    profiles ||--o{ push_tokens : "has"
+    profiles ||--o| friend_codes : "shares"
+    profiles ||--o{ friendships : "asks"
+    profiles ||--o{ friendships : "is asked"
+    profiles ||--o| locations : "shares"
+    profiles ||--o| nearby_presence : "is near"
+    profiles ||--o{ heat_points : "leaves"
+    profiles ||--o{ cars : "owns"
+    profiles ||--o{ posts : "writes"
+    cars |o--o{ posts : "shown in"
+    posts ||--o| post_places : "placed at"
+    posts ||--o{ post_reactions : "gets"
+    posts ||--o{ post_comments : "gets"
+    profiles ||--o{ post_comments : "writes"
+    conversations ||--o{ conversation_members : "has"
+    profiles ||--o{ conversation_members : "is in"
+    conversation_members ||--o| conversation_mutes : "mutes"
+    conversations ||--o{ messages : "holds"
+    profiles ||--o{ messages : "sends"
+    messages ||--o{ message_reactions : "gets"
+    posts |o--o{ messages : "shared in"
+    meetups |o--o{ messages : "shared in"
+    profiles ||--o{ meetups : "creates"
+    meetups ||--o{ meetup_invites : "sends"
+    meetups ||--o{ meetup_interests : "gets"
+    meetups ||--o{ meetup_checkins : "gets"
+    profiles ||--o{ spots : "marks"
+    spots ||--o{ spot_photos : "has"
+    spots ||--o{ spot_votes : "gets"
+    profiles ||--o{ reports : "reports"
+    profiles ||--o{ problem_reports : "sends"
+
+    profiles {
+        uuid id PK "auth.users"
+        text username
+        text display_name
+        text avatar_url
+    }
+    user_ages {
+        uuid user_id PK, FK
+        int2 birth_year
+    }
+    profile_bios {
+        uuid user_id PK, FK
+        text bio
+    }
+    notification_settings {
+        uuid user_id PK, FK
+        bool messages
+        bool friend_requests
+    }
+    push_tokens {
+        uuid id PK
+        uuid user_id FK
+        text token
+    }
+    friend_codes {
+        uuid user_id PK, FK
+        text code
+        timestamptz expires_at "expires"
+    }
+    friendships {
+        uuid id PK
+        uuid requester_id FK
+        uuid addressee_id FK
+        text status "pending, accepted, blocked"
+        uuid blocked_by FK
+    }
+    locations {
+        uuid user_id PK, FK
+        float8 lat
+        float8 lng
+        bool sharing_enabled "off by default"
+        timestamptz sharing_until "expires"
+        text status_text
+        timestamptz status_expires_at "expires"
+    }
+    nearby_presence {
+        uuid user_id PK, FK
+        float8 lat
+        float8 lng
+        timestamptz seen_at "expires"
+    }
+    heat_points {
+        uuid user_id PK, FK
+        float8 cell_lat PK
+        float8 cell_lng PK
+        timestamptz seen_at "expires"
+    }
+    cars {
+        uuid id PK
+        uuid owner_id FK
+        text make
+        text model
+    }
+    posts {
+        uuid id PK
+        uuid author_id FK
+        uuid car_id FK
+        text body
+        text image_url
+    }
+    post_places {
+        uuid post_id PK, FK
+        uuid author_id FK
+        float8 lat
+        float8 lng
+        timestamptz expires_at "expires"
+    }
+    post_reactions {
+        uuid post_id PK, FK
+        uuid user_id PK, FK
+        text emoji PK
+    }
+    post_comments {
+        uuid id PK
+        uuid post_id FK
+        uuid author_id FK
+        text body
+    }
+    conversations {
+        uuid id PK
+        bool is_group
+        text name
+    }
+    conversation_members {
+        uuid conversation_id PK, FK
+        uuid user_id PK, FK
+        text role
+        timestamptz last_read_at
+    }
+    conversation_mutes {
+        uuid conversation_id PK, FK
+        uuid user_id PK, FK
+        timestamptz muted_until
+    }
+    messages {
+        uuid id PK
+        uuid conversation_id FK
+        uuid sender_id FK
+        text body
+        uuid post_id FK
+        uuid meetup_id FK
+    }
+    message_reactions {
+        uuid message_id PK, FK
+        uuid user_id PK, FK
+        text emoji
+    }
+    meetups {
+        uuid id PK
+        uuid creator_id FK
+        text title
+        float8 lat
+        float8 lng
+        timestamptz starts_at "expires"
+    }
+    meetup_invites {
+        uuid meetup_id PK, FK
+        uuid invitee_id PK, FK
+        uuid inviter_id FK
+        text status
+    }
+    meetup_interests {
+        uuid meetup_id PK, FK
+        uuid user_id PK, FK
+    }
+    meetup_checkins {
+        uuid meetup_id PK, FK
+        uuid user_id PK, FK
+        timestamptz checked_in_at "expires"
+    }
+    spots {
+        uuid id PK
+        uuid creator_id FK
+        text kind
+        float8 lat
+        float8 lng
+        timestamptz expires_at "expires"
+    }
+    spot_photos {
+        uuid id PK
+        uuid spot_id FK
+        uuid author_id FK
+        text path
+        timestamptz expires_at "expires"
+    }
+    spot_votes {
+        uuid spot_id PK, FK
+        uuid user_id PK, FK
+        bool gone
+    }
+    reports {
+        uuid id PK
+        uuid reporter_id FK
+        uuid reported_user_id FK
+        text target_type
+        text reason
+    }
+    problem_reports {
+        uuid id PK
+        uuid reporter_id FK
+        text message
+        timestamptz expires_at "expires"
+    }
+```
+
 ## Edge Functions
 
 | Function            | What it does                                                                                                |
