@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   Pressable,
+  type LayoutChangeEvent,
   type AccessibilityRole,
   type AccessibilityState,
   type Insets,
@@ -10,6 +11,12 @@ import {
 
 import { Pressed } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+
+const MIN_TARGET = 48;
+
+function slopFor(size: number) {
+  return Math.max(0, Math.ceil((MIN_TARGET - size) / 2));
+}
 
 type TappableProps = {
   children: ReactNode;
@@ -45,6 +52,18 @@ export function Tappable({
   testID,
 }: TappableProps) {
   const theme = useTheme();
+  const [measured, setMeasured] = useState<Insets | undefined>();
+  const onLayout = (event: LayoutChangeEvent) => {
+    if (hitSlop !== undefined) return;
+    const { width, height } = event.nativeEvent.layout;
+    const next = {
+      left: slopFor(width),
+      right: slopFor(width),
+      top: slopFor(height),
+      bottom: slopFor(height),
+    };
+    setMeasured((prev) => (prev && prev.left === next.left && prev.top === next.top ? prev : next));
+  };
   return (
     <Pressable
       testID={testID}
@@ -55,7 +74,8 @@ export function Tappable({
       accessibilityHint={accessibilityHint}
       accessibilityState={accessibilityState}
       disabled={disabled}
-      hitSlop={hitSlop}
+      hitSlop={hitSlop ?? measured}
+      onLayout={onLayout}
       onPress={onPress}
       onLongPress={onLongPress}
       delayLongPress={onLongPress ? 350 : undefined}
