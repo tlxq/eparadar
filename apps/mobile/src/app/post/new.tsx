@@ -29,6 +29,7 @@ import { Chip } from '@/components/chip';
 import { haptic } from '@/lib/haptics';
 import { confirmDestructive } from '@/lib/confirm';
 import { Switch } from '@/components/switch';
+import { ON_WEB } from '@/lib/platform';
 
 const MAX_LENGTH = 500;
 
@@ -199,21 +200,27 @@ export default function NewPostScreen() {
         </View>
       ) : null}
 
-      <View style={[styles.drop, { borderColor: theme.separator }]}>
-        <Icon name="map-pin" size={24} color={place ? theme.brandOnSurface : theme.textSecondary} />
-        <View style={styles.dropText}>
-          <ThemedText type="headline">{t('words.placeOnMap')}</ThemedText>
-          <ThemedText type="caption" themeColor="textSecondary">
-            {place ? t('composer.placeOnHint') : t('composer.placeOffHint')}
-          </ThemedText>
+      {ON_WEB ? null : (
+        <View style={[styles.drop, { borderColor: theme.separator }]}>
+          <Icon
+            name="map-pin"
+            size={24}
+            color={place ? theme.brandOnSurface : theme.textSecondary}
+          />
+          <View style={styles.dropText}>
+            <ThemedText type="headline">{t('words.placeOnMap')}</ThemedText>
+            <ThemedText type="caption" themeColor="textSecondary">
+              {place ? t('composer.placeOnHint') : t('composer.placeOffHint')}
+            </ThemedText>
+          </View>
+          <Switch
+            value={!!place}
+            onValueChange={togglePlace}
+            disabled={locating}
+            accessibilityLabel={t('words.placePostOnMap')}
+          />
         </View>
-        <Switch
-          value={!!place}
-          onValueChange={togglePlace}
-          disabled={locating}
-          accessibilityLabel={t('words.placePostOnMap')}
-        />
-      </View>
+      )}
 
       {cars && cars.length > 0 ? (
         <View style={styles.carSection}>
