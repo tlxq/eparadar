@@ -121,6 +121,22 @@ run = "tools/db-approve"
 description = "Deploy Edge Functions to the live project (all, or the names given): asks Tom to type the project ref"
 run = "tools/live-guard supabase functions deploy"
 
+[tasks."demo:live"]
+description = "Seed the talk demo on the live project (key from ~/.config/eparadar/secret-key, meetup Thu 12-17 18:00): asks Tom to type the project ref"
+run = """
+key=~/.config/eparadar/secret-key
+test -s "$key" || { echo "demo:live: no key in $key" >&2; exit 1; }
+SUPABASE_URL="https://$(cat supabase/.temp/project-ref).supabase.co" SUPABASE_SECRET_KEY="$(cat "$key")" tools/live-guard node tools/demo-presenter --meetup-at 2026-12-17T18:00
+"""
+
+[tasks."demo:end"]
+description = "After the talk: delete every demo account on the live project and all it made (key from ~/.config/eparadar/secret-key): asks Tom to type the project ref"
+run = """
+key=~/.config/eparadar/secret-key
+test -s "$key" || { echo "demo:end: no key in $key" >&2; exit 1; }
+SUPABASE_URL="https://$(cat supabase/.temp/project-ref).supabase.co" SUPABASE_SECRET_KEY="$(cat "$key")" tools/live-guard node tools/demo-cleanup
+"""
+
 [tasks.pictures]
 description = "Maestro flows with pictures in dark and light mode into ~/.local/share/eparadar/pictures/<branch>/, to write a flow or chase a failure; the e2e workflow takes the pictures that are compared"
 run = "tools/quiet pictures bash apps/mobile/scripts/pictures.sh"
