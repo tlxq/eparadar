@@ -90,6 +90,7 @@ export default function MapScreen() {
   const hiddenFriends = hiddenFriendCount(layers.friends, hiddenLayers);
   const [friendsHintClosed, setFriendsHintClosed] = useState(false);
   const [noFriendsClosed, setNoFriendsClosed] = useState(false);
+  const [locationBannerClosed, setLocationBannerClosed] = useState(false);
   const noFriends = useHasNoPolare();
   const ghost = !myLocation?.sharing_enabled;
   const nearbyWarning = useNearbyWarning({
@@ -197,6 +198,15 @@ export default function MapScreen() {
   useEffect(() => {
     postToMap({ type: 'SET_ME', me: layers.me });
   }, [postToMap, layers.me]);
+
+  useEffect(() => {
+    const me = layers.me;
+    if (!me || focus || focusLat || !overviewRef.current || overviewRef.current.lat !== undefined) {
+      return;
+    }
+    overviewRef.current = { lat: me.lat, lng: me.lng };
+    postToMap({ type: 'OVERVIEW', lat: me.lat, lng: me.lng });
+  }, [postToMap, layers.me, focus, focusLat]);
 
   useEffect(() => {
     postToMap({ type: 'SET_MEETUPS', meetups: shown.meetups });
@@ -508,7 +518,7 @@ export default function MapScreen() {
             onAction={() => router.push('/friends/add')}
             onClose={() => setNoFriendsClosed(true)}
           />
-        ) : locationOff ? (
+        ) : locationOff && !locationBannerClosed ? (
           <MapBanner
             top={belowTop}
             icon="map-pin"
@@ -534,6 +544,7 @@ export default function MapScreen() {
                   : t('common.openSettings')
             }
             onAction={fixLocation}
+            onClose={() => setLocationBannerClosed(true)}
           />
         ) : nearbyWarning.warning && !placing ? (
           <WarningNearbyBanner
