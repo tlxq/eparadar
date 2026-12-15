@@ -1,6 +1,6 @@
 import { NightColors } from '@eparadar/theme/colors';
 import { LinearGradient } from 'expo-linear-gradient';
-import { type Href, router, useFocusEffect, useIsFocused } from 'expo-router';
+import { type Href, Redirect, router, useFocusEffect, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { type RefObject, useCallback, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -32,12 +32,7 @@ function StartContent({ onGo }: { onGo: (href: Href) => void }) {
         <ThemedText style={Typography.lead}>{t('start.tagline')}</ThemedText>
       </View>
       <View style={styles.buttons}>
-        {DEMO_CODE ? <Button label={t('start.demo')} onPress={() => onGo('/(auth)/demo')} /> : null}
-        <Button
-          label={t('auth.signUp')}
-          variant={DEMO_CODE ? 'secondary' : 'primary'}
-          onPress={() => onGo('/(auth)/sign-up')}
-        />
+        <Button label={t('auth.signUp')} onPress={() => onGo('/(auth)/sign-up')} />
         <Button label={t('auth.logIn')} variant="secondary" onPress={() => onGo('/(auth)/login')} />
       </View>
     </View>
@@ -78,6 +73,8 @@ export default function StartScreen() {
     backdrop.current?.flash();
     router.push(href);
   };
+
+  if (DEMO_CODE) return <Redirect href="/(auth)/demo" />;
 
   if (wide) {
     return (
