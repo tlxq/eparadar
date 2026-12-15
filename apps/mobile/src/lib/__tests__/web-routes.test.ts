@@ -35,9 +35,18 @@ describe('onWeb', () => {
     expect(onWeb('root', '+not-found')).toBe(true);
   });
 
-  it('keeps chat and new things in the app', () => {
+  it('lets a web user put out and edit a häng', () => {
+    expect(onWeb('root', 'meetups/create')).toBe(true);
+    expect(onWeb('root', 'meetups/edit')).toBe(true);
+  });
+
+  it('opens every screen the web settings link to', () => {
+    for (const name of ['blocked', 'change-password', 'change-email', 'delete-account'])
+      expect(onWeb('root', name)).toBe(true);
+  });
+
+  it('keeps chat and new posts in the app', () => {
     expect(onWeb('tabs', 'chat')).toBe(false);
-    for (const name of ['meetups/create', 'meetups/edit', 'post/create', 'chat/[id]'])
-      expect(onWeb('root', name)).toBe(false);
+    for (const name of ['post/create', 'chat/[id]']) expect(onWeb('root', name)).toBe(false);
   });
 });

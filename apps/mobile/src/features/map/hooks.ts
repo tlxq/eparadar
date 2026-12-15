@@ -4,7 +4,6 @@ import { useUserId } from '@/hooks/use-user-id';
 import { fetchFriendLocations, fetchMyLocation } from '@/features/map/api';
 import { queryKeys } from '@/lib/query-keys';
 import { isSharingNow } from '@/lib/sharing-duration';
-import { ON_WEB } from '@/lib/platform';
 
 const FRIEND_LOCATIONS_REFRESH_MS = 60000;
 
@@ -13,7 +12,7 @@ export function useFriendLocations() {
   return useQuery({
     queryKey: queryKeys.friendLocations(userId),
     queryFn: () => fetchFriendLocations(userId!),
-    enabled: !!userId && !ON_WEB,
+    enabled: !!userId,
     refetchInterval: FRIEND_LOCATIONS_REFRESH_MS,
     select: (locations) => locations.filter((location) => isSharingNow(location)),
   });
