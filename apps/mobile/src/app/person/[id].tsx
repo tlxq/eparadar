@@ -40,7 +40,6 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { openCar, openProfile } from '@/store/person-sheet';
-import { ON_WEB } from '@/lib/platform';
 import { goBackOr } from '@/lib/navigation';
 
 const AVATAR_SIZE = 96;
@@ -192,7 +191,7 @@ function PersonProfile({ personId }: { personId: string }) {
             )}
           </View>
 
-          {isFriend && ON_WEB ? null : isFriend ? (
+          {isFriend ? (
             <View style={styles.actionBlock}>
               <View style={styles.actions}>
                 <View style={styles.flex}>

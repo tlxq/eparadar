@@ -50,8 +50,9 @@ describe('onWeb', () => {
       expect(onWeb('root', name)).toBe(true);
   });
 
-  it('keeps chat and new posts in the app', () => {
-    expect(onWeb('tabs', 'chat')).toBe(false);
-    for (const name of ['post/create', 'chat/[id]']) expect(onWeb('root', name)).toBe(false);
+  it('opens chat on the web, one to one and in groups', () => {
+    expect(onWeb('tabs', 'chat')).toBe(true);
+    for (const name of ['chat/[id]', 'chat/new', 'group/[id]', 'group/add-members'])
+      expect(onWeb('root', name)).toBe(true);
   });
 });

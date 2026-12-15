@@ -8,6 +8,10 @@ const ROOT = [
   'post/new',
   'post/[id]',
   'person/[id]',
+  'chat/[id]',
+  'chat/new',
+  'group/[id]',
+  'group/add-members',
   'meetups/index',
   'meetups/[id]',
   'meetups/create',
@@ -27,7 +31,7 @@ const ROOT = [
   '+not-found',
 ];
 
-const TABS = ['feed', 'karta', 'friends', 'profile'];
+const TABS = ['feed', 'chat', 'karta', 'friends', 'profile'];
 
 const AUTH = ['start', 'login', 'sign-up', 'forgot-password', 'check-email'];
 

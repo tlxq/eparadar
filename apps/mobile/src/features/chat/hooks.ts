@@ -7,7 +7,7 @@ import {
   fetchMessages,
   type Message,
 } from '@/features/chat/api';
-import { isMuted } from '@/lib/chat-state';
+import { isMuted, isUnread } from '@/lib/chat-state';
 import { queryKeys } from '@/lib/query-keys';
 
 export function useConversations() {
@@ -17,6 +17,13 @@ export function useConversations() {
     queryFn: fetchConversations,
     enabled: !!userId,
   });
+}
+
+export function useUnreadChatCount() {
+  const userId = useUserId();
+  const { data: conversations } = useConversations();
+  if (!userId) return 0;
+  return (conversations ?? []).filter((conversation) => isUnread(conversation, userId)).length;
 }
 
 export function useConversation(conversationId: string | undefined) {

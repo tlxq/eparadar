@@ -24,6 +24,8 @@
     { "source": "/post/:id", "destination": "/post/[id]" },
     { "source": "/person/:id", "destination": "/person/[id]" },
     { "source": "/meetups/:id", "destination": "/meetups/[id]" },
+    { "source": "/chat/:id", "destination": "/chat/[id]" },
+    { "source": "/group/:id", "destination": "/group/[id]" },
     { "source": "/((?!_expo/).*)", "destination": "/+not-found" }
   ]
 }

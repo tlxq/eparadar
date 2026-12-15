@@ -16,18 +16,20 @@ each screen keeps the same privacy rules there. Open today:
   account, the legal texts, sign-in and sign-up. Where the browser can't share, the invite link is
   copied instead.
 - Admin: new members and reports, for admins only.
+- Chatt: the chat list, 1:1 and group chats, new chats and adding members, with an unread count on
+  Chatt in the top bar while the tab is open. There is no push on the web.
 - Karta: the same map as the app, with friends who share their place, in a sandboxed frame
   (see below).
 - Location sharing, from the same "Dela plats" switch in Inställningar, but only while the tab is
   open and showing (see below).
 
-Every other route says "Finns i appen": check-ins, chat and adding a friend. The
+Every other route says "Finns i appen": check-ins and adding a friend. The
 allowlist is `apps/mobile/src/lib/web-routes.ts`. The screens are the app's own, so the data calls,
 the row level security and block and report on every screen with other people's content are the
 same as on the phone; nothing new is public.
 
 Outside Karta the web still hides what would show where someone else is: "Här nu" and the live banner on a häng are not shown, a häng's check-in
-is never sent, and "Visa på karta", the place button on a post, chat and share are left out.
+is never sent, and the place button on a post and share are left out.
 
 **Sharing from the web is foreground only.** With "Dela plats" on, the browser watches the position
 while the tab is open and visible and sends it at most every 30 seconds, the same as the app in the
@@ -61,5 +63,5 @@ with no origin). `map-frame-web.test.ts` fails when a map script changes and `ve
 its hash. The map seen on the web shows the same friends the app shows, under the same row level
 security, the same expiry and the same ghost mode.
 
-**What would change it:** chat on the web (it needs push to be useful), a browser that can share location in the background (we
+**What would change it:** push on the web, a browser that can share location in the background (we
 would still keep it foreground only), or a screen that needs a native module.

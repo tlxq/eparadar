@@ -307,7 +307,7 @@ try {
   });
 
   await check('a screen only in the app says Finns i appen', async () => {
-    await page.goto(`${base}/chat`);
+    await page.goto(`${base}/friends/add`);
     await page.getByText('Finns i appen').waitFor();
     await page.getByText('Hämta appen').waitFor();
   });
@@ -318,9 +318,9 @@ try {
     await page.frameLocator('iframe[title="Karta"]').locator('canvas.maplibregl-canvas').waitFor();
   });
 
-  await check('the web frame links Flöde, Karta, Häng and Profil', async () => {
+  await check('the web frame links Flöde, Chatt, Karta, Häng and Profil', async () => {
     await page.goto(`${base}/profile`);
-    for (const name of ['Flöde', 'Karta', 'Häng', 'Profil'])
+    for (const name of ['Flöde', 'Chatt', 'Karta', 'Häng', 'Profil'])
       await page.getByRole('link', { name }).first().waitFor();
   });
 
@@ -391,7 +391,7 @@ try {
         throw new Error(`${hidden} is showing`);
   });
 
-  await check('another person opens with block and report, no chat', async () => {
+  await check('a friend opens with block, report and Chatta', async () => {
     await page.goto(`${base}/person/00000000-0000-4000-a000-000000000001`);
     await page.getByText('Alva Sund').first().waitFor();
     await page
@@ -403,9 +403,26 @@ try {
       .getByText(/Rapportera/)
       .first()
       .waitFor();
-    await page.keyboard.press('Escape');
-    if (await page.getByText('Chatta', { exact: false }).count())
-      throw new Error('chat is showing');
+    await page.getByRole('button', { name: 'Stäng' }).first().click();
+    await page.getByRole('button', { name: 'Stäng' }).waitFor({ state: 'detached' });
+    await page.getByRole('button', { name: 'Chatta' }).first().waitFor();
+  });
+
+  await check('Chatta on a friend starts a chat and a message is sent', async () => {
+    const text = `Hej från webben ${Date.now() % 100000}`;
+    await page.getByRole('button', { name: 'Chatta' }).first().click();
+    await page.waitForURL(/\/chat\/[0-9a-f-]{36}$/);
+    await page.getByLabel('Meddelande', { exact: true }).fill(text);
+    await page.getByRole('button', { name: 'Skicka', exact: true }).click();
+    await page.getByText(text).first().waitFor();
+    const stored = await rest(`messages?body=eq.${encodeURIComponent(text)}&select=id`);
+    if (stored.length !== 1) throw new Error(`${stored.length} stored messages`);
+  });
+
+  await check('Chatt lists the group and it opens', async () => {
+    await page.getByRole('link', { name: 'Chatt' }).first().click();
+    await page.getByText('Södergänget').first().click();
+    await page.getByText('Ja! Jag tankar först.').first().waitFor();
   });
 
   await check('a car page loads from its rewrite', async () => {
@@ -420,6 +437,8 @@ try {
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     if (wide) throw new Error('the page scrolls sideways');
+    const last = await page.getByRole('link', { name: 'Profil' }).first().boundingBox();
+    if (last.x + last.width > 390) throw new Error(`the nav ends at ${last.x + last.width} px`);
   });
 
   await context.close();
