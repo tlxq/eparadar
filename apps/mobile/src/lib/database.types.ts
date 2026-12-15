@@ -373,11 +373,12 @@ export type Database = {
         Row: {
           approximate_enabled: boolean;
           heading: number | null;
+          hidden_until: string | null;
           lat: number | null;
           lng: number | null;
           moving: boolean;
           sharing_enabled: boolean;
-          hidden_until: string | null;
+          sharing_until: string | null;
           status_expires_at: string | null;
           status_set_at: string | null;
           status_text: string | null;
@@ -387,11 +388,12 @@ export type Database = {
         Insert: {
           approximate_enabled?: boolean;
           heading?: number | null;
+          hidden_until?: string | null;
           lat?: number | null;
           lng?: number | null;
           moving?: boolean;
           sharing_enabled?: boolean;
-          hidden_until?: string | null;
+          sharing_until?: string | null;
           status_expires_at?: string | null;
           status_set_at?: string | null;
           status_text?: string | null;
@@ -401,11 +403,12 @@ export type Database = {
         Update: {
           approximate_enabled?: boolean;
           heading?: number | null;
+          hidden_until?: string | null;
           lat?: number | null;
           lng?: number | null;
           moving?: boolean;
           sharing_enabled?: boolean;
-          hidden_until?: string | null;
+          sharing_until?: string | null;
           status_expires_at?: string | null;
           status_set_at?: string | null;
           status_text?: string | null;

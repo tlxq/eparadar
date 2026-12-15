@@ -5,14 +5,15 @@ where sharing_until is not null;
 drop trigger locations_end_timed_sharing on public.locations;
 drop function public.end_timed_sharing();
 
-alter table public.locations rename column sharing_until to hidden_until;
-update public.locations set hidden_until = null;
+alter table public.locations add column hidden_until timestamptz;
+update public.locations set sharing_until = null;
 
 create function public.apply_hiding() returns trigger
   language plpgsql
   set search_path = public
 as $$
 begin
+  new.sharing_until := null;
   if not new.sharing_enabled or new.hidden_until <= now() then
     new.hidden_until := null;
   end if;
