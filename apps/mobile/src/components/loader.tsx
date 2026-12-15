@@ -1,34 +1,29 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
-  Extrapolation,
-  interpolate,
   useAnimatedProps,
-  useAnimatedStyle,
   useSharedValue,
   withRepeat,
   withTiming,
-  type SharedValue,
 } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
-import { useEffect } from 'react';
+import Svg, {
+  ClipPath,
+  Defs,
+  G,
+  LinearGradient,
+  Path,
+  Polygon,
+  Rect,
+  Stop,
+} from 'react-native-svg';
+import { useEffect, useId } from 'react';
+
+import { LgfSign, LgfSilhouette, LgfSweep } from '@eparadar/theme/sign';
 
 import { t } from '@/i18n';
 import { useMotion } from '@/hooks/use-motion';
-import { useTheme } from '@/hooks/use-theme';
 
-const AnimatedPath = Animated.createAnimatedComponent(Path);
-
-const CYCLE_MS = 1200;
-const DRAW = 0.2;
-const FADE_FROM = 0.78;
-const STROKE_WIDTH = 17;
-
-const STROKES = [
-  { d: 'M57.6 24L80.4 63', length: 45.2 },
-  { d: 'M72.8 76L27.2 76', length: 45.6 },
-  { d: 'M19.6 63L42.4 24', length: 45.2 },
-] as const;
+const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 type LoaderProps = {
   size?: number;
@@ -38,61 +33,38 @@ type LoaderProps = {
   testID?: string;
 };
 
-type StrokeProps = {
-  d: string;
-  length: number;
-  index: number;
-  color: string;
-  progress: SharedValue<number>;
-  still: boolean;
-};
+function Sweep({ id }: { id: string }) {
+  const progress = useSharedValue(0);
 
-function Stroke({ d, length, index, color, progress, still }: StrokeProps) {
+  useEffect(() => {
+    progress.value = withRepeat(
+      withTiming(1, { duration: LgfSweep.durationMs, easing: Easing.bezierFn(...LgfSweep.easing) }),
+      -1,
+      false,
+    );
+  }, [progress]);
+
   const animatedProps = useAnimatedProps(() => ({
-    strokeDashoffset: still
-      ? 0
-      : interpolate(progress.value, [index * DRAW, (index + 1) * DRAW], [length, 0], {
-          extrapolateLeft: Extrapolation.CLAMP,
-          extrapolateRight: Extrapolation.CLAMP,
-        }),
+    x: LgfSweep.from + progress.value * LgfSweep.distance,
   }));
 
   return (
-    <AnimatedPath
-      d={d}
-      fill="none"
-      stroke={color}
-      strokeWidth={STROKE_WIDTH}
-      strokeLinecap="round"
-      strokeDasharray={[length, length + STROKE_WIDTH * 2]}
-      animatedProps={animatedProps}
-    />
+    <G clipPath={`url(#${id}-clip)`}>
+      <AnimatedRect
+        y={0}
+        width={LgfSweep.width}
+        height={100}
+        fill={`url(#${id}-glint)`}
+        transform={`skewX(${LgfSweep.skew})`}
+        animatedProps={animatedProps}
+      />
+    </G>
   );
 }
 
 export function Loader({ size = 20, color, label, style, testID }: LoaderProps) {
-  const theme = useTheme();
   const { reduced: reducedMotion } = useMotion();
-  const progress = useSharedValue(0);
-  const stroke = color ?? theme.brandOnSurface;
-
-  useEffect(() => {
-    if (reducedMotion) {
-      progress.value = 0;
-      return;
-    }
-    progress.value = withRepeat(
-      withTiming(1, { duration: CYCLE_MS, easing: Easing.linear }),
-      -1,
-      false,
-    );
-  }, [progress, reducedMotion]);
-
-  const fade = useAnimatedStyle(() => ({
-    opacity: reducedMotion
-      ? 1
-      : interpolate(progress.value, [FADE_FROM, 1], [1, 0], Extrapolation.CLAMP),
-  }));
+  const id = `lgf${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 
   return (
     <View
@@ -102,21 +74,27 @@ export function Loader({ size = 20, color, label, style, testID }: LoaderProps) 
       style={[styles.box, { width: size, height: size }, style]}
       testID={testID}
     >
-      <Animated.View style={fade}>
-        <Svg width={size} height={size} viewBox="0 0 100 100">
-          {STROKES.map((item, index) => (
-            <Stroke
-              key={item.d}
-              d={item.d}
-              length={item.length}
-              index={index}
-              color={stroke}
-              progress={progress}
-              still={reducedMotion}
-            />
-          ))}
-        </Svg>
-      </Animated.View>
+      <Svg width={size} height={size} viewBox={LgfSign.viewBox}>
+        {color ? (
+          <Path d={LgfSilhouette} fill={color} fillRule="evenodd" />
+        ) : (
+          <>
+            <Defs>
+              <ClipPath id={`${id}-clip`}>
+                <Polygon points={LgfSign.triangle} />
+              </ClipPath>
+              <LinearGradient id={`${id}-glint`} x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor={LgfSign.glint} stopOpacity={0} />
+                <Stop offset="0.5" stopColor={LgfSign.glint} stopOpacity={0.75} />
+                <Stop offset="1" stopColor={LgfSign.glint} stopOpacity={0} />
+              </LinearGradient>
+            </Defs>
+            <Polygon points={LgfSign.hexagon} fill={LgfSign.red} />
+            <Polygon points={LgfSign.triangle} fill={LgfSign.orange} />
+            {reducedMotion ? null : <Sweep id={id} />}
+          </>
+        )}
+      </Svg>
     </View>
   );
 }

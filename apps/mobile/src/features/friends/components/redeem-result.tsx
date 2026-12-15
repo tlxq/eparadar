@@ -151,7 +151,7 @@ export function RedeemPanel({ code, onScanAgain, onDone }: Props) {
         <View style={styles.body} accessibilityLiveRegion="polite">
           {!copy ? (
             <>
-              <Loader color={theme.brandOnSurface} size={40} />
+              <Loader size={40} />
               <ThemedText themeColor="textSecondary">{t('redeem.adding')}</ThemedText>
             </>
           ) : (

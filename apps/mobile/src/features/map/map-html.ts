@@ -1,4 +1,5 @@
 import { Colors, MapColors } from '@eparadar/theme/colors';
+import { LgfSign } from '@eparadar/theme/sign';
 
 import { MAP_LABEL_SCRIPT } from '@/features/map/map-labels';
 import { MAPLIBRE_CSS, MAPLIBRE_JS } from '@/features/map/maplibre-inline.generated';
@@ -95,8 +96,8 @@ export function buildMapHtml(scheme: MapScheme) {
       position: absolute; top: -9px; right: -13px; width: 30px; height: 28px; pointer-events: none;
       filter: drop-shadow(0 2px 4px ${M.shadow});
     }
-    .lgf-sign .plate { fill: ${NIGHT.background}; stroke: ${NIGHT.text}; stroke-opacity: 0.9; stroke-width: 3; }
-    .lgf-sign .stripes { fill: none; stroke: ${NIGHT.brand}; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+    .lgf-sign .hex { fill: ${LgfSign.red}; }
+    .lgf-sign .tri { fill: ${LgfSign.orange}; }
     .lgf-sign .pill { fill: ${NIGHT.text}; stroke: ${NIGHT.background}; stroke-width: 4; }
     .lgf-sign .dots { fill: ${NIGHT.background}; }
     .z-town .lgf-sign { top: -7px; right: -11px; width: 26px; height: 24px; }
@@ -503,8 +504,8 @@ export function buildMapHtml(scheme: MapScheme) {
     }
     function signHtml(p) {
       if (step === 'region' || !hasActiveStatus(p)) return '';
-      return '<svg class="lgf-sign" viewBox="0 0 116 108" aria-hidden="true"><circle class="plate" cx="50" cy="50" r="47"/>' +
-        '<g transform="translate(50 50) scale(.8) translate(-50 -52)"><path class="stripes" d="M57.6 24L80.4 63M72.8 76L27.2 76M19.6 63L42.4 24"/></g>' +
+      return '<svg class="lgf-sign" viewBox="0 0 116 108" aria-hidden="true">' +
+        '<polygon class="hex" points="${LgfSign.hexagon}"/><polygon class="tri" points="${LgfSign.triangle}"/>' +
         '<rect class="pill" x="58" y="74" width="54" height="30" rx="15"/>' +
         '<g class="dots"><circle cx="72" cy="89" r="4.8"/><circle cx="85" cy="89" r="4.8"/><circle cx="98" cy="89" r="4.8"/></g></svg>';
     }

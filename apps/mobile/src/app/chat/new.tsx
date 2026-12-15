@@ -186,7 +186,7 @@ export default function NewChatScreen() {
                   title={item.display_name}
                   subtitle={`@${item.username}`}
                   leading={leading}
-                  trailing={starting ? <Loader color={theme.textSecondary} /> : undefined}
+                  trailing={starting ? <Loader /> : undefined}
                   onPress={() => {
                     if (mutation.isPending) return;
                     setError(null);

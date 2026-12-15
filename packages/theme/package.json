@@ -12,6 +12,7 @@
     "./motion": "./src/motion.ts",
     "./elevation": "./src/elevation.ts",
     "./typography": "./src/typography.ts",
+    "./sign": "./src/sign.ts",
     "./assets/*": "./assets/*"
   },
   "scripts": {

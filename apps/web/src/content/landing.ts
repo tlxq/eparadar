@@ -4,7 +4,7 @@ export type Lang = 'sv' | 'en';
 
 export const LANDING = {
   sv: {
-    title: 'epaRadar – Community för alla som åker EPA',
+    title: 'epaRadar – Mer än bara en triangel',
     description:
       'Livekarta och häng för dig som kör EPA eller A-traktor. Du bestämmer själv vem som ser var du är. Släpps snart till iPhone och Android.',
     ogImageAlt: 'epaRadar – livekarta för EPA och A-traktor',
@@ -21,7 +21,7 @@ export const LANDING = {
     lead: 'Kolla vad som händer. Dra igång nästa häng.',
     note: 'Släpps snart för iPhone och Android.',
     alts: {
-      hero: 'En gammal kombi på en grusväg en natt, varningstriangeln lyser',
+      hero: 'En gammal kombi på en grusväg en natt, LGF-skylten lyser',
       rastplats: 'Tre bilar på en rastplats bland björkar en natt',
       mack: 'En mack på landet en natt, varmt ljus under taket',
       mobil: 'Kartan i epaRadar på skärmen i en bil en natt',
@@ -58,7 +58,7 @@ export const LANDING = {
     legal: ['Integritetspolicy', 'Användarvillkor', 'Communityregler', 'Säkerhet', 'Radera konto'],
   },
   en: {
-    title: 'epaRadar – See where your crew is',
+    title: 'epaRadar – More than just a triangle',
     description:
       'Live map and hangouts for EPA and A-traktor drivers. You decide who sees where you are. Dropping soon on iPhone and Android.',
     ogImageAlt: 'epaRadar – live map for EPA and A-traktor drivers',
@@ -75,7 +75,7 @@ export const LANDING = {
     lead: 'See where it’s happening tonight. Drop the next hangout.',
     note: 'Dropping soon on iPhone and Android.',
     alts: {
-      hero: 'An old estate car on a gravel road at night, its warning triangle lit',
+      hero: 'An old estate car on a gravel road at night, its LGF sign lit',
       rastplats: 'Three cars at a rest stop among birches at night',
       mack: 'A country gas station at night, warm light under the roof',
       mobil: 'The epaRadar map on a phone in a car at night',
