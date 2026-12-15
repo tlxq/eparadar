@@ -117,9 +117,18 @@ const parseNear = (argv) => {
   return parts;
 };
 
+const parseMeetupAt = (argv, now = new Date()) => {
+  const i = argv.indexOf('--meetup-at');
+  if (i === -1) return null;
+  const at = new Date(argv[i + 1] ?? '');
+  if (Number.isNaN(at.getTime()) || at <= now)
+    throw new Error('--meetup-at takes a time ahead, for example --meetup-at 2026-12-17T18:00');
+  return at;
+};
+
 const minutesFrom = (now, minutes) => new Date(now.getTime() + minutes * 60_000).toISOString();
 
-const plan = (now, near) => {
+const plan = (now, near, meetupAt = null) => {
   const by = Object.fromEntries(PEOPLE.map((p) => [p.key, p]));
   const messages = MESSAGES.map(([key, body], i) => ({
     id: `de000000-0000-4000-f000-00000000000${i + 1}`,
@@ -154,7 +163,7 @@ const plan = (now, near) => {
       title: MEETUP.title,
       lat: near[0] + 0.002,
       lng: near[1] + 0.003,
-      starts_at: minutesFrom(now, MEETUP.inMinutes),
+      starts_at: meetupAt ? meetupAt.toISOString() : minutesFrom(now, MEETUP.inMinutes),
       vibe: 'hang',
     },
   };
@@ -287,13 +296,14 @@ const ensureContent = async (call, content, otherDemoIds) => {
 
 const main = async () => {
   const near = parseNear(process.argv.slice(2));
+  const meetupAt = parseMeetupAt(process.argv.slice(2));
   const where = target();
   const call = client(where);
   const password = presenterPassword();
   const otherDemoIds = await ensureUsers(call, password);
   await ensureCars(call, where.url);
   const added = await ensureFriends(call, otherDemoIds);
-  await ensureContent(call, plan(new Date(), near), otherDemoIds);
+  await ensureContent(call, plan(new Date(), near, meetupAt), otherDemoIds);
   console.log(
     `demo-presenter: ${PEOPLE.length} accounts, ${added} new friendships, chat, posts and meetup on ${where.url}`,
   );
@@ -307,4 +317,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { CHAT, PEOPLE, MESSAGES, UNREAD, parseNear, plan };
+module.exports = { CHAT, PEOPLE, MESSAGES, UNREAD, parseNear, parseMeetupAt, plan };
