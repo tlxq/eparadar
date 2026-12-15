@@ -1,46 +1,11 @@
 #!/usr/bin/env node
-const { execFileSync } = require('node:child_process');
-const path = require('node:path');
+const { target, client, allUsers } = require('./lib/supabase-admin');
 
 const DOMAIN = '@demo.eparadar.se';
-const PAGE = 1000;
 const BATCH = 500;
 
 const isDemoEmail = (email) =>
   typeof email === 'string' && /^demo-[a-z0-9]+@demo\.eparadar\.se$/.test(email.toLowerCase());
-
-const localTarget = () => {
-  const root = path.join(__dirname, '..');
-  const env = execFileSync('supabase', ['--workdir', root, 'status', '-o', 'env'], {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'ignore'],
-  });
-  const key = env.match(/^SERVICE_ROLE_KEY="?([^"\n]*)"?$/m)?.[1];
-  if (!key) throw new Error('local Supabase is not running');
-  return { url: 'http://127.0.0.1:54321', key };
-};
-
-const client =
-  ({ url, key }) =>
-  async (method, route, body) => {
-    const res = await fetch(url + route, {
-      method,
-      headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-    const text = await res.text();
-    if (!res.ok) throw new Error(`${method} ${route}: ${res.status} ${text.slice(0, 200)}`);
-    return text ? JSON.parse(text) : null;
-  };
-
-const demoUsers = async (call) => {
-  const found = [];
-  for (let page = 1; ; page++) {
-    const { users } = await call('GET', `/auth/v1/admin/users?page=${page}&per_page=${PAGE}`);
-    found.push(...users.filter((u) => isDemoEmail(u.email)));
-    if (users.length < PAGE) return found;
-  }
-};
 
 const deleteUser = async (call, id) => {
   const files =
@@ -57,13 +22,10 @@ const deleteUser = async (call, id) => {
 };
 
 const main = async () => {
-  const live = process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY;
-  const target = live
-    ? { url: process.env.SUPABASE_URL, key: process.env.SUPABASE_SECRET_KEY }
-    : localTarget();
-  const call = client(target);
-  const users = await demoUsers(call);
-  console.log(`demo-cleanup: ${users.length} demo accounts (${DOMAIN}) on ${target.url}`);
+  const where = target();
+  const call = client(where);
+  const users = (await allUsers(call)).filter((u) => isDemoEmail(u.email));
+  console.log(`demo-cleanup: ${users.length} demo accounts (${DOMAIN}) on ${where.url}`);
   for (const user of users) {
     await deleteUser(call, user.id);
     console.log(`deleted ${user.email}`);

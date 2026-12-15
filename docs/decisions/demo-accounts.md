@@ -24,3 +24,8 @@ test is closed and points to a normal account.
 **The app in the slides:** for the talk, app.eparadar.se may be shown in a frame by the slide deck on
 `http://localhost:3030` only (`frame-ancestors` in `apps/mobile/vercel.json`). No website can frame
 the app. The same PR that removes the demo puts `frame-ancestors 'none'` back.
+
+**The presenter's own account:** `tools/demo-presenter` makes the speaker's account and four
+made-up polare on the same `demo.eparadar.se` addresses before the talk, with a group chat, two
+posts, a meetup and fresh pins. Every visitor then lands as polare with them, so the room fills
+each other's maps at once, and `tools/demo-cleanup` removes it all with the rest.
