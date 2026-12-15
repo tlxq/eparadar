@@ -13,7 +13,7 @@ insert into public.friendships (requester_id, addressee_id, status) values
 
 insert into public.locations (user_id, lat, lng, sharing_enabled, status_text, updated_at) values
   ('7e000001-0000-0000-0000-000000000001', 59.3, 18.1, true, 'Vid macken', now()),
-  ('7e000004-0000-0000-0000-000000000004', 59.4, 18.2, true, null, now() - interval '13 hours');
+  ('7e000004-0000-0000-0000-000000000004', 59.4, 18.2, true, null, now() - interval '9 hours');
 
 alter table public.locations disable trigger locations_status_expiry;
 update public.locations set status_expires_at = now() - interval '1 minute'
@@ -108,7 +108,7 @@ select is(
 select is(
   (select count(*)::int from public.locations where user_id = '7e000004-0000-0000-0000-000000000004'),
   0,
-  'a friend does not see a position older than 12 hours'
+  'a friend does not see a position older than 8 hours'
 );
 
 select is(
@@ -138,7 +138,7 @@ select public.purge_expired_map_data();
 select is(
   (select lat from public.locations where user_id = '7e000004-0000-0000-0000-000000000004'),
   null,
-  'the cleanup forgets a position older than 12 hours'
+  'the cleanup forgets a position older than 8 hours'
 );
 
 select is(

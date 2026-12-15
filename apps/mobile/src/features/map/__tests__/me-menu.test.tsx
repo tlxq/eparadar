@@ -17,16 +17,13 @@ jest.mock('@/store/auth', () => ({
 
 const mockSetLocationSharing = jest.fn();
 const mockUpsertLocation = jest.fn();
-
-jest.mock('@/lib/sharing-duration', () => ({
-  ...jest.requireActual<object>('@/lib/sharing-duration'),
-  chooseSharingUntil: () => Promise.resolve(null),
-}));
+const mockSetHiddenUntil = jest.fn();
 
 jest.mock('@/features/map/api', () => ({
   ...jest.requireActual<object>('@/features/map/api'),
   setLocationSharing: (...args: unknown[]) => mockSetLocationSharing(...args),
   upsertLocation: (...args: unknown[]) => mockUpsertLocation(...args),
+  setHiddenUntil: (...args: unknown[]) => mockSetHiddenUntil(...args),
 }));
 
 const mockRequestLocationPermissions = jest.fn();
@@ -93,6 +90,7 @@ beforeEach(() => {
   } as never);
   mockUpsertLocation.mockResolvedValue(undefined as never);
   mockStartLocationSharing.mockResolvedValue(undefined as never);
+  mockSetHiddenUntil.mockResolvedValue(undefined as never);
 });
 
 describe('MeMenu ghost mode', () => {
@@ -109,7 +107,7 @@ describe('MeMenu ghost mode', () => {
       lat: 59.3,
       lng: 18.1,
       sharingEnabled: true,
-      sharingUntil: null,
+      hiddenUntil: null,
     });
     await waitFor(() => expect(mockStartLocationSharing).toHaveBeenCalledTimes(1));
     expect(announce).toHaveBeenCalledWith('Du syns för dina polare igen.');
@@ -181,8 +179,7 @@ describe('MeMenu sharing settings', () => {
     expect(screen.getByTestId('me-menu')).toBeTruthy();
     expect(screen.getByText('Status')).toBeTruthy();
     expect(screen.getByText('På väg')).toBeTruthy();
-    expect(screen.getByText('Delar till')).toBeTruthy();
-    expect(screen.getByText('Tills jag slutar dela')).toBeTruthy();
+    expect(screen.getByText('Göm dig')).toBeTruthy();
     await screen.unmount();
     client.clear();
   });
@@ -207,7 +204,19 @@ describe('MeMenu sharing settings', () => {
   it('only offers Visa dig while ghost', async () => {
     const { client, screen } = await renderMenu(null);
     expect(screen.queryByText('Status')).toBeNull();
-    expect(screen.queryByText('Delar till')).toBeNull();
+    expect(screen.queryByText('Göm dig')).toBeNull();
+    await screen.unmount();
+    client.clear();
+  });
+
+  it('shows when a timed hide ends and shows you again on tap', async () => {
+    const until = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString();
+    const { client, screen } = await renderMenu({ ...sharing, hidden_until: until });
+    expect(screen.getByText(/^Gömd till \d{2}:\d{2}$/)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Visa dig'));
+    await waitFor(() => expect(mockSetHiddenUntil).toHaveBeenCalledWith('user-1', null));
+    expect(mockUpsertLocation).not.toHaveBeenCalled();
+    await waitFor(() => expect(useToastStore.getState().toast?.message).toBe('Du syns igen.'));
     await screen.unmount();
     client.clear();
   });

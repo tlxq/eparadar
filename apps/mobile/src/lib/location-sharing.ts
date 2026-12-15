@@ -8,7 +8,6 @@ import {
   stopLocationSharingQuietly,
 } from '@/lib/location-task';
 import { ON_WEB } from '@/lib/platform';
-import { chooseSharingUntil, webLeaseUntil } from '@/lib/sharing-duration';
 
 type EnableResult =
   | { ok: true; background: boolean }
@@ -42,10 +41,6 @@ export async function enableLocationSharing(
       cancelled: permission.cancelled,
     };
   }
-  const until = ON_WEB ? webLeaseUntil() : await chooseSharingUntil();
-  if (until === undefined) {
-    return { ok: false, reason: t('sharing.cancelled'), blocked: false, cancelled: true };
-  }
   const position = await currentPosition();
   if (!position) {
     return {
@@ -60,7 +55,7 @@ export async function enableLocationSharing(
     lat: position.coords.latitude,
     lng: position.coords.longitude,
     sharingEnabled: true,
-    sharingUntil: until,
+    hiddenUntil: null,
   });
   if (permission.background) await startLocationSharing();
   return { ok: true, background: permission.background };

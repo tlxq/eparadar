@@ -373,6 +373,7 @@ export type Database = {
         Row: {
           approximate_enabled: boolean;
           heading: number | null;
+          hidden_until: string | null;
           lat: number | null;
           lng: number | null;
           moving: boolean;
@@ -387,6 +388,7 @@ export type Database = {
         Insert: {
           approximate_enabled?: boolean;
           heading?: number | null;
+          hidden_until?: string | null;
           lat?: number | null;
           lng?: number | null;
           moving?: boolean;
@@ -401,6 +403,7 @@ export type Database = {
         Update: {
           approximate_enabled?: boolean;
           heading?: number | null;
+          hidden_until?: string | null;
           lat?: number | null;
           lng?: number | null;
           moving?: boolean;

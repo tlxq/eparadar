@@ -10,6 +10,7 @@ name: Gömd från din bild på kartan
 - tapOn:
     text: Göm dig
     index: 1
+- tapOn: Tills jag visar mig
 - extendedWaitUntil:
     visible: Visa dig
     timeout: 10000
@@ -20,7 +21,6 @@ name: Gömd från din bild på kartan
 - tapOn:
     text: Visa dig
     index: 1
-- tapOn: Tills jag slutar dela
 - extendedWaitUntil:
     visible: Göm dig
     timeout: 10000

@@ -28,10 +28,6 @@ jest.mock('@/features/friends/api', () => ({
   ...jest.requireActual<typeof import('@/features/friends/api')>('@/features/friends/api'),
   fetchBlocked: () => Promise.resolve([]),
 }));
-jest.mock('@/lib/sharing-duration', () => ({
-  ...jest.requireActual<object>('@/lib/sharing-duration'),
-  chooseSharingUntil: () => Promise.resolve(null),
-}));
 
 const mockRequestLocationPermissions = jest.fn();
 const mockStartLocationSharing = jest.fn();
@@ -76,19 +72,15 @@ describe('SettingsScreen on the web', () => {
 
     await waitFor(() =>
       expect(mockUpsertLocation).toHaveBeenCalledWith(
-        expect.objectContaining({ userId: 'user-1', sharingEnabled: true }),
+        expect.objectContaining({ userId: 'user-1', sharingEnabled: true, hiddenUntil: null }),
       ),
     );
     await waitFor(() =>
       expect(useToastStore.getState().toast?.message).toBe(
-        'Dina polare ser dig medan fliken är öppen.',
+        'Dina polare ser dig. Din plats uppdateras medan fliken är öppen.',
       ),
     );
-    const { sharingUntil } = mockUpsertLocation.mock.calls[0][0] as { sharingUntil: string };
-    const left = new Date(sharingUntil).getTime() - Date.now();
-    expect(left).toBeGreaterThan(60 * 1000);
-    expect(left).toBeLessThanOrEqual(2 * 60 * 1000);
-    expect(screen.queryByTestId('sharing-duration')).toBeNull();
+    expect(screen.queryByTestId('hidden-until')).toBeNull();
     expect(mockStartLocationSharing).not.toHaveBeenCalled();
     expect(screen.queryByTestId('background-sharing')).toBeNull();
     expect(screen.queryByText('Notiser')).toBeNull();
