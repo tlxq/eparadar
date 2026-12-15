@@ -58,7 +58,7 @@ class DemoError extends Error {
 
 function savedDemoLogin(): DemoLogin | null {
   try {
-    const saved = JSON.parse(globalThis.sessionStorage?.getItem(DEMO_LOGIN_KEY) ?? 'null');
+    const saved = JSON.parse(globalThis.localStorage?.getItem(DEMO_LOGIN_KEY) ?? 'null');
     return typeof saved?.email === 'string' && typeof saved?.password === 'string' ? saved : null;
   } catch {
     return null;
@@ -66,7 +66,7 @@ function savedDemoLogin(): DemoLogin | null {
 }
 
 export function forgetDemoLogin(): void {
-  globalThis.sessionStorage?.removeItem(DEMO_LOGIN_KEY);
+  globalThis.localStorage?.removeItem(DEMO_LOGIN_KEY);
 }
 
 export async function reserveDemoAccount(code: string): Promise<DemoLogin> {
@@ -81,7 +81,7 @@ export async function reserveDemoAccount(code: string): Promise<DemoLogin> {
     throw error;
   }
   const login = data as DemoLogin;
-  globalThis.sessionStorage?.setItem(DEMO_LOGIN_KEY, JSON.stringify(login));
+  globalThis.localStorage?.setItem(DEMO_LOGIN_KEY, JSON.stringify(login));
   return login;
 }
 
