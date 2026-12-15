@@ -1,4 +1,6 @@
 ---
+import { LgfSign, LgfSweep } from '@eparadar/theme/sign';
+
 interface Props {
   size?: number;
   label?: string;
@@ -7,94 +9,65 @@ interface Props {
 }
 
 const { size = 20, label, animated = true, class: className } = Astro.props;
-const strokes = [
-  { d: 'M57.6 24L80.4 63', length: 45.2 },
-  { d: 'M72.8 76L27.2 76', length: 45.6 },
-  { d: 'M19.6 63L42.4 24', length: 45.2 },
-];
+const id = `lgf${Math.random().toString(36).slice(2, 8)}`;
+const easing = `cubic-bezier(${LgfSweep.easing.join(',')})`;
 ---
 
 <svg
-  class:list={['tri', { 'tri-spin': animated }, className]}
+  class:list={['lgf', className]}
   width={size}
   height={size}
-  viewBox="0 0 100 100"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="17"
-  stroke-linecap="round"
+  viewBox={LgfSign.viewBox}
   role={label ? 'img' : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : 'true'}
   focusable="false"
+  style={`--sweep-ms:${LgfSweep.durationMs}ms;--sweep-to:${LgfSweep.distance}px;--sweep-skew:${LgfSweep.skew}deg;--sweep-ease:${easing}`}
 >
+  <defs>
+    <clipPath id={`${id}-clip`}>
+      <polygon points={LgfSign.triangle} />
+    </clipPath>
+    <linearGradient id={`${id}-glint`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color={LgfSign.glint} stop-opacity="0" />
+      <stop offset="0.5" stop-color={LgfSign.glint} stop-opacity="0.75" />
+      <stop offset="1" stop-color={LgfSign.glint} stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <polygon points={LgfSign.hexagon} fill={LgfSign.red} />
+  <polygon points={LgfSign.triangle} fill={LgfSign.orange} />
   {
-    strokes.map((stroke) => (
-      <path d={stroke.d} style={`--len:${stroke.length};--gap:${stroke.length + 34}`} />
-    ))
+    animated && (
+      <g clip-path={`url(#${id}-clip)`}>
+        <rect
+          class="lgf-sweep"
+          x={LgfSweep.from}
+          y="0"
+          width={LgfSweep.width}
+          height="100"
+          fill={`url(#${id}-glint)`}
+        />
+      </g>
+    )
   }
 </svg>
 
 <style is:global>
-  .tri path {
-    stroke-dasharray: var(--len) var(--gap);
+  .lgf-sweep {
+    transform: skewX(var(--sweep-skew));
+    animation: lgf-sweep var(--sweep-ms) var(--sweep-ease) infinite;
   }
-  .tri-spin {
-    animation: tri-fade 1.2s linear infinite;
-  }
-  .tri-spin path {
-    stroke-dashoffset: var(--len);
-    animation: tri-draw-1 1.2s linear infinite;
-  }
-  .tri-spin path:nth-child(2) {
-    animation-name: tri-draw-2;
-  }
-  .tri-spin path:nth-child(3) {
-    animation-name: tri-draw-3;
-  }
-  @keyframes tri-draw-1 {
-    0% {
-      stroke-dashoffset: var(--len);
+  @keyframes lgf-sweep {
+    from {
+      transform: skewX(var(--sweep-skew)) translateX(0);
     }
-    20%,
-    100% {
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes tri-draw-2 {
-    0%,
-    20% {
-      stroke-dashoffset: var(--len);
-    }
-    40%,
-    100% {
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes tri-draw-3 {
-    0%,
-    40% {
-      stroke-dashoffset: var(--len);
-    }
-    60%,
-    100% {
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes tri-fade {
-    0%,
-    78% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
+    to {
+      transform: skewX(var(--sweep-skew)) translateX(var(--sweep-to));
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tri-spin,
-    .tri-spin path {
-      animation: none;
-      stroke-dashoffset: 0;
+    .lgf-sweep {
+      display: none;
     }
   }
 </style>

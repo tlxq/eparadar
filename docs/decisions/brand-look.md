@@ -38,3 +38,20 @@ to cover the avatar. The car colour stays in the avatar ring only.
 
 It replaces the text bubble over friends' pins (your own pin keeps its bubble) and the triangle
 warning icons: a warning is now a round "!", so the triangle only ever means status.
+
+## 2026-12-15: the true LGF sign where the app shows the world
+
+The orange three-stripe triangle is not the sign an EPA carries. Where the app shows the world, it
+now uses the real LGF sign: a red hexagon with an orange triangle inside, in the sign's own colours
+(red `#E3202A`, orange `#F47A20`). The shape and colours live once in `packages/theme/src/sign.ts`.
+
+- The waiting sign (`Loader` in the app and on the web) is the sign with a white glint sweeping over
+  the triangle; under reduced motion it stands still. In a button it is one colour, so it stays
+  visible on the orange button.
+- The status sign on friends' pins is the sign itself, without the dark plate.
+- The photos carry a smaller, softer sign (`tools/photo-sign`), and the share picture says "Mer än
+  bara en triangel".
+
+The brand mark stays the orange stripes: the app icon, the Android themed and notification icons,
+the favicon, the wordmark and the landing header mark. A brand mark is drawn, not a road sign, and
+the stripes read at 16 px where the hexagon does not.

@@ -196,7 +196,7 @@ export default function ProfileScreen() {
                   ]}
                 >
                   {uploadingAvatar ? (
-                    <Loader size={16} color={theme.brandText} />
+                    <Loader size={16} />
                   ) : (
                     <Icon name="camera" size={16} color={theme.brandText} />
                   )}

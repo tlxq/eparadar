@@ -17,8 +17,8 @@ const fontPath = `${fontDir}BarlowSemiCondensed-Bold.ttf`;
 const photoPath = fileURLToPath(new URL('../src/assets/look/hero.webp', import.meta.url));
 const wordmarkPath = fileURLToPath(new URL('../public/wordmark.svg', import.meta.url));
 const CARDS = [
-  { file: 'og-image.jpg', lines: ['Se var', 'polarna är'] },
-  { file: 'og-image-en.jpg', lines: ['See where', 'your crew is'] },
+  { file: 'og-image.jpg', lines: ['Mer än bara', 'en triangel'] },
+  { file: 'og-image-en.jpg', lines: ['More than just', 'a triangle'] },
 ];
 
 if (!existsSync(fontPath)) {

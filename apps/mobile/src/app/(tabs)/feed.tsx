@@ -13,7 +13,6 @@ import { Skeleton } from '@/components/skeleton';
 import { loadError, t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
-import { useTheme } from '@/hooks/use-theme';
 import { fetchPosts, type Post } from '@/features/feed/api';
 import { queryKeys } from '@/lib/query-keys';
 import { useFriendLocations } from '@/features/map/hooks';
@@ -48,7 +47,6 @@ function FeedSkeleton() {
 }
 
 export default function FeedScreen() {
-  const theme = useTheme();
   const contentStyle = useTabContentStyle({ fab: true });
   const [selected, setSelected] = useState<Post | null>(null);
   const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
@@ -84,11 +82,7 @@ export default function FeedScreen() {
           }}
           ListFooterComponent={
             isFetchingNextPage ? (
-              <Loader
-                label={t('feed.loadingMore')}
-                color={theme.textSecondary}
-                style={styles.footerSpinner}
-              />
+              <Loader label={t('feed.loadingMore')} style={styles.footerSpinner} />
             ) : undefined
           }
           onEndReachedThreshold={0.5}

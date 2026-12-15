@@ -221,7 +221,7 @@ describe('the status sign on a friend pin', () => {
       type: 'SET_FRIENDS',
       friends: [friend('1', { status: 'Vid macken', statusExpiresAt: Date.now() + HOUR })],
     });
-    expect(pins()[0].querySelector('.lgf-sign circle')).not.toBeNull();
+    expect(pins()[0].querySelector('.lgf-sign .tri')).not.toBeNull();
     expect(pins()[0].getAttribute('aria-label')).toContain('Vid macken');
     expect(pins()[0].querySelector('.status-bubble')).toBeNull();
   });

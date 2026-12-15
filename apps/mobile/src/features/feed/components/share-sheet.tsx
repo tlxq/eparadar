@@ -13,7 +13,6 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useConversations } from '@/features/chat/hooks';
 import { sharePostToChat } from '@/features/feed/api';
-import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { conversationTitle } from '@/features/chat/api';
 import { getErrorMessage } from '@/lib/errors';
@@ -25,7 +24,6 @@ import { showToast } from '@/store/toast';
 export function ShareSheetHost() {
   const postId = useSharePostStore((state) => state.postId);
   const onClose = useSharePostStore((state) => state.close);
-  const theme = useTheme();
   const userId = useUserId();
   const queryClient = useQueryClient();
   const { data: conversations, isLoading } = useConversations();
@@ -90,7 +88,7 @@ export function ShareSheetHost() {
                   <ThemedText type="headline" numberOfLines={1} style={styles.title}>
                     {title}
                   </ThemedText>
-                  {sendingTo === conversation.id ? <Loader color={theme.textSecondary} /> : null}
+                  {sendingTo === conversation.id ? <Loader /> : null}
                 </Tappable>
               );
             })

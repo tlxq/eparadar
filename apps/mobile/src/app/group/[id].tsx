@@ -191,7 +191,7 @@ export default function GroupInfoScreen() {
                     <ConversationAvatar conversation={conversation} myUserId={userId!} size={88} />
                     {busy === 'photo' ? (
                       <View style={[styles.photoBusy, { backgroundColor: theme.scrim }]}>
-                        <Loader color={theme.text} />
+                        <Loader />
                       </View>
                     ) : null}
                     <View style={styles.photoBadge}>

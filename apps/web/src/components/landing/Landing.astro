@@ -3,7 +3,6 @@ import { Image, getImage } from 'astro:assets';
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
-import Loader from '../Loader.astro';
 import './landing.css';
 import { SITE } from '../../config/site';
 import { LANDING, type Lang } from '../../content/landing';
@@ -61,7 +60,9 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
   <header class="top bar">
     <a class="home" href="#top" aria-label={t.homeAria}>
       <img src={SITE.wordmark} alt="" width="141" height="18" />
-      <Loader class="mk" size={26} animated={false} />
+      <svg class="mk" width="26" height="26" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <path d="M57.6 24L80.4 63M72.8 76L27.2 76M19.6 63L42.4 24" />
+      </svg>
     </a>
     <div class="sec">
       <button class="chip" type="button" aria-expanded="false" aria-controls="sidnav">

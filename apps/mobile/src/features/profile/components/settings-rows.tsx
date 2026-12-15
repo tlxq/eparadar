@@ -51,15 +51,13 @@ export function SwitchRow({
   dimmed,
   testID,
 }: SwitchRowProps) {
-  const theme = useTheme();
-
   return (
     <View style={[styles.row, dimmed && !loading && styles.rowDisabled]}>
       <View style={styles.rowText}>
         <ThemedText type="headline">{title}</ThemedText>
         {busyHint ? (
           <View style={styles.busyHint}>
-            <Loader color={theme.textSecondary} />
+            <Loader />
             <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
               {busyHint}
             </ThemedText>

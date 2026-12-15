@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ $# -ne 5 ]; then
+  echo "usage: tools/photo-sign <in> <out> <centre x> <bottom y> <width>" >&2
+  echo "Paints a soft, lit LGF sign (red hexagon, orange triangle) with glow onto a photo (pixels)." >&2
+  exit 1
+fi
+
+in=$1 out=$2 cx=$3 by=$4 w=$5
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+x0=$((cx - w / 2)) y0=$((by - w * 916 / 1000))
+blur=$(awk -v w="$w" 'BEGIN { print w / 95 }')
+glow=$(awk -v w="$w" 'BEGIN { print w * 0.18 }')
+read -r W H < <(magick identify -format '%w %h\n' "$in")
+
+cat >"$tmp/sign.svg" <<SVG
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="37.24,8.43 62.76,8.43 98,69.47 85.24,91.57 14.76,91.57 2,69.47" fill="#E3202A"/><polygon points="50,8.43 91.62,80.52 8.38,80.52" fill="#F47A20"/></svg>
+SVG
+
+magick -background none -density 1200 "$tmp/sign.svg" -resize "${w}x${w}!" \
+  \( -size "${w}x${w}" gradient:'gray(82%)-gray(51%)' \) -compose multiply -channel RGB -composite +channel \
+  -modulate 100,85 "$tmp/sign.png"
+magick -size "${W}x${H}" xc:none "$tmp/sign.png" -geometry "+${x0}+${y0}" -compose over -composite \
+  -channel RGBA -blur "0x$blur" +channel "$tmp/layer.png"
+magick "$tmp/layer.png" -background black -alpha remove -blur "0x$glow" -evaluate multiply 0.35 "$tmp/glow.png"
+magick "$in" "$tmp/layer.png" -compose over -composite "$tmp/glow.png" -compose screen -composite \
+  -attenuate 0.2 +noise Gaussian "$out"
