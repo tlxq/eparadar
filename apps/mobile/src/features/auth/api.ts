@@ -44,6 +44,33 @@ export async function checkSignUpAge(email: string, birthDate: string): Promise<
   return (data as { allowed?: boolean } | null)?.allowed === true;
 }
 
+const DEMO_CODES = ['closed', 'full', 'too_young', 'invalid_birth_date', 'rate_limited'] as const;
+
+type DemoCode = (typeof DEMO_CODES)[number];
+
+export class DemoError extends Error {
+  constructor(readonly reason: DemoCode) {
+    super(t(`demo.${reason}`));
+  }
+}
+
+export async function createDemoAccount(code: string, birthDate: string): Promise<void> {
+  const { data, error } = await supabase.functions.invoke('demo-account', {
+    body: { code, birthDate },
+  });
+  if (error) {
+    const body = await (error.context as Response | undefined)?.json?.().catch(() => null);
+    const reason = (body as { error?: unknown } | null)?.error;
+    const known = DEMO_CODES.find((candidate) => candidate === reason);
+    if (known) throw new DemoError(known);
+    throw error;
+  }
+  const { error: sessionError } = await supabase.auth.setSession(
+    data as { access_token: string; refresh_token: string },
+  );
+  if (sessionError) throw sessionError;
+}
+
 export async function signUpWithBirthDate(input: {
   email: string;
   password: string;

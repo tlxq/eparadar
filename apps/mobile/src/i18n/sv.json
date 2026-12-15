@@ -380,7 +380,8 @@
     "passwordSpaces": "Lösenordet kan inte börja eller sluta med mellanslag."
   },
   "start": {
-    "tagline": "Styr upp kvällens häng med polarna."
+    "tagline": "Styr upp kvällens häng med polarna.",
+    "demo": "Testa direkt"
   },
   "login": {
     "title": "Välkommen tillbaka",
@@ -1216,5 +1217,15 @@
     "emailSaved": "E-posten är bytt. Logga in med den nästa gång.",
     "currentMissing": "Skriv ditt nuvarande lösenord.",
     "confirm": "Byt e-post"
+  },
+  "demo": {
+    "title": "Testa direkt",
+    "subtitle": "Du får ett testkonto med en bil och polare som redan är med. Kontot raderas samma dag.",
+    "go": "Starta",
+    "closed": "Testet är stängt. Skapa ett vanligt konto i stället.",
+    "full": "Alla testkonton är tagna. Skapa ett vanligt konto i stället.",
+    "too_young": "Du måste vara minst 15 år för att använda epaRadar.",
+    "invalid_birth_date": "Det födelsedatumet fungerar inte. Välj det igen.",
+    "rate_limited": "För många försök. Vänta en stund och testa igen."
   }
 }

@@ -29,7 +29,7 @@ const ROOT = [
 
 const TABS = ['feed', 'karta', 'friends', 'profile'];
 
-const AUTH = ['start', 'login', 'sign-up', 'forgot-password', 'check-email'];
+const AUTH = ['start', 'login', 'sign-up', 'forgot-password', 'check-email', 'demo'];
 
 const SETUP = ['onboarding', 'age', 'age-refused'];
 

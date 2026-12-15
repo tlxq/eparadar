@@ -14,6 +14,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
 
+import '@/features/auth/demo-code';
 import '@/lib/location-task';
 import { stopSharingWhenSignedOut } from '@/lib/stop-sharing-on-sign-out';
 
