@@ -11,6 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Wordmark } from '@/components/wordmark';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { NightBackdrop, type NightBackdropHandle } from '@/features/auth/components/night-backdrop';
+import { DEMO_CODE } from '@/features/auth/demo-code';
 import { useWideAuth } from '@/features/auth/use-wide-auth';
 import { ThemeScheme, useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
@@ -31,7 +32,12 @@ function StartContent({ onGo }: { onGo: (href: Href) => void }) {
         <ThemedText style={Typography.lead}>{t('start.tagline')}</ThemedText>
       </View>
       <View style={styles.buttons}>
-        <Button label={t('auth.signUp')} onPress={() => onGo('/(auth)/sign-up')} />
+        {DEMO_CODE ? <Button label={t('start.demo')} onPress={() => onGo('/(auth)/demo')} /> : null}
+        <Button
+          label={t('auth.signUp')}
+          variant={DEMO_CODE ? 'secondary' : 'primary'}
+          onPress={() => onGo('/(auth)/sign-up')}
+        />
         <Button label={t('auth.logIn')} variant="secondary" onPress={() => onGo('/(auth)/login')} />
       </View>
     </View>
