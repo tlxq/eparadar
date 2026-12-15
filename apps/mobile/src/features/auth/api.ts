@@ -44,20 +44,35 @@ export async function checkSignUpAge(email: string, birthDate: string): Promise<
   return (data as { allowed?: boolean } | null)?.allowed === true;
 }
 
-const DEMO_CODES = ['closed', 'full', 'too_young', 'invalid_birth_date', 'rate_limited'] as const;
+const DEMO_CODES = ['closed', 'full', 'rate_limited'] as const;
+const DEMO_LOGIN_KEY = 'eparadar.demo-login';
 
 type DemoCode = (typeof DEMO_CODES)[number];
+export type DemoLogin = { email: string; password: string };
 
-export class DemoError extends Error {
+class DemoError extends Error {
   constructor(readonly reason: DemoCode) {
     super(t(`demo.${reason}`));
   }
 }
 
-export async function createDemoAccount(code: string, birthDate: string): Promise<void> {
-  const { data, error } = await supabase.functions.invoke('demo-account', {
-    body: { code, birthDate },
-  });
+function savedDemoLogin(): DemoLogin | null {
+  try {
+    const saved = JSON.parse(globalThis.sessionStorage?.getItem(DEMO_LOGIN_KEY) ?? 'null');
+    return typeof saved?.email === 'string' && typeof saved?.password === 'string' ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+export function forgetDemoLogin(): void {
+  globalThis.sessionStorage?.removeItem(DEMO_LOGIN_KEY);
+}
+
+export async function reserveDemoAccount(code: string): Promise<DemoLogin> {
+  const saved = savedDemoLogin();
+  if (saved) return saved;
+  const { data, error } = await supabase.functions.invoke('demo-account', { body: { code } });
   if (error) {
     const body = await (error.context as Response | undefined)?.json?.().catch(() => null);
     const reason = (body as { error?: unknown } | null)?.error;
@@ -65,10 +80,9 @@ export async function createDemoAccount(code: string, birthDate: string): Promis
     if (known) throw new DemoError(known);
     throw error;
   }
-  const { error: sessionError } = await supabase.auth.setSession(
-    data as { access_token: string; refresh_token: string },
-  );
-  if (sessionError) throw sessionError;
+  const login = data as DemoLogin;
+  globalThis.sessionStorage?.setItem(DEMO_LOGIN_KEY, JSON.stringify(login));
+  return login;
 }
 
 export async function signUpWithBirthDate(input: {

@@ -4,7 +4,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import { CARS, type DemoCar } from './cars.ts';
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const BIRTH_YEAR = 2000;
+const TRIES = 3;
 const DOMAIN = '@demo.eparadar.se';
 const LIMIT = 60;
 const CAP = 60;
@@ -28,6 +29,32 @@ function randomSecret(bytes: number): string {
   return btoa(String.fromCharCode(...buffer)).replace(/[+/=]/g, '');
 }
 
+function usernameFor(car: DemoCar): string {
+  const base = car.nickname
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[^a-z]/g, '')
+    .slice(0, 14);
+  const digits = crypto.getRandomValues(new Uint16Array(1))[0] % 10000;
+  return `${base}${String(digits).padStart(4, '0')}`;
+}
+
+async function createDemoUser(admin: SupabaseClient, car: DemoCar) {
+  for (let attempt = 1; ; attempt++) {
+    const username = usernameFor(car);
+    const email = `demo-${username}${DOMAIN}`;
+    const password = randomSecret(24);
+    const { data, error } = await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: { username, display_name: car.nickname, birth_year: String(BIRTH_YEAR) },
+    });
+    if (!error && data.user) return { userId: data.user.id, email, password };
+    if (attempt >= TRIES) throw error ?? new Error('no user');
+  }
+}
+
 async function demoUserIds(admin: SupabaseClient): Promise<string[]> {
   const ids: string[] = [];
   for (let page = 1; ; page++) {
@@ -44,7 +71,7 @@ async function signIn(email: string, password: string) {
   });
   const { data, error } = await client.auth.signInWithPassword({ email, password });
   if (error || !data.session) throw error ?? new Error('no session');
-  return { client, session: data.session };
+  return client;
 }
 
 async function giveCar(user: SupabaseClient, userId: string, car: DemoCar): Promise<void> {
@@ -104,42 +131,25 @@ export default {
     }
     if (limited === true) return Response.json({ error: 'rate_limited' }, { status: 429 });
 
-    const { code, birthDate } = (await req.json().catch(() => ({}))) as {
-      code?: unknown;
-      birthDate?: unknown;
-    };
+    const { code } = (await req.json().catch(() => ({}))) as { code?: unknown };
     if (!isOpen(code)) return Response.json({ error: 'closed' }, { status: 403 });
-    if (typeof birthDate !== 'string' || !DATE.test(birthDate)) {
-      return Response.json({ error: 'invalid_birth_date' }, { status: 400 });
-    }
-    const { data: oldEnough, error: ageError } = await admin.rpc('check_minimum_age', {
-      p_birth_date: birthDate,
-    });
-    if (ageError) return Response.json({ error: 'invalid_birth_date' }, { status: 400 });
-    if (oldEnough !== true) return Response.json({ error: 'too_young' }, { status: 403 });
 
     try {
       const others = await demoUserIds(admin);
       if (others.length >= CAP) return Response.json({ error: 'full' }, { status: 403 });
 
-      const email = `demo-${randomSecret(6).toLowerCase()}${DOMAIN}`;
-      const password = randomSecret(24);
-      const { data: created, error: createError } = await admin.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-        user_metadata: { birth_date: birthDate },
-      });
-      if (createError || !created.user) throw createError ?? new Error('no user');
-      const userId = created.user.id;
+      const car = CARS[Math.floor(Math.random() * CARS.length)];
+      const { userId, email, password } = await createDemoUser(admin, car);
+      const { error: onboardError } = await admin
+        .from('profiles')
+        .update({ onboarded_at: new Date().toISOString() })
+        .eq('id', userId);
+      if (onboardError) throw onboardError;
 
       await befriend(admin, userId, others);
-      const { client, session } = await signIn(email, password);
-      await giveCar(client, userId, CARS[Math.floor(Math.random() * CARS.length)]);
-      return Response.json({
-        access_token: session.access_token,
-        refresh_token: session.refresh_token,
-      });
+      const client = await signIn(email, password);
+      await giveCar(client, userId, car);
+      return Response.json({ email, password });
     } catch (error) {
       console.error('demo account failed', error instanceof Error ? error.message : error);
       return Response.json({ error: 'failed' }, { status: 500 });

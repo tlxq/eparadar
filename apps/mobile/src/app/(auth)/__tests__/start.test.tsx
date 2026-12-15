@@ -10,8 +10,18 @@ const mockPush = jest.fn();
 let mockReduced = false;
 let mockWide = false;
 let mockFocused = true;
+let mockDemo: string | null = null;
 
+jest.mock('@/features/auth/demo-code', () => ({
+  get DEMO_CODE() {
+    return mockDemo;
+  },
+}));
 jest.mock('expo-router', () => ({
+  Redirect: ({ href }: { href: string }) => {
+    const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
+    return <Text>{`redirect:${href}`}</Text>;
+  },
   router: { push: (...args: unknown[]) => mockPush(...args) },
   useIsFocused: () => mockFocused,
   useFocusEffect: (effect: () => void) => {
@@ -48,6 +58,13 @@ describe('StartScreen', () => {
     mockReduced = false;
     mockWide = false;
     mockFocused = true;
+    mockDemo = null;
+  });
+
+  it('goes straight to the filled-in test login from a demo link', async () => {
+    mockDemo = 'klass';
+    await render(<StartScreen />);
+    expect(screen.getByText('redirect:/(auth)/demo')).toBeTruthy();
   });
 
   it('flashes the headlights and opens sign-up', async () => {

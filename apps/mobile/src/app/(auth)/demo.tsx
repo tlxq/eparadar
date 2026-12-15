@@ -1,68 +1,71 @@
-import { MINIMUM_AGE } from '@eparadar/legal';
-import { Redirect, router } from 'expo-router';
-import { useState } from 'react';
+import { Redirect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 
 import { AuthShell } from '@/components/auth-shell';
-import { BirthDatePicker, PickedAge, minimumAgeParts } from '@/components/birth-date-picker';
 import { Button } from '@/components/button';
+import { PasswordField } from '@/components/password-field';
+import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { DemoError, createDemoAccount } from '@/features/auth/api';
-import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
+import { forgetDemoLogin, reserveDemoAccount, signIn, type DemoLogin } from '@/features/auth/api';
 import { DEMO_CODE } from '@/features/auth/demo-code';
 import { t } from '@/i18n';
-import { ageOn, birthDateError, toBirthDate, type DateParts } from '@/lib/age';
 import { getErrorMessage } from '@/lib/errors';
-import { goBackOr } from '@/lib/navigation';
 
 export default function DemoScreen() {
-  const [parts, setParts] = useState<DateParts>(() => minimumAgeParts());
-  const [birthDate, setBirthDate] = useState('');
+  const [login, setLogin] = useState<DemoLogin | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [reserving, setReserving] = useState(!!DEMO_CODE);
+  const [signingIn, setSigningIn] = useState(false);
 
-  if (!DEMO_CODE) return <Redirect href="/(auth)/start" />;
-  const code = DEMO_CODE;
-
-  function pick(next: DateParts) {
-    setParts(next);
-    setBirthDate(toBirthDate(next));
-    setError(null);
-  }
-
-  async function start() {
-    const problem = birthDate ? birthDateError(birthDate) : t('birthDate.missing');
-    if (problem) {
-      setError(problem);
-      return;
-    }
-    if (ageOn(birthDate) < MINIMUM_AGE) {
-      router.replace('/age-refused');
-      return;
-    }
-    if (loading) return;
-    setLoading(true);
+  const reserve = useCallback(async () => {
+    if (!DEMO_CODE) return;
     try {
-      await createDemoAccount(code, birthDate);
+      setLogin(await reserveDemoAccount(DEMO_CODE));
     } catch (err) {
-      if (err instanceof DemoError && err.reason === 'too_young') {
-        router.replace('/age-refused');
-        return;
-      }
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      setReserving(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!DEMO_CODE) return;
+    reserveDemoAccount(DEMO_CODE)
+      .then(setLogin, (err: unknown) => setError(getErrorMessage(err)))
+      .finally(() => setReserving(false));
+  }, []);
+
+  if (!DEMO_CODE) return <Redirect href="/(auth)/start" />;
+
+  async function logIn() {
+    if (!login) {
+      setReserving(true);
+      setError(null);
+      await reserve();
+      return;
+    }
+    if (signingIn) return;
+    setSigningIn(true);
+    setError(null);
+    try {
+      await signIn(login.email, login.password);
+    } catch (err) {
+      forgetDemoLogin();
+      setLogin(null);
+      setError(getErrorMessage(err));
+    } finally {
+      setSigningIn(false);
     }
   }
 
   return (
     <AuthShell
-      title={t('demo.title')}
+      title={t('login.title')}
       subtitle={t('demo.subtitle')}
-      top={<AuthTopBar onBack={() => goBackOr('/(auth)/start')} />}
-      footer={<Button label={t('demo.go')} onPress={start} loading={loading} />}
+      footer={<Button label={t('auth.logIn')} onPress={logIn} loading={reserving || signingIn} />}
     >
-      <BirthDatePicker value={parts} onChange={pick} />
-      <PickedAge value={parts} picked={!!birthDate} />
+      <TextField label={t('auth.email')} value={login?.email ?? ''} editable={false} />
+      <PasswordField label={t('auth.password')} value={login?.password ?? ''} editable={false} />
       {error ? (
         <ThemedText type="error" accessibilityLiveRegion="polite">
           {error}
