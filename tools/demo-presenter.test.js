@@ -43,3 +43,14 @@ test('the meetup can be set to a time ahead', () => {
   assert.throws(() => parseMeetupAt(['--meetup-at', 'soon'], now));
   assert.throws(() => parseMeetupAt(['--meetup-at', '2026-12-14T18:00:00Z'], now));
 });
+
+test('class accounts never get a car the seeded accounts drive', () => {
+  const pool = require('node:fs').readFileSync(
+    require('node:path').join(__dirname, '..', 'supabase', 'functions', 'demo-account', 'cars.ts'),
+    'utf8',
+  );
+  for (const p of PEOPLE) {
+    assert.ok(!pool.includes(`'${p.car}'`), p.car);
+    assert.ok(!pool.includes(`'${p.nickname}'`), p.nickname);
+  }
+});
