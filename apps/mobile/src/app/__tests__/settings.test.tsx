@@ -29,16 +29,13 @@ const mockFetchNotificationSettings = jest.fn();
 const mockSetNotificationSetting = jest.fn();
 const mockFetchBlocked = jest.fn();
 
-const mockChooseSharingUntil = jest.fn<() => Promise<string | null | undefined>>();
-jest.mock('@/lib/sharing-duration', () => ({
-  ...jest.requireActual<object>('@/lib/sharing-duration'),
-  chooseSharingUntil: () => mockChooseSharingUntil(),
-}));
+const mockSetHiddenUntil = jest.fn();
 
 jest.mock('@/features/map/api', () => ({
   fetchMyLocation: (...args: unknown[]) => mockFetchMyLocation(...args),
   setLocationSharing: (...args: unknown[]) => mockSetLocationSharing(...args),
   upsertLocation: (...args: unknown[]) => mockUpsertLocation(...args),
+  setHiddenUntil: (...args: unknown[]) => mockSetHiddenUntil(...args),
 }));
 jest.mock('@/features/profile/api', () => ({
   ...jest.requireActual<typeof import('@/features/profile/api')>('@/features/profile/api'),
@@ -109,7 +106,6 @@ async function renderSettings() {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockChooseSharingUntil.mockResolvedValue(null);
   jest.mocked(Location.getBackgroundPermissionsAsync).mockResolvedValue({
     status: 'granted',
   } as never);
@@ -395,6 +391,47 @@ describe('SettingsScreen notifications and blocked', () => {
       fireEvent(share, 'valueChange', true);
     });
     await waitFor(() => expect(screen.queryByText(message)).toBeNull());
+    await screen.unmount();
+    client.clear();
+  });
+});
+
+describe('SettingsScreen hidden row', () => {
+  it('shows Gömd till while hidden and shows you again from the row', async () => {
+    const until = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString();
+    mockFetchMyLocation.mockResolvedValue({
+      user_id: 'user-1',
+      lat: null,
+      lng: null,
+      sharing_enabled: true,
+      hidden_until: until,
+      updated_at: new Date().toISOString(),
+    } as never);
+    mockSetHiddenUntil.mockResolvedValue(undefined as never);
+
+    const { client, screen } = await renderSettings();
+    const row = await screen.findByTestId('hidden-until');
+    expect(screen.getByText(/^Gömd till \d{2}:\d{2}$/)).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(row);
+    });
+    await waitFor(() => expect(mockSetHiddenUntil).toHaveBeenCalledWith('user-1', null));
+    await screen.unmount();
+    client.clear();
+  });
+
+  it('has no hidden row while you are seen', async () => {
+    mockFetchMyLocation.mockResolvedValue({
+      user_id: 'user-1',
+      lat: 59.3,
+      lng: 18.1,
+      sharing_enabled: true,
+      hidden_until: null,
+      updated_at: new Date().toISOString(),
+    } as never);
+    const { client, screen } = await renderSettings();
+    await screen.findByTestId('sharing-toggle');
+    expect(screen.queryByTestId('hidden-until')).toBeNull();
     await screen.unmount();
     client.clear();
   });

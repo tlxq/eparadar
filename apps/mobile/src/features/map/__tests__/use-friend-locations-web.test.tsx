@@ -18,7 +18,7 @@ import { useFriendLocations } from '@/features/map/hooks';
 
 describe('useFriendLocations on the web', () => {
   it('shows the friends who share on the web map', async () => {
-    mockFetch.mockResolvedValue([{ user_id: 'kim', sharing_enabled: true, sharing_until: null }]);
+    mockFetch.mockResolvedValue([{ user_id: 'kim', sharing_enabled: true, hidden_until: null }]);
     const client = createTestQueryClient();
     const wrapper = ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>

@@ -4,6 +4,8 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { MapTopBar } from '@/features/map/components/map-top-bar';
 
 const mockToggleSharing = jest.fn(async (_value: boolean) => undefined);
+const mockHide = jest.fn(async () => undefined);
+const mockShow = jest.fn(async (_hiddenUntil: string | null) => undefined);
 const mockPush = jest.fn();
 let mockMeetups: { id: string; title: string; starts_at: string }[] = [];
 
@@ -21,7 +23,12 @@ jest.mock('expo-router', () => ({
 }));
 
 jest.mock('@/features/map/use-sharing-toggle', () => ({
-  useSharingToggle: () => ({ toggleSharing: mockToggleSharing, busy: false }),
+  useSharingToggle: () => ({
+    toggleSharing: mockToggleSharing,
+    hide: mockHide,
+    show: mockShow,
+    busy: false,
+  }),
 }));
 
 jest.mock('@/features/meetups/hooks', () => ({
@@ -32,17 +39,25 @@ function hoursFromNow(hours: number) {
   return new Date(Date.now() + hours * 3_600_000).toISOString();
 }
 
-async function renderTop(ghost: boolean, sharingEndsAt: string | null = null) {
-  return render(<MapTopBar top={0} ghost={ghost} sharingEndsAt={sharingEndsAt} />);
+async function renderTop(ghost: boolean, hiddenUntil: string | null = null) {
+  return render(<MapTopBar top={0} ghost={ghost} hiddenUntil={hiddenUntil} />);
 }
 
 describe('MapTopBar ghost button', () => {
   it('opens a popover with the status while sharing', async () => {
     mockMeetups = [];
-    const view = await renderTop(false, '14:20');
+    const view = await renderTop(false);
     expect(view.queryByTestId('ghost-popover')).toBeNull();
     await fireEvent.press(view.getByTestId('ghost-button'));
     expect(view.getByTestId('ghost-popover')).toBeTruthy();
+    expect(view.getByText('Delar din plats')).toBeTruthy();
+  });
+
+  it('hides me until I show myself on a long press', async () => {
+    mockMeetups = [];
+    const view = await renderTop(false);
+    await fireEvent(view.getByTestId('ghost-button'), 'longPress');
+    expect(mockToggleSharing).toHaveBeenCalledWith(false);
   });
 
   it('hides me from the popover', async () => {
@@ -50,7 +65,7 @@ describe('MapTopBar ghost button', () => {
     const view = await renderTop(false);
     await fireEvent.press(view.getByTestId('ghost-button'));
     await fireEvent.press(view.getAllByLabelText('Göm dig').at(-1)!);
-    expect(mockToggleSharing).toHaveBeenCalledWith(false);
+    expect(mockHide).toHaveBeenCalled();
   });
 
   it('says Visa dig while hidden and shows me again from the popover', async () => {
@@ -59,7 +74,17 @@ describe('MapTopBar ghost button', () => {
     expect(view.getByLabelText('Visa dig')).toBeTruthy();
     await fireEvent.press(view.getByTestId('ghost-button'));
     await fireEvent.press(view.getAllByLabelText('Visa dig').at(-1)!);
-    expect(mockToggleSharing).toHaveBeenCalledWith(true);
+    expect(mockShow).toHaveBeenCalledWith(null);
+  });
+
+  it('says until when the hide ends and shows me again early', async () => {
+    mockMeetups = [];
+    const until = hoursFromNow(3);
+    const view = await renderTop(true, until);
+    await fireEvent.press(view.getByTestId('ghost-button'));
+    expect(view.getByText(/^Gömd till \d{2}:\d{2}$/)).toBeTruthy();
+    await fireEvent.press(view.getAllByLabelText('Visa dig').at(-1)!);
+    expect(mockShow).toHaveBeenCalledWith(until);
   });
 });
 

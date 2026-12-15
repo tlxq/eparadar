@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useUserId } from '@/hooks/use-user-id';
 import { fetchFriendLocations, fetchMyLocation } from '@/features/map/api';
 import { queryKeys } from '@/lib/query-keys';
-import { isSharingNow } from '@/lib/sharing-duration';
+import { isVisibleNow, hiddenUntil } from '@/lib/hide-timer';
 
 const FRIEND_LOCATIONS_REFRESH_MS = 60000;
 
@@ -14,7 +14,7 @@ export function useFriendLocations() {
     queryFn: () => fetchFriendLocations(userId!),
     enabled: !!userId,
     refetchInterval: FRIEND_LOCATIONS_REFRESH_MS,
-    select: (locations) => locations.filter((location) => isSharingNow(location)),
+    select: (locations) => locations.filter((location) => isVisibleNow(location)),
   });
 }
 
@@ -25,8 +25,8 @@ export function useMyLocation() {
     queryFn: () => fetchMyLocation(userId!),
     enabled: !!userId,
     select: (location) =>
-      location && location.sharing_enabled && !isSharingNow(location)
-        ? { ...location, sharing_enabled: false, sharing_until: null }
+      location && location.hidden_until && !hiddenUntil(location)
+        ? { ...location, hidden_until: null }
         : location,
   });
 }

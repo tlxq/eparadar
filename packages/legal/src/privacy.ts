@@ -53,8 +53,8 @@ export const privacyPolicy: LegalDocument = {
       heading: 'Din plats',
       blocks: [
         [
-          'Platsdelning är av från början och slås bara på om du själv väljer det. När du slår på den väljer du hur länge: 1 timme, 8 timmar eller tills du stänger av. När tiden är ute slutar dina polare se dig.',
-          'När den är på ser bara dina polare var du är, med exakt plats.',
+          'Platsdelning är av från början och slås bara på om du själv väljer det. Den är på tills du stänger av den. Du kan också göra dig gömd i 3 timmar, 24 timmar eller tills du visar dig igen. Medan du är gömd ser dina polare inte var du är.',
+          'När den är på ser bara dina polare var du är, med exakt plats. Är appen eller fliken stängd ser de den senaste platsen och när den uppdaterades, i högst 8 timmar.',
           'Bakgrundsplats används bara om du har gett telefonen den behörigheten och har platsdelning på. Telefonen visar då en avisering.',
           'På app.eparadar.se delar webbläsaren din plats bara medan fliken är öppen och syns. Stänger du fliken eller byter till en annan slutar den skicka, och webben använder aldrig bakgrundsplats.',
           'Pins och häng du sätter ut på kartan syns bara för dina polare.',
@@ -68,7 +68,7 @@ export const privacyPolicy: LegalDocument = {
       heading: 'Hur länge vi sparar',
       blocks: [
         [
-          'Din plats: raderas efter 12 timmar utan uppdatering.',
+          'Din plats: raderas efter 8 timmar utan uppdatering.',
           'Status: 1 timme. Varningar: 2 timmar, eller tills fem har svarat att den är borta. Dina svar på en varning raderas med varningen. Ställen, bilder på dem och platsen för inlägg på kartan: 24 timmar.',
           'Häng raderas ett dygn efter att de började, tillsammans med intresse, incheckningar och inbjudningar.',
           'Radarn: 2 minuter.',

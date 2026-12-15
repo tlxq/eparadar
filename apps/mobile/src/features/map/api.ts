@@ -1,7 +1,7 @@
 import type { Car } from '@/features/cars/api';
 import { type ProfileSummary, PROFILE_CARD } from '@/features/profile/api';
 import type { DbRow, DbTables } from '@/lib/db-types';
-import { supabase, supabaseKey, supabaseUrl } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
 
 type LocationRow = DbRow<'locations'>;
 
@@ -30,7 +30,7 @@ export async function upsertLocation(input: {
   heading?: number | null;
   moving?: boolean;
   sharingEnabled?: boolean;
-  sharingUntil?: string | null;
+  hiddenUntil?: string | null;
 }): Promise<boolean> {
   const payload: DbTables['locations']['Insert'] = {
     user_id: input.userId,
@@ -43,8 +43,8 @@ export async function upsertLocation(input: {
   if (input.sharingEnabled !== undefined) {
     payload.sharing_enabled = input.sharingEnabled;
   }
-  if (input.sharingUntil !== undefined) {
-    payload.sharing_until = input.sharingUntil;
+  if (input.hiddenUntil !== undefined) {
+    payload.hidden_until = input.hiddenUntil;
   }
   const { data, error } = await supabase
     .from('locations')
@@ -63,26 +63,12 @@ export async function setLocationSharing(userId: string, enabled: boolean): Prom
   if (error) throw error;
 }
 
-export async function setSharingUntil(userId: string, until: string | null): Promise<void> {
+export async function setHiddenUntil(userId: string, until: string | null): Promise<void> {
   const { error } = await supabase
     .from('locations')
-    .update({ sharing_until: until, updated_at: new Date().toISOString() })
+    .update({ hidden_until: until, updated_at: new Date().toISOString() })
     .eq('user_id', userId);
   if (error) throw error;
-}
-
-export function setSharingUntilOnLeave(userId: string, accessToken: string, until: string) {
-  fetch(`${supabaseUrl}/rest/v1/locations?user_id=eq.${userId}`, {
-    method: 'PATCH',
-    keepalive: true,
-    headers: {
-      apikey: supabaseKey,
-      Authorization: `Bearer ${accessToken}`,
-      'Content-Type': 'application/json',
-      Prefer: 'return=minimal',
-    },
-    body: JSON.stringify({ sharing_until: until }),
-  }).catch(() => undefined);
 }
 
 export async function fetchFriendLocations(userId: string): Promise<FriendLocation[]> {

@@ -34,7 +34,7 @@ import { SpotComposer } from '@/features/map/spot-composer';
 import { WarningKindSheet } from '@/features/map/components/warning-kind-sheet';
 import { createSpot, type SpotKind, type WarningType } from '@/features/map/spots';
 import { StatusSheet } from '@/features/map/status-sheet';
-import { sharingEndText } from '@/lib/sharing-duration';
+import { hiddenUntil, isVisibleNow } from '@/lib/hide-timer';
 import { fixLocationAccess, locationGranted } from '@/features/map/use-device-position';
 import { useOnceHint } from '@/features/map/use-once-hint';
 import { useMapLoadTimeout } from '@/features/map/use-map-load-timeout';
@@ -91,7 +91,8 @@ export default function MapScreen() {
   const [friendsHintClosed, setFriendsHintClosed] = useState(false);
   const [noFriendsClosed, setNoFriendsClosed] = useState(false);
   const noFriends = useHasNoPolare();
-  const ghost = !myLocation?.sharing_enabled;
+  const ghost = !myLocation || !isVisibleNow(myLocation);
+  const myHiddenUntil = myLocation ? hiddenUntil(myLocation) : null;
   const nearbyWarning = useNearbyWarning({
     position: devicePosition,
     heading: deviceMotion.heading,
@@ -489,13 +490,7 @@ export default function MapScreen() {
           </View>
         )}
 
-        {placing ? null : (
-          <MapTopBar
-            top={barTop}
-            ghost={ghost}
-            sharingEndsAt={ghost ? null : sharingEndText(myLocation?.sharing_until)}
-          />
-        )}
+        {placing ? null : <MapTopBar top={barTop} ghost={ghost} hiddenUntil={myHiddenUntil} />}
 
         {noFriends && !noFriendsClosed && !placing ? (
           <MapBanner
@@ -667,7 +662,7 @@ export default function MapScreen() {
           <StatusSheet
             userId={userId}
             current={myLocation?.status_text ?? null}
-            ghost={!myLocation?.sharing_enabled}
+            ghost={ghost}
             onClose={() => setStatusOpen(false)}
             onSaved={(text) => {
               const previous = myLocation?.status_text ?? null;

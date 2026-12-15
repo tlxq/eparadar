@@ -17,7 +17,7 @@ import { turnSharingOff } from '@/lib/location-sharing';
 import { startLocationSharing, stopLocationSharingQuietly } from '@/lib/location-task';
 import { useMyLocation } from '@/features/map/hooks';
 import { showSharingFailure, useSharingToggle } from '@/features/map/use-sharing-toggle';
-import { sharingEndText } from '@/lib/sharing-duration';
+import { hiddenUntil, hiddenUntilText } from '@/lib/hide-timer';
 import { useUserId } from '@/hooks/use-user-id';
 import { shareMyData } from '@/features/profile/export';
 import { NotificationSection } from '@/features/profile/components/notification-section';
@@ -44,14 +44,15 @@ const POLICY_LINKS: {
 
 export default function SettingsScreen() {
   const userId = useUserId();
-  const { toggleSharing, extendSharing, enableBackground, busy, pending } = useSharingToggle();
+  const { toggleSharing, show, enableBackground, busy, pending } = useSharingToggle();
   const { data: isAdmin } = useIsAdmin();
   const [error, setError] = useState<string | null>(null);
 
   const { data: location, refetch, isPending: locationLoading } = useMyLocation();
   const sharingEnabled = location?.sharing_enabled ?? false;
   const sharingShown = pending ?? sharingEnabled;
-  const endsAt = sharingEndText(location?.sharing_until);
+  const hidden = location && sharingEnabled ? hiddenUntil(location) : null;
+  const hiddenText = hiddenUntilText(hidden);
   const [backgroundGranted, setBackgroundGranted] = useState<boolean | null>(null);
   const [exporting, setExporting] = useState(false);
 
@@ -148,16 +149,15 @@ export default function SettingsScreen() {
               onValueChange={handleToggle}
               disabled={busy}
             />
-            {sharingEnabled && !ON_WEB ? (
+            {hiddenText ? (
               <LinkRow
-                testID="sharing-duration"
-                icon="clock"
-                label={t('sharing.durationLabel')}
-                value={endsAt ? t('sharing.endsAt', { time: endsAt }) : t('sharing.untilOff')}
+                testID="hidden-until"
+                icon="ghost"
+                label={t('meMenu.ghostTurnOff')}
+                hint={t('hide.until', { time: hiddenText })}
                 role="button"
-                chevron
                 busy={busy}
-                onPress={extendSharing}
+                onPress={() => void show(hidden)}
               />
             ) : null}
           </SettingsGroup>

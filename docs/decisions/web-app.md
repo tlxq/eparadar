@@ -34,8 +34,9 @@ is never sent, and the place button on a post and share are left out.
 **Sharing from the web is foreground only.** With "Dela plats" on, the browser watches the position
 while the tab is open and visible and sends it at most every 30 seconds, the same as the app in the
 foreground. When the tab is hidden or closed it stops; nothing runs in the background. Sharing stays
-opt-in, off by default and friends-only, a two-minute lease, renewed while the tab is open, ends it
-on the server soon after the tab closes, and a position not updated for 12 hours is deleted, as on the phone. The
+opt-in, off by default and friends-only. Closing the tab does not turn sharing off: friends see the last
+spot with its age, as from a phone with the app closed, and a position not updated for 8 hours is deleted. Göm dig
+hides it at once. The
 browser asks for location only when the switch is turned on.
 
 **Why:** the big apps put account settings, the feed, events, profiles and friends on the web, so

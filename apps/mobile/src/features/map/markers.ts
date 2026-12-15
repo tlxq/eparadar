@@ -10,6 +10,7 @@ import type { FriendLocation } from '@/features/map/api';
 import type { Profile } from '@/features/profile/api';
 import type { DbRow } from '@/lib/db-types';
 import { t } from '@/i18n';
+import { isVisibleNow } from '@/lib/hide-timer';
 
 type LatLng = { lat: number; lng: number };
 type AvatarUrls = Map<string, string>;
@@ -74,7 +75,7 @@ export function meMarker({
     location?.lat != null && location.lng != null ? { lat: location.lat, lng: location.lng } : null;
   const position = devicePosition ?? stored;
   if (!position || !profile) return null;
-  const ghost = !location?.sharing_enabled;
+  const ghost = !location || !isVisibleNow(location);
   return {
     lat: position.lat,
     lng: position.lng,

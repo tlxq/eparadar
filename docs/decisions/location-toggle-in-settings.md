@@ -1,22 +1,26 @@
-# Sharing is one switch in Inställningar and a pill on the map
+# Sharing stays on; Gömd is the timer
 
-**Chosen:** "Dela min plats" is one switch under Inställningar > Plats, and the me pill on the map
-still opens the same choice. Both places read and write the same state (`locations.sharing_enabled`
-through `useSharingToggle`), so there is no second copy of the setting. Gömd is not a second switch:
-it is what "Dela min plats" off means, and the hint under the switch says so.
+**Chosen:** "Dela min plats" is one switch under Inställningar > Plats, and the me pin on the map opens the
+same choice. Turning sharing on asks nothing more: it stays on until it is turned off. Friends see the last
+spot with its age ("för 12 min sedan"), and the server hides and deletes a spot 8 h after its last update.
+Hiding is the timed part: Göm dig offers 3 timmar, 24 timmar or Tills jag visar mig. A timed hide sets
+`locations.hidden_until`, the server clears the position at once and friends see nothing until it ends; when it
+ends the app says "Du syns igen". Tills jag visar mig turns sharing off. While hidden, Inställningar shows
+"Gömd till 18:30" and a tap shows you again.
 
-This reverses #265, which kept Gömd only in the me sheet so each action had one home.
+This replaces #265 (Gömd only in the me sheet) and the timed sharing from December 2026, where turning sharing
+on asked 1 h / 8 h / until off and the web app held a two-minute lease (#577).
 
 **Why:**
 
-- The big friends-on-a-map apps offer the toggle on the map and in settings. People look in
-  settings when they want to be sure nobody can see them, and a hint that sends you back to the map
-  reads as a missing setting.
-- Most users are minors. Finding the switch that hides you has to work from the first place they look.
-- "Gömd" and "Dela min plats" are one boolean. Two switches that flip each other read as a bug, so
-  settings shows one switch and names the hidden state in its hint.
-- One home per action is about not keeping two copies of a setting. The state is still one; only the
-  control is shown twice.
+- The big friends-on-a-map apps keep sharing on and put the timer on hiding (ghost mode for 3 h, 24 h or until
+  turned off). The last spot stays with its age, so friends can tell an old spot from a live one.
+- A timer on sharing made people pick again every time, and a lease on the web made a friend vanish the moment a
+  tab closed. Both read as bugs to the people looking at the map.
+- Most users are minors. Sharing stays opt-in, off by default and friends only. Hiding works in one tap from the
+  map or settings, and both a timed hide and the 8 h limit are enforced on the server, not only in the app.
+- "Gömd" and "Dela min plats" are one state seen from two sides, so settings shows one switch and names the
+  hidden state in its row; the map and settings read and write the same row through `useSharingToggle`.
 
-**Revisit:** if the switch and the map pill ever show different values, the bug is a second source of
-state, not a reason to remove one of them.
+**Revisit:** if friends rely on a spot older than a few hours and get it wrong, shorten the 8 h; if people
+forget they are hidden, show the end time on the map pin too.

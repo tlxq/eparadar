@@ -15,12 +15,12 @@ jest.mock('@/features/map/api', () => ({
 
 import { useFriendLocations } from '@/features/map/hooks';
 
-function location(user_id: string, sharing_until: string | null) {
-  return { user_id, sharing_enabled: true, sharing_until };
+function location(user_id: string, hidden_until: string | null) {
+  return { user_id, sharing_enabled: true, hidden_until };
 }
 
 describe('useFriendLocations', () => {
-  it('leaves out a friend whose sharing time has passed since the fetch', async () => {
+  it('leaves out a friend who hid after the fetch and keeps one whose hide has ended', async () => {
     mockFetch.mockResolvedValue([
       location('kim', null),
       location('alex', new Date(Date.now() + 3600000).toISOString()),
@@ -32,7 +32,7 @@ describe('useFriendLocations', () => {
     );
     const { result } = await renderHook(() => useFriendLocations(), { wrapper });
     await waitFor(() => expect(result.current.data).toBeDefined());
-    expect(result.current.data?.map((l) => l.user_id)).toEqual(['kim', 'alex']);
+    expect(result.current.data?.map((l) => l.user_id)).toEqual(['kim', 'sam']);
   });
 
   it('fetches again every minute so an expired pin leaves the map', async () => {

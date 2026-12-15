@@ -97,7 +97,7 @@ screens.
 - "nu", "3 min", "2 h", then "i går", the weekday ("mån"), then "26 okt" (24-hour clock). A chat day line adds the clock: "I går 14:20". The exact time on long press.
 - Where a friend is stays relative ("nyss", "för 3 min sedan", "för 2 h sedan"), so you see how fresh it is.
 - Two words for days: "i dag", "i går", "i morgon", "i kväll", never "idag".
-- A time something ends is a clock time ("Till 14:20", "Delar till 14:20"), never a countdown.
+- A time something ends is a clock time ("Till 14:20", "Gömd till 14:20"), never a countdown.
 
 ## Words
 

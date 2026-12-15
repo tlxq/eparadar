@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AccessibilityInfo, Linking } from 'react-native';
 
 import { useUserId } from '@/hooks/use-user-id';
-import { setSharingUntil } from '@/features/map/api';
+import { setHiddenUntil } from '@/features/map/api';
 import { getErrorMessage } from '@/lib/errors';
 import { haptic } from '@/lib/haptics';
 import {
@@ -13,7 +13,7 @@ import {
 } from '@/lib/location-sharing';
 import { requestBackgroundLocation, startLocationSharing } from '@/lib/location-task';
 import { queryKeys } from '@/lib/query-keys';
-import { chooseSharingUntil, sharingEndText } from '@/lib/sharing-duration';
+import { chooseHideUntil, hiddenUntilText } from '@/lib/hide-timer';
 import { showToast } from '@/store/toast';
 import { t } from '@/i18n';
 
@@ -94,24 +94,41 @@ export function useSharingToggle() {
     AccessibilityInfo.announceForAccessibility(value ? t('map.ghostOff') : t('map.ghostOn'));
   }
 
-  async function extendSharing(): Promise<void> {
+  async function setHidden(until: string | null): Promise<void> {
     if (!userId) return;
-    const until = await chooseSharingUntil();
-    if (until === undefined) return;
     setBusy(true);
     try {
-      await setSharingUntil(userId, until);
+      await setHiddenUntil(userId, until);
       await queryClient.invalidateQueries({ queryKey: queryKeys.myLocation(userId) });
-      const time = sharingEndText(until);
+      haptic(until ? 'ghostOn' : 'sharingOn');
+      const time = hiddenUntilText(until);
       showToast({
         tone: 'success',
-        message: time ? t('sharing.extended', { time }) : t('sharing.extendedUntilOff'),
+        message: time ? t('hide.hidden', { time }) : t('hide.shownAgain'),
       });
     } catch (error) {
       showToast({ tone: 'error', message: getErrorMessage(error) });
     } finally {
       setBusy(false);
     }
+  }
+
+  async function hide(): Promise<void> {
+    const until = await chooseHideUntil();
+    if (until === undefined) return;
+    if (until === null) {
+      await toggleSharing(false);
+      return;
+    }
+    await setHidden(until);
+  }
+
+  async function show(hiddenUntil: string | null): Promise<void> {
+    if (hiddenUntil) {
+      await setHidden(null);
+      return;
+    }
+    await toggleSharing(true);
   }
 
   async function enableBackground(): Promise<SharingFailure | null> {
@@ -131,5 +148,5 @@ export function useSharingToggle() {
     }
   }
 
-  return { setSharing, toggleSharing, extendSharing, enableBackground, busy, pending };
+  return { setSharing, toggleSharing, hide, show, enableBackground, busy, pending };
 }

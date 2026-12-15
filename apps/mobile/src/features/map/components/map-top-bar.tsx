@@ -14,31 +14,33 @@ import { useSharingToggle } from '@/features/map/use-sharing-toggle';
 import { useMeetups } from '@/features/meetups/hooks';
 import { formatMeetupTime, meetupPhase } from '@/features/meetups/time';
 import { useTheme } from '@/hooks/use-theme';
+import { hiddenUntilText } from '@/lib/hide-timer';
 import { t } from '@/i18n';
 
 type MapTopBarProps = {
   top: number;
   ghost: boolean;
-  sharingEndsAt: string | null;
+  hiddenUntil: string | null;
 };
 
 const GHOST_POPOVER_WIDTH = 216;
 const MEETUP_POPOVER_WIDTH = 248;
 const MEETUP_LIMIT = 3;
 
-export function MapTopBar({ top, ghost, sharingEndsAt }: MapTopBarProps) {
+export function MapTopBar({ top, ghost, hiddenUntil }: MapTopBarProps) {
   const theme = useTheme();
-  const { toggleSharing, busy } = useSharingToggle();
+  const { toggleSharing, hide, show, busy } = useSharingToggle();
   const { data: meetups } = useMeetups();
   const [ghostOpen, setGhostOpen] = useState(false);
   const [meetsOpen, setMeetsOpen] = useState(false);
 
   const upcoming = (meetups ?? []).filter((meetup) => meetupPhase(meetup.starts_at) !== 'over');
   const popoverTop = top + MapControl.size + MapControl.gap;
-  const status = ghost
-    ? t('mapActions.ghostOn')
-    : sharingEndsAt
-      ? t('mapActions.sharingUntil', { time: sharingEndsAt })
+  const hiddenText = hiddenUntilText(hiddenUntil);
+  const status = hiddenText
+    ? t('hide.until', { time: hiddenText })
+    : ghost
+      ? t('mapActions.ghostOn')
       : t('mapActions.sharing');
   const ghostLabel = ghost ? t('meMenu.ghostTurnOff') : t('meMenu.ghostTurnOn');
 
@@ -88,7 +90,7 @@ export function MapTopBar({ top, ghost, sharingEndsAt }: MapTopBarProps) {
           loading={busy}
           onPress={() => {
             setGhostOpen(false);
-            void toggleSharing(ghost);
+            void (ghost ? show(hiddenUntil) : hide());
           }}
         />
       </Popover>

@@ -6,5 +6,5 @@ name: Menyn ovanför din egen pin
 - runFlow: ../subflows/settle-map.yaml
 - tapOn: Du, öppna din plats och status
 - assertVisible: Status
-- assertVisible: Delar till
+- assertVisible: Göm dig
 - takeScreenshot: karta-me-meny

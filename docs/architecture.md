@@ -112,7 +112,7 @@ erDiagram
         float8 lat
         float8 lng
         bool sharing_enabled "off by default"
-        timestamptz sharing_until "expires"
+        timestamptz hidden_until "hide ends"
         text status_text
         timestamptz status_expires_at "expires"
     }

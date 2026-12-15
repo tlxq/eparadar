@@ -14,8 +14,8 @@ if (!envUrl || !envKey) {
     'EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY must be set (see apps/mobile/.env.example)',
   );
 }
-export const supabaseUrl: string = envUrl;
-export const supabaseKey: string = envKey;
+const supabaseUrl: string = envUrl;
+const supabaseKey: string = envKey;
 const isNative = !ON_WEB;
 
 function isSignOutRequest(input: RequestInfo | URL) {

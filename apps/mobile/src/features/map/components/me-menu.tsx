@@ -9,7 +9,7 @@ import { MapControl, Spacing } from '@/constants/theme';
 import { useSharingToggle } from '@/features/map/use-sharing-toggle';
 import { useTheme } from '@/hooks/use-theme';
 import type { DbRow } from '@/lib/db-types';
-import { sharingEndText } from '@/lib/sharing-duration';
+import { hiddenUntil, hiddenUntilText, isVisibleNow } from '@/lib/hide-timer';
 import { t } from '@/i18n';
 
 type MeMenuProps = {
@@ -26,9 +26,10 @@ const PIN_GAP = Spacing.four;
 export function MeMenu({ visible, location, anchor, onClose, onStatus }: MeMenuProps) {
   const theme = useTheme();
   const { width: screenWidth } = useWindowDimensions();
-  const { toggleSharing, extendSharing, busy } = useSharingToggle();
-  const ghost = !location?.sharing_enabled;
-  const endsAt = ghost ? null : sharingEndText(location?.sharing_until);
+  const { hide, show, busy } = useSharingToggle();
+  const ghost = !location || !isVisibleNow(location);
+  const hidden = location ? hiddenUntil(location) : null;
+  const hiddenText = hiddenUntilText(hidden);
 
   const centre = anchor?.x ?? screenWidth / 2;
   const offset = Math.min(
@@ -50,10 +51,17 @@ export function MeMenu({ visible, location, anchor, onClose, onStatus }: MeMenuP
         <ListRow
           title={t('meMenu.ghostTurnOff')}
           leading={<GhostToggleIcon size={24} color={theme.text} on />}
+          trailing={
+            hiddenText ? (
+              <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+                {t('hide.until', { time: hiddenText })}
+              </ThemedText>
+            ) : undefined
+          }
           accessibilityLabel={t('meMenu.ghostTurnOff')}
           onPress={() => {
             onClose();
-            void toggleSharing(true);
+            void show(hidden);
           }}
         />
       ) : (
@@ -72,14 +80,16 @@ export function MeMenu({ visible, location, anchor, onClose, onStatus }: MeMenuP
             }}
           />
           <ListRow
-            title={t('meMenu.sharesUntil')}
-            leading={<Icon name="clock" size={24} color={theme.text} />}
-            trailing={
-              <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-                {endsAt ?? t('sharing.untilOff')}
-              </ThemedText>
+            title={t('meMenu.ghostTurnOn')}
+            leading={<GhostToggleIcon size={24} color={theme.text} on={false} />}
+            onPress={
+              busy
+                ? undefined
+                : () => {
+                    onClose();
+                    void hide();
+                  }
             }
-            onPress={busy ? undefined : extendSharing}
           />
         </>
       )}
