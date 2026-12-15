@@ -20,3 +20,7 @@ data. They are gated by:
 
 The login is kept only in the tab's session storage. Once the window has closed, the link says the
 test is closed and points to a normal account.
+
+**The app in the slides:** for the talk, app.eparadar.se may be shown in a frame by the slide deck on
+`http://localhost:3030` only (`frame-ancestors` in `apps/mobile/vercel.json`). No website can frame
+the app. The same PR that removes the demo puts `frame-ancestors 'none'` back.
