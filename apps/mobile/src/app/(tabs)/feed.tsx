@@ -125,15 +125,11 @@ export default function FeedScreen() {
                 icon="newspaper"
                 title={t('feed.emptyTitle')}
                 message={t('feed.emptyMessage')}
-                action={
-                  ON_WEB
-                    ? undefined
-                    : {
-                        label: t('words.postSomething'),
-                        icon: 'pencil-simple',
-                        onPress: () => router.push('/post/new'),
-                      }
-                }
+                action={{
+                  label: t('words.postSomething'),
+                  icon: 'pencil-simple',
+                  onPress: () => router.push('/post/new'),
+                }}
               />
             )
           }
@@ -145,13 +141,11 @@ export default function FeedScreen() {
         ) : null}
       </SafeAreaView>
       <PostActionsSheet post={selected} onClose={() => setSelected(null)} />
-      {ON_WEB ? null : (
-        <Fab
-          icon="pencil-simple"
-          accessibilityLabel={t('words.newPost')}
-          onPress={() => router.push('/post/new')}
-        />
-      )}
+      <Fab
+        icon="pencil-simple"
+        accessibilityLabel={t('words.newPost')}
+        onPress={() => router.push('/post/new')}
+      />
     </ScreenBackground>
   );
 }

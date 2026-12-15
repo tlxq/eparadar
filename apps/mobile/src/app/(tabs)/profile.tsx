@@ -48,10 +48,7 @@ import {
   Stat,
 } from '@/features/profile/components/profile-parts';
 import { loadError, t } from '@/i18n';
-import { ON_WEB } from '@/lib/platform';
 const AVATAR_SIZE = 96;
-
-const CAN_ADD_CAR = !ON_WEB;
 
 export default function ProfileScreen() {
   const theme = useTheme();
@@ -263,25 +260,21 @@ export default function ProfileScreen() {
               onPress={() => setEditing(true)}
             />
 
-            {CAN_ADD_CAR || !cars || cars.length > 0 ? (
-              <View
-                style={styles.sectionHeader}
-                onLayout={(event) => {
-                  offsets.current.cars = event.nativeEvent.layout.y;
-                }}
-              >
-                <SectionLabel>{t('words.vehicles')}</SectionLabel>
-                {CAN_ADD_CAR ? (
-                  <Button
-                    label={t('words.add')}
-                    icon="plus"
-                    size="sm"
-                    variant="ghost"
-                    onPress={() => router.push('/cars/new')}
-                  />
-                ) : null}
-              </View>
-            ) : null}
+            <View
+              style={styles.sectionHeader}
+              onLayout={(event) => {
+                offsets.current.cars = event.nativeEvent.layout.y;
+              }}
+            >
+              <SectionLabel>{t('words.vehicles')}</SectionLabel>
+              <Button
+                label={t('words.add')}
+                icon="plus"
+                size="sm"
+                variant="ghost"
+                onPress={() => router.push('/cars/new')}
+              />
+            </View>
           </View>
 
           {cars && cars.length > 0 ? (
@@ -294,7 +287,7 @@ export default function ProfileScreen() {
                 <CarCard key={car.id} car={car} onPress={() => openCar(car.id)} />
               ))}
             </ScrollView>
-          ) : cars && !CAN_ADD_CAR ? null : cars ? (
+          ) : cars ? (
             <Tappable
               accessibilityLabel={t('profile.firstCar')}
               accessibilityHint={t('profile.firstCarHint')}

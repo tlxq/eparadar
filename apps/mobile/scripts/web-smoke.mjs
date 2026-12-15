@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -177,6 +178,34 @@ const watch = async (page, gone = () => false) => {
 const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch();
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+const pickPng = async (page, opener) => {
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), opener.click()]);
+  await chooser.setFiles({ name: 'bild.png', mimeType: 'image/png', buffer: PNG });
+};
+
+const rest = async (query) => {
+  const res = await fetch(`${supabaseUrl}/rest/v1/${query}`, {
+    headers: { apikey: serviceKey, authorization: `Bearer ${serviceKey}` },
+  });
+  if (!res.ok) throw new Error(`${query}: ${res.status} ${await res.text()}`);
+  return res.json();
+};
+
+const isStoredPng = async (bucket, stored) => {
+  const file = stored?.split('?')[0].split(`/${bucket}/`).pop();
+  if (!file?.endsWith('.png')) throw new Error(`stored as ${stored}`);
+  const res = await fetch(`${supabaseUrl}/storage/v1/object/${bucket}/${file}`, {
+    headers: { apikey: serviceKey, authorization: `Bearer ${serviceKey}` },
+  });
+  const type = res.headers.get('content-type');
+  if (!res.ok || type !== 'image/png') throw new Error(`${bucket}/${file}: ${res.status} ${type}`);
+};
+
 const problems = [];
 const throwawayEmail = `webbtest-${Date.now()}@test.se`;
 const signUpEmail = `webbny-${Date.now()}@test.se`;
@@ -295,11 +324,9 @@ try {
       await page.getByRole('link', { name }).first().waitFor();
   });
 
-  await check('Flöde shows posts with block and report, and no new post', async () => {
+  await check('Flöde shows posts with block and report', async () => {
     await page.getByRole('link', { name: 'Flöde' }).first().click();
     await page.getByText('Kvällsrunda runt Söder, vem hänger på?').first().waitFor();
-    if (await page.getByRole('button', { name: /Nytt inlägg|Lägg ut/ }).count())
-      throw new Error('a new-post button is showing');
     const other = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const tab = await other.newPage();
     try {
@@ -318,6 +345,33 @@ try {
     } finally {
       await other.close();
     }
+  });
+
+  await check('a new post with a PNG picture is stored as a PNG', async () => {
+    const text = `Webbinlägg ${Date.now()}`;
+    await page.goto(`${base}/feed`);
+    await page.getByRole('button', { name: sv.words.newPost }).first().click();
+    await page.getByRole('textbox', { name: sv.composer.textLabel }).fill(text);
+    await pickPng(page, page.getByLabel(sv.composer.addPhoto).first());
+    await page.getByLabel(sv.composer.chosenPhoto).waitFor();
+    await page.getByRole('button', { name: sv.words.publishPost, exact: true }).click();
+    await page.getByText(sv.composer.posted).first().waitFor();
+    const [post] = await rest(`posts?body=eq.${encodeURIComponent(text)}&select=image_url`);
+    await isStoredPng('post-images', post?.image_url);
+  });
+
+  await check('a car with a PNG photo can be added from Profil', async () => {
+    const model = `Webbmodell ${Date.now()}`;
+    await page.goto(`${base}/profile`);
+    await page.getByRole('button', { name: sv.words.add, exact: true }).first().click();
+    await page.getByRole('textbox', { name: sv.car.make }).fill('Volvo');
+    await page.getByRole('textbox', { name: sv.car.model }).fill(model);
+    await page.getByLabel(sv.composer.addPhoto).first().click();
+    await pickPng(page, page.getByText(sv.photo.library).first());
+    await page.getByRole('button', { name: sv.carForm.save, exact: true }).click();
+    await page.getByText(sv.carForm.added).first().waitFor();
+    const [car] = await rest(`cars?model=eq.${encodeURIComponent(model)}&select=photo_url`);
+    await isStoredPng('car-photos', car?.photo_url);
   });
 
   await check('Häng lists meetups and Jag vill med works', async () => {

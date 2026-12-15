@@ -40,6 +40,11 @@ describe('onWeb', () => {
     expect(onWeb('root', 'meetups/edit')).toBe(true);
   });
 
+  it('lets a web user make a post and add a car', () => {
+    expect(onWeb('root', 'post/new')).toBe(true);
+    expect(onWeb('root', 'cars/new')).toBe(true);
+  });
+
   it('opens every screen the web settings link to', () => {
     for (const name of ['blocked', 'change-password', 'change-email', 'delete-account'])
       expect(onWeb('root', name)).toBe(true);
