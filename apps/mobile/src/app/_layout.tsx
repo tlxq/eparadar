@@ -26,6 +26,7 @@ import { ToastHost } from '@/components/toast-host';
 import { WhatsNewSheet } from '@/components/whats-new-sheet';
 import { UpdateRequired } from '@/components/update-required';
 import { WebFrame } from '@/components/web-frame';
+import { useUnreadChatCount } from '@/features/chat/hooks';
 import { useFriendRequests } from '@/features/friends/hooks';
 import { useAuthLinks } from '@/features/auth/use-auth-links';
 import { ReportSheetHost } from '@/features/moderation/report-sheet';
@@ -57,7 +58,12 @@ const rootScreenLayout = webScreenLayout('root');
 function AppWebFrame({ children }: { children: ReactNode }) {
   const { data: requests } = useFriendRequests();
   useWebLocationSync();
-  return <WebFrame friendRequests={requests?.length ?? 0}>{children}</WebFrame>;
+  const unreadChats = useUnreadChatCount();
+  return (
+    <WebFrame friendRequests={requests?.length ?? 0} unreadChats={unreadChats}>
+      {children}
+    </WebFrame>
+  );
 }
 
 const Frame = ON_WEB ? AppWebFrame : Fragment;

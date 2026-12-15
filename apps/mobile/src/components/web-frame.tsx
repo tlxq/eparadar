@@ -20,13 +20,14 @@ const AUTH_WIDTH = 1040;
 
 const NAV = [
   { href: '/feed', label: 'tabs.feed' },
+  { href: '/chat', label: 'tabs.chat' },
   { href: '/karta', label: 'tabs.map' },
   { href: '/meetups', label: 'words.meet' },
   { href: '/friends', label: 'words.friends' },
   { href: '/profile', label: 'tabs.profile' },
 ] as const;
 
-function WebNav({ friendRequests }: { friendRequests: number }) {
+function WebNav({ friendRequests, unreadChats }: { friendRequests: number; unreadChats: number }) {
   const theme = useTheme();
   const pathname = usePathname();
   return (
@@ -37,12 +38,17 @@ function WebNav({ friendRequests }: { friendRequests: number }) {
       <View style={styles.navInner}>
         {NAV.map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-          const count = item.href === '/friends' ? friendRequests : 0;
+          const count =
+            item.href === '/friends' ? friendRequests : item.href === '/chat' ? unreadChats : 0;
+          const badgeLabel =
+            item.href === '/chat'
+              ? t('tabs.chatBadge', { count })
+              : t('tabs.friendsBadge', { count });
           return (
             <Pressable
               key={item.href}
               accessibilityRole="link"
-              accessibilityLabel={count > 0 ? t('tabs.friendsBadge', { count }) : undefined}
+              accessibilityLabel={count > 0 ? badgeLabel : undefined}
               accessibilityState={{ selected: active }}
               onPress={() => router.navigate(item.href)}
               style={[styles.navItem, active && { borderBottomColor: theme.brandOnSurface }]}
@@ -62,9 +68,11 @@ function WebNav({ friendRequests }: { friendRequests: number }) {
 export function WebFrame({
   children,
   friendRequests = 0,
+  unreadChats = 0,
 }: {
   children: ReactNode;
   friendRequests?: number;
+  unreadChats?: number;
 }) {
   const theme = useTheme();
   const signedIn = useAuthStore((state) => !!state.session);
@@ -96,7 +104,9 @@ export function WebFrame({
           ) : null}
         </View>
       </View>
-      {signedIn && !inSetup ? <WebNav friendRequests={friendRequests} /> : null}
+      {signedIn && !inSetup ? (
+        <WebNav friendRequests={friendRequests} unreadChats={unreadChats} />
+      ) : null}
       <View testID="web-column" style={[styles.column, wide && styles.authColumn]}>
         {children}
       </View>

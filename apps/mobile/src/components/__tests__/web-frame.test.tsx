@@ -112,6 +112,11 @@ describe('WebFrame menu', () => {
     expect(view.getByLabelText(t('tabs.friendsBadge', { count: 2 }))).toBeTruthy();
   });
 
+  it('counts unread chats on Chatt', async () => {
+    const view = await render(<WebFrame unreadChats={3}>{null}</WebFrame>);
+    expect(view.getByLabelText(t('tabs.chatBadge', { count: 3 }))).toBeTruthy();
+  });
+
   it.each(['/onboarding', '/age', '/age-refused'])('hides the menu on %s', async (path) => {
     mockPath = path;
     const view = await render(<WebFrame>{null}</WebFrame>);

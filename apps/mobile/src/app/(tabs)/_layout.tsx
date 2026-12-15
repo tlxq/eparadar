@@ -9,14 +9,13 @@ import { Icon, type IconSize } from '@/components/icon';
 import { TabBar } from '@/components/tab-bar';
 import { t } from '@/i18n';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
-import { isUnread } from '@/lib/chat-state';
 import { queryKeys } from '@/lib/query-keys';
 import { setTypingPeers, subscribeTyping } from '@/lib/typing';
 import { useProfile } from '@/features/profile/hooks';
 import { useMyBirthYear } from '@/features/profile/age';
 import { useFriendRequests, useFriendshipsLive } from '@/features/friends/hooks';
 import { memberName } from '@/features/chat/api';
-import { useConversations } from '@/features/chat/hooks';
+import { useConversations, useUnreadChatCount } from '@/features/chat/hooks';
 import { useUserId } from '@/hooks/use-user-id';
 import { ON_WEB } from '@/lib/platform';
 
@@ -49,9 +48,7 @@ export default function TabsLayout() {
   const pendingCount = pendingRequests?.length ?? 0;
 
   const { data: conversations } = useConversations();
-  const unreadChats = userId
-    ? (conversations ?? []).filter((conversation) => isUnread(conversation, userId)).length
-    : 0;
+  const unreadChats = useUnreadChatCount();
 
   const conversationIds = (conversations ?? []).map((conversation) => conversation.id).join(',');
 

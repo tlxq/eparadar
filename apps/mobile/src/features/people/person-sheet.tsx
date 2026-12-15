@@ -26,7 +26,6 @@ import { openCar, openProfile, usePersonSheetStore } from '@/store/person-sheet'
 import { openReport } from '@/store/report-sheet';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { t } from '@/i18n';
-import { ON_WEB } from '@/lib/platform';
 
 export function PersonSheetHost() {
   const userId = usePersonSheetStore((state) => state.userId);
@@ -93,28 +92,25 @@ function PersonSheet({
     onClose();
   };
   const primary: SheetAction[] = isFriend
-    ? ON_WEB
-      ? []
-      : [
-          {
-            label: t('words.chat'),
-            icon: 'chat-circle',
-            disabled: busy,
-            onPress: () => openChat(personId),
-          },
-          ...(hideShowOnMap
-            ? []
-            : [
-                {
-                  label: t('words.showOnMap'),
-                  icon: 'map-trifold' as const,
-                  disabled: !location,
-                  hint: location ? undefined : t('personSheet.notSharing'),
-                  onPress: () =>
-                    router.navigate({ pathname: '/karta', params: { focus: personId } }),
-                },
-              ]),
-        ]
+    ? [
+        {
+          label: t('words.chat'),
+          icon: 'chat-circle',
+          disabled: busy,
+          onPress: () => openChat(personId),
+        },
+        ...(hideShowOnMap
+          ? []
+          : [
+              {
+                label: t('words.showOnMap'),
+                icon: 'map-trifold' as const,
+                disabled: !location,
+                hint: location ? undefined : t('personSheet.notSharing'),
+                onPress: () => router.navigate({ pathname: '/karta', params: { focus: personId } }),
+              },
+            ]),
+      ]
     : incomingRequest
       ? [
           {
