@@ -27,5 +27,5 @@ the app. The same PR that removes the demo puts `frame-ancestors 'none'` back.
 
 **The presenter's own account:** `tools/demo-presenter` makes the speaker's account and four
 made-up polare on the same `demo.eparadar.se` addresses before the talk, with a group chat, two
-posts, a meetup and fresh pins. Every visitor then lands as polare with them, so the room fills
-each other's maps at once, and `tools/demo-cleanup` removes it all with the rest.
+posts, a meetup and fresh pins. Every visitor then lands as polare with them and as a member of
+that group chat, so the room fills each other's maps and the chat at once, and `tools/demo-cleanup` removes it all with the rest.

@@ -10,6 +10,7 @@ const DOMAIN = '@demo.eparadar.se';
 const LIMIT = 60;
 const CAP = 60;
 const PAGE = 1000;
+const TALK_CHAT = 'de000000-0000-4000-c000-000000000001';
 
 function clientIp(req: Request): string | null {
   const cloudflare = req.headers.get('cf-connecting-ip')?.trim();
@@ -117,6 +118,19 @@ async function befriend(admin: SupabaseClient, userId: string, others: string[])
   if (error) throw error;
 }
 
+async function joinTalkChat(admin: SupabaseClient, userId: string): Promise<void> {
+  const { data, error } = await admin.from('conversations').select('id').eq('id', TALK_CHAT).maybeSingle();
+  if (error) throw error;
+  if (!data) return;
+  const { error: joinError } = await admin
+    .from('conversation_members')
+    .upsert(
+      { conversation_id: TALK_CHAT, user_id: userId, role: 'member' },
+      { onConflict: 'conversation_id,user_id', ignoreDuplicates: true },
+    );
+  if (joinError) throw joinError;
+}
+
 export default {
   fetch: withSupabase({ auth: 'publishable' }, async (req, ctx) => {
     const admin = ctx.supabaseAdmin;
@@ -147,6 +161,7 @@ export default {
       if (onboardError) throw onboardError;
 
       await befriend(admin, userId, others);
+      await joinTalkChat(admin, userId);
       const client = await signIn(email, password);
       await giveCar(client, userId, car);
       return Response.json({ email, password });
