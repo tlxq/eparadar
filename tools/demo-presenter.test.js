@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 const { isDemoEmail } = require('./demo-cleanup');
-const { PEOPLE, MESSAGES, UNREAD, parseNear, plan } = require('./demo-presenter');
+const { PEOPLE, MESSAGES, UNREAD, parseNear, parseMeetupAt, plan } = require('./demo-presenter');
 
 test('every account is removed by demo-cleanup', () => {
   for (const p of PEOPLE) assert.ok(isDemoEmail(p.email), p.email);
@@ -33,4 +33,13 @@ test('pins stay within a kilometre of the place', () => {
     assert.ok(Math.abs(l.lat - 59) < 0.01);
     assert.ok(Math.abs(l.lng - 18) < 0.01);
   }
+});
+
+test('the meetup can be set to a time ahead', () => {
+  const now = new Date('2026-12-15T18:00:00Z');
+  assert.strictEqual(parseMeetupAt([], now), null);
+  const at = parseMeetupAt(['--meetup-at', '2026-12-17T18:00:00Z'], now);
+  assert.strictEqual(plan(now, [59, 18], at).meetup.starts_at, '2026-12-17T18:00:00.000Z');
+  assert.throws(() => parseMeetupAt(['--meetup-at', 'soon'], now));
+  assert.throws(() => parseMeetupAt(['--meetup-at', '2026-12-14T18:00:00Z'], now));
 });
