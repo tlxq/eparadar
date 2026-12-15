@@ -255,7 +255,7 @@ const ensureFriends = async (call, otherDemoIds) => {
   return missing.length;
 };
 
-const ensureContent = async (call, content) => {
+const ensureContent = async (call, content, otherDemoIds) => {
   await upsert(call, 'admins', [{ user_id: PRESENTER.id }], 'user_id');
   await upsert(call, 'locations', content.locations, 'user_id');
   await upsert(call, 'conversations', [{ id: CHAT.id, is_group: true, name: CHAT.name }]);
@@ -267,7 +267,16 @@ const ensureContent = async (call, content) => {
       user_id: p.id,
       role: p === PRESENTER ? 'admin' : 'member',
       last_read_at: p === PRESENTER ? content.presenterReadAt : new Date().toISOString(),
-    })),
+    })).concat(
+      otherDemoIds
+        .filter((id) => !PEOPLE.some((p) => p.id === id))
+        .map((id) => ({
+          conversation_id: CHAT.id,
+          user_id: id,
+          role: 'member',
+          last_read_at: new Date().toISOString(),
+        })),
+    ),
     'conversation_id,user_id',
   );
   await call('DELETE', `/rest/v1/messages?conversation_id=eq.${CHAT.id}`);
@@ -284,7 +293,7 @@ const main = async () => {
   const otherDemoIds = await ensureUsers(call, password);
   await ensureCars(call, where.url);
   const added = await ensureFriends(call, otherDemoIds);
-  await ensureContent(call, plan(new Date(), near));
+  await ensureContent(call, plan(new Date(), near), otherDemoIds);
   console.log(
     `demo-presenter: ${PEOPLE.length} accounts, ${added} new friendships, chat, posts and meetup on ${where.url}`,
   );
@@ -298,4 +307,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { PEOPLE, MESSAGES, UNREAD, parseNear, plan };
+module.exports = { CHAT, PEOPLE, MESSAGES, UNREAD, parseNear, plan };
