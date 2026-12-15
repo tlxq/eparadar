@@ -918,7 +918,7 @@
   },
   "meetupList": {
     "emptyTitle": "Inga häng än",
-    "emptyMessage": "Här dyker hängen från dina polare upp. Nya häng lägger ni ut i appen."
+    "emptyMessage": "Här dyker hängen från dina polare upp. Nya häng lägger ni ut på kartan."
   },
   "meetup": {
     "deleteTitle": "Radera hänget?",
@@ -1050,7 +1050,8 @@
   },
   "invite": {
     "action": "Bjud in polare",
-    "message": "Kolla in epaRadar, kartan för EPA-förare och deras polare: {{url}}"
+    "message": "Kolla in epaRadar, kartan för EPA-förare och deras polare: {{url}}",
+    "copied": "Länken är kopierad"
   },
   "whatsNew": {
     "title": "Nytt i appen"

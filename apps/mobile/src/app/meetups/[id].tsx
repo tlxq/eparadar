@@ -99,7 +99,7 @@ export default function MeetupDetailScreen() {
   useAutoCheckIn(id);
   const myPosition = useLastKnownPosition();
 
-  const openInviteNow = invite === '1' && !!meetup && meetup.creator_id === userId && !ON_WEB;
+  const openInviteNow = invite === '1' && !!meetup && meetup.creator_id === userId;
   useEffect(() => {
     if (openInviteNow && !autoInviteDone.current) {
       autoInviteDone.current = true;
@@ -170,16 +170,11 @@ export default function MeetupDetailScreen() {
   }
   const menuItems: MenuItem[] = isMine
     ? [
-        ...(ON_WEB
-          ? []
-          : [
-              {
-                label: t('meetup.edit'),
-                icon: 'pencil-simple' as const,
-                onPress: () =>
-                  router.push({ pathname: '/meetups/edit', params: { id: meetup.id } }),
-              },
-            ]),
+        {
+          label: t('meetup.edit'),
+          icon: 'pencil-simple',
+          onPress: () => router.push({ pathname: '/meetups/edit', params: { id: meetup.id } }),
+        },
         {
           label: t('meetup.delete'),
           icon: 'trash',
@@ -256,7 +251,7 @@ export default function MeetupDetailScreen() {
           ) : null}
 
           <View style={styles.actions}>
-            {isMine && !over && !ON_WEB ? (
+            {isMine && !over ? (
               <Button
                 label={t('meetupInvite.button')}
                 icon="user-plus"
@@ -321,7 +316,7 @@ export default function MeetupDetailScreen() {
           />
         </ScrollView>
       </SafeAreaView>
-      {inviteOpen && !ON_WEB ? (
+      {inviteOpen ? (
         <InviteMeetupSheet
           meetupId={meetup.id}
           invitedIds={meetup.invitedIds}

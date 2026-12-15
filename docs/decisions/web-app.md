@@ -7,17 +7,20 @@ each screen keeps the same privacy rules there. Open today:
 
 - Flöde, with the posts and the reactions (the app has reactions, not comments).
 - Häng, a list of current meetups built from the same row as the app, and the meetup screen with
-  "Jag vill med".
-- Polare: the list, search, and sending and accepting friend requests.
+  "Jag vill med". A häng is put out from Karta, and its maker can edit it and invite polare.
+- Polare: the list and accepting friend requests. A friend is added only in person, by the QR scan or
+  the radar, so adding one stays in the app (`friends-in-person.md`).
 - The profiles of other people (the page and the sheet), and the cars.
-- The account: Profil, Inställningar, export, delete account, the legal texts, sign-in and sign-up.
+- The account: Profil, Inställningar, blocked people, change password and e-mail, export, delete
+  account, the legal texts, sign-in and sign-up. Where the browser can't share, the invite link is
+  copied instead.
 - Admin: new members and reports, for admins only.
 - Karta: the same map as the app, with friends who share their place, in a sandboxed frame
   (see below).
 - Location sharing, from the same "Dela plats" switch in Inställningar, but only while the tab is
   open and showing (see below).
 
-Every other route says "Finns i appen": check-ins, chat and making a new post or häng. The
+Every other route says "Finns i appen": check-ins, chat, adding a friend and making a new post. The
 allowlist is `apps/mobile/src/lib/web-routes.ts`. The screens are the app's own, so the data calls,
 the row level security and block and report on every screen with other people's content are the
 same as on the phone; nothing new is public.
