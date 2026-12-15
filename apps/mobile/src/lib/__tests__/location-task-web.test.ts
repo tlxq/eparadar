@@ -38,7 +38,9 @@ describe('location sharing on the web', () => {
     expect(mockStartUpdates).not.toHaveBeenCalled();
   });
 
-  it('says friends see you while the tab is open', () => {
-    expect(sharingStartedMessage(true)).toBe('Dina polare ser dig medan fliken är öppen.');
+  it('says friends see you and the spot updates while the tab is open', () => {
+    expect(sharingStartedMessage(true)).toBe(
+      'Dina polare ser dig. Din plats uppdateras medan fliken är öppen.',
+    );
   });
 });
