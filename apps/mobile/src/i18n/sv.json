@@ -1218,7 +1218,7 @@
     "confirm": "Byt e-post"
   },
   "demo": {
-    "subtitle": "Ditt testkonto är redan ifyllt, med en bil och polare. Det raderas samma dag.",
+    "subtitle": "Ditt testkonto är redan ifyllt, med en bil och polare. Det raderas när testet är slut.",
     "closed": "Testet är stängt. Skapa ett vanligt konto i stället.",
     "full": "Alla testkonton är tagna. Skapa ett vanligt konto i stället.",
     "rate_limited": "För många försök. Vänta en stund och testa igen."

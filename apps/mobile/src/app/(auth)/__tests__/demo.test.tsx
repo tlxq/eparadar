@@ -43,6 +43,7 @@ describe('demo', () => {
     mockReserve.mockRejectedValueOnce(new Error('Alla testkonton är tagna.'));
     const screen = await render(<DemoScreen />);
     expect(await screen.findByText('Alla testkonton är tagna.')).toBeTruthy();
+    expect(screen.queryByText(/redan ifyllt/)).toBeNull();
     await fireEvent.press(screen.getByText('Logga in'));
     await waitFor(() => expect(mockReserve).toHaveBeenCalledTimes(2));
     expect(await screen.findByDisplayValue(LOGIN.email)).toBeTruthy();

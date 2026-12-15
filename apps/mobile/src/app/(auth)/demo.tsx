@@ -61,7 +61,7 @@ export default function DemoScreen() {
   return (
     <AuthShell
       title={t('login.title')}
-      subtitle={t('demo.subtitle')}
+      subtitle={error && !login ? t('login.subtitle') : t('demo.subtitle')}
       footer={<Button label={t('auth.logIn')} onPress={logIn} loading={reserving || signingIn} />}
     >
       <TextField label={t('auth.email')} value={login?.email ?? ''} editable={false} />
