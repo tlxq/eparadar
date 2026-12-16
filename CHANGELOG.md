@@ -1,5 +1,56 @@
 # Changelog
 
+## [0.5.0](https://github.com/tlxq/eparadar/compare/v0.4.0...v0.5.0) (2026-12-16)
+
+
+### Features
+
+* add mise run ep, one menu for daily work ([#560](https://github.com/tlxq/eparadar/issues/560)) ([f407eb3](https://github.com/tlxq/eparadar/commit/f407eb33a092c0771f59a040d953788af527bb4c))
+* add Testa direkt demo accounts for the class talk ([#567](https://github.com/tlxq/eparadar/issues/567)) ([d97babe](https://github.com/tlxq/eparadar/commit/d97babef5031bebf022e5964f5c736e9e5389734))
+* **mobile:** accept friend requests on the web ([#542](https://github.com/tlxq/eparadar/issues/542)) ([8c0c0fd](https://github.com/tlxq/eparadar/commit/8c0c0fd5e02119e0ade86eee9249567f1e9b48c1))
+* **mobile:** chat on the web ([#566](https://github.com/tlxq/eparadar/issues/566)) ([0d28c9c](https://github.com/tlxq/eparadar/commit/0d28c9c6fdbcd80be449dfe8c3d9f9ebeca13a9e))
+* **mobile:** new post and add car on the web ([#565](https://github.com/tlxq/eparadar/issues/565)) ([9c94cd3](https://github.com/tlxq/eparadar/commit/9c94cd37d62ca9c2a6807f61edf8557d0a3735af))
+* **mobile:** prefilled test login from one demo link ([#568](https://github.com/tlxq/eparadar/issues/568)) ([36d6ac0](https://github.com/tlxq/eparadar/commit/36d6ac098cf3b84f8ce333285873e0d8cd3ab6b9))
+* **mobile:** share location from the web while the tab is open ([#544](https://github.com/tlxq/eparadar/issues/544)) ([80ea20f](https://github.com/tlxq/eparadar/commit/80ea20fde6f5d08ccfa75b232de3372ac9b2becb))
+* **mobile:** sharing stays on and Gömd gets a timer ([#578](https://github.com/tlxq/eparadar/issues/578)) ([5f45849](https://github.com/tlxq/eparadar/commit/5f45849f9f21dd5a5c5a073ec9695d4ce905e00d))
+* **mobile:** show new members to admin on the web and in the app ([#541](https://github.com/tlxq/eparadar/issues/541)) ([94de247](https://github.com/tlxq/eparadar/commit/94de247e9dd77afdfbcbaab62ffdd42e4328120f))
+* **mobile:** show the map on the web ([#549](https://github.com/tlxq/eparadar/issues/549)) ([a7d4425](https://github.com/tlxq/eparadar/commit/a7d4425ed8751c648dbbe1948b815c88e6ff824f))
+* **mobile:** use the real LGF sign where the app shows the world ([#563](https://github.com/tlxq/eparadar/issues/563)) ([cf1b6f2](https://github.com/tlxq/eparadar/commit/cf1b6f22014296fc9e1d01e61e1b861c54a0e54f)), refs [#562](https://github.com/tlxq/eparadar/issues/562)
+* **tools:** class demo accounts join the presenter's group chat ([#572](https://github.com/tlxq/eparadar/issues/572)) ([1a42274](https://github.com/tlxq/eparadar/commit/1a42274d4062582061c5a0a0ffc4e47b00a2df9f))
+* **tools:** demo-presenter can set the meetup to a fixed time ([#573](https://github.com/tlxq/eparadar/issues/573)) ([db94a21](https://github.com/tlxq/eparadar/commit/db94a21a5c58d1710b0df926d1d91a134f9c530f))
+* **tools:** demo-presenter seeds the speaker's demo account and example content ([#571](https://github.com/tlxq/eparadar/issues/571)) ([37e60f4](https://github.com/tlxq/eparadar/commit/37e60f4d350d23827e376a3b60a88d28ddadbb7f))
+* **tools:** one task seeds the talk demo on live ([#574](https://github.com/tlxq/eparadar/issues/574)) ([ceb9146](https://github.com/tlxq/eparadar/commit/ceb9146b72a26f5f3d356fcded5d0bd40629c25e))
+
+
+### Bug Fixes
+
+* **db:** class demo accounts never get the seeded accounts' cars ([#575](https://github.com/tlxq/eparadar/issues/575)) ([d4bf8fa](https://github.com/tlxq/eparadar/commit/d4bf8fa4c3aa51199f6a79038b471d6c95779fa2))
+* **db:** make the demo account an admin in the seed ([#546](https://github.com/tlxq/eparadar/issues/546)) ([df5d55c](https://github.com/tlxq/eparadar/commit/df5d55cf41dc507642727d887be9a79112ad28fc))
+* **mobile:** a rescan of the demo QR reuses the same test account ([#580](https://github.com/tlxq/eparadar/issues/580)) ([9b34846](https://github.com/tlxq/eparadar/commit/9b34846b69061e7baf2641d522402ad4f08423b2))
+* **mobile:** ask the browser again when it blocks location on the web map ([#550](https://github.com/tlxq/eparadar/issues/550)) ([381bbad](https://github.com/tlxq/eparadar/commit/381bbad1121b54fc7e021b07e44e7bce8bf5c020))
+* **mobile:** clear the web console errors ([#543](https://github.com/tlxq/eparadar/issues/543)) ([8d3dadd](https://github.com/tlxq/eparadar/commit/8d3dadd0f684f1da9193553326fe00d1801c2f17))
+* **mobile:** demo login text when the test is closed ([#569](https://github.com/tlxq/eparadar/issues/569)) ([6ec0a88](https://github.com/tlxq/eparadar/commit/6ec0a880c39157be47b44042bcdd60ce11a92e8c))
+* **mobile:** hide inactive web tabs so they never draw over each other ([#548](https://github.com/tlxq/eparadar/issues/548)) ([d743b06](https://github.com/tlxq/eparadar/commit/d743b06e8ee9ddbf701fa7e1a20aacd231e9e4fe))
+* **mobile:** hide the empty polare text while requests wait and the web menu during onboarding ([#554](https://github.com/tlxq/eparadar/issues/554)) ([3fa1bdf](https://github.com/tlxq/eparadar/commit/3fa1bdfd12523bbea495cff38fc10be7abba3af6))
+* **mobile:** hide the no-polare map banner while a friend request waits ([#557](https://github.com/tlxq/eparadar/issues/557)) ([838a2a4](https://github.com/tlxq/eparadar/commit/838a2a45b264f6729c27745ca85c97542a4dcc87))
+* **mobile:** hide the screen-reader list button on the web map ([#556](https://github.com/tlxq/eparadar/issues/556)) ([4d98f20](https://github.com/tlxq/eparadar/commit/4d98f206d350daa34fed434e35d7768e890a77fc))
+* **mobile:** keep settings rows and sign-up readable at the largest font size ([#539](https://github.com/tlxq/eparadar/issues/539)) ([c6507a6](https://github.com/tlxq/eparadar/commit/c6507a6184a1a91e0d30c26a98c7cb6ebf96e105))
+* **mobile:** let the local talk deck show the web app in a frame ([#570](https://github.com/tlxq/eparadar/issues/570)) ([5db3484](https://github.com/tlxq/eparadar/commit/5db3484f56d1402a3d5d9f720f7864e46052ff51))
+* **mobile:** list a phone once over USB and Wi-Fi and honour ANDROID_SERIAL in the device picker ([#536](https://github.com/tlxq/eparadar/issues/536)) ([289d9bd](https://github.com/tlxq/eparadar/commit/289d9bd6581c953eeb21c0e2633f3ebed0a794fd))
+* **mobile:** map opens on your saved spot and the location banner can be closed ([#576](https://github.com/tlxq/eparadar/issues/576)) ([1c7d9bc](https://github.com/tlxq/eparadar/commit/1c7d9bcc22b5210b4b0781d8b7dfef48e8c15ba2))
+* **mobile:** pin the sign-up back row above the keyboard and hint at hidden content ([#534](https://github.com/tlxq/eparadar/issues/534)) ([0a30979](https://github.com/tlxq/eparadar/commit/0a30979367d0bfed569f839ba161e79cf29db20f))
+* **mobile:** put the admin entry first and keep names whole in new members ([#553](https://github.com/tlxq/eparadar/issues/553)) ([fddb7f8](https://github.com/tlxq/eparadar/commit/fddb7f80f216f585cfa54ffe711630d1368764fa))
+* **mobile:** reload the web app once when a screen file is gone after a deploy ([#552](https://github.com/tlxq/eparadar/issues/552)) ([92668d7](https://github.com/tlxq/eparadar/commit/92668d72a9879db3545c67f992fdc29a881fd65a))
+* **mobile:** send web visitors at the bare address to log in or sign up ([#547](https://github.com/tlxq/eparadar/issues/547)) ([f8b30bd](https://github.com/tlxq/eparadar/commit/f8b30bd88e3254cfd5046dc205d7d07682fff9a1))
+* **mobile:** sharing updates only while the app is open ([#582](https://github.com/tlxq/eparadar/issues/582)) ([b24acf9](https://github.com/tlxq/eparadar/commit/b24acf9436257780f42150fe6a111d2ed7976c6b))
+* **mobile:** show a new polare's pin as soon as the request is accepted ([#559](https://github.com/tlxq/eparadar/issues/559)) ([97a6da1](https://github.com/tlxq/eparadar/commit/97a6da13009afc2e7ce2828fcd76f722c9b2ddbc))
+* **mobile:** show a Swedish page for links that lead nowhere ([#551](https://github.com/tlxq/eparadar/issues/551)) ([5e85068](https://github.com/tlxq/eparadar/commit/5e85068b8d5e8fb48237edaa2197cd47ee980ba7))
+* **mobile:** show friends on the web map and let the web put out and edit a häng ([#564](https://github.com/tlxq/eparadar/issues/564)) ([a37b0a6](https://github.com/tlxq/eparadar/commit/a37b0a625a60a62d68830d5a2d4e3778d766b4df))
+* **mobile:** show the not-found page on the web instead of the app-only page ([#555](https://github.com/tlxq/eparadar/issues/555)) ([6c27776](https://github.com/tlxq/eparadar/commit/6c27776ab0f1d377d53655e5ba26e3ef14984394))
+* **mobile:** sign-up goes on when Play never answers the age check ([#583](https://github.com/tlxq/eparadar/issues/583)) ([12e4995](https://github.com/tlxq/eparadar/commit/12e4995f03978d16e52bb246f82cfa4fcb2f93dd))
+* **mobile:** skip Android TVs when mise run phone picks a device ([#558](https://github.com/tlxq/eparadar/issues/558)) ([62954ea](https://github.com/tlxq/eparadar/commit/62954eaf70228af642221d1fac23567c6a749a74))
+* **mobile:** stop web sharing soon after the tab closes ([#545](https://github.com/tlxq/eparadar/issues/545)) ([daf90c7](https://github.com/tlxq/eparadar/commit/daf90c7f064e9abe5fcc571ab4c490d9b9da5ced))
+
 ## [0.4.0](https://github.com/tlxq/eparadar/compare/v0.3.1...v0.4.0) (2026-12-14)
 
 
