@@ -10,7 +10,7 @@ jest.mock('expo-age-range', () => ({
   requestAgeRangeAsync: () => mockRange(),
 }));
 
-import { phoneSaysTooYoung } from '../age-signal';
+import { ANDROID_AGE_SIGNAL_TIMEOUT_MS, phoneSaysTooYoung } from '../age-signal';
 
 function on(os: 'android' | 'ios' | 'web') {
   Object.defineProperty(Platform, 'OS', { value: os, configurable: true });
@@ -49,6 +49,19 @@ describe('phoneSaysTooYoung', () => {
     await expect(phoneSaysTooYoung()).resolves.toBe(false);
     mockRange.mockRejectedValue(new Error('no'));
     await expect(phoneSaysTooYoung()).resolves.toBe(false);
+  });
+
+  it('is false on Android when Play never answers', async () => {
+    jest.useFakeTimers();
+    try {
+      on('android');
+      mockAccess.mockReturnValue(new Promise(() => {}));
+      const answer = phoneSaysTooYoung();
+      jest.advanceTimersByTime(ANDROID_AGE_SIGNAL_TIMEOUT_MS);
+      await expect(answer).resolves.toBe(false);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('is false on the web', async () => {
