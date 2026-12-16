@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Icon } from '@/components/icon';
 import * as Location from 'expo-location';
+import { currentPosition } from '@/lib/current-position';
 import { router, useLocalSearchParams } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
 import { Image, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -78,9 +79,11 @@ export default function NewPostScreen() {
         });
         return;
       }
-      const position = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
-      });
+      const position = await currentPosition();
+      if (!position) {
+        showToast({ tone: 'error', message: t('map.noPosition') });
+        return;
+      }
       setPlace({ lat: position.coords.latitude, lng: position.coords.longitude });
     } catch {
       showToast({ tone: 'error', message: t('map.noPosition') });
