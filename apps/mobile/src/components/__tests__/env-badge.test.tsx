@@ -15,10 +15,6 @@ jest.mock('@/features/auth/api', () => ({
   signIn: (email: string, password: string) => mockSignIn(email, password),
 }));
 
-jest.mock('@/lib/location-task', () => ({
-  stopLocationSharingQuietly: () => Promise.resolve(),
-}));
-
 import { EnvBadge } from '@/components/env-badge';
 
 describe('EnvBadge', () => {

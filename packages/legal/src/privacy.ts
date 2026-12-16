@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
 export const privacyPolicy: LegalDocument = {
   title: 'Integritetspolicy',
-  updated: '15 december 2026',
+  updated: '16 december 2026',
   intro: [
     'Den här policyn beskriver hur epaRadar hanterar personuppgifter i mobilappen och på eparadar.se. epaRadar är en app för dig med EPA-traktor: du kan skapa en profil, visa upp din EPA, hitta polare, chatta, ordna häng och dela din plats med polare.',
   ],
@@ -55,8 +55,8 @@ export const privacyPolicy: LegalDocument = {
         [
           'Platsdelning är av från början och slås bara på om du själv väljer det. Den är på tills du stänger av den. Du kan också göra dig gömd i 3 timmar, 24 timmar eller tills du visar dig igen. Medan du är gömd ser dina polare inte var du är.',
           'När den är på ser bara dina polare var du är, med exakt plats. Är appen eller fliken stängd ser de den senaste platsen och när den uppdaterades, i högst 8 timmar.',
-          'Bakgrundsplats används bara om du har gett telefonen den behörigheten och har platsdelning på. Telefonen visar då en avisering.',
-          'På app.eparadar.se delar webbläsaren din plats bara medan fliken är öppen och syns. Stänger du fliken eller byter till en annan slutar den skicka, och webben använder aldrig bakgrundsplats.',
+          'Appen skickar din plats bara medan den är öppen och syns på skärmen. Stänger du appen eller lägger den i bakgrunden slutar den skicka. Appen använder aldrig bakgrundsplats.',
+          'På app.eparadar.se gäller samma sak: webbläsaren delar din plats bara medan fliken är öppen och syns.',
           'Pins och häng du sätter ut på kartan syns bara för dina polare.',
           'En inbjudan till ett häng ser bara den som bjöds in. Den som skapade hänget ser vilka som vill med, men aldrig vilka som svarade att de inte kan.',
           'Väljer du att sätta ut ett inlägg på kartan sparas platsen där du var när du delade det. Bara dina polare ser det, och platsen raderas efter 24 timmar. Inlägget finns kvar i flödet utan plats.',

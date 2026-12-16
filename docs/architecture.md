@@ -6,8 +6,9 @@
 
 - **The app** (`apps/mobile`): React Native with Expo and Expo Router. It talks to Supabase
   directly with the publishable key and the user's session. The map is MapLibre in a WebView
-  ([why](decisions/map-in-webview.md)). Background location runs as an `expo-task-manager` task with
-  an Android foreground-service notice.
+  ([why](decisions/map-in-webview.md)). The app sends its location only while it
+  is open and on screen (`features/map/use-location-sync.ts`), never in the background
+  ([why](decisions/location-toggle-in-settings.md)).
 - **The website** (`apps/web`): Astro on Vercel. Static pages (start, privacy policy, terms,
   community rules, delete account). "Skapa konto" links to sign-up on app.eparadar.se.
   `app/version.json` names the lowest app build that still works ([why](decisions/version-gate.md)).

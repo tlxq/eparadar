@@ -13,7 +13,7 @@ type Motion = { moving: boolean; heading: number | null };
 
 const STILL: Motion = { moving: false, heading: null };
 
-function usePageVisible() {
+function useAppVisible() {
   const [visible, setVisible] = useState(AppState.currentState !== 'background');
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => setVisible(state !== 'background'));
@@ -22,12 +22,12 @@ function usePageVisible() {
   return visible;
 }
 
-export function useWebLocationSync() {
+export function useLocationSync() {
   const userId = useUserId();
   const { data: myLocation } = useMyLocation();
   const sharing = !!myLocation?.sharing_enabled;
   const hidden = hiddenUntil(myLocation);
-  const visible = usePageVisible();
+  const visible = useAppVisible();
   const watching = sharing && !hidden && visible;
   const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
   const [motion, setMotion] = useState<Motion>(STILL);
@@ -39,7 +39,7 @@ export function useWebLocationSync() {
     let subscription: Location.LocationSubscription | null = null;
     let cancelled = false;
     Location.watchPositionAsync(
-      { accuracy: Location.Accuracy.High, distanceInterval: 5, timeInterval: 1000 },
+      { accuracy: Location.Accuracy.Balanced, distanceInterval: 20, timeInterval: 15000 },
       (update) => {
         setPosition({ lat: update.coords.latitude, lng: update.coords.longitude });
         setMotion(motionFromCoords(update.coords));

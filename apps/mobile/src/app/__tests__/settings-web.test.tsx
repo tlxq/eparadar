@@ -30,17 +30,11 @@ jest.mock('@/features/friends/api', () => ({
 }));
 
 const mockRequestLocationPermissions = jest.fn();
-const mockStartLocationSharing = jest.fn();
-jest.mock('@/lib/location-task', () => ({
+jest.mock('@/lib/location-permission', () => ({
   requestLocationPermissions: (...args: unknown[]) => mockRequestLocationPermissions(...args),
-  startLocationSharing: (...args: unknown[]) => mockStartLocationSharing(...args),
-  requestBackgroundLocation: jest.fn(),
-  stopLocationSharing: jest.fn(),
-  stopLocationSharingQuietly: jest.fn(),
 }));
 jest.mock('expo-location', () => ({
   getLastKnownPositionAsync: () => Promise.resolve(null),
-  getBackgroundPermissionsAsync: jest.fn(),
   getForegroundPermissionsAsync: jest.fn(),
   getCurrentPositionAsync: () =>
     Promise.resolve({ coords: { latitude: 59.3, longitude: 18.1 }, timestamp: Date.now() }),
@@ -54,7 +48,7 @@ import { createTestQueryClient } from '@/test-utils/query-client';
 describe('SettingsScreen on the web', () => {
   it('offers the sharing switch with the open-tab hint and no background row', async () => {
     mockFetchMyLocation.mockResolvedValue(null as never);
-    mockRequestLocationPermissions.mockResolvedValue({ granted: true, background: false } as never);
+    mockRequestLocationPermissions.mockResolvedValue({ granted: true } as never);
     mockUpsertLocation.mockResolvedValue(undefined as never);
     const client = createTestQueryClient();
     const screen = await render(
@@ -81,7 +75,6 @@ describe('SettingsScreen on the web', () => {
       ),
     );
     expect(screen.queryByTestId('hidden-until')).toBeNull();
-    expect(mockStartLocationSharing).not.toHaveBeenCalled();
     expect(screen.queryByTestId('background-sharing')).toBeNull();
     expect(screen.queryByText('Notiser')).toBeNull();
     await screen.unmount();

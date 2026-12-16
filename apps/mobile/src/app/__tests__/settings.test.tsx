@@ -52,17 +52,9 @@ jest.mock('@/features/auth/api', () => ({
 }));
 
 const mockRequestLocationPermissions = jest.fn();
-const mockStartLocationSharing = jest.fn();
-const mockStopLocationSharing = jest.fn();
-const mockStopQuietly = jest.fn();
-const mockRequestBackgroundLocation = jest.fn();
 
-jest.mock('@/lib/location-task', () => ({
+jest.mock('@/lib/location-permission', () => ({
   requestLocationPermissions: (...args: unknown[]) => mockRequestLocationPermissions(...args),
-  startLocationSharing: (...args: unknown[]) => mockStartLocationSharing(...args),
-  requestBackgroundLocation: (...args: unknown[]) => mockRequestBackgroundLocation(...args),
-  stopLocationSharing: (...args: unknown[]) => mockStopLocationSharing(...args),
-  stopLocationSharingQuietly: (...args: unknown[]) => mockStopQuietly(...args),
 }));
 
 const mockIsAdmin = jest.fn(() => ({ data: false }));
@@ -73,6 +65,7 @@ jest.mock('@/features/moderation/admin', () => ({
 jest.mock('expo-location', () => ({
   getLastKnownPositionAsync: jest.fn(),
   getBackgroundPermissionsAsync: jest.fn(),
+  requestBackgroundPermissionsAsync: jest.fn(),
   getForegroundPermissionsAsync: jest.fn(),
   getCurrentPositionAsync: jest.fn(),
   Accuracy: { Balanced: 3 },
@@ -106,9 +99,6 @@ async function renderSettings() {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  jest.mocked(Location.getBackgroundPermissionsAsync).mockResolvedValue({
-    status: 'granted',
-  } as never);
   jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValue({
     status: 'granted',
   } as never);
@@ -179,8 +169,8 @@ describe('SettingsScreen privacy section', () => {
   });
 });
 
-describe('SettingsScreen background sharing', () => {
-  it('keeps the background row and shows the reason when background is declined', async () => {
+describe('SettingsScreen location', () => {
+  it('has no background row and never asks for location while the app is closed', async () => {
     mockFetchMyLocation.mockResolvedValue({
       user_id: 'user-1',
       lat: 59.3,
@@ -188,77 +178,17 @@ describe('SettingsScreen background sharing', () => {
       sharing_enabled: true,
       updated_at: new Date().toISOString(),
     } as never);
-    jest.mocked(Location.getBackgroundPermissionsAsync).mockResolvedValue({
-      status: 'undetermined',
-    } as never);
-    mockRequestBackgroundLocation.mockResolvedValue({
-      granted: false,
-      blocked: false,
-      cancelled: true,
-      reason: 'Du syns bara när appen är öppen.',
-    } as never);
 
     const { client, screen } = await renderSettings();
-    const { findByTestId, unmount } = screen;
-    const row = await findByTestId('background-sharing');
-
-    await act(async () => {
-      fireEvent.press(row);
-    });
-
-    await waitFor(() =>
-      expect(useToastStore.getState().toast?.message).toBe('Du syns bara när appen är öppen.'),
-    );
-    expect(mockStartLocationSharing).not.toHaveBeenCalled();
-    expect(await findByTestId('background-sharing')).toBeTruthy();
-    await unmount();
-    client.clear();
-  });
-
-  it('starts the background task on focus when background was granted in system settings', async () => {
-    mockFetchMyLocation.mockResolvedValue({
-      user_id: 'user-1',
-      lat: 59.3,
-      lng: 18.1,
-      sharing_enabled: true,
-      updated_at: new Date().toISOString(),
-    } as never);
-    mockStartLocationSharing.mockResolvedValue(undefined as never);
-
-    const { client, screen } = await renderSettings();
-    const { unmount } = screen;
-
-    await waitFor(() => expect(mockStartLocationSharing).toHaveBeenCalled());
-    await unmount();
-    client.clear();
-  });
-
-  it('offers background sharing later and starts it once granted', async () => {
-    mockFetchMyLocation.mockResolvedValue({
-      user_id: 'user-1',
-      lat: 59.3,
-      lng: 18.1,
-      sharing_enabled: true,
-      updated_at: new Date().toISOString(),
-    } as never);
-    jest.mocked(Location.getBackgroundPermissionsAsync).mockResolvedValue({
-      status: 'undetermined',
-    } as never);
-    mockRequestBackgroundLocation.mockResolvedValue({ granted: true } as never);
-    mockStartLocationSharing.mockResolvedValue(undefined as never);
-
-    const { client, screen } = await renderSettings();
-    const { findByTestId, queryByTestId, unmount } = screen;
-    const row = await findByTestId('background-sharing');
-
-    await act(async () => {
-      fireEvent.press(row);
-    });
-
-    await waitFor(() => expect(mockStartLocationSharing).toHaveBeenCalledTimes(1));
-    expect(mockRequestBackgroundLocation).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(queryByTestId('background-sharing')).toBeNull());
-    await unmount();
+    const share = await screen.findByTestId('sharing-toggle');
+    await waitFor(() => expect(share.props.value).toBe(true));
+    expect(
+      screen.getByText('Delar plats när appen är öppen. Av betyder Gömd: ingen ser var du är.'),
+    ).toBeTruthy();
+    expect(screen.queryByTestId('background-sharing')).toBeNull();
+    expect(Location.getBackgroundPermissionsAsync).not.toHaveBeenCalled();
+    expect(Location.requestBackgroundPermissionsAsync).not.toHaveBeenCalled();
+    await screen.unmount();
     client.clear();
   });
 });
@@ -305,30 +235,6 @@ describe('SettingsScreen notifications and blocked', () => {
 
     await waitFor(() => expect(mockSetLocationSharing).toHaveBeenCalledWith('user-1', false));
     await unmount();
-    client.clear();
-  });
-
-  it('stops the device task even when the flag write fails from the switch', async () => {
-    mockFetchMyLocation.mockResolvedValue({
-      user_id: 'user-1',
-      lat: 59.3,
-      lng: 18.1,
-      sharing_enabled: true,
-      updated_at: new Date().toISOString(),
-    } as never);
-    mockSetLocationSharing.mockRejectedValue(new Error('offline') as never);
-
-    const { client, screen } = await renderSettings();
-    const share = await screen.findByTestId('sharing-toggle');
-    await waitFor(() => expect(share.props.value).toBe(true));
-    mockStopQuietly.mockClear();
-    await act(async () => {
-      fireEvent(share, 'valueChange', false);
-    });
-    await waitFor(() => expect(mockSetLocationSharing).toHaveBeenCalledWith('user-1', false));
-    await waitFor(() => expect(mockStopQuietly).toHaveBeenCalled());
-    expect(mockStopLocationSharing).not.toHaveBeenCalled();
-    await screen.unmount();
     client.clear();
   });
 

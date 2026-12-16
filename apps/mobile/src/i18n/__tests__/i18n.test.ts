@@ -15,7 +15,7 @@ const OLD_WORDS = new RegExp(OLD_WORDS_SOURCE, 'i');
 const OLD_WORDS_ALL = new RegExp(OLD_WORDS_SOURCE, 'gi');
 
 const LANDING = 'apps/web/src/content/landing.ts';
-const STORE_DOCS = ['docs/store-listing-sv.md', 'docs/play-background-location-declaration-sv.md'];
+const STORE_DOCS = ['docs/store-listing-sv.md'];
 
 const ALLOWED: { file: string; word: string }[] = [];
 

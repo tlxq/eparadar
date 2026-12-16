@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { AccessibilityInfo } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 jest.mock('@/hooks/use-color-scheme', () => ({
@@ -27,15 +26,9 @@ jest.mock('@/features/map/api', () => ({
 }));
 
 const mockRequestLocationPermissions = jest.fn();
-const mockStartLocationSharing = jest.fn();
-const mockStopLocationSharing = jest.fn();
 
-jest.mock('@/lib/location-task', () => ({
+jest.mock('@/lib/location-permission', () => ({
   requestLocationPermissions: (...args: unknown[]) => mockRequestLocationPermissions(...args),
-  startLocationSharing: (...args: unknown[]) => mockStartLocationSharing(...args),
-  requestBackgroundLocation: jest.fn(),
-  stopLocationSharing: (...args: unknown[]) => mockStopLocationSharing(...args),
-  stopLocationSharingQuietly: jest.fn(),
 }));
 
 jest.mock('expo-location', () => ({
@@ -89,14 +82,12 @@ beforeEach(() => {
     coords: { latitude: 59.3, longitude: 18.1 },
   } as never);
   mockUpsertLocation.mockResolvedValue(undefined as never);
-  mockStartLocationSharing.mockResolvedValue(undefined as never);
   mockSetHiddenUntil.mockResolvedValue(undefined as never);
 });
 
 describe('MeMenu ghost mode', () => {
   it('turns ghost mode off by sharing the location', async () => {
-    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
-    mockRequestLocationPermissions.mockResolvedValue({ granted: true, background: true } as never);
+    mockRequestLocationPermissions.mockResolvedValue({ granted: true } as never);
 
     const { client, screen } = await renderMenu(null);
     await fireEvent.press(screen.getByLabelText('Visa dig'));
@@ -109,24 +100,11 @@ describe('MeMenu ghost mode', () => {
       sharingEnabled: true,
       hiddenUntil: null,
     });
-    await waitFor(() => expect(mockStartLocationSharing).toHaveBeenCalledTimes(1));
-    expect(announce).toHaveBeenCalledWith('Du syns för dina polare igen.');
-    await screen.unmount();
-    client.clear();
-  });
-
-  it('says so when sharing starts without background permission', async () => {
-    mockRequestLocationPermissions.mockResolvedValue({ granted: true, background: false } as never);
-
-    const { client, screen } = await renderMenu(null);
-    await fireEvent.press(screen.getByLabelText('Visa dig'));
-
     await waitFor(() =>
       expect(useToastStore.getState().toast?.message).toBe(
-        'Dina polare ser dig när appen är öppen. Slå på ”Dela även när appen är stängd” i Inställningar.',
+        'Dina polare ser dig. Din plats uppdateras medan appen är öppen.',
       ),
     );
-    expect(mockStartLocationSharing).not.toHaveBeenCalled();
     await screen.unmount();
     client.clear();
   });
@@ -149,13 +127,12 @@ describe('MeMenu ghost mode', () => {
     );
     expect(useToastStore.getState().toast?.action).toBeUndefined();
     expect(mockUpsertLocation).not.toHaveBeenCalled();
-    expect(mockStartLocationSharing).not.toHaveBeenCalled();
     await screen.unmount();
     client.clear();
   });
 
   it('shows an error and does not share when no cached location exists', async () => {
-    mockRequestLocationPermissions.mockResolvedValue({ granted: true, background: true } as never);
+    mockRequestLocationPermissions.mockResolvedValue({ granted: true } as never);
     jest.mocked(Location.getLastKnownPositionAsync).mockResolvedValue(null);
 
     const { client, screen } = await renderMenu(null);
@@ -167,7 +144,6 @@ describe('MeMenu ghost mode', () => {
       ),
     );
     expect(mockUpsertLocation).not.toHaveBeenCalled();
-    expect(mockStartLocationSharing).not.toHaveBeenCalled();
     await screen.unmount();
     client.clear();
   });

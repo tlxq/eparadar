@@ -211,11 +211,6 @@ RealVisXL V5.0, run on the desk), because the model can't draw night or the LGF 
   `adb shell pidof com.tlxq.eparadar.dev` and `adb logcat -d | grep FATAL`. A dev client that died on
   start (the screen locked during install) comes back with
   `adb shell am start -n com.tlxq.eparadar.dev/.MainActivity`.
-- A dev client that crashes at start with `App react context shouldn't be created before` (in
-  `DevLauncherAppLoader`) was started by the background location task, not by you: a user who shares
-  their location left the task registered, and a location update woke the app before the dev launcher
-  could load it. Clear the app (`adb shell pm clear com.tlxq.eparadar.dev`). The Maestro flows do this
-  each time they open the app (`clearState` in `.maestro/subflows/open-app.yaml`).
 - `expo run:android --device` takes the model name (`adb devices -l`), not the adb serial. With one
   phone connected, leave it out.
 - A phone with a VPN app can send a LAN address into the tunnel, and the dev client then times out
@@ -440,6 +435,5 @@ The project rules (privacy, database, workflow) live in [CLAUDE.md](../CLAUDE.md
   Dependabot and the avatars bucket is private.
 - [Maestro flows](../.maestro/README.md): how to add one.
 - [Mark and app icon](../packages/theme/assets/README.md): how the mark is drawn and rendered.
-- Store texts: [listing](store-listing-sv.md) and the
-  [background location declaration](play-background-location-declaration-sv.md) for Play.
+- Store texts: [listing](store-listing-sv.md).
 - [Security](../SECURITY.md): how to report a hole.

@@ -2,16 +2,11 @@ import * as Location from 'expo-location';
 
 import { t } from '@/i18n';
 import { setLocationSharing, upsertLocation } from '@/features/map/api';
-import {
-  requestLocationPermissions,
-  startLocationSharing,
-  stopLocationSharingQuietly,
-} from '@/lib/location-task';
+import { requestLocationPermissions } from '@/lib/location-permission';
 import { ON_WEB } from '@/lib/platform';
 
 type EnableResult =
-  | { ok: true; background: boolean }
-  | { ok: false; reason: string; blocked: boolean; cancelled: boolean };
+  { ok: true } | { ok: false; reason: string; blocked: boolean; cancelled: boolean };
 
 async function currentPosition() {
   const known = await Location.getLastKnownPositionAsync();
@@ -23,9 +18,8 @@ async function currentPosition() {
   }
 }
 
-export function sharingStartedMessage(background: boolean) {
-  if (ON_WEB) return t('sharing.startedWeb');
-  return background ? t('sharing.startedBackground') : t('sharing.startedForeground');
+export function sharingStartedMessage() {
+  return ON_WEB ? t('sharing.startedWeb') : t('sharing.started');
 }
 
 export async function enableLocationSharing(
@@ -57,14 +51,9 @@ export async function enableLocationSharing(
     sharingEnabled: true,
     hiddenUntil: null,
   });
-  if (permission.background) await startLocationSharing();
-  return { ok: true, background: permission.background };
+  return { ok: true };
 }
 
 export async function turnSharingOff(userId: string): Promise<void> {
-  try {
-    await setLocationSharing(userId, false);
-  } finally {
-    await stopLocationSharingQuietly();
-  }
+  await setLocationSharing(userId, false);
 }

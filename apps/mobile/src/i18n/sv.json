@@ -323,23 +323,14 @@
     }
   },
   "sharing": {
-    "startedBackground": "Dina polare ser dig på kartan.",
-    "startedForeground": "Dina polare ser dig när appen är öppen. Slå på ”Dela även när appen är stängd” i Inställningar.",
+    "started": "Dina polare ser dig. Din plats uppdateras medan appen är öppen.",
     "startedWeb": "Dina polare ser dig. Din plats uppdateras medan fliken är öppen.",
     "noPosition": "Kunde inte hitta var du är. Öppna kartan och testa igen.",
     "explainerTitle": "Dela din plats?",
-    "explainer": "Dina polare ser var du är på kartan medan du kör. Ingen annan ser dig. När du är gömd syns du inte alls.",
-    "backgroundTitle": "Dela även när appen är stängd?",
-    "background": "Då ser dina polare dig även när epaRadar ligger i bakgrunden, så kartan stämmer medan du kör. Välj ”Tillåt alltid” på nästa skärm. När du är gömd syns du inte alls.",
+    "explainer": "Dina polare ser din senaste plats från när appen var öppen. Ingen annan ser dig. När du är gömd syns du inte alls.",
     "blocked": "Appen har inte tillgång till din plats. Tillåt den i telefonens inställningar så kan du synas. Du är fortfarande gömd.",
     "denied": "Du behöver tillåta plats för att synas. Du är fortfarande gömd.",
-    "cancelled": "Du är fortfarande gömd.",
-    "backgroundBlocked": "Välj ”Tillåt alltid” för plats i telefonens inställningar så syns du även när appen är stängd.",
-    "backgroundCancelled": "Du syns bara när appen är öppen.",
-    "backgroundDenied": "Du syns bara när appen är öppen. Du kan ändra det i Inställningar.",
-    "serviceTitle": "epaRadar delar din plats",
-    "serviceBody": "Dina polare ser var du är. Slå av det i Inställningar.",
-    "backgroundOn": "Du syns även när appen är stängd."
+    "cancelled": "Du är fortfarande gömd."
   },
   "hide": {
     "title": "Hur länge vill du vara gömd?",
@@ -1067,9 +1058,8 @@
     "logOutMessage": "Nästa gång loggar du in med din e-post.",
     "title": "Inställningar",
     "location": "Plats",
-    "background": "Dela även när appen är stängd",
     "share": "Dela min plats",
-    "shareHint": "Av betyder Gömd: ingen ser var du är.",
+    "shareHint": "Delar plats när appen är öppen. Av betyder Gömd: ingen ser var du är.",
     "shareHintWeb": "Delar plats medan fliken är öppen. Av betyder Gömd: ingen ser var du är.",
     "notifications": "Aviseringar",
     "admin": "Admin",

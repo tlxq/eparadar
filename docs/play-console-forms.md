@@ -1,8 +1,8 @@
 # Google Play Console: form answers
 
 Answers for the Play Console forms under "App content", taken from the app and the privacy
-policy (`packages/legal/src/privacy.ts`). The store text itself is in `store-listing-sv.md`, the
-background-location declaration in `play-background-location-declaration-sv.md`. If the app
+policy (`packages/legal/src/privacy.ts`). The store text itself is in `store-listing-sv.md`. The app
+asks for no background location, so Play needs no background-location declaration. If the app
 starts collecting something new, update this file in the same PR as the privacy policy.
 
 ## Privacy policy
