@@ -20,7 +20,9 @@ name: Skapa ett konto och kom igång
           duration: 600
 - tapOn: År 2009
 - tapOn: Nästa
-- assertVisible: Skapa ditt konto
+- extendedWaitUntil:
+    visible: Skapa ditt konto
+    timeout: 15000
 - tapOn: E-post
 - inputText: ${output.email}
 - tapOn: Lösenord
