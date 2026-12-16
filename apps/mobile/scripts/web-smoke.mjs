@@ -280,7 +280,9 @@ try {
       await tab.goto(`${base}/settings`);
       await tab.getByText('Delar plats medan fliken är öppen', { exact: false }).waitFor();
       await tab.getByTestId('sharing-toggle').getByRole('switch').click();
-      await tab.getByText('Dina polare ser dig medan fliken är öppen.').waitFor();
+      await tab
+        .getByText('Dina polare ser dig. Din plats uppdateras medan fliken är öppen.')
+        .waitFor();
       const token = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
         method: 'POST',
         headers: { apikey: serviceKey, 'content-type': 'application/json' },

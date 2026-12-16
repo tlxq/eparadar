@@ -7,7 +7,7 @@ name: Inställningar
 - tapOn: Inställningar
 - runFlow: ../subflows/settle.yaml
 - assertVisible: Plats
-- assertVisible: Hur länge du delar
+- assertVisible: Dela min plats
 - assertNotVisible: Skaka för att rapportera
 - takeScreenshot: installningar
 - scrollUntilVisible:
