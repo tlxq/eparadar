@@ -12,6 +12,7 @@ const routes = {
   safety: '/sakerhet',
   deleteAccount: '/radera-konto',
   confirmEmail: '/bekrafta',
+  test: '/testa',
 } as const;
 
 export const SITE = {
@@ -19,6 +20,11 @@ export const SITE = {
   app: {
     signUp: 'https://app.eparadar.se/sign-up',
     deleteAccount: 'https://app.eparadar.se/delete-account',
+    web: 'https://app.eparadar.se',
+  },
+  playTest: {
+    group: 'https://groups.google.com/g/eparadar-testare',
+    optIn: 'https://play.google.com/apps/testing/com.tlxq.eparadar',
   },
   contactEmail: CONTACT_EMAIL,
   routes,
