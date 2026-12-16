@@ -16,8 +16,7 @@ measure speed (see the release section of `docs/development.md`).
 
 1. Make `flows/<task>.yaml` with `appId: com.tlxq.eparadar.dev` and a Swedish `name`.
 2. Start it with `- runFlow: ../subflows/open-app.yaml`: it clears the app, opens the dev client
-   with its onboarding, dev menu and tools button turned off, and signs in. The clear keeps the background location task of the flow
-   before from crashing the dev client.
+   with its onboarding, dev menu and tools button turned off, and signs in.
 3. Tap and assert on the visible Swedish text. Regular expressions (`'Chatt.*'`) cover counts
    and names that change. Tabs whose name is also on the map (Polare) are tapped by id
    (`id: tab-friends`, `tab-<route>`), since the app opens on Karta.

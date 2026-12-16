@@ -14,9 +14,8 @@ import { Spacing } from '@/constants/theme';
 import { confirmSignOut } from '@/features/auth/confirm-sign-out';
 import { getErrorMessage } from '@/lib/errors';
 import { turnSharingOff } from '@/lib/location-sharing';
-import { startLocationSharing, stopLocationSharingQuietly } from '@/lib/location-task';
 import { useMyLocation } from '@/features/map/hooks';
-import { showSharingFailure, useSharingToggle } from '@/features/map/use-sharing-toggle';
+import { useSharingToggle } from '@/features/map/use-sharing-toggle';
 import { hiddenUntil, hiddenUntilText } from '@/lib/hide-timer';
 import { useUserId } from '@/hooks/use-user-id';
 import { shareMyData } from '@/features/profile/export';
@@ -44,7 +43,7 @@ const POLICY_LINKS: {
 
 export default function SettingsScreen() {
   const userId = useUserId();
-  const { toggleSharing, show, enableBackground, busy, pending } = useSharingToggle();
+  const { toggleSharing, show, busy, pending } = useSharingToggle();
   const { data: isAdmin } = useIsAdmin();
   const [error, setError] = useState<string | null>(null);
 
@@ -53,7 +52,6 @@ export default function SettingsScreen() {
   const sharingShown = pending ?? sharingEnabled;
   const hidden = location && sharingEnabled ? hiddenUntil(location) : null;
   const hiddenText = hiddenUntilText(hidden);
-  const [backgroundGranted, setBackgroundGranted] = useState<boolean | null>(null);
   const [exporting, setExporting] = useState(false);
 
   useFocusEffect(
@@ -67,17 +65,6 @@ export default function SettingsScreen() {
           return;
         }
         setError(null);
-        const background = await Location.getBackgroundPermissionsAsync();
-        setBackgroundGranted(background.status === 'granted');
-        if (background.status !== 'granted') {
-          await stopLocationSharingQuietly();
-          return;
-        }
-        try {
-          await startLocationSharing();
-        } catch (err) {
-          setError(getErrorMessage(err));
-        }
       });
     }, [userId, sharingEnabled, refetch]),
   );
@@ -85,13 +72,6 @@ export default function SettingsScreen() {
   function handleToggle(value: boolean) {
     setError(null);
     return toggleSharing(value);
-  }
-
-  async function handleBackground() {
-    setError(null);
-    const failure = await enableBackground();
-    if (failure) showSharingFailure(failure);
-    else setBackgroundGranted(true);
   }
 
   async function handleExport() {
@@ -129,17 +109,6 @@ export default function SettingsScreen() {
 
           <SectionLabel style={styles.sectionLabel}>{t('settings.location')}</SectionLabel>
           <SettingsGroup>
-            {ON_PHONE && sharingEnabled && backgroundGranted === false ? (
-              <LinkRow
-                testID="background-sharing"
-                icon="navigation-arrow"
-                label={t('settings.background')}
-                role="button"
-                chevron
-                busy={busy}
-                onPress={handleBackground}
-              />
-            ) : null}
             <SwitchRow
               testID="sharing-toggle"
               title={t('settings.share')}

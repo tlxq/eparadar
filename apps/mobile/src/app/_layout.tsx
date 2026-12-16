@@ -15,8 +15,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
 
 import '@/features/auth/demo-code';
-import '@/lib/location-task';
-import { stopSharingWhenSignedOut } from '@/lib/stop-sharing-on-sign-out';
 
 import { webScreenLayout } from '@/components/app-only';
 import { ChooseHost } from '@/components/choose-host';
@@ -40,7 +38,7 @@ import { queryClient } from '@/lib/queryClient';
 import { applySession } from '@/lib/session-change';
 import { recordAppDay } from '@/lib/store-rating';
 import { useWhatsNew } from '@/lib/whats-new';
-import { useWebLocationSync } from '@/features/map/use-web-location-sync';
+import { useLocationSync } from '@/features/map/use-location-sync';
 import { clearWebReturn, signedInHome } from '@/lib/web-return';
 import {
   setNotificationNavigationReady,
@@ -58,7 +56,6 @@ const rootScreenLayout = webScreenLayout('root');
 
 function AppWebFrame({ children }: { children: ReactNode }) {
   const { data: requests } = useFriendRequests();
-  useWebLocationSync();
   const unreadChats = useUnreadChatCount();
   return (
     <WebFrame friendRequests={requests?.length ?? 0} unreadChats={unreadChats}>
@@ -68,6 +65,11 @@ function AppWebFrame({ children }: { children: ReactNode }) {
 }
 
 const Frame = ON_WEB ? AppWebFrame : Fragment;
+
+function LocationSync() {
+  useLocationSync();
+  return null;
+}
 
 function seeThrough(theme: typeof DefaultTheme): typeof DefaultTheme {
   if (!ON_WEB) return theme;
@@ -104,12 +106,7 @@ function RootLayout() {
       if (newSession) syncPushTokenIfGranted(newSession.user.id);
     });
 
-    const stopWatching = stopSharingWhenSignedOut(supabase.auth);
-
-    return () => {
-      listener.subscription.unsubscribe();
-      stopWatching();
-    };
+    return () => listener.subscription.unsubscribe();
   }, []);
 
   useEffect(() => setupNotificationResponseListener(), []);
@@ -211,6 +208,7 @@ function RootLayout() {
             <Stack.Screen name="community" />
           </Stack>
         </Frame>
+        {session ? <LocationSync /> : null}
         {session ? <PersonSheetHost /> : null}
         {session ? <ReportSheetHost /> : null}
         {session ? <ShareSheetHost /> : null}

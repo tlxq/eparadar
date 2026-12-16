@@ -20,12 +20,12 @@ jest.mock('@/features/map/use-foreground-location-sync', () => ({
   useForegroundLocationSync: (args: unknown) => mockSync(args),
 }));
 jest.mock('expo-location', () => ({
-  Accuracy: { High: 4 },
+  Accuracy: { Balanced: 3 },
   watchPositionAsync: (options: unknown, callback: (update: unknown) => void) =>
     mockWatch(options, callback),
 }));
 
-import { useWebLocationSync } from '@/features/map/use-web-location-sync';
+import { useLocationSync } from '@/features/map/use-location-sync';
 
 let changeListener: ((state: string) => void) | null = null;
 
@@ -43,17 +43,17 @@ function lastSync() {
   return mockSync.mock.calls.at(-1)?.[0] as { enabled: boolean; position: unknown };
 }
 
-describe('useWebLocationSync', () => {
+describe('useLocationSync', () => {
   it('does not watch the position while sharing is off', async () => {
-    await renderHook(() => useWebLocationSync());
+    await renderHook(() => useLocationSync());
     expect(mockWatch).not.toHaveBeenCalled();
     expect(lastSync().enabled).toBe(false);
     expect(mockExpiry).toHaveBeenLastCalledWith(null);
   });
 
-  it('sends positions while sharing and stops when the tab is hidden', async () => {
+  it('sends positions while sharing and stops when the app goes to the background', async () => {
     mockLocation = { sharing_enabled: true, hidden_until: null };
-    await renderHook(() => useWebLocationSync());
+    await renderHook(() => useLocationSync());
     await act(async () => {});
 
     expect(mockWatch).toHaveBeenCalledTimes(1);
@@ -78,7 +78,7 @@ describe('useWebLocationSync', () => {
   it('sends nothing while hidden and watches the hide timer', async () => {
     const until = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString();
     mockLocation = { sharing_enabled: true, hidden_until: until };
-    await renderHook(() => useWebLocationSync());
+    await renderHook(() => useLocationSync());
     await act(async () => {});
     expect(mockWatch).not.toHaveBeenCalled();
     expect(lastSync().enabled).toBe(false);
@@ -90,7 +90,7 @@ describe('useWebLocationSync', () => {
       sharing_enabled: true,
       hidden_until: new Date(Date.now() - 60 * 1000).toISOString(),
     };
-    await renderHook(() => useWebLocationSync());
+    await renderHook(() => useLocationSync());
     await act(async () => {});
     expect(mockWatch).toHaveBeenCalledTimes(1);
     expect(mockExpiry).toHaveBeenLastCalledWith(null);

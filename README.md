@@ -30,7 +30,7 @@ taken apart, so the rules live in the database instead.
 - Location is off until you turn it on, and then only accepted friends see it. A row-level security
   policy in Postgres checks the friendship on every read, so a changed app or the public anon key
   gets nothing more. Someone who is not a friend sees a name and a picture, nothing else.
-- Everything that shows where someone is or was runs out on the server: a position after 12 hours,
+- Everything that shows where someone is or was runs out on the server: a position after 8 hours,
   a status after 1 hour, a warning after 2 hours, other spots after 24 hours, a meetup a day after it
   starts. A `pg_cron` job clears them every 10 minutes.
 - pgTAP tests cover every table and function, each as four callers: logged out, a stranger, a

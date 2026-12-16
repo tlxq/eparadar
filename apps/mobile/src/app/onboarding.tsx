@@ -244,10 +244,7 @@ export default function OnboardingScreen() {
       if (result.ok) {
         setShared(true);
         queryClient.invalidateQueries({ queryKey: queryKeys.myLocation(userId) });
-        showToast({
-          tone: result.background ? 'success' : 'info',
-          message: sharingStartedMessage(result.background),
-        });
+        showToast({ tone: 'success', message: sharingStartedMessage() });
       } else if (result.cancelled) {
         setSharing(false);
         return;

@@ -70,7 +70,7 @@ jest.mock('@/features/friends/components/friend-code-card', () => ({
   },
 }));
 
-type EnableResult = { ok: boolean; background?: boolean; cancelled?: boolean };
+type EnableResult = { ok: boolean; cancelled?: boolean };
 const mockEnable =
   jest.fn<(userId: string, options: { explained?: boolean }) => Promise<EnableResult>>();
 jest.mock('@/lib/location-sharing', () => ({
@@ -105,7 +105,7 @@ beforeEach(() => {
   mockSetName.mockResolvedValue();
   mockAvailable.mockResolvedValue(true);
   mockCompleteOnboarding.mockResolvedValue();
-  mockEnable.mockResolvedValue({ ok: true, background: false });
+  mockEnable.mockResolvedValue({ ok: true });
 });
 
 describe('OnboardingScreen', () => {

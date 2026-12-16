@@ -141,28 +141,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/lib/location-task.ts",
-    "to": "src/features/map/api.ts",
-    "unresolvedTo": "@/features/map/api",
-    "dependencyTypes": ["aliased", "aliased-tsconfig", "aliased-tsconfig-paths", "local", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "shared-imports-feature"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/lib/location-task.ts",
-    "to": "src/features/map/motion.ts",
-    "unresolvedTo": "@/features/map/motion",
-    "dependencyTypes": ["aliased", "aliased-tsconfig", "aliased-tsconfig-paths", "local", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "shared-imports-feature"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/lib/push-notifications.ts",
     "to": "src/features/profile/api.ts",
     "unresolvedTo": "@/features/profile/api",

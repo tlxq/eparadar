@@ -12,16 +12,12 @@ import {
 } from '@/features/map/markers';
 import { fetchSpotPhotoCounts, fetchSpots } from '@/features/map/spots';
 import { fetchEveningHeat, type HeatCell } from '@/features/map/status';
-import { useForegroundLocationSync } from '@/features/map/use-foreground-location-sync';
-import { useHideExpiry } from '@/features/map/use-hide-expiry';
-import { hiddenUntil } from '@/lib/hide-timer';
 import { useDevicePosition } from '@/features/map/use-device-position';
 import { useMeetups } from '@/features/meetups/hooks';
 import { useMyCars, useProfile } from '@/features/profile/hooks';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useSignedUrls } from '@/hooks/use-signed-url';
 import { useUserId } from '@/hooks/use-user-id';
-import { ON_WEB } from '@/lib/platform';
 import { queryKeys } from '@/lib/query-keys';
 
 const NO_HEAT: HeatCell[] = [];
@@ -35,16 +31,6 @@ export function useMapLayers() {
   const { data: meetups } = useMeetups();
   const { data: myLocation } = useMyLocation();
   const { data: myProfile } = useProfile();
-  const hidden = myLocation ? hiddenUntil(myLocation) : null;
-  const sharingHere = !ON_WEB && !!myLocation?.sharing_enabled;
-  const syncHere = sharingHere && !hidden;
-  useHideExpiry(sharingHere ? hidden : null);
-  useForegroundLocationSync({
-    userId,
-    enabled: syncHere,
-    position: device.position,
-    motion: device.motion,
-  });
   const { data: myCars } = useMyCars();
   const { data: heatCells } = useQuery({
     queryKey: queryKeys.eveningHeat(userId),

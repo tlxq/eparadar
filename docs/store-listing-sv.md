@@ -26,7 +26,7 @@ nära dig.
 ### Plats på dina villkor
 
 Platsdelning är avstängd från början. Om du själv aktiverar den kan dina polare
-se din aktuella plats på kartan, även när appen ligger i bakgrunden. Platsen delas aldrig
+se var du var senast du hade appen öppen. Appen använder aldrig plats i bakgrunden. Platsen delas aldrig
 offentligt. Du kan gömma dig, stänga av delningen i Inställningar eller återkalla
 telefonens behörighet när du vill.
 
