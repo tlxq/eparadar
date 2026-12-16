@@ -9,6 +9,7 @@ const PATHS = [
   SITE.routes.community,
   SITE.routes.safety,
   SITE.routes.deleteAccount,
+  SITE.routes.test,
 ];
 
 export const GET: APIRoute = () => {

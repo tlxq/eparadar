@@ -37,7 +37,13 @@ test('every section is labelled by a heading that exists', () => {
 
 test('the build has every page, the 404 page among them', () => {
   const names = pages.map((page) => page.name);
-  for (const name of ['index.html', 'en/index.html', '404.html', 'bekrafta/index.html']) {
+  for (const name of [
+    'index.html',
+    'en/index.html',
+    '404.html',
+    'bekrafta/index.html',
+    'testa/index.html',
+  ]) {
     assert.ok(names.includes(name), `${name} is missing`);
   }
   for (const path of LEGAL)
@@ -53,6 +59,16 @@ test('/bekrafta moves focus to the heading of the section it switches to', () =>
       `h-${state} is not focusable`,
     );
   assert.match(html, /\.focus\(\)/, 'the script never calls focus()');
+});
+
+test('/testa links to the tester group, the Play opt-in and the web app', () => {
+  const html = pages.find((page) => page.name === 'testa/index.html').html;
+  for (const href of [
+    'https://groups.google.com/g/eparadar-testare',
+    'https://play.google.com/apps/testing/com.tlxq.eparadar',
+    'https://app.eparadar.se',
+  ])
+    assert.ok(html.includes(`href="${href}"`), `no link to ${href}`);
 });
 
 test('the icons a browser asks for by default exist', () => {
