@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Location from 'expo-location';
+import { currentPosition } from '@/lib/current-position';
 import { Platform, StyleSheet, useColorScheme, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MapColors } from '@eparadar/theme/colors';
@@ -166,16 +167,10 @@ export default function MapScreen() {
       if (lastKnown) centerOn(lastKnown.coords.latitude, lastKnown.coords.longitude);
 
       setLocating(true);
-      try {
-        const position = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
-        });
-        centerOn(position.coords.latitude, position.coords.longitude);
-      } catch {
-        if (!lastKnown) showToast({ tone: 'error', message: t('map.noPosition') });
-      } finally {
-        setLocating(false);
-      }
+      const position = await currentPosition();
+      setLocating(false);
+      if (position) centerOn(position.coords.latitude, position.coords.longitude);
+      else if (!lastKnown) showToast({ tone: 'error', message: t('map.noPosition') });
     },
     [postToMap, recheckLocation],
   );

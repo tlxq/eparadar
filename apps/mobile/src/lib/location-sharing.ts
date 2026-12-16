@@ -2,20 +2,16 @@ import * as Location from 'expo-location';
 
 import { t } from '@/i18n';
 import { setLocationSharing, upsertLocation } from '@/features/map/api';
+import { currentPosition } from '@/lib/current-position';
 import { requestLocationPermissions } from '@/lib/location-permission';
 import { ON_WEB } from '@/lib/platform';
 
 type EnableResult =
   { ok: true } | { ok: false; reason: string; blocked: boolean; cancelled: boolean };
 
-async function currentPosition() {
-  const known = await Location.getLastKnownPositionAsync();
-  if (known) return known;
-  try {
-    return await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-  } catch {
-    return null;
-  }
+async function sharingPosition() {
+  const known = await Location.getLastKnownPositionAsync().catch(() => null);
+  return known ?? (await currentPosition());
 }
 
 export function sharingStartedMessage() {
@@ -35,7 +31,7 @@ export async function enableLocationSharing(
       cancelled: permission.cancelled,
     };
   }
-  const position = await currentPosition();
+  const position = await sharingPosition();
   if (!position) {
     return {
       ok: false,

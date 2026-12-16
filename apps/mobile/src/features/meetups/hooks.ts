@@ -4,6 +4,7 @@ import { t } from '@/i18n';
 import { haptic } from '@/lib/haptics';
 import { recordMeetupJoined } from '@/lib/store-rating';
 import * as Location from 'expo-location';
+import { currentPosition } from '@/lib/current-position';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
@@ -178,10 +179,8 @@ export function useAutoCheckIn(meetupId: string | undefined) {
       if (!granted || cancelled) return;
 
       try {
-        const position = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
-        });
-        if (cancelled) return;
+        const position = await currentPosition();
+        if (!position || cancelled) return;
         const isHere = await checkInAtMeetup(
           meetupId,
           position.coords.latitude,
