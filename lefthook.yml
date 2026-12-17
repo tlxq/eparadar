@@ -6,9 +6,21 @@ pre-commit:
       run: gitleaks git --pre-commit --staged --redact --no-banner
     - name: public
       run: tools/public-guard staged
-    - name: format
-      run: mise run format {staged_files}
-      stage_fixed: true
+    - name: format and lint
+      group:
+        piped: true
+        jobs:
+          - name: format
+            run: mise run format {staged_files}
+            stage_fixed: true
+          - name: eslint
+            root: apps/mobile/
+            glob: '*.{js,cjs,mjs,jsx,ts,tsx}'
+            run: npx eslint --quiet --no-warn-ignored {staged_files}
+          - name: import rules
+            root: apps/mobile/
+            glob: '*.{js,jsx,ts,tsx}'
+            run: npx depcruise src --config .dependency-cruiser.cjs --ignore-known --output-type err
 
 commit-msg:
   jobs:
