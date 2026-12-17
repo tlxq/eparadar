@@ -53,7 +53,15 @@ Build from the shared parts in `apps/mobile/src/components`:
 - Pictures of people: `Avatar`.
 - The person row: `ListRow` with `Avatar` as `leading` (see `app/chat/new.tsx`); there is no separate person-row component.
 
-Order: design pitch (`workflow:design-pitch`, with the taste questions) → check the words with `workflow:signum` and the glossary in `docs/ux.md` → build → `eparadar-verify` → one phone look before merge.
+Order: `/impeccable shape` → build → `/impeccable polish` → `eparadar-verify` → one phone look before merge. It reads
+`PRODUCT.md` (who and why) and `DESIGN.md` (the look); `docs/ux.md` wins when they disagree.
+
+- Before building: walk the whole flow (`docs/ux.md`), then ask 3–4 taste questions together in one picker, each option
+  with a short reason and the recommended one first. An option that moves something says what else it touches.
+- Show it as the real component on a preview screen, with every value at its longest, and build the rest only after a pick.
+- A new look for the website is compared side by side with its reference page, on laptop and phone, before it is shown.
+- Check new words against the glossary in `docs/ux.md`.
+- Impeccable's edit hook reads web code only. In the app, ESLint and the phone look do that job.
 
 ## Swedish text
 

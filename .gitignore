@@ -34,3 +34,7 @@ supabase/.temp
 
 apps/mobile/src/features/map/maplibre-inline.generated.ts
 .turbo/
+
+# Impeccable (design tool): only config.json is shared
+**/.impeccable/*
+!**/.impeccable/config.json
