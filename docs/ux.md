@@ -7,6 +7,17 @@ code does it (tokens, components, file places): `.claude/rules/design.md`.
 A common pattern that meets WCAG better than ours replaces ours: this page changes first, in its own PR, then the
 screens.
 
+## The whole flow
+
+- A change starts with the whole task, from where it begins to where it ends, on the phone. The taps are counted on the
+  real screen, never guessed, and the new way has no more of them than the old.
+- One tap per real decision. A screen opens on the next thing to do, not the last thing done.
+- Every fact and every action has one home. Another screen links there; it never gets its own copy or a second set of
+  buttons.
+- One word per thing, everywhere. No title that repeats the tab, no sentence that repeats the status.
+- No dead ends: every state has a next step. What only waits carries on by itself and moves you on when it is done.
+- No internal names in text people read: no ids, error codes, table names or tool names.
+
 ## Fields
 
 - The label stays visible above the field. The field is empty until you type.

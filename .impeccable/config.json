@@ -1,0 +1,19 @@
+{
+  "telemetry": false,
+  "buildPath": "code",
+  "hook": {
+    "quiet": true
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-17T14:07:00.216Z",
+        "reason": "docs/decisions/shared-design.md: body text is Inter"
+      }
+    ]
+  }
+}
