@@ -28,15 +28,11 @@ export const queryKeys = {
   notificationSettings: (userId: string | undefined) => ['notificationSettings', userId] as const,
   myLocation: (userId: string | undefined) => ['myLocation', userId] as const,
   friendLocations: (userId: string | undefined) => ['friendLocations', userId] as const,
-  friendCode: (userId: string | undefined) => ['friendCode', userId] as const,
   spots: () => ['spots'] as const,
   allSpotPhotos: () => ['spotPhotos'] as const,
   spotPhotos: (spotId: string | undefined) => ['spotPhotos', spotId] as const,
   signedUrl: (bucket: string, path: string | null | undefined) =>
     ['signedUrl', bucket, path] as const,
-  allNearby: (userId: string | undefined) => ['nearby', userId] as const,
-  nearby: (userId: string | undefined, lat: string | undefined, lng: string | undefined) =>
-    ['nearby', userId, lat, lng] as const,
   spotPhotoCounts: () => ['spotPhotoCounts'] as const,
   warningVotes: (spotId: string | undefined) => ['warningVotes', spotId] as const,
   sharedMeetup: (meetupId: string) => ['sharedMeetup', meetupId] as const,

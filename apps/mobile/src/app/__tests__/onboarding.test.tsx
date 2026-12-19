@@ -62,9 +62,8 @@ jest.mock('@/features/profile/api', () => ({
   isUsernameAvailable: (username: string) => mockAvailable(username),
 }));
 
-jest.mock('@/features/friends/components/friend-code-card', () => ({
-  useFriendCode: () => ({}),
-  FriendCodeCard: () => {
+jest.mock('@/features/friends/components/polare-link-card', () => ({
+  PolareLinkCard: () => {
     const { Text } = require('react-native');
     return <Text>QR</Text>;
   },

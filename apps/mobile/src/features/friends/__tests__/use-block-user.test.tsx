@@ -21,7 +21,6 @@ const screensWithThePerson = [
   queryKeys.conversations('me'),
   queryKeys.messages('c1'),
   queryKeys.friendLocations('me'),
-  queryKeys.allNearby('me'),
   queryKeys.meetups(),
 ];
 

@@ -43,6 +43,7 @@ test('the build has every page, the 404 page among them', () => {
     '404.html',
     'bekrafta/index.html',
     'testa/index.html',
+    'u/index.html',
   ]) {
     assert.ok(names.includes(name), `${name} is missing`);
   }
@@ -69,6 +70,22 @@ test('/testa links to the tester group, the Play opt-in and the web app', () => 
     'https://app.eparadar.se',
   ])
     assert.ok(html.includes(`href="${href}"`), `no link to ${href}`);
+});
+
+test('/u is noindex, out of the sitemap, and links to the app and /testa', () => {
+  const html = pages.find((page) => page.name === 'u/index.html').html;
+  assert.match(html, /<meta name="robots" content="noindex"/);
+  assert.ok(html.includes('href="/testa"'));
+  assert.ok(!readFileSync(join(dist, 'sitemap.xml'), 'utf8').includes('/u<'));
+});
+
+test('assetlinks.json is valid JSON for the app package', () => {
+  const links = JSON.parse(readFileSync(join(dist, '.well-known/assetlinks.json'), 'utf8'));
+  assert.equal(links[0].target.package_name, 'com.tlxq.eparadar');
+  assert.deepEqual(links[0].relation, ['delegate_permission/common.handle_all_urls']);
+  for (const print of links[0].target.sha256_cert_fingerprints) {
+    assert.match(print, /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
+  }
 });
 
 test('the icons a browser asks for by default exist', () => {

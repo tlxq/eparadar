@@ -5,9 +5,17 @@ name: Lägg till en polare
 - tapOn:
     id: tab-friends
 - tapOn: Lägg till polare
-- assertVisible: 'Giltig i.*'
+- assertVisible: Dela min länk
 - assertVisible: Skanna kod
-- assertVisible: Bjud in polare
-- assertVisible: '.*Radarn'
+- assertVisible: '@alva'
 - takeScreenshot: lagg-till-kompis
+- tapOn: Användarnamn
+- inputText: noah
+- tapOn: Sök
+- assertVisible: Ingen med användarnamnet noah
+- eraseText: 10
+- inputText: '@Elsa'
+- tapOn: Sök
+- assertVisible: Elsa Strand
+- back
 - back

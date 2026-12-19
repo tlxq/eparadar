@@ -93,7 +93,6 @@ export function useSendFriendRequest() {
     mutationFn: ({ userId: targetUserId }: { userId: string; name: string }) =>
       sendFriendRequest(targetUserId),
     onSuccess: (row, { name }) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.allNearby(userId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.outgoingRequests(userId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.friends(userId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.friendRequests(userId) });

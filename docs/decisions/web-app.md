@@ -9,8 +9,8 @@ each screen keeps the same privacy rules there. Open today:
   picture. The switch that puts a post on the map stays in the app.
 - Häng, a list of current meetups built from the same row as the app, and the meetup screen with
   "Jag vill med". A häng is put out from Karta, and its maker can edit it and invite polare.
-- Polare: the list and accepting friend requests. A friend is added only in person, by the QR scan or
-  the radar, so adding one stays in the app (`friends-in-person.md`).
+- Polare: the list and accepting friend requests. Adding a friend (search, link, QR) stays in the app
+  (`add-polare-by-request.md`).
 - The profiles of other people (the page and the sheet), and the cars, with adding and editing your own.
 - The account: Profil, Inställningar, blocked people, change password and e-mail, export, delete
   account, the legal texts, sign-in and sign-up. Where the browser can't share, the invite link is

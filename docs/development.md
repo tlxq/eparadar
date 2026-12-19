@@ -122,8 +122,8 @@ Picture runs hold the clock so two runs of one commit give the same pictures: `e
 emulator to 12:00 (a fixed-offset zone) at the start of the current UTC hour before each flow, seeds the
 database relative to that hour (the reset's seed file sets `app.seed_anchor` first, read by `pg_temp.seed_now()`
 in `supabase/seed.sql`), and uses a fixed sign-up address (`PICTURE_STAMP`) and a fixed friend code for the demo
-user. Plain `e2e` keeps the real clock. Every e2e run turns the emulator's animations off, which the app and the
-map read as reduced motion (the radar and the map pulses stand still), hides the wifi icon, and
+user (old builds only, gone in step 5b). Plain `e2e` keeps the real clock. Every e2e run turns the emulator's animations off, which the app and the
+map read as reduced motion (the map pulses stand still), hides the wifi icon, and
 `settle-map.yaml` waits until the map reports it is idle (testID `map-idle`) instead of a fixed pause.
 
 After hours of emulator uptime the Maestro driver stops starting. When a flow fails with a driver start or

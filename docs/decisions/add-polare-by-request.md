@@ -1,0 +1,27 @@
+# A polare is added by username, link or QR; the request is the safety rule
+
+**Chosen:** the "Lägg till polare" sheet holds an exact-username search, your QR code, "Dela min länk" and Skanna
+kod. The QR code and the link are the same thing, `https://www.eparadar.se/u/<username>`, and they never change,
+so a screenshot works like the link. Any of the three opens the person's profile, where "Lägg till" sends a
+request. Nothing is shared until the other person accepts it.
+
+- `find_polare` finds only an exact username, only in your own age group, never yourself, nobody blocked either
+  way and nobody who has not picked a username yet. Every miss looks the same ("Ingen med användarnamnet …"), so a
+  search can't tell an adult from a name that doesn't exist. 10 searches per 10 minutes per account. The
+  limit only slows guessing down: a logged-in user can already read the profile cards of their own age group
+  (`can_see_profile`), so the age group is the line, not the limit.
+- On Android the link opens the app (App Links: `assetlinks.json` on www.eparadar.se and an intent filter in
+  `app.config.ts`). Elsewhere it opens a static page that shows the name from the link and the store button; it
+  looks nothing up, so it can't be used to check whether a username exists.
+- The radar, the 5-minute codes and their tables stay on the server until the build with this sheet is the oldest
+  one allowed (`apps/web/public/app/version.json`), then go (plan step 5b).
+
+**Why:** the reference apps add friends by username and link, with one control (the request). The old rule
+(friends only from a live scan or the 100 m radar) was a rule only we knew, kept two people who don't meet
+apart, and the radar showed strangers to each other. The request, the age group and block and report carry
+the safety instead. Tom chose this on 2026-12-19 (plan step 5).
+
+**What would change it:** a report of someone hunting usernames, or a store review that asks for less.
+
+This replaces "Friends are added only with a live QR scan" and "The nearby radar is an exception to
+friends-only".

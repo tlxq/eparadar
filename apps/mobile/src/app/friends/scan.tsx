@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { Linking, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/empty-state';
@@ -11,6 +12,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { RedeemPanel } from '@/features/friends/components/redeem-result';
 import { parseScannedFriendCode } from '@/features/friends/friend-code';
+import { parsePolareLink } from '@/features/friends/polare-link';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 import { goBackOr } from '@/lib/navigation';
@@ -49,6 +51,12 @@ export default function ScanFriendCodeScreen() {
 
   function handleScan({ data }: BarcodeScanningResult) {
     if (handled.current) return;
+    const username = parsePolareLink(data);
+    if (username) {
+      handled.current = true;
+      router.replace(`/u/${username}`);
+      return;
+    }
     const code = parseScannedFriendCode(data);
     if (!code) {
       setHint(t('scan.notOurs'));

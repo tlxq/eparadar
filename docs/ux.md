@@ -53,7 +53,7 @@ screens.
 
 - A pushed screen has the back arrow (chevron) at the top left, sign-in steps too. A tab root has none.
 - A modal with something to fill in has "Avbryt" at the top left and its verb at the top right. A modal that only
-  shows something (a code, the scanner, Radarn, a häng) has the X ("Stäng"). The button stays the same while
+  shows something (a code, the scanner, a häng) has the X ("Stäng"). The button stays the same while
   the screen loads or fails.
 - The ⋯ next to a title opens a menu at the button (`DropdownButton`). A big button at the bottom of the screen
   opens a bottom sheet (`ActionSheet`), where the thumb already is.
@@ -98,7 +98,6 @@ screens.
   or 250 ms eases; sheets use one gentle spring without overshoot; under reduced motion every change is a plain 150 ms fade.
 - Press, through `Pressed` in `constants/theme`: a control dims and shrinks a little, content dims, a list row
   or sheet item fills its background.
-- The radar pulse may loop. With reduced motion, nothing moves.
 - Feel, all through `haptic(moment)` in `lib/haptics`, only at key moments: sharing on, ghost mode on, a sent post or
   message, joining a Häng, a friend accepted, a pull-to-refresh catching, an error toast. Ordinary taps, switches,
   tabs, scrolling and navigation never vibrate.
