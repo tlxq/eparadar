@@ -84,6 +84,7 @@ select throws_ok(
 );
 
 select tests.login_as('c2000003-0000-0000-0000-000000000001');
+select count(*) from public.find_polare('test_px_friend');
 
 select lives_ok(
   $$ select public.report_content('profile', 'c2000002-0000-0000-0000-000000000001', 'spam', null) $$,

@@ -7,9 +7,11 @@ request. Nothing is shared until the other person accepts it.
 
 - `find_polare` finds only an exact username, only in your own age group, never yourself, nobody blocked either
   way and nobody who has not picked a username yet. Every miss looks the same ("Ingen med användarnamnet …"), so a
-  search can't tell an adult from a name that doesn't exist. 10 searches per 10 minutes per account. The
-  limit only slows guessing down: a logged-in user can already read the profile cards of their own age group
-  (`can_see_profile`), so the age group is the line, not the limit.
+  search can't tell an adult from a name that doesn't exist. 10 searches per 10 minutes per account. A hit is
+  the only way to a stranger's profile card: `can_see_profile` opens it to the finder for 24 hours
+  (`polare_lookups`), so the profile screen, the request and a report work. Otherwise a card is readable by
+  polare, requests either way, chat mates, and, in your own age group, people who comment on or react to a
+  polare's post, put a photo on a polare's spot or wrote in a chat you are in. Nobody can list the age group, so the limit is what stops guessing.
 - On Android the link opens the app (App Links: `assetlinks.json` on www.eparadar.se and an intent filter in
   `app.config.ts`). Elsewhere it opens a static page that shows the name from the link and the store button; it
   looks nothing up, so it can't be used to check whether a username exists.
