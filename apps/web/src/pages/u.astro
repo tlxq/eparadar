@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title="Bli polare på epaRadar"
+  description="Öppna länken i epaRadar och bli polare."
+  canonicalPath={SITE.routes.invite}
+  robotsNoindex
+>
+  <Header />
+  <main>
+    <section aria-labelledby="invite" id="valid" hidden>
+      <h1 id="invite" tabindex="-1">Öppna <span id="name"></span> i epaRadar</h1>
+      <p>I appen ser du profilen och kan lägga till som polare. Har du inte appen än hämtar du den först.</p>
+      <p class="actions">
+        <a class="btn" id="open" href="eparadar://u/">Öppna i appen</a>
+        <a class="btn alt" href={SITE.routes.test}>Hämta epaRadar</a>
+      </p>
+    </section>
+    <section aria-labelledby="fallback" id="invalid">
+      <h1 id="fallback" tabindex="-1">Hämta epaRadar</h1>
+      <p>Den här länken går inte att öppna. Hämta appen så hittar du dina polare där.</p>
+      <p class="actions">
+        <a class="btn" href={SITE.routes.test}>Hämta epaRadar</a>
+      </p>
+    </section>
+    <p class="note">
+      Har du iPhone? Använd epaRadar i webbläsaren på <a href={SITE.app.web}>app.eparadar.se</a>.
+    </p>
+  </main>
+  <Footer narrow />
+</BaseLayout>
+
+<script>
+  const match = /^\/u\/([a-z0-9._]{3,20})\/?$/.exec(location.pathname);
+  if (match) {
+    const username = match[1];
+    document.getElementById('name')!.textContent = `@${username}`;
+    document.getElementById('open')!.setAttribute('href', `eparadar://u/${username}`);
+    document.getElementById('valid')!.hidden = false;
+    document.getElementById('invalid')!.hidden = true;
+  }
+</script>
+
+<style>
+  main {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 48px 24px 64px;
+    line-height: 1.6;
+  }
+  section[hidden] {
+    display: none;
+  }
+  h1 {
+    font-size: var(--h-l);
+    line-height: 1.05;
+    margin: 0 0 12px;
+    overflow-wrap: anywhere;
+  }
+  p {
+    color: var(--text);
+    margin: 0 0 24px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .btn.alt {
+    background: var(--bg-element);
+    color: var(--text);
+    box-shadow: none;
+  }
+  main a:not(.btn) {
+    color: var(--brand-on-surface);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>

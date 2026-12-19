@@ -1,10 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import {
-  formatFriendCode,
-  normalizeFriendCode,
-  parseScannedFriendCode,
-} from '@/features/friends/friend-code';
+import { normalizeFriendCode, parseScannedFriendCode } from '@/features/friends/friend-code';
 
 describe('normalizeFriendCode', () => {
   it('uppercases, drops separators and caps the length', () => {
@@ -14,13 +10,6 @@ describe('normalizeFriendCode', () => {
 
   it('drops characters outside the unambiguous alphabet', () => {
     expect(normalizeFriendCode('O0I1L')).toBe('');
-  });
-});
-
-describe('formatFriendCode', () => {
-  it('splits a full code in two groups', () => {
-    expect(formatFriendCode('K7P2QX')).toBe('K7P-2QX');
-    expect(formatFriendCode('K7')).toBe('K7');
   });
 });
 

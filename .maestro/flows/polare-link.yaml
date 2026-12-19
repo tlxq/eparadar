@@ -1,0 +1,14 @@
+appId: com.tlxq.eparadar.dev
+name: Polarlänken
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn:
+    id: tab-friends
+- runFlow: ../subflows/settle.yaml
+- openLink: eparadar://u/elsa
+- assertVisible: Elsa Strand
+- back
+- openLink: eparadar://u/noah
+- assertVisible: Ingen med användarnamnet noah
+- takeScreenshot: polarlank-ingen
+- back

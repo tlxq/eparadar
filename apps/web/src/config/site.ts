@@ -13,6 +13,7 @@ const routes = {
   deleteAccount: '/radera-konto',
   confirmEmail: '/bekrafta',
   test: '/testa',
+  invite: '/u',
 } as const;
 
 export const SITE = {

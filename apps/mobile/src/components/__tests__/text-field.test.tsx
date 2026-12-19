@@ -92,4 +92,13 @@ describe('SearchField', () => {
     await fireEvent.press(screen.getByLabelText('Rensa sökning'));
     expect(onChangeText).toHaveBeenCalledWith('');
   });
+  it('keeps the same text box when the first letter shows the clear button', async () => {
+    const ref = createRef<TextInputInstance>();
+    const screen = await render(
+      <SearchField ref={ref} label="Sök" value="" onChangeText={jest.fn()} />,
+    );
+    const before = ref.current;
+    await screen.rerender(<SearchField ref={ref} label="Sök" value="k" onChangeText={jest.fn()} />);
+    expect(ref.current === before).toBe(true);
+  });
 });

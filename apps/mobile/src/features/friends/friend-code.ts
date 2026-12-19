@@ -4,11 +4,6 @@ import { supabase } from '@/lib/supabase';
 const FRIEND_CODE_LENGTH = 6;
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-export type FriendCode = {
-  code: string;
-  expires_at: string;
-};
-
 export type RedeemOutcome =
   'sent' | 'accepted' | 'already_sent' | 'already_friends' | 'own_code' | 'invalid';
 
@@ -28,21 +23,11 @@ export function normalizeFriendCode(input: string): string {
     .slice(0, FRIEND_CODE_LENGTH);
 }
 
-export function formatFriendCode(code: string): string {
-  return code.length > 3 ? `${code.slice(0, 3)}-${code.slice(3)}` : code;
-}
-
 export function parseScannedFriendCode(data: string): string | null {
   const trimmed = data.trim();
   if (!/^[A-Za-z0-9-]{6,7}$/.test(trimmed)) return null;
   const code = normalizeFriendCode(trimmed);
   return code.length === FRIEND_CODE_LENGTH ? code : null;
-}
-
-export async function fetchFriendCode(rotate = false): Promise<FriendCode> {
-  const { data, error } = await supabase.rpc('current_friend_code', { rotate });
-  if (error) throw error;
-  return data as unknown as FriendCode;
 }
 
 export async function redeemFriendCode(code: string): Promise<RedeemResult> {

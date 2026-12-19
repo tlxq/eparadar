@@ -183,7 +183,7 @@ function RootLayout() {
               <Stack.Screen name="chat/new" options={{ presentation: 'modal' }} />
               <Stack.Screen name="chat/[id]" />
               <Stack.Screen name="friends/add" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="friends/nearby" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="u/[username]" options={{ presentation: 'modal' }} />
               <Stack.Screen name="friends/scan" options={{ presentation: 'fullScreenModal' }} />
               <Stack.Screen name="group/[id]" />
               <Stack.Screen name="post/[id]" />

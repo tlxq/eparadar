@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { View } from 'react-native';
 
 import { t } from '@/i18n';
 import { IconButton } from '@/components/icon-button';
@@ -27,7 +28,9 @@ export function SearchField(props: SearchFieldProps) {
             accessibilityLabel={t('common.clearSearch')}
             onPress={() => props.onChangeText('')}
           />
-        ) : undefined
+        ) : (
+          <View />
+        )
       }
     />
   );

@@ -1491,6 +1491,15 @@ export type Database = {
       };
       export_my_data: { Args: never; Returns: Json };
       fade_at: { Args: { t: string }; Returns: string };
+      find_polare: {
+        Args: { p_username: string };
+        Returns: {
+          avatar_url: string;
+          display_name: string;
+          id: string;
+          username: string;
+        }[];
+      };
       flush_problem_mails: { Args: never; Returns: number };
       flush_report_mails: { Args: never; Returns: undefined };
       generate_friend_code: { Args: never; Returns: string };

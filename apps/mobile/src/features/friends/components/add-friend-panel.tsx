@@ -1,38 +1,76 @@
+import { useState } from 'react';
 import { router } from 'expo-router';
+import { useMutation } from '@tanstack/react-query';
 
 import { Button } from '@/components/button';
-import { FriendCodeCard, useFriendCode } from '@/features/friends/components/friend-code-card';
+import { SearchField } from '@/components/search-field';
+import { PolareLinkCard } from '@/features/friends/components/polare-link-card';
+import {
+  findPolare,
+  isUsername,
+  normalizeUsername,
+  sharePolareLink,
+} from '@/features/friends/polare-link';
+import { useProfile } from '@/features/profile/hooks';
 import { t } from '@/i18n';
-import { inviteFriends } from '@/lib/invite';
+import { getErrorMessage } from '@/lib/errors';
 
-export function AddFriendPanel({
-  qrSize,
-  friendCode,
-}: {
-  qrSize?: number;
-  friendCode: ReturnType<typeof useFriendCode>;
-}) {
+export function AddFriendPanel({ qrSize }: { qrSize?: number }) {
+  const { data: profile } = useProfile();
+  const [query, setQuery] = useState('');
+  const [message, setMessage] = useState<string | null>(null);
+
+  const search = useMutation({
+    mutationFn: findPolare,
+    onSuccess: (person, username) => {
+      if (person) router.push(`/person/${person.id}`);
+      else setMessage(t('addFriend.notFound', { username }));
+    },
+    onError: (error) => setMessage(getErrorMessage(error)),
+  });
+
+  function submit() {
+    const username = normalizeUsername(query);
+    if (!username) return;
+    if (!isUsername(username)) {
+      setMessage(t('addFriend.notFound', { username }));
+      return;
+    }
+    search.mutate(username);
+  }
+
   return (
     <>
-      <FriendCodeCard state={friendCode} qrSize={qrSize} />
+      <SearchField
+        label={t('addFriend.searchLabel')}
+        value={query}
+        onChangeText={(text) => {
+          setQuery(text);
+          setMessage(null);
+        }}
+        onSubmitEditing={submit}
+        error={message}
+      />
+      <Button
+        label={t('addFriend.search')}
+        icon="magnifying-glass"
+        loading={search.isPending}
+        disabled={!normalizeUsername(query)}
+        onPress={submit}
+      />
+      <PolareLinkCard qrSize={qrSize} />
+      <Button
+        label={t('addFriend.shareLink')}
+        icon="share-network"
+        variant="secondary"
+        disabled={!profile?.username}
+        onPress={() => profile?.username && void sharePolareLink(profile.username)}
+      />
       <Button
         label={t('words.scanCode')}
         icon="scan"
         variant="secondary"
         onPress={() => router.push('/friends/scan')}
-      />
-      <Button
-        label={t('invite.action')}
-        icon="share-network"
-        variant="secondary"
-        onPress={() => void inviteFriends()}
-      />
-      <Button
-        label={t('onboarding.openRadar')}
-        icon="broadcast"
-        variant="ghost"
-        size="sm"
-        onPress={() => router.push('/friends/nearby')}
       />
     </>
   );

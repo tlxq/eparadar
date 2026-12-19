@@ -13,7 +13,6 @@ import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
 import { signUpProgress } from '@/features/auth/sign-up-steps';
 import { displayNameError, normalizeUsername, usernameError } from '@/features/auth/validation';
 import { AddFriendPanel } from '@/features/friends/components/add-friend-panel';
-import { useFriendCode } from '@/features/friends/components/friend-code-card';
 import {
   completeOnboarding,
   isUsernameAvailable,
@@ -157,15 +156,7 @@ function NameStep({ top, onDone }: { top: ReactNode; onDone: () => Promise<void>
 }
 
 function FriendsStep() {
-  const friendCode = useFriendCode();
-  return (
-    <>
-      <AddFriendPanel friendCode={friendCode} qrSize={QR_SIZE} />
-      {friendCode.isError ? (
-        <Button label={t('common.retry')} variant="secondary" onPress={friendCode.renew} />
-      ) : null}
-    </>
-  );
+  return <AddFriendPanel qrSize={QR_SIZE} />;
 }
 
 function LocationStep() {
