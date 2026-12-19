@@ -774,6 +774,39 @@ export type Database = {
           },
         ];
       };
+      polare_lookups: {
+        Row: {
+          expires_at: string;
+          finder_id: string;
+          found_id: string;
+        };
+        Insert: {
+          expires_at?: string;
+          finder_id: string;
+          found_id: string;
+        };
+        Update: {
+          expires_at?: string;
+          finder_id?: string;
+          found_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'polare_lookups_finder_id_fkey';
+            columns: ['finder_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'polare_lookups_found_id_fkey';
+            columns: ['found_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       post_comments: {
         Row: {
           author_id: string;
@@ -1570,6 +1603,7 @@ export type Database = {
       purge_expired_post_places: { Args: never; Returns: undefined };
       purge_expired_problem_reports: { Args: never; Returns: number };
       purge_friend_code_attempts: { Args: never; Returns: undefined };
+      purge_polare_lookups: { Args: never; Returns: undefined };
       purge_rate_limit_attempts: { Args: never; Returns: undefined };
       purge_unconfirmed_signups: { Args: never; Returns: undefined };
       queue_orphan_storage_files: { Args: never; Returns: number };
@@ -1675,26 +1709,13 @@ export type Database = {
         Args: { p_bucket: string; p_name: string };
         Returns: boolean;
       };
-      suggested_friends_from_meetups: {
+      suggested_polare: {
         Args: never;
         Returns: {
           avatar_url: string;
           display_name: string;
-          last_checked_in_at: string;
-          last_meetup_id: string;
-          last_meetup_title: string;
-          shared_meetup_count: number;
-          user_id: string;
-          username: string;
-        }[];
-      };
-      suggested_friends_mutual: {
-        Args: { p_limit?: number };
-        Returns: {
-          avatar_url: string;
-          display_name: string;
-          mutual_friend_count: number;
-          user_id: string;
+          id: string;
+          mutual_count: number;
           username: string;
         }[];
       };

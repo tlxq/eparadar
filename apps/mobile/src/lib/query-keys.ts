@@ -5,6 +5,7 @@ export const queryKeys = {
   friendRequests: (userId: string | undefined) => ['friendRequests', userId] as const,
   blocked: (userId: string | undefined) => ['blocked', userId] as const,
   outgoingRequests: (userId: string | undefined) => ['outgoingRequests', userId] as const,
+  suggestedPolare: (userId: string | undefined) => ['suggestedPolare', userId] as const,
   meetups: () => ['meetups'] as const,
   meetupDetail: (meetupId: string | undefined) => ['meetupDetail', meetupId] as const,
   posts: () => ['posts'] as const,

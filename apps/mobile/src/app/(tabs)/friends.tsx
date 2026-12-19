@@ -22,6 +22,7 @@ import {
   OutgoingRequestRow,
   RequestRow,
 } from '@/features/friends/components/friend-rows';
+import { SuggestedPolare } from '@/features/friends/components/suggested-polare';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useWithoutPendingRemovals } from '@/store/pending-removals';
 
@@ -92,6 +93,7 @@ export default function FriendsScreen() {
                   ))}
                 </View>
               ) : null}
+              <SuggestedPolare />
               {friendCount > 0 ? (
                 <SectionLabel style={styles.label}>
                   {t('friends.yours', { n: friendCount })}
