@@ -7,6 +7,21 @@ code does it (tokens, components, file places): `.claude/rules/design.md`.
 A common pattern that meets WCAG better than ours replaces ours: this page changes first, in its own PR, then the
 screens.
 
+## The quality bar
+
+What a senior on a small team holds an app for 15-year-olds to. Each line links to the rule that says how.
+
+- No dead taps: every control does something or is hidden, and shows it was pressed ([Tap size](#tap-size), [Showing that something worked](#showing-that-something-worked)).
+- No lost typing: a failed save, a back swipe or a lost connection keeps what you typed ([Errors](#errors)).
+- Every error says what to do next ([Errors](#errors)).
+- Nothing waits without showing it ([Waiting](#waiting)).
+- Works in dark and light, and at the largest font ([Colour and contrast](#colour-and-contrast), [Text size and screen reader](#text-size-and-screen-reader)).
+- Works for someone brand new, and with no connection ([Empty screens](#empty-screens)).
+- Nothing that can't be undone happens by one stray tap ([Asking first](#asking-first)).
+- Anything that shows other people's content can block and report, and anything about location says who sees it and how to turn it off ([Words](#words)).
+- It feels the same as the big apps: before a choice, look at what they do ([The whole flow](#the-whole-flow)).
+- A PR says where it still falls short: the "Senior bar" line in the PR template.
+
 ## The whole flow
 
 - A change starts with the whole task, from where it begins to where it ends, on the phone. The taps are counted on the
