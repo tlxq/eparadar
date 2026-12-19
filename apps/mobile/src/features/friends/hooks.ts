@@ -67,6 +67,7 @@ export function useSuggestedPolare() {
     queryKey: queryKeys.suggestedPolare(userId),
     queryFn: fetchSuggestedPolare,
     enabled: !!userId,
+    staleTime: 5 * 60 * 1000,
   });
 }
 
@@ -155,7 +156,10 @@ export function useFriendshipsLive(userId: string | undefined) {
     queryClient.invalidateQueries({ queryKey: queryKeys.friendRequests(userId) });
     queryClient.invalidateQueries({ queryKey: queryKeys.outgoingRequests(userId) });
     queryClient.invalidateQueries({ queryKey: queryKeys.friendLocations(userId) });
-    queryClient.invalidateQueries({ queryKey: queryKeys.suggestedPolare(userId) });
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.suggestedPolare(userId),
+      refetchType: 'none',
+    });
   }
 
   useRealtimeTable({
