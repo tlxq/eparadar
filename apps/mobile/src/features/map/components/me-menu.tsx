@@ -1,4 +1,4 @@
-import { useWindowDimensions } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 
 import { GhostToggleIcon } from '@/components/ghost-toggle-icon';
 import { Icon } from '@/components/icon';
@@ -6,16 +6,19 @@ import { ListRow } from '@/components/list-row';
 import { Popover } from '@/components/popover';
 import { ThemedText } from '@/components/themed-text';
 import { MapControl, Spacing } from '@/constants/theme';
+import { useFriends } from '@/features/friends/hooks';
 import { useSharingToggle } from '@/features/map/use-sharing-toggle';
 import { useTheme } from '@/hooks/use-theme';
 import type { DbRow } from '@/lib/db-types';
 import { hiddenUntil, hiddenUntilText, isVisibleNow } from '@/lib/hide-timer';
+import { ON_WEB } from '@/lib/platform';
 import { t } from '@/i18n';
 
 type MeMenuProps = {
   visible: boolean;
   location: DbRow<'locations'> | null | undefined;
   anchor: { x: number; y: number } | null;
+  top?: number;
   onClose: () => void;
   onStatus: () => void;
 };
@@ -23,13 +26,21 @@ type MeMenuProps = {
 const MENU_WIDTH = 280;
 const PIN_GAP = Spacing.four;
 
-export function MeMenu({ visible, location, anchor, onClose, onStatus }: MeMenuProps) {
+export function MeMenu({ visible, location, anchor, top, onClose, onStatus }: MeMenuProps) {
   const theme = useTheme();
   const { width: screenWidth } = useWindowDimensions();
   const { hide, show, busy } = useSharingToggle();
+  const friendCount = useFriends().data?.length ?? 0;
   const ghost = !location || !isVisibleNow(location);
   const hidden = location ? hiddenUntil(location) : null;
   const hiddenText = hiddenUntilText(hidden);
+  const whoSees = ghost
+    ? hiddenText
+      ? t('hide.until', { time: hiddenText })
+      : t('meMenu.nobodySees')
+    : friendCount === 0
+      ? t('meMenu.noPolareYet')
+      : t(ON_WEB ? 'meMenu.whoSeesWeb' : 'meMenu.whoSees', { count: friendCount });
 
   const centre = anchor?.x ?? screenWidth / 2;
   const offset = Math.min(
@@ -41,23 +52,25 @@ export function MeMenu({ visible, location, anchor, onClose, onStatus }: MeMenuP
     <Popover
       visible={visible}
       onClose={onClose}
-      above={(anchor?.y ?? 0) - PIN_GAP}
+      top={top}
+      above={top === undefined ? (anchor?.y ?? 0) - PIN_GAP : undefined}
       side="left"
-      offset={offset}
+      offset={top === undefined ? offset : MapControl.edge}
       width={MENU_WIDTH}
       testID="me-menu"
     >
+      <ThemedText
+        type="small"
+        themeColor="textSecondary"
+        style={styles.whoSees}
+        testID="me-menu-who-sees"
+      >
+        {whoSees}
+      </ThemedText>
       {ghost ? (
         <ListRow
           title={t('meMenu.ghostTurnOff')}
           leading={<GhostToggleIcon size={24} color={theme.text} on />}
-          trailing={
-            hiddenText ? (
-              <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-                {t('hide.until', { time: hiddenText })}
-              </ThemedText>
-            ) : undefined
-          }
           accessibilityLabel={t('meMenu.ghostTurnOff')}
           onPress={() => {
             onClose();
@@ -96,3 +109,7 @@ export function MeMenu({ visible, location, anchor, onClose, onStatus }: MeMenuP
     </Popover>
   );
 }
+
+const styles = StyleSheet.create({
+  whoSees: { paddingHorizontal: Spacing.one },
+});

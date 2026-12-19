@@ -35,7 +35,7 @@ import { SpotComposer } from '@/features/map/spot-composer';
 import { WarningKindSheet } from '@/features/map/components/warning-kind-sheet';
 import { createSpot, type SpotKind, type WarningType } from '@/features/map/spots';
 import { StatusSheet } from '@/features/map/status-sheet';
-import { hiddenUntil, isVisibleNow } from '@/lib/hide-timer';
+import { isVisibleNow } from '@/lib/hide-timer';
 import { fixLocationAccess, locationGranted } from '@/features/map/use-device-position';
 import { useOnceHint } from '@/features/map/use-once-hint';
 import { useMapLoadTimeout } from '@/features/map/use-map-load-timeout';
@@ -94,7 +94,6 @@ export default function MapScreen() {
   const [locationBannerClosed, setLocationBannerClosed] = useState(false);
   const noFriends = useHasNoPolare();
   const ghost = !myLocation || !isVisibleNow(myLocation);
-  const myHiddenUntil = myLocation ? hiddenUntil(myLocation) : null;
   const nearbyWarning = useNearbyWarning({
     position: devicePosition,
     heading: deviceMotion.heading,
@@ -103,7 +102,8 @@ export default function MapScreen() {
     enabled: !hiddenLayers.includes('warnings'),
   });
 
-  const { focus, focusLat, focusLng, meetup, move } = useLocalSearchParams<{
+  const { focus, focusLat, focusLng, meetup, move, meMenu } = useLocalSearchParams<{
+    meMenu?: string;
     focus?: string;
     focusLat?: string;
     focusLng?: string;
@@ -120,6 +120,8 @@ export default function MapScreen() {
     at: number;
   } | null>(null);
   const [meAnchor, setMeAnchor] = useState<{ x: number; y: number } | null>(null);
+  const [meFromBarTap, setMeFromBar] = useState(false);
+  const meFromBar = meFromBarTap || !!meMenu;
   const [holdPoint, setHoldPoint] = useState<LatLng | null>(null);
   const [movingMeetupId, setMovingMeetupId] = useState<string | null>(null);
   const [statusOpen, setStatusOpen] = useState(false);
@@ -495,7 +497,14 @@ export default function MapScreen() {
           </View>
         )}
 
-        {placing ? null : <MapTopBar top={barTop} ghost={ghost} hiddenUntil={myHiddenUntil} />}
+        {placing ? null : (
+          <MapTopBar
+            top={barTop}
+            ghost={ghost}
+            meOpen={meFromBar}
+            onMe={() => setMeFromBar(true)}
+          />
+        )}
 
         {noFriends && !noFriendsClosed && !placing ? (
           <MapBanner
@@ -711,10 +720,15 @@ export default function MapScreen() {
           onOpenProfile={(id) => openPerson(id, { fromMap: true })}
         />
         <MeMenu
-          visible={meAnchor !== null}
+          visible={meAnchor !== null || meFromBar}
           anchor={meAnchor}
+          top={meFromBar ? barTop + MapControl.size + MapControl.gap : undefined}
           location={myLocation}
-          onClose={() => setMeAnchor(null)}
+          onClose={() => {
+            setMeAnchor(null);
+            setMeFromBar(false);
+            if (meMenu) router.setParams({ meMenu: undefined });
+          }}
           onStatus={() => setStatusOpen(true)}
         />
       </View>

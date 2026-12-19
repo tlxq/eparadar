@@ -24,5 +24,5 @@ name: Logga in
     element: Alva Sund
 - tapOn: Alva Sund
 - extendedWaitUntil:
-    visible: '(Göm dig|Visa dig).*'
+    visible: 'Du är (synlig|gömd)'
     timeout: 30000

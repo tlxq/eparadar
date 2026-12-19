@@ -25,6 +25,12 @@ jest.mock('@/features/map/api', () => ({
   setHiddenUntil: (...args: unknown[]) => mockSetHiddenUntil(...args),
 }));
 
+const mockFetchFriends = jest.fn();
+jest.mock('@/features/friends/api', () => ({
+  ...jest.requireActual<object>('@/features/friends/api'),
+  fetchFriends: (...args: unknown[]) => mockFetchFriends(...args),
+}));
+
 const mockRequestLocationPermissions = jest.fn();
 
 jest.mock('@/lib/location-permission', () => ({
@@ -83,6 +89,7 @@ beforeEach(() => {
   } as never);
   mockUpsertLocation.mockResolvedValue(undefined as never);
   mockSetHiddenUntil.mockResolvedValue(undefined as never);
+  mockFetchFriends.mockResolvedValue([] as never);
 });
 
 describe('MeMenu ghost mode', () => {
@@ -193,6 +200,32 @@ describe('MeMenu sharing settings', () => {
     await waitFor(() => expect(mockSetHiddenUntil).toHaveBeenCalledWith('user-1', null));
     expect(mockUpsertLocation).not.toHaveBeenCalled();
     await waitFor(() => expect(useToastStore.getState().toast?.message).toBe('Du syns igen.'));
+    await screen.unmount();
+    client.clear();
+  });
+});
+
+describe('MeMenu who sees you', () => {
+  it('says how many polare see you and when it updates', async () => {
+    mockFetchFriends.mockResolvedValue([{}, {}, {}, {}] as never);
+    const { client, screen } = await renderMenu(sharing);
+    expect(
+      await screen.findByText('4 polare ser dig här · uppdateras när appen är öppen'),
+    ).toBeTruthy();
+    await screen.unmount();
+    client.clear();
+  });
+
+  it('says only polare can see you when you have none yet', async () => {
+    const { client, screen } = await renderMenu(sharing);
+    expect(await screen.findByText('Bara polare kan se dig, och du har inga än')).toBeTruthy();
+    await screen.unmount();
+    client.clear();
+  });
+
+  it('says nobody sees you while hidden until shown', async () => {
+    const { client, screen } = await renderMenu({ ...sharing, sharing_enabled: false });
+    expect(screen.getByText('Gömd · ingen ser var du är')).toBeTruthy();
     await screen.unmount();
     client.clear();
   });

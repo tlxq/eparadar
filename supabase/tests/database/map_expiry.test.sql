@@ -44,9 +44,9 @@ select is(
 );
 
 select is(
-  (select expires_at - created_at from public.spots where id = '7e0000a1-0000-0000-0000-000000000001'),
-  interval '24 hours',
-  'a Raggställe expires 24 hours after it is created'
+  (select expires_at from public.spots where id = '7e0000a1-0000-0000-0000-000000000001'),
+  public.fade_at(now()),
+  'a Raggställe ends at 05:00'
 );
 
 select is(

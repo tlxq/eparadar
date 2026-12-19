@@ -17,7 +17,7 @@ appId: com.tlxq.eparadar.dev
 - hideKeyboard
 - tapOn: Logga in
 - extendedWaitUntil:
-    visible: '(Göm dig|Visa dig).*'
+    visible: 'Du är (synlig|gömd)'
     timeout: 30000
 - runFlow: ../subflows/settle-map.yaml
 - swipe: { start: '50%, 50%', end: '20%, 30%' }

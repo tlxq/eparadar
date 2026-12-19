@@ -8,12 +8,11 @@ jest.mock('@/hooks/use-color-scheme', () => ({
 }));
 
 const mockPush = jest.fn();
+const mockNavigate = jest.fn();
 jest.mock('expo-router', () => ({
-  router: { push: (...args: unknown[]) => mockPush(...args) },
-  useFocusEffect: (effect: () => void) => {
-    require('react').useEffect(() => {
-      effect();
-    }, [effect]);
+  router: {
+    push: (...args: unknown[]) => mockPush(...args),
+    navigate: (...args: unknown[]) => mockNavigate(...args),
   },
 }));
 
@@ -122,7 +121,7 @@ describe('SettingsScreen admin entry', () => {
     const entry = await screen.findByTestId('admin-entry');
     expect(screen.getByText('Nya medlemmar och rapporter')).toBeTruthy();
     const tree = JSON.stringify(screen.toJSON());
-    expect(tree.indexOf('"admin-entry"')).toBeLessThan(tree.indexOf('"sharing-toggle"'));
+    expect(tree.indexOf('"admin-entry"')).toBeLessThan(tree.indexOf('"visibility-link"'));
     await act(async () => {
       fireEvent.press(entry);
     });
@@ -134,7 +133,7 @@ describe('SettingsScreen admin entry', () => {
   it('shows no admin entry to other people', async () => {
     mockFetchMyLocation.mockResolvedValue(null as never);
     const { client, screen } = await renderSettings();
-    await screen.findByTestId('sharing-toggle');
+    await screen.findByTestId('visibility-link');
     expect(screen.queryByTestId('admin-entry')).toBeNull();
     await screen.unmount();
     client.clear();
@@ -180,11 +179,7 @@ describe('SettingsScreen location', () => {
     } as never);
 
     const { client, screen } = await renderSettings();
-    const share = await screen.findByTestId('sharing-toggle');
-    await waitFor(() => expect(share.props.value).toBe(true));
-    expect(
-      screen.getByText('Delar plats när appen är öppen. Av betyder Gömd: ingen ser var du är.'),
-    ).toBeTruthy();
+    await screen.findByText('Synlig');
     expect(screen.queryByTestId('background-sharing')).toBeNull();
     expect(Location.getBackgroundPermissionsAsync).not.toHaveBeenCalled();
     expect(Location.requestBackgroundPermissionsAsync).not.toHaveBeenCalled();
@@ -213,97 +208,10 @@ describe('SettingsScreen notifications and blocked', () => {
     await unmount();
     client.clear();
   });
-
-  it('turns sharing off from the one sharing switch', async () => {
-    mockFetchMyLocation.mockResolvedValue({
-      user_id: 'user-1',
-      lat: 59.3,
-      lng: 18.1,
-      sharing_enabled: true,
-      updated_at: new Date().toISOString(),
-    } as never);
-    mockSetLocationSharing.mockResolvedValue(undefined as never);
-
-    const { client, screen } = await renderSettings();
-    const { findByTestId, unmount } = screen;
-    const share = await findByTestId('sharing-toggle');
-    await waitFor(() => expect(share.props.value).toBe(true));
-
-    await act(async () => {
-      fireEvent(share, 'valueChange', false);
-    });
-
-    await waitFor(() => expect(mockSetLocationSharing).toHaveBeenCalledWith('user-1', false));
-    await unmount();
-    client.clear();
-  });
-
-  it('keeps the screen working when turning sharing off fails after permission is gone', async () => {
-    mockFetchMyLocation.mockResolvedValue({
-      user_id: 'user-1',
-      lat: 59.3,
-      lng: 18.1,
-      sharing_enabled: true,
-      updated_at: new Date().toISOString(),
-    } as never);
-    jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValue({
-      status: 'denied',
-    } as never);
-    mockSetLocationSharing.mockRejectedValue(new Error('offline') as never);
-
-    const unhandled: unknown[] = [];
-    const listener = (reason: unknown) => unhandled.push(reason);
-    process.on('unhandledRejection', listener);
-    const { client, screen } = await renderSettings();
-    expect(
-      await screen.findByText(
-        'Platsen är avstängd i telefonens inställningar, så delningen är av.',
-      ),
-    ).toBeTruthy();
-    await act(async () => {
-      await new Promise((resolve) => setImmediate(resolve));
-    });
-    process.off('unhandledRejection', listener);
-    expect(mockSetLocationSharing).toHaveBeenCalledWith('user-1', false);
-    expect(unhandled).toEqual([]);
-    await screen.unmount();
-    client.clear();
-  });
-
-  it('clears the location-off message when sharing is switched on again', async () => {
-    mockFetchMyLocation.mockResolvedValue({
-      user_id: 'user-1',
-      lat: 59.3,
-      lng: 18.1,
-      sharing_enabled: true,
-      updated_at: new Date().toISOString(),
-    } as never);
-    jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValue({
-      status: 'denied',
-    } as never);
-    mockSetLocationSharing.mockResolvedValue(undefined as never);
-    mockRequestLocationPermissions.mockResolvedValue({
-      granted: false,
-      blocked: false,
-      cancelled: true,
-      reason: 'Avbrutet',
-    } as never);
-
-    const { client, screen } = await renderSettings();
-    const message = 'Platsen är avstängd i telefonens inställningar, så delningen är av.';
-    expect(await screen.findByText(message)).toBeTruthy();
-    const share = await screen.findByTestId('sharing-toggle');
-    await act(async () => {
-      fireEvent(share, 'valueChange', true);
-    });
-    await waitFor(() => expect(screen.queryByText(message)).toBeNull());
-    await screen.unmount();
-    client.clear();
-  });
 });
 
-describe('SettingsScreen hidden row', () => {
-  it('shows Gömd till while hidden and shows you again from the row', async () => {
+describe('SettingsScreen visibility row', () => {
+  it('shows Gömd till while hidden and opens the me menu on the map', async () => {
     const until = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString();
     mockFetchMyLocation.mockResolvedValue({
       user_id: 'user-1',
@@ -313,31 +221,29 @@ describe('SettingsScreen hidden row', () => {
       hidden_until: until,
       updated_at: new Date().toISOString(),
     } as never);
-    mockSetHiddenUntil.mockResolvedValue(undefined as never);
 
     const { client, screen } = await renderSettings();
-    const row = await screen.findByTestId('hidden-until');
-    expect(screen.getByText(/^Gömd till \d{2}:\d{2}$/)).toBeTruthy();
+    const row = await screen.findByTestId('visibility-link');
+    await screen.findByText(/^Gömd till \d{2}:\d{2}$/);
     await act(async () => {
       fireEvent.press(row);
     });
-    await waitFor(() => expect(mockSetHiddenUntil).toHaveBeenCalledWith('user-1', null));
+    expect(mockNavigate).toHaveBeenCalledWith({ pathname: '/karta', params: { meMenu: '1' } });
     await screen.unmount();
     client.clear();
   });
 
-  it('has no hidden row while you are seen', async () => {
+  it('shows Gömd while sharing is off', async () => {
     mockFetchMyLocation.mockResolvedValue({
       user_id: 'user-1',
-      lat: 59.3,
-      lng: 18.1,
-      sharing_enabled: true,
+      lat: null,
+      lng: null,
+      sharing_enabled: false,
       hidden_until: null,
       updated_at: new Date().toISOString(),
     } as never);
     const { client, screen } = await renderSettings();
-    await screen.findByTestId('sharing-toggle');
-    expect(screen.queryByTestId('hidden-until')).toBeNull();
+    expect(await screen.findByText('Gömd')).toBeTruthy();
     await screen.unmount();
     client.clear();
   });

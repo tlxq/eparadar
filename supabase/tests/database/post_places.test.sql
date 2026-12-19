@@ -23,9 +23,9 @@ select lives_ok(
 );
 
 select ok(
-  (select expires_at - created_at = interval '24 hours' from public.post_places
+  (select expires_at = public.fade_at(created_at) from public.post_places
    where post_id = '68f100a1-0000-0000-0000-000000000001'),
-  'A dropped post stays on the map for 24 hours, whatever the client asks for'
+  'A dropped post stays on the map until 05:00, whatever the client asks for'
 );
 
 select throws_ok(

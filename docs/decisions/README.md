@@ -18,7 +18,7 @@ why, and what would change it.
 - [The nearby radar is an exception to friends-only](nearby-radar.md)
 - [One set of design tokens for the app and the site, with an orange brand](shared-design.md)
 - [The start screen plays a stock night clip](start-screen-clip.md)
-- [Sharing is one switch in Inställningar and a pill on the map](location-toggle-in-settings.md)
+- [One Synlig/Gömd control on the map; the map fades at 05:00](one-visibility-control.md)
 - [The website's look is night photos and the orange LGF triangle](brand-look.md)
 - [One icon set: Phosphor, and the triangle loader](icons.md)
 - [The 3D map look stays on OpenFreeMap](map-3d-on-openfreemap.md)
