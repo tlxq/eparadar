@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
 export const privacyPolicy: LegalDocument = {
   title: 'Integritetspolicy',
-  updated: '19 december 2026',
+  updated: '20 december 2026',
   intro: [
     'Den här policyn beskriver hur epaRadar hanterar personuppgifter i mobilappen och på eparadar.se. epaRadar är en app för dig med EPA-traktor: du kan skapa en profil, visa upp din EPA, hitta polare, chatta, ordna häng och dela din plats med polare.',
   ],
@@ -30,7 +30,7 @@ export const privacyPolicy: LegalDocument = {
           'Innehåll: inlägg med bilder, reaktioner och kommentarer på inlägg, chattmeddelanden (även inlägg och häng du skickar i en chatt), bilder i chatten, reaktioner, gruppchattar och vilka chattar du har tystat.',
           'Karta: din plats, riktning och om du rör dig när platsdelning är på, din status, pins du sätter ut (Ställe och Varning) med bilder, om du svarar att en varning finns kvar eller är borta, inlägg du sätter ut på kartan, häng du skapar (namn, tid, plats och beskrivning), intresse, incheckningar och inbjudningar till häng (vem som bjöd in vem och om du svarade att du vill med eller inte kan).',
           'Kalender: Lägg till i kalendern öppnar telefonens egen kalender med hänget ifyllt (namn, tid och plats). Du sparar det själv, ingenting skickas till oss och appen läser aldrig dina kalenderhändelser. På iPhone med iOS 16 frågar telefonen först om åtkomst till kalendern.',
-          'Sök: när du söker på ett användarnamn räknar vi hur många gånger du har sökt, som ett kodat värde av ditt konto, för att bromsa den som provar många namn. Själva sökningen sparas inte.',
+          'Sök: när du söker på ett användarnamn räknar vi hur många gånger du har sökt, som ett kodat värde av ditt konto, för att bromsa den som provar många namn. Hittar du någon sparar vi vem du hittade i 24 timmar, så att du kan öppna profilen och skicka en förfrågan. Sökningar som inte hittar någon sparas inte.',
           'Radarn (bara i äldre versioner av appen): din plats i ungefär 20 sekunder medan du själv letar.',
           'Rapporter: när du rapporterar något sparar vi en kopia av innehållet, din anledning och det du skriver till oss. Rapporterna läses av epaRadars admin i appen, som kan ta bort innehåll som bryter mot reglerna. Den du rapporterar får aldrig veta vem som rapporterade.',
           'Problemrapporter: när du rapporterar ett problem i appen sparar vi det du skriver, appversion, telefonmodell, vilken skärm du var på och, om du väljer det, en bild. Efter att du skakat telefonen är bilden en skärmbild av skärmen du var på, och den visar det som fanns på skärmen, till exempel kartan med dina polares platser eller meddelanden. Du ser bilden innan du skickar. Rapporten mejlas till oss.',
@@ -73,6 +73,7 @@ export const privacyPolicy: LegalDocument = {
           'Häng raderas ett dygn efter att de började, tillsammans med intresse, incheckningar och inbjudningar.',
           'Radarn (äldre versioner av appen): 2 minuter.',
           'Räknaren mot missbruk (kodad IP-adress eller kodat konto): 10 minuter.',
+          'Vem du hittade med ett användarnamn eller en länk: 24 timmar.',
           'Konto, profil, inlägg, reaktioner, kommentarer och meddelanden: tills du tar bort dem eller raderar kontot.',
           'Konto där e-postadressen inte bekräftas inom 7 dagar: raderas automatiskt.',
           'Testkonton vid en visning skapas utan e-post och raderas samma dag.',
@@ -85,7 +86,7 @@ export const privacyPolicy: LegalDocument = {
     {
       heading: 'Vem som ser vad',
       blocks: [
-        'Inlägg, pins, häng och din plats syns bara för dina polare. Nya chattar kan bara startas mellan polare. Ditt profilkort (visningsnamn, användarnamn och profilbild) syns för inloggade i din åldersgrupp, dina polare och dem du chattar med, så att ni kan hitta varandra. Den som skriver ditt exakta användarnamn eller öppnar din länk hittar dig bara om ni är i samma åldersgrupp. Ingen blir din polare förrän du har sagt ja. Din profiltext och dina EPA:or syns bara för dig och dina polare. Rapporterat innehåll syns också för epaRadars admin, men admin ser inte din plats eller dina pins på kartan om ni inte är polare. Admin ser också de nyaste medlemmarnas namn, användarnamn och när de gick med, för att hålla koll på nya konton. Ingenting syns för den som inte är inloggad. Vi säljer inte personuppgifter och använder dem inte för reklam.',
+        'Inlägg, pins, häng och din plats syns bara för dina polare. Nya chattar kan bara startas mellan polare. Ditt profilkort (visningsnamn, användarnamn och profilbild) syns för dina polare, dem du chattar med och dem som har skickat en förfrågan till dig eller fått en från dig. Den som skriver ditt exakta användarnamn eller öppnar din länk ser kortet i 24 timmar, men bara om ni är i samma åldersgrupp. Kommenterar eller reagerar du på en polares inlägg, eller lägger du en bild på en polares ställe ser polarens andra polare i din åldersgrupp ditt kort bredvid. Ingen blir din polare förrän du har sagt ja. Din profiltext och dina EPA:or syns bara för dig och dina polare. Rapporterat innehåll syns också för epaRadars admin, men admin ser inte din plats eller dina pins på kartan om ni inte är polare. Admin ser också de nyaste medlemmarnas namn, användarnamn och när de gick med, för att hålla koll på nya konton. Ingenting syns för den som inte är inloggad. Vi säljer inte personuppgifter och använder dem inte för reklam.',
       ],
     },
     {

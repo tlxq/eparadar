@@ -113,8 +113,8 @@ select tests.login_as('ab000004-0000-0000-0000-000000000004');
 
 select is(
   (select count(*)::int from public.profiles where username like 'test_auth_%'),
-  4,
-  'a logged-in stranger still sees profiles'
+  1,
+  'a logged-in stranger sees only their own profile'
 );
 
 select is(

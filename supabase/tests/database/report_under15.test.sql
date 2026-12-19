@@ -29,6 +29,7 @@ select throws_ok(
 );
 
 select tests.login_as('6dd00003-0000-0000-0000-000000000003');
+select count(*) from public.find_polare('test_u15_owner');
 
 select lives_ok(
   $$select public.report_content('profile', '6dd00001-0000-0000-0000-000000000001', 'under15', 'Sa att hen går i sexan')$$,

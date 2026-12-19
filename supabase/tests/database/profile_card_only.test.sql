@@ -1,6 +1,6 @@
 begin;
 
-select plan(19);
+select plan(20);
 
 select tests.create_user('c1000001-0000-0000-0000-000000000001', 'test_pc_me', 'PcMe');
 select tests.create_user('c1000002-0000-0000-0000-000000000001', 'test_pc_friend', 'PcFriend');
@@ -27,8 +27,8 @@ select tests.login_as('c1000001-0000-0000-0000-000000000001');
 
 select is(
   (select count(*)::int from public.profiles where id::text like 'c100000%'),
-  4,
-  'everyone logged in sees the profile card, strangers and blocked included'
+  3,
+  'the owner sees their own card, the friend and the one they blocked, not the stranger'
 );
 
 select is(
@@ -64,18 +64,24 @@ select is(
 );
 
 select is(
+  (select count(*)::int from public.find_polare('test_pc_stranger')),
+  1,
+  'the owner finds the stranger by exact username'
+);
+
+select is(
   (select count(*)::int from public.profiles p
    where p.id = 'c1000003-0000-0000-0000-000000000001' and p.username is not null and p.display_name is not null),
   1,
-  'stranger card has username and display name'
+  'a found stranger card has username and display name'
 );
 
 select tests.login_as('c1000003-0000-0000-0000-000000000001');
 
 select is(
   (select count(*)::int from public.profiles where id::text like 'c100000%'),
-  4,
-  'stranger sees all cards'
+  1,
+  'stranger sees only their own card'
 );
 
 select is(

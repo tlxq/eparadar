@@ -25,6 +25,8 @@ select throws_ok(
 );
 
 select tests.login_as('cccccccc-0000-0000-0000-000000000003');
+select count(*) from public.find_polare('test_cap_alice');
+select count(*) from public.find_polare('test_cap_bob');
 
 select lives_ok(
   $$select public.report_content('profile', 'aaaaaaaa-0000-0000-0000-000000000001', 'spam')$$,
@@ -76,6 +78,7 @@ select is(
 );
 
 select tests.login_as('dddddddd-0000-0000-0000-000000000004');
+select count(*) from public.find_polare('test_cap_alice');
 select lives_ok(
   $$select public.report_content('profile', 'aaaaaaaa-0000-0000-0000-000000000001', 'hat')$$,
   'a second reporter files a report'
@@ -119,6 +122,7 @@ select (select id from public.reports limit 1), 'cccccccc-0000-0000-0000-0000000
 from generate_series(1, 30);
 
 select tests.login_as('eeeeeeee-0000-0000-0000-000000000005');
+select count(*) from public.find_polare('test_cap_alice');
 select lives_ok(
   $$select public.report_content('profile', 'aaaaaaaa-0000-0000-0000-000000000001', 'mobbning')$$,
   'a report over the daily cap is accepted'
@@ -174,6 +178,7 @@ insert into public.report_mails (report_id, reporter_id)
 select id, reporter_id from public.reports where reporter_id = 'cccccccc-0000-0000-0000-000000000003' limit 1;
 
 select tests.login_as('cccccccc-0000-0000-0000-000000000003');
+select count(*) from public.find_polare('test_cap_dave');
 select lives_ok(
   $$select public.report_content('profile', 'dddddddd-0000-0000-0000-000000000004', 'hat')$$,
   'a report is held within the hour'
@@ -269,6 +274,7 @@ delete from public.report_mails;
 update public.reports set mailed_at = now();
 
 select tests.login_as('bbbbbbbb-0000-0000-0000-000000000002');
+select count(*) from public.find_polare('test_cap_carol');
 select lives_ok(
   $$select public.report_content('profile', 'cccccccc-0000-0000-0000-000000000003', 'hot')$$,
   'a report is filed and its mail goes out'

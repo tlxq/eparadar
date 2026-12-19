@@ -22,6 +22,7 @@ select throws_ok(
 );
 
 select tests.login_as('cccccccc-0000-0000-0000-0000000000c3');
+select count(*) from public.find_polare('test_limit_alice');
 select throws_ok(
   $$select public.report_content('profile', 'aaaaaaaa-0000-0000-0000-0000000000a1', 'spam')$$,
   'P0001',
@@ -30,6 +31,7 @@ select throws_ok(
 );
 
 select tests.login_as('bbbbbbbb-0000-0000-0000-0000000000b2');
+select count(*) from public.find_polare('test_limit_alice');
 select lives_ok(
   $$select public.report_content('profile', 'aaaaaaaa-0000-0000-0000-0000000000a1', 'spam')$$,
   'a friend under the limit can report'

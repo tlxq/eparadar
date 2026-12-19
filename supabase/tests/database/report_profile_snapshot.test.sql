@@ -31,6 +31,7 @@ select throws_ok(
 );
 
 select tests.login_as('c3000002-0000-0000-0000-000000000001');
+select count(*) from public.find_polare('test_rps_owner');
 
 select lives_ok(
   $$ select public.report_content('profile', 'c3000001-0000-0000-0000-000000000001', 'spam') $$,
@@ -56,6 +57,7 @@ select ok(
 );
 
 select tests.login_as('c3000003-0000-0000-0000-000000000001');
+select count(*) from public.find_polare('test_rps_owner');
 
 select public.report_content('profile', 'c3000001-0000-0000-0000-000000000001', 'spam');
 select public.report_content('profile', 'c3000001-0000-0000-0000-000000000001', 'spam');

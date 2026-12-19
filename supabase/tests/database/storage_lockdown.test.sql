@@ -1,6 +1,6 @@
 begin;
 
-select plan(21);
+select plan(23);
 
 select tests.create_user('5b000001-0000-0000-0000-000000000001', 'test_store_alice', 'Alice');
 select tests.create_user('5b000002-0000-0000-0000-000000000002', 'test_store_bob', 'Bob');
@@ -63,8 +63,20 @@ select is(
 
 select is(
   (select count(*)::int from storage.objects where bucket_id = 'avatars' and name = '5b000001-0000-0000-0000-000000000001/avatar.jpg'),
+  0,
+  'a stranger cannot read the avatar of a profile they cannot see'
+);
+
+select is(
+  (select count(*)::int from public.find_polare('test_store_alice')),
   1,
-  'a stranger can read the avatar a profile shows'
+  'the stranger finds the profile by exact username'
+);
+
+select is(
+  (select count(*)::int from storage.objects where bucket_id = 'avatars' and name = '5b000001-0000-0000-0000-000000000001/avatar.jpg'),
+  1,
+  'someone who found the profile can read the avatar it shows'
 );
 
 select is(
@@ -154,7 +166,7 @@ select tests.login_as('5b000003-0000-0000-0000-000000000003');
 select is(
   (select array_agg(name order by name) from storage.objects where bucket_id = 'avatars' and name like '5b000001-%'),
   array['5b000001-0000-0000-0000-000000000001/old.jpg']::text[],
-  'after a switch a stranger sees only the new avatar, not the replaced one'
+  'after a switch the finder sees only the new avatar, not the replaced one'
 );
 
 reset role;

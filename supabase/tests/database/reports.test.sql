@@ -29,6 +29,7 @@ select throws_ok(
 );
 
 select tests.login_as('4e000003-0000-0000-0000-000000000003');
+select count(*) from public.find_polare('test_rep_alice');
 
 select throws_ok(
   $$select public.report_content('post', '4e0000b1-0000-0000-0000-000000000001', 'hat')$$,
