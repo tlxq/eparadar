@@ -159,5 +159,5 @@ const styles = StyleSheet.create({
   skeleton: { paddingHorizontal: Spacing.three, gap: Spacing.five, paddingTop: Spacing.two },
   skeletonPost: { gap: Spacing.three },
   skeletonLines: { flex: 1, gap: Spacing.two },
-  footerSpinner: { paddingVertical: Spacing.four },
+  footerSpinner: { alignSelf: 'center', paddingVertical: Spacing.four },
 });
