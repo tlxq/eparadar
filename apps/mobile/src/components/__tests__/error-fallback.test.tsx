@@ -9,6 +9,9 @@ jest.mock('expo-splash-screen', () => ({
   hideAsync: () => Promise.resolve(),
 }));
 
+const mockReplace = jest.fn();
+jest.mock('expo-router', () => ({ router: { replace: (to: unknown) => mockReplace(to) } }));
+
 const mockReportError = jest.fn();
 jest.mock('@/lib/crash-reports', () => ({
   reportError: (error: Error) => mockReportError(error),
@@ -26,6 +29,16 @@ describe('ErrorFallback', () => {
     expect(screen.getByText('Appen kraschade')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Testa igen'));
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers a way out to the start page when trying again keeps failing', async () => {
+    const retry = jest.fn(() => Promise.resolve());
+
+    const screen = await render(<ErrorFallback error={new Error('boom')} retry={retry} />);
+    await fireEvent.press(screen.getByText('Till startsidan'));
+
+    expect(mockReplace).toHaveBeenCalledWith('/karta');
     expect(retry).toHaveBeenCalledTimes(1);
   });
 

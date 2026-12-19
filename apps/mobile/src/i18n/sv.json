@@ -256,7 +256,8 @@
   },
   "crash": {
     "title": "Appen kraschade",
-    "body": "Oftast hjälper det att testa igen."
+    "body": "Oftast hjälper det att testa igen. Annars kan du gå till startsidan.",
+    "home": "Till startsidan"
   },
   "password": {
     "show": "Visa lösenordet",
