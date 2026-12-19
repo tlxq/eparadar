@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
 export const privacyPolicy: LegalDocument = {
   title: 'Integritetspolicy',
-  updated: '16 december 2026',
+  updated: '19 december 2026',
   intro: [
     'Den här policyn beskriver hur epaRadar hanterar personuppgifter i mobilappen och på eparadar.se. epaRadar är en app för dig med EPA-traktor: du kan skapa en profil, visa upp din EPA, hitta polare, chatta, ordna häng och dela din plats med polare.',
   ],
@@ -53,14 +53,13 @@ export const privacyPolicy: LegalDocument = {
       heading: 'Din plats',
       blocks: [
         [
-          'Platsdelning är av från början och slås bara på om du själv väljer det. Den är på tills du stänger av den. Du kan också göra dig gömd i 3 timmar, 24 timmar eller tills du visar dig igen. Medan du är gömd ser dina polare inte var du är.',
-          'När den är på ser bara dina polare var du är, med exakt plats. Är appen eller fliken stängd ser de den senaste platsen och när den uppdaterades, i högst 8 timmar.',
+          'Du är gömd från början och syns bara om du själv väljer det. Du väljer Synlig eller Gömd på ett ställe: tryck på dig själv eller på spöket på kartan. Du kan vara gömd i 3 timmar, 24 timmar eller tills du visar dig igen. Medan du är gömd ser dina polare inte var du är.',
+          'När du är synlig ser bara dina polare var du är, med exakt plats. Är appen eller fliken stängd ser de den senaste platsen och när den uppdaterades, i högst 8 timmar och aldrig efter klockan 05:00.',
           'Appen skickar din plats bara medan den är öppen och syns på skärmen. Stänger du appen eller lägger den i bakgrunden slutar den skicka. Appen använder aldrig bakgrundsplats.',
           'På app.eparadar.se gäller samma sak: webbläsaren delar din plats bara medan fliken är öppen och syns.',
           'Pins och häng du sätter ut på kartan syns bara för dina polare.',
           'En inbjudan till ett häng ser bara den som bjöds in. Den som skapade hänget ser vilka som vill med, men aldrig vilka som svarade att de inte kan.',
-          'Väljer du att sätta ut ett inlägg på kartan sparas platsen där du var när du delade det. Bara dina polare ser det, och platsen raderas efter 24 timmar. Inlägget finns kvar i flödet utan plats.',
-          'Du stänger av delningen genom att trycka på dig själv på kartan eller i Inställningar.',
+          'Väljer du att sätta ut ett inlägg på kartan sparas platsen där du var när du delade det. Bara dina polare ser det, och platsen raderas klockan 05:00. Inlägget finns kvar i flödet utan plats.',
         ],
       ],
     },
@@ -68,8 +67,8 @@ export const privacyPolicy: LegalDocument = {
       heading: 'Hur länge vi sparar',
       blocks: [
         [
-          'Din plats: raderas efter 8 timmar utan uppdatering.',
-          'Status: 1 timme. Varningar: 2 timmar, eller tills fem har svarat att den är borta. Dina svar på en varning raderas med varningen. Ställen, bilder på dem och platsen för inlägg på kartan: 24 timmar.',
+          'Din plats: raderas efter 8 timmar utan uppdatering, och alltid klockan 05:00.',
+          'Status, ställen, bilder på dem, platsen för inlägg på kartan och kvällens sken (var minst två polare har varit, utan namn): raderas klockan 05:00 natten efter. Varningar: 2 timmar, eller tills fem har svarat att den är borta. Dina svar på en varning raderas med varningen.',
           'Häng raderas ett dygn efter att de började, tillsammans med intresse, incheckningar och inbjudningar.',
           'Radarn: 2 minuter.',
           'Räknaren mot missbruk (kodad IP-adress): 10 minuter.',

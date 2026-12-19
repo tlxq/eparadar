@@ -15,9 +15,9 @@ insert into public.locations (user_id, lat, lng, sharing_enabled, status_text, s
   ('a4000000-0000-0000-0000-000000000041', 59.3000, 18.1000, true, '  På Max ', now() + interval '5 days');
 
 select ok(
-  (select status_expires_at <= now() + interval '1 hour' from public.locations
+  (select status_expires_at = public.fade_at(now()) from public.locations
     where user_id = 'a4000000-0000-0000-0000-000000000041'),
-  'A status never lasts longer than one hour, whatever the client sends'
+  'A status ends at 05:00, whatever the client sends'
 );
 
 select is(

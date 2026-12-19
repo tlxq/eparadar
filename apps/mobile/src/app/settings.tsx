@@ -1,8 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import type { IconName } from '@eparadar/icons';
 import Constants from 'expo-constants';
-import * as Location from 'expo-location';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -13,14 +12,11 @@ import { SectionLabel } from '@/components/section-label';
 import { Spacing } from '@/constants/theme';
 import { confirmSignOut } from '@/features/auth/confirm-sign-out';
 import { getErrorMessage } from '@/lib/errors';
-import { turnSharingOff } from '@/lib/location-sharing';
 import { useMyLocation } from '@/features/map/hooks';
-import { useSharingToggle } from '@/features/map/use-sharing-toggle';
-import { hiddenUntil, hiddenUntilText } from '@/lib/hide-timer';
-import { useUserId } from '@/hooks/use-user-id';
+import { hiddenUntil, hiddenUntilText, isVisibleNow } from '@/lib/hide-timer';
 import { shareMyData } from '@/features/profile/export';
 import { NotificationSection } from '@/features/profile/components/notification-section';
-import { LinkRow, SettingsGroup, SwitchRow } from '@/features/profile/components/settings-rows';
+import { LinkRow, SettingsGroup } from '@/features/profile/components/settings-rows';
 import { useIsAdmin } from '@/features/moderation/admin';
 import { openProblemReport } from '@/store/problem-report';
 import { inviteFriends } from '@/lib/invite';
@@ -42,37 +38,15 @@ const POLICY_LINKS: {
 ];
 
 export default function SettingsScreen() {
-  const userId = useUserId();
-  const { toggleSharing, show, busy, pending } = useSharingToggle();
   const { data: isAdmin } = useIsAdmin();
-  const [error, setError] = useState<string | null>(null);
-
-  const { data: location, refetch, isPending: locationLoading } = useMyLocation();
-  const sharingEnabled = location?.sharing_enabled ?? false;
-  const sharingShown = pending ?? sharingEnabled;
-  const hidden = location && sharingEnabled ? hiddenUntil(location) : null;
-  const hiddenText = hiddenUntilText(hidden);
+  const { data: location } = useMyLocation();
+  const hiddenText = hiddenUntilText(location ? hiddenUntil(location) : null);
+  const visibility = isVisibleNow(location)
+    ? t('mapActions.visible')
+    : hiddenText
+      ? t('hide.until', { time: hiddenText })
+      : t('mapActions.ghostOn');
   const [exporting, setExporting] = useState(false);
-
-  useFocusEffect(
-    useCallback(() => {
-      if (!ON_PHONE || !userId || !sharingEnabled) return;
-      Location.getForegroundPermissionsAsync().then(async (permission) => {
-        if (permission.status !== 'granted') {
-          setError(t('settings.locationOff'));
-          await turnSharingOff(userId).catch(() => undefined);
-          refetch();
-          return;
-        }
-        setError(null);
-      });
-    }, [userId, sharingEnabled, refetch]),
-  );
-
-  function handleToggle(value: boolean) {
-    setError(null);
-    return toggleSharing(value);
-  }
 
   async function handleExport() {
     setExporting(true);
@@ -109,28 +83,15 @@ export default function SettingsScreen() {
 
           <SectionLabel style={styles.sectionLabel}>{t('settings.location')}</SectionLabel>
           <SettingsGroup>
-            <SwitchRow
-              testID="sharing-toggle"
-              title={t('settings.share')}
-              hint={ON_WEB ? t('settings.shareHintWeb') : t('settings.shareHint')}
-              loading={locationLoading}
-              value={sharingShown}
-              onValueChange={handleToggle}
-              disabled={busy}
+            <LinkRow
+              testID="visibility-link"
+              icon="ghost"
+              label={t('settings.visibility')}
+              value={visibility}
+              chevron
+              onPress={() => router.navigate({ pathname: '/karta', params: { meMenu: '1' } })}
             />
-            {hiddenText ? (
-              <LinkRow
-                testID="hidden-until"
-                icon="ghost"
-                label={t('meMenu.ghostTurnOff')}
-                hint={t('hide.until', { time: hiddenText })}
-                role="button"
-                busy={busy}
-                onPress={() => void show(hidden)}
-              />
-            ) : null}
           </SettingsGroup>
-          {error ? <ThemedText type="error">{error}</ThemedText> : null}
 
           {ON_PHONE ? (
             <>

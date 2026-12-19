@@ -25,9 +25,9 @@ select lives_ok(
 );
 
 select ok(
-  (select expires_at - created_at = interval '24 hours' from public.spot_photos
+  (select expires_at = public.fade_at(created_at) from public.spot_photos
     where path = 'a5000000-0000-0000-0000-0000000000a1/b5000000-0000-0000-0000-000000000052-1.jpg'),
-  'A spot photo lasts 24 hours'
+  'A spot photo ends at 05:00'
 );
 
 select throws_ok(

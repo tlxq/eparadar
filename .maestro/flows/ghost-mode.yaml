@@ -1,5 +1,5 @@
 appId: com.tlxq.eparadar.dev
-name: Gömd från din bild på kartan
+name: Synlig eller gömd från spöket på kartan
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn: Karta
@@ -7,20 +7,17 @@ name: Gömd från din bild på kartan
 - takeScreenshot: karta
 - tapOn:
     id: ghost-button
-- tapOn:
-    text: Göm dig
-    index: 1
+- assertVisible: '.*polare ser dig här.*'
+- tapOn: Göm dig
 - tapOn: Tills jag visar mig
 - extendedWaitUntil:
-    visible: Visa dig
+    visible: Du är gömd
     timeout: 10000
 - takeScreenshot: karta-spoklage
 - tapOn:
     id: ghost-button
-- assertVisible: Gömd
-- tapOn:
-    text: Visa dig
-    index: 1
+- assertVisible: Gömd · ingen ser var du är
+- tapOn: Visa dig
 - extendedWaitUntil:
-    visible: Göm dig
+    visible: Du är synlig
     timeout: 10000

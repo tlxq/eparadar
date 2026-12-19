@@ -1461,6 +1461,7 @@ export type Database = {
         Args: { p_user_id: string };
         Returns: undefined;
       };
+      clear_expired_status: { Args: never; Returns: undefined };
       create_conversation: {
         Args: { group_name?: string; other_user_ids: string[] };
         Returns: string;
@@ -1489,6 +1490,7 @@ export type Database = {
         }[];
       };
       export_my_data: { Args: never; Returns: Json };
+      fade_at: { Args: { t: string }; Returns: string };
       flush_problem_mails: { Args: never; Returns: number };
       flush_report_mails: { Args: never; Returns: undefined };
       generate_friend_code: { Args: never; Returns: string };

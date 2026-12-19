@@ -7,4 +7,5 @@ name: Menyn ovanför din egen pin
 - tapOn: Du, öppna din plats och status
 - assertVisible: Status
 - assertVisible: Göm dig
+- assertVisible: '.*polare ser dig här.*'
 - takeScreenshot: karta-me-meny

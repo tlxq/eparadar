@@ -1,16 +1,11 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { render } from '@testing-library/react-native';
 import { QueryClientProvider } from '@tanstack/react-query';
 
 jest.mock('@/lib/platform', () => ({ ON_WEB: true }));
 jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'light' }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
-  useFocusEffect: (effect: () => void) => {
-    require('react').useEffect(() => {
-      effect();
-    }, [effect]);
-  },
 }));
 jest.mock('@/store/auth', () => ({
   useAuthStore: (selector: (state: { session: { user: { id: string } } }) => unknown) =>
@@ -18,21 +13,16 @@ jest.mock('@/store/auth', () => ({
 }));
 
 const mockFetchMyLocation = jest.fn();
-const mockUpsertLocation = jest.fn();
 jest.mock('@/features/map/api', () => ({
   fetchMyLocation: (...args: unknown[]) => mockFetchMyLocation(...args),
   setLocationSharing: jest.fn(),
-  upsertLocation: (...args: unknown[]) => mockUpsertLocation(...args),
+  upsertLocation: jest.fn(),
 }));
 jest.mock('@/features/friends/api', () => ({
   ...jest.requireActual<typeof import('@/features/friends/api')>('@/features/friends/api'),
   fetchBlocked: () => Promise.resolve([]),
 }));
 
-const mockRequestLocationPermissions = jest.fn();
-jest.mock('@/lib/location-permission', () => ({
-  requestLocationPermissions: (...args: unknown[]) => mockRequestLocationPermissions(...args),
-}));
 jest.mock('expo-location', () => ({
   getLastKnownPositionAsync: () => Promise.resolve(null),
   getForegroundPermissionsAsync: jest.fn(),
@@ -42,14 +32,11 @@ jest.mock('expo-location', () => ({
 }));
 
 import SettingsScreen from '@/app/settings';
-import { useToastStore } from '@/store/toast';
 import { createTestQueryClient } from '@/test-utils/query-client';
 
 describe('SettingsScreen on the web', () => {
-  it('offers the sharing switch with the open-tab hint and no background row', async () => {
+  it('links to the me menu and has no background row or notifications', async () => {
     mockFetchMyLocation.mockResolvedValue(null as never);
-    mockRequestLocationPermissions.mockResolvedValue({ granted: true } as never);
-    mockUpsertLocation.mockResolvedValue(undefined as never);
     const client = createTestQueryClient();
     const screen = await render(
       <QueryClientProvider client={client}>
@@ -57,24 +44,8 @@ describe('SettingsScreen on the web', () => {
       </QueryClientProvider>,
     );
 
-    const share = await screen.findByTestId('sharing-toggle');
-    expect(screen.getByText(/Delar plats medan fliken är öppen/)).toBeTruthy();
-
-    await act(async () => {
-      fireEvent(share, 'valueChange', true);
-    });
-
-    await waitFor(() =>
-      expect(mockUpsertLocation).toHaveBeenCalledWith(
-        expect.objectContaining({ userId: 'user-1', sharingEnabled: true, hiddenUntil: null }),
-      ),
-    );
-    await waitFor(() =>
-      expect(useToastStore.getState().toast?.message).toBe(
-        'Dina polare ser dig. Din plats uppdateras medan fliken är öppen.',
-      ),
-    );
-    expect(screen.queryByTestId('hidden-until')).toBeNull();
+    await screen.findByTestId('visibility-link');
+    expect(screen.getByText('Gömd')).toBeTruthy();
     expect(screen.queryByTestId('background-sharing')).toBeNull();
     expect(screen.queryByText('Notiser')).toBeNull();
     await screen.unmount();

@@ -10,49 +10,37 @@ import { Popover } from '@/components/popover';
 import { ThemedText } from '@/components/themed-text';
 import { MapControl, Spacing } from '@/constants/theme';
 import { MapLayersButton } from '@/features/map/components/map-layers-button';
-import { useSharingToggle } from '@/features/map/use-sharing-toggle';
 import { useMeetups } from '@/features/meetups/hooks';
 import { formatMeetupTime, meetupPhase } from '@/features/meetups/time';
 import { useTheme } from '@/hooks/use-theme';
-import { hiddenUntilText } from '@/lib/hide-timer';
 import { t } from '@/i18n';
 
 type MapTopBarProps = {
   top: number;
   ghost: boolean;
-  hiddenUntil: string | null;
+  meOpen: boolean;
+  onMe: () => void;
 };
 
-const GHOST_POPOVER_WIDTH = 216;
 const MEETUP_POPOVER_WIDTH = 248;
 const MEETUP_LIMIT = 3;
 
-export function MapTopBar({ top, ghost, hiddenUntil }: MapTopBarProps) {
+export function MapTopBar({ top, ghost, meOpen, onMe }: MapTopBarProps) {
   const theme = useTheme();
-  const { toggleSharing, hide, show, busy } = useSharingToggle();
   const { data: meetups } = useMeetups();
-  const [ghostOpen, setGhostOpen] = useState(false);
   const [meetsOpen, setMeetsOpen] = useState(false);
 
   const upcoming = (meetups ?? []).filter((meetup) => meetupPhase(meetup.starts_at) !== 'over');
   const popoverTop = top + MapControl.size + MapControl.gap;
-  const hiddenText = hiddenUntilText(hiddenUntil);
-  const status = hiddenText
-    ? t('hide.until', { time: hiddenText })
-    : ghost
-      ? t('mapActions.ghostOn')
-      : t('mapActions.sharing');
-  const ghostLabel = ghost ? t('meMenu.ghostTurnOff') : t('meMenu.ghostTurnOn');
 
   return (
     <>
       <View style={[styles.row, { top }]} pointerEvents="box-none">
         <MapButton
-          accessibilityLabel={ghostLabel}
+          accessibilityLabel={ghost ? t('meMenu.youAreHidden') : t('meMenu.youAreVisible')}
           variant={ghost ? 'selected' : 'surface'}
-          expanded={ghostOpen}
-          onPress={() => setGhostOpen(true)}
-          onLongPress={ghost ? undefined : () => void toggleSharing(false)}
+          expanded={meOpen}
+          onPress={onMe}
           testID="ghost-button"
         >
           <GhostToggleIcon size={24} color={theme.text} on={ghost} />
@@ -73,27 +61,6 @@ export function MapTopBar({ top, ghost, hiddenUntil }: MapTopBarProps) {
           <MapLayersButton />
         </View>
       </View>
-      <Popover
-        visible={ghostOpen}
-        onClose={() => setGhostOpen(false)}
-        top={popoverTop}
-        side="left"
-        width={GHOST_POPOVER_WIDTH}
-        testID="ghost-popover"
-      >
-        <ThemedText type="small" themeColor="textSecondary" style={styles.status}>
-          {status}
-        </ThemedText>
-        <Button
-          label={ghostLabel}
-          variant={ghost ? 'primary' : 'secondary'}
-          loading={busy}
-          onPress={() => {
-            setGhostOpen(false);
-            void (ghost ? show(hiddenUntil) : hide());
-          }}
-        />
-      </Popover>
       <Popover
         visible={meetsOpen}
         onClose={() => setMeetsOpen(false)}

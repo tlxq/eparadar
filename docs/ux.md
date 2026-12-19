@@ -108,7 +108,11 @@ screens.
 - "nu", "3 min", "2 h", then "i går", the weekday ("mån"), then "26 okt" (24-hour clock). A chat day line adds the clock: "I går 14:20". The exact time on long press.
 - Where a friend is stays relative ("nyss", "för 3 min sedan", "för 2 h sedan"), so you see how fresh it is.
 - Two words for days: "i dag", "i går", "i morgon", "i kväll", never "idag".
-- A time something ends is a clock time ("Till 14:20", "Gömd till 14:20"), never a countdown.
+- A time something ends is a clock time ("Till 14:20", "Gömd till 14:20"), never a countdown. What tells where
+  someone was (status, Ställe, post places, the evening glow) ends "till 05:00".
+- Synlig or Gömd is set in one place, the me menu: a tap on your pin or on the ghost button. Its first line says who
+  sees you and when it updates ("4 polare ser dig här · uppdateras när appen är öppen"). Inställningar only links
+  there.
 
 ## Words
 
@@ -116,7 +120,7 @@ screens.
 - One meaning per verb: "Radera" is gone for good, "Ta bort" takes it off a list (the thing stays), "Avbryt"
   leaves without doing anything, "Stäng" leaves a view, "Ångra" undoes the last action, "Testa igen" after an
   error, "Slå på" / "Slå av" for switches. Never "OK", "Ja" or "Nej" for an action.
-- A label says what it does: "Dela min plats med polare", not "Platsläge".
+- A label says what it does: "Göm dig", not "Platsläge".
 - Text about location says who can see it and how to turn it off.
 
 ### Swedish
@@ -133,22 +137,22 @@ The app talks like the big apps do in Swedish: short, plain, spoken.
 - "pin" only where the thing has no name yet and in counts ("Sätt ut pin", "Radera pin", "3 pins"). A sentence
   about a placed pin uses its name in ”…” ("”Macken” ligger på kartan"). Never "pinnen" or "pinen".
 
-| Use                                                    | Not                   |
-| ------------------------------------------------------ | --------------------- |
-| plats, Dela din plats, Sluta dela                      | position              |
-| Gömd (state), Göm dig / Visa dig (actions), Du är gömd | Spökläge, Slå på Gömd |
-| Blockera, Avblockera                                   | Spärra                |
-| Acceptera, Neka (a friend request)                     | Godkänn, Avvisa       |
-| Aviseringar                                            | Notifikationer        |
-| Integritet                                             | Sekretess             |
-| e-post (the address), mejl (a message)                 | mail, email           |
-| profilbild in Profil, bild on the map                  | avatar                |
-| telefonen                                              | mobilen, enheten      |
-| Testa igen                                             | Försök igen           |
-| bil in labels, EPA only in the brand and chatty text   | kärran                |
-| polare                                                 | kompisar              |
-| inlägg, Dela (to publish one)                          | post, Posta           |
-| Sätt ut (on the map)                                   | Placera, Släpp        |
-| pin (the thing on the map), its name                   | spot, ställe          |
-| projekt (work on the EPA)                              | bygge                 |
-| säger till (we tell you)                               | pingar                |
+| Use                                                  | Not                                   |
+| ---------------------------------------------------- | ------------------------------------- |
+| plats                                                | position                              |
+| Synlig / Gömd (state), Göm dig / Visa dig (actions)  | Spökläge, Dela min plats, Slå på Gömd |
+| Blockera, Avblockera                                 | Spärra                                |
+| Acceptera, Neka (a friend request)                   | Godkänn, Avvisa                       |
+| Aviseringar                                          | Notifikationer                        |
+| Integritet                                           | Sekretess                             |
+| e-post (the address), mejl (a message)               | mail, email                           |
+| profilbild in Profil, bild on the map                | avatar                                |
+| telefonen                                            | mobilen, enheten                      |
+| Testa igen                                           | Försök igen                           |
+| bil in labels, EPA only in the brand and chatty text | kärran                                |
+| polare                                               | kompisar                              |
+| inlägg, Dela (to publish one)                        | post, Posta                           |
+| Sätt ut (on the map)                                 | Placera, Släpp                        |
+| pin (the thing on the map), its name                 | spot, ställe                          |
+| projekt (work on the EPA)                            | bygge                                 |
+| säger till (we tell you)                             | pingar                                |

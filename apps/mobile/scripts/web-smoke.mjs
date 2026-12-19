@@ -278,8 +278,9 @@ try {
       await signIn(tab, base, 'test@test.se');
       await landsOnProfil(tab);
       await tab.goto(`${base}/settings`);
-      await tab.getByText('Delar plats medan fliken är öppen', { exact: false }).waitFor();
-      await tab.getByTestId('sharing-toggle').getByRole('switch').click();
+      await tab.getByTestId('visibility-link').click();
+      await tab.getByText('Gömd · ingen ser var du är').waitFor();
+      await tab.getByLabel('Visa dig').last().click();
       await tab
         .getByText('Dina polare ser dig. Din plats uppdateras medan fliken är öppen.')
         .waitFor();

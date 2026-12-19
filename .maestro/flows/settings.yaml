@@ -7,7 +7,7 @@ name: Inställningar
 - tapOn: Inställningar
 - runFlow: ../subflows/settle.yaml
 - assertVisible: Plats
-- assertVisible: Dela min plats
+- assertVisible: Synlig eller gömd
 - assertNotVisible: Skaka för att rapportera
 - takeScreenshot: installningar
 - scrollUntilVisible:
@@ -31,4 +31,12 @@ name: Inställningar
 - assertVisible: Radera kontot
 - takeScreenshot: radera-konto
 - back
-- back
+- scrollUntilVisible:
+    element:
+      id: visibility-link
+    direction: UP
+- tapOn:
+    id: visibility-link
+- extendedWaitUntil:
+    visible: Göm dig
+    timeout: 10000
