@@ -167,7 +167,7 @@ describe('MeMenu sharing settings', () => {
     client.clear();
   });
 
-  it('says Ingen when there is no status and opens the status sheet on tap', async () => {
+  it('says Sätt status when there is no status and opens the status sheet on tap', async () => {
     const onStatus = jest.fn();
     const client = createTestQueryClient();
     const screen = await render(
@@ -177,8 +177,8 @@ describe('MeMenu sharing settings', () => {
         </QueryClientProvider>
       </SafeAreaProvider>,
     );
-    expect(screen.getByText('Ingen')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Status'));
+    expect(screen.queryByText('Status')).toBeNull();
+    await fireEvent.press(screen.getByText('Sätt status'));
     expect(onStatus).toHaveBeenCalledTimes(1);
     await screen.unmount();
     client.clear();
@@ -187,6 +187,7 @@ describe('MeMenu sharing settings', () => {
   it('only offers Visa dig while ghost', async () => {
     const { client, screen } = await renderMenu(null);
     expect(screen.queryByText('Status')).toBeNull();
+    expect(screen.queryByText('Sätt status')).toBeNull();
     expect(screen.queryByText('Göm dig')).toBeNull();
     await screen.unmount();
     client.clear();
