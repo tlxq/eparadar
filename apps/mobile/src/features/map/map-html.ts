@@ -1,4 +1,5 @@
-import { Colors, MapColors } from '@eparadar/theme/colors';
+import { alpha, Colors, MapColors } from '@eparadar/theme/colors';
+import { MapPalette } from '@eparadar/theme/map';
 import { LgfSign } from '@eparadar/theme/sign';
 
 import { MAP_LABEL_SCRIPT } from '@/features/map/map-labels';
@@ -31,6 +32,7 @@ const STATUS_MAX_CHARS = 44;
 
 const NIGHT = Colors.dark;
 const MAP_BG = MapColors.background;
+const DUSK_PALETTE = MapPalette.dusk;
 
 const ICON_PIN = glyphIcon('map-pin', 'fill', Colors.dark.brand);
 const ICON_CAM = glyphIcon('camera', 'regular', 'currentColor');
@@ -48,7 +50,7 @@ export function buildMapHtml(scheme: MapScheme) {
   <style>
     html, body, #map { height: 100%; margin: 0; padding: 0; background: ${pageBg}; }
     body { font-family: Inter, -apple-system, Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    .maplibregl-ctrl-attrib { background: ${isLight ? 'rgba(255,255,255,0.7)' : 'rgba(14,19,32,0.7)'} !important; }
+    .maplibregl-ctrl-attrib { background: ${isLight ? alpha(Colors.light.background, 0.7) : alpha(MAP_BG, 0.7)} !important; }
     .maplibregl-ctrl-attrib a, .maplibregl-ctrl-attrib-inner { color: ${isLight ? Colors.light.textSecondary : NIGHT.textSecondary} !important; font-size: 9px; }
     .maplibregl-ctrl-attrib-button { filter: ${isLight ? 'none' : 'invert(1)'}; }
     .maplibregl-ctrl-bottom-left { bottom: var(--inset-bottom, 0px); }
@@ -174,12 +176,12 @@ export function buildMapHtml(scheme: MapScheme) {
     }
     .tile svg { width: 100%; height: 100%; }
     .z-town .tile { width: 32px; height: 32px; box-shadow: 0 0 0 2px ${M.edge}, 0 0 14px var(--kg), 0 4px 10px ${M.shadow}; }
-    .k-ragg { --kc: ${NIGHT.brand}; --kg: ${isLight ? 'transparent' : 'rgba(255,138,61,0.55)'}; }
-    .k-meet { --kc: ${MapColors.meet}; --kg: ${isLight ? 'transparent' : 'rgba(47,111,237,0.6)'}; }
-    .k-warn { --kc: ${NIGHT.warning}; --kg: ${isLight ? 'transparent' : 'rgba(245,197,24,0.5)'}; }
+    .k-ragg { --kc: ${NIGHT.brand}; --kg: ${isLight ? 'transparent' : alpha(NIGHT.brand, 0.55)}; }
+    .k-meet { --kc: ${MapColors.meet}; --kg: ${isLight ? 'transparent' : alpha(MapColors.meet, 0.6)}; }
+    .k-warn { --kc: ${NIGHT.warning}; --kg: ${isLight ? 'transparent' : alpha(NIGHT.warning, 0.5)}; }
     .kdot { width: 12px; height: 12px; border-radius: 50%; background: var(--kc); box-shadow: 0 0 0 2px ${M.edge}, 0 0 10px var(--kg); }
     .tile.live { animation: live 1.8s ease-out infinite; }
-    @keyframes live { 0% { box-shadow: 0 0 0 2.5px ${M.edge}, 0 0 0 2.5px rgba(34,197,94,0.6), 0 6px 14px ${M.shadow}; } 100% { box-shadow: 0 0 0 2.5px ${M.edge}, 0 0 0 14px rgba(34,197,94,0), 0 6px 14px ${M.shadow}; } }
+    @keyframes live { 0% { box-shadow: 0 0 0 2.5px ${M.edge}, 0 0 0 2.5px ${alpha(NIGHT.success, 0.6)}, 0 6px 14px ${M.shadow}; } 100% { box-shadow: 0 0 0 2.5px ${M.edge}, 0 0 0 14px ${alpha(NIGHT.success, 0)}, 0 6px 14px ${M.shadow}; } }
     .count {
       position: absolute; top: -8px; right: -8px; min-width: 18px; padding: 2px 5px; border-radius: 8px;
       background: ${M.success}; color: ${M.onSuccess}; font-size: 10px; font-weight: 800; text-align: center; border: 2px solid ${M.edge};
@@ -189,10 +191,10 @@ export function buildMapHtml(scheme: MapScheme) {
     .timer .track { stroke: ${M.track}; }
     .timer .left { stroke: ${M.ink}; }
     .timer.low .left { stroke: ${M.accent}; }
-    .pin svg { width: 46px; height: 46px; filter: drop-shadow(0 0 ${isLight ? '0' : '10px'} rgba(255,138,61,0.8)) drop-shadow(0 3px 5px ${M.shadow}); }
+    .pin svg { width: 46px; height: 46px; filter: drop-shadow(0 0 ${isLight ? '0' : '10px'} ${alpha(NIGHT.brand, 0.8)}) drop-shadow(0 3px 5px ${M.shadow}); }
     .spot.is-hot::before {
       content: ''; position: absolute; left: 50%; top: 50%; width: 160px; height: 160px; transform: translate(-50%,-50%);
-      border-radius: 50%; background: radial-gradient(circle, rgba(255,138,61,0.32), rgba(255,138,61,0.08) 45%, rgba(255,138,61,0) 70%);
+      border-radius: 50%; background: radial-gradient(circle, ${alpha(NIGHT.brand, 0.32)}, ${alpha(NIGHT.brand, 0.08)} 45%, ${alpha(NIGHT.brand, 0)} 70%);
       pointer-events: none; z-index: -1;
     }
     .pill .cam { display: inline-flex; align-items: center; gap: 2px; color: ${M.inkSoft}; }
@@ -260,25 +262,25 @@ export function buildMapHtml(scheme: MapScheme) {
       railway_transit: { 'line-color': '${NIGHT_PALETTE.rail}' },
     };
     const DUSK_PAINT = {
-      background: { 'background-color': '#161D2E' },
-      water: { 'fill-color': '#102238' },
-      waterway: { 'line-color': '#102238' },
-      landcover_wood: { 'fill-color': '#15271F', 'fill-opacity': 0.8 },
-      landuse_park: { 'fill-color': '#15271F' },
-      landuse_residential: { 'fill-color': '#1A2234', 'fill-opacity': 0.6 },
-      building: { 'fill-color': '#202940' },
-      highway_path: { 'line-color': '#222C40' },
-      highway_minor: { 'line-color': '#28334A' },
-      highway_major_casing: { 'line-color': '#161D2E' },
-      highway_major_inner: { 'line-color': '#3A4766' },
-      highway_major_subtle: { 'line-color': '#3A4766' },
-      highway_motorway_casing: { 'line-color': '#161D2E' },
-      highway_motorway_inner: { 'line-color': '#6E4A30' },
-      highway_motorway_subtle: { 'line-color': '#6E4A30' },
-      railway: { 'line-color': '#2A3347' },
-      railway_dashline: { 'line-color': '#161D2E' },
-      railway_minor: { 'line-color': '#2A3347' },
-      railway_transit: { 'line-color': '#2A3347' },
+      background: { 'background-color': '${DUSK_PALETTE.background}' },
+      water: { 'fill-color': '${DUSK_PALETTE.water}' },
+      waterway: { 'line-color': '${DUSK_PALETTE.water}' },
+      landcover_wood: { 'fill-color': '${DUSK_PALETTE.wood}', 'fill-opacity': 0.8 },
+      landuse_park: { 'fill-color': '${DUSK_PALETTE.park}' },
+      landuse_residential: { 'fill-color': '${DUSK_PALETTE.residential}', 'fill-opacity': 0.6 },
+      building: { 'fill-color': '${DUSK_PALETTE.building}' },
+      highway_path: { 'line-color': '${DUSK_PALETTE.path}' },
+      highway_minor: { 'line-color': '${DUSK_PALETTE.minor}' },
+      highway_major_casing: { 'line-color': '${DUSK_PALETTE.background}' },
+      highway_major_inner: { 'line-color': '${DUSK_PALETTE.major}' },
+      highway_major_subtle: { 'line-color': '${DUSK_PALETTE.major}' },
+      highway_motorway_casing: { 'line-color': '${DUSK_PALETTE.background}' },
+      highway_motorway_inner: { 'line-color': '${DUSK_PALETTE.motorway}' },
+      highway_motorway_subtle: { 'line-color': '${DUSK_PALETTE.motorway}' },
+      railway: { 'line-color': '${DUSK_PALETTE.rail}' },
+      railway_dashline: { 'line-color': '${DUSK_PALETTE.background}' },
+      railway_minor: { 'line-color': '${DUSK_PALETTE.rail}' },
+      railway_transit: { 'line-color': '${DUSK_PALETTE.rail}' },
       'road-glow': { 'line-opacity': 0.12 },
     };
     NIGHT_PAINT['road-glow'] = { 'line-opacity': 0.3 };
@@ -457,7 +459,7 @@ export function buildMapHtml(scheme: MapScheme) {
           'heatmap-weight': ['interpolate', ['linear'], ['get', 'people'], 2, 0.5, 6, 1],
           'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 9, 0.6, 15, 1.4],
           'heatmap-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 9, 12, 13, 40, 16, 110],
-          'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(255,138,61,0)', 0.3, 'rgba(255,138,61,0.25)', 0.7, 'rgba(255,138,61,0.5)', 1, 'rgba(255,190,120,0.7)'],
+          'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, '${alpha(NIGHT.brand, 0)}', 0.3, '${alpha(NIGHT.brand, 0.25)}', 0.7, '${alpha(NIGHT.brand, 0.5)}', 1, '${alpha(MapColors.heatPeak, 0.7)}'],
           'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 15, 0.85, 17, 0],
         },
       }, firstLabelLayer());

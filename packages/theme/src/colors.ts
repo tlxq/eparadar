@@ -59,9 +59,16 @@ export const Colors = {
   },
 } as const;
 
+export function alpha(hex: string, opacity: number) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${opacity})`;
+}
+
 export const MapColors = {
   background: '#0E1320',
   surface: '#1C2230',
+  pill: '#151A25',
+  heatPeak: '#FFBE78',
   onSuccess: '#06210F',
   headlight: '#FFF6D6',
   scrimTop: 'rgba(14, 19, 32, 0.88)',

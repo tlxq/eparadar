@@ -1,4 +1,4 @@
-import { AvatarInk, Colors, MapColors } from '@eparadar/theme/colors';
+import { alpha, AvatarInk, Colors, MapColors } from '@eparadar/theme/colors';
 import { MapPalette } from '@eparadar/theme/map';
 
 export type MapScheme = 'light' | 'dark';
@@ -81,13 +81,13 @@ export function markerTheme(scheme: MapScheme) {
       surface: c.backgroundElement,
       frame: c.background,
       edge: c.background,
-      shadow: 'rgba(26,29,36,0.28)',
+      shadow: alpha(c.text, 0.28),
       bubbleBg: c.background,
       bubbleInk: c.text,
-      pillBg: 'rgba(255,255,255,0.94)',
-      pillBorder: 'rgba(26,29,36,0.12)',
-      labelShadow: '0 1px 3px rgba(255,255,255,0.95), 0 0 2px rgba(255,255,255,0.9)',
-      track: 'rgba(26,29,36,0.18)',
+      pillBg: alpha(c.background, 0.94),
+      pillBorder: alpha(c.text, 0.12),
+      labelShadow: `0 1px 3px ${alpha(c.background, 0.95)}, 0 0 2px ${alpha(c.background, 0.9)}`,
+      track: alpha(c.text, 0.18),
       glass: c.text,
       success: c.success,
       onSuccess: c.background,
@@ -104,13 +104,13 @@ export function markerTheme(scheme: MapScheme) {
     surface: MapColors.surface,
     frame: c.text,
     edge: MapColors.background,
-    shadow: 'rgba(0,0,0,0.55)',
+    shadow: alpha(c.scrim, 0.55),
     bubbleBg: c.text,
     bubbleInk: c.background,
-    pillBg: 'rgba(21,26,37,0.88)',
-    pillBorder: 'rgba(255,255,255,0.1)',
-    labelShadow: '0 1px 4px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.9)',
-    track: 'rgba(255,255,255,0.22)',
+    pillBg: alpha(MapColors.pill, 0.88),
+    pillBorder: alpha(c.onScrim, 0.1),
+    labelShadow: `0 1px 4px ${alpha(c.scrim, 0.95)}, 0 0 2px ${alpha(c.scrim, 0.9)}`,
+    track: alpha(c.onScrim, 0.22),
     glass: MapColors.background,
     success: c.success,
     onSuccess: MapColors.onSuccess,
