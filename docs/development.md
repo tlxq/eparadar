@@ -269,6 +269,12 @@ flows don't need (Android SDK, eas-cli, release-please).
   `accessibilityLabel`, or `accessible={false}` when its parent is the control. It is a local
   `no-restricted-syntax` rule in `apps/mobile/eslint.config.js`. `eslint-plugin-react-native-a11y` was
   left out: it has had no release since 2024 and only runs on eslint 8.
+- The words docs/ux.md says not to use are one list, `tools/word-rules.cjs`, run as `no-restricted-syntax`
+  selectors on text only: `apps/mobile/src/i18n/sv.json` (`@eslint/json`, `eslint.words.config.js`), the website's
+  `.astro` text and `src/content` (`eslint-plugin-astro`), and `packages/legal`. A new banned word is one line in the
+  list, with a case in `tools/word-rules.test.js`. English text (`en` in `landing.ts`, `pages/en`) and `<script>` code are
+  skipped. Rules left out for false hits: `ställe` (it is also the name of the 24-hour pin), `OK`/`Ja`/`Nej` inside longer
+  text, and `Godkänn` as a verb in other senses ("godkänner du" for the terms).
 - dependency-cruiser (`apps/mobile/.dependency-cruiser.cjs`, part of the app's `lint`) stops shared code
   (`components`, `constants`, `hooks`, `i18n`, `lib`, `store`) from importing a feature or a screen, a
   feature from importing a screen, import cycles, and app code from importing test helpers. The crossings

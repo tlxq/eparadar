@@ -6,7 +6,8 @@
       "dependsOn": ["^transit"]
     },
     "lint": {
-      "dependsOn": ["transit"]
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", "../../tools/word-rules.cjs"]
     },
     "typecheck": {
       "dependsOn": ["transit"]

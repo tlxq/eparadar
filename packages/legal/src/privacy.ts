@@ -47,7 +47,7 @@ export const privacyPolicy: LegalDocument = {
     {
       heading: 'Rättslig grund',
       blocks: [
-        'Det som behövs för att appen ska fungera grundar sig på avtalet med dig (våra användarvillkor). Platsdelning bygger på ditt samtycke, som du kan ta tillbaka när som helst. Åldersgräns, rapporter, problemrapporter och blockering grundar sig på vårt berättigade intresse av att hålla appen trygg. Felrapporter grundar sig på vårt berättigade intresse av att appen fungerar. Mejlet när appen är ute hör till avtalet med dig, eftersom du skapat ett konto för appen, och skickas bara en gång.',
+        'Det som behövs för att appen ska fungera grundar sig på avtalet med dig (våra användarvillkor). Platsdelning bygger på ditt samtycke, som du kan ta tillbaka. Åldersgräns, rapporter, problemrapporter och blockering grundar sig på vårt berättigade intresse av att hålla appen trygg. Felrapporter grundar sig på vårt berättigade intresse av att appen fungerar. Mejlet när appen är ute hör till avtalet med dig, eftersom du skapat ett konto för appen, och skickas bara en gång.',
       ],
     },
     {
@@ -110,7 +110,7 @@ export const privacyPolicy: LegalDocument = {
           'Ladda ner dina uppgifter i appen eller på app.eparadar.se under Inställningar → Ladda ner mina uppgifter.',
           'Rätta uppgifter direkt i appen, eller be oss göra det.',
           'Radera ditt konto i appen eller på app.eparadar.se under Inställningar → Radera konto. Hur det går till står på eparadar.se/radera-konto.',
-          'Ta tillbaka ditt samtycke till platsdelning när som helst.',
+          'Ta tillbaka ditt samtycke till platsdelning.',
           'Klaga hos Integritetsskyddsmyndigheten (IMY) om du tycker att vi gör fel.',
         ],
         `Hör av dig till ${CONTACT_EMAIL} om du har frågor.`,

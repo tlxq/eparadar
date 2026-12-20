@@ -40,7 +40,7 @@ export const termsOfUse: LegalDocument = {
     {
       heading: 'Avsluta',
       blocks: [
-        'Du kan radera ditt konto när du vill i appen under Inställningar → Radera konto. Då raderas din profil och ditt innehåll enligt vår integritetspolicy.',
+        'Du kan radera ditt konto i appen under Inställningar → Radera konto. Då raderas din profil och ditt innehåll enligt vår integritetspolicy.',
       ],
     },
     {
