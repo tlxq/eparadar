@@ -29,18 +29,18 @@ import { SITE } from '../config/site';
       <p class="error" id="confirm-error" role="alert"></p>
     </section>
     <section data-show="done" aria-labelledby="h-done">
-      <h1 id="h-done" tabindex="-1">Klart!</h1>
+      <h1 id="h-done" tabindex="-1">Klart</h1>
       <p>Din e-post är bekräftad. Öppna appen på din telefon och logga in med din e-post och ditt lösenord.</p>
       <a class="btn" id="open-app" href="eparadar://login">Öppna appen</a>
     </section>
     <section data-show="broken" aria-labelledby="h-broken">
-      <h1 id="h-broken" tabindex="-1">Länken funkar inte</h1>
+      <h1 id="h-broken" tabindex="-1">Länken fungerar inte</h1>
       <p>
         Den har gått ut eller redan använts. Skriv koden från mejlet i appen, eller be om en ny kod
         där.
       </p>
       <p>
-        Funkar det fortfarande inte? Mejla <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+        Fungerar det fortfarande inte? Mejla <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
       </p>
     </section>
   </main>

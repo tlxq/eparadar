@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, type LegalDocument } from './types';
 
 export const communityRules: LegalDocument = {
   title: 'Communityregler',
-  updated: '12 oktober 2026',
+  updated: '20 december 2026',
   intro: ['epaRadar ska vara ett ställe där alla känner sig trygga. Det här gäller för alla.'],
   sections: [
     {
@@ -48,7 +48,7 @@ export const communityRules: LegalDocument = {
     {
       heading: 'Om något händer',
       blocks: [
-        'Tryck på … eller håll inne på innehållet och välj Rapportera, eller öppna personen och välj Rapportera eller Blockera. Den du blockerar kan inte se dig, din plats eller skriva till dig, och får inget besked om det.',
+        'Tryck på de tre prickarna eller håll in på innehållet och välj Rapportera, eller öppna personen och välj Rapportera eller Blockera. Den du blockerar kan inte se dig, din plats eller skriva till dig, och får inget besked om det.',
         `Är det akut, ring 112. Behöver du prata med någon kan du ringa BRIS på 116 111. Du kan alltid mejla oss på ${CONTACT_EMAIL}.`,
         'Den som bryter mot reglerna kan få innehåll borttaget eller kontot avstängt.',
       ],

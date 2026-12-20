@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
 export const safety: LegalDocument = {
   title: 'Säkerhet',
-  updated: '8 december 2026',
+  updated: '20 december 2026',
   intro: [
     'epaRadar har nolltolerans mot sexuellt utnyttjande och sexuella övergrepp mot barn (på engelska child sexual abuse and exploitation, CSAE). Många som använder appen är mellan 15 och 17 år. Här står vad som är förbjudet, hur du rapporterar och vad som händer sedan.',
   ],
@@ -29,7 +29,7 @@ export const safety: LegalDocument = {
     {
       heading: 'Så rapporterar du',
       blocks: [
-        'Tryck på … eller håll inne på innehållet och välj Rapportera, eller öppna personen och välj Rapportera eller Blockera. Den du blockerar kan inte se dig, din plats eller skriva till dig, och får inget besked om det.',
+        'Tryck på de tre prickarna eller håll in på innehållet och välj Rapportera, eller öppna personen och välj Rapportera eller Blockera. Den du blockerar kan inte se dig, din plats eller skriva till dig, och får inget besked om det.',
         `Du kan också mejla ${CONTACT_EMAIL}. Skriv vad det gäller och vem, men skicka inte själva bilderna.`,
         'Är någon i fara, ring 112. Du kan anmäla brott till Polisen på 114 14 eller polisen.se. Behöver du prata med någon kan du ringa BRIS på 116 111.',
       ],

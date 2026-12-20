@@ -187,7 +187,7 @@ describe('OnboardingScreen', () => {
     await act(() => fireEvent.press(screen.getByText('Dela med polare')));
 
     const toast = useToastStore.getState().toast;
-    expect(toast?.message).toBe('Du är gömd. Tryck på spöket på kartan när du vill synas.');
+    expect(toast?.message).toBe('Du är gömd. Tryck på spöket på kartan för att synas.');
     expect(toast?.action?.label).toBe('Öppna inställningar');
     toast?.action?.onPress();
     expect(openSettings).toHaveBeenCalled();

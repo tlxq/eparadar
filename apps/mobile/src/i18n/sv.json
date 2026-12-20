@@ -453,7 +453,7 @@
   },
   "onboarding": {
     "locationFacts": ["Dina polare ser var du är, aldrig någon annan"],
-    "mapOff": "Du är gömd. Tryck på spöket på kartan när du vill synas.",
+    "mapOff": "Du är gömd. Tryck på spöket på kartan för att synas.",
     "skip": "Hoppa över",
     "friendsTitle": "Vem kör du med?",
     "friendsText": "Sök på en polares användarnamn, eller skicka din länk. Ni blir polare först när den andra säger ja.",

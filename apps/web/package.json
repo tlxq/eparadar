@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "lint": "eslint .",
     "typecheck": "astro check",
     "generate-og-image": "node scripts/generate-og-image.mjs",
     "generate-icons": "node scripts/generate-icons.mjs",
@@ -23,6 +24,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@typescript-eslint/parser": "^8.76.0",
+    "eslint-plugin-astro": "^3.2.3",
     "sharp": "^0.35.4",
     "typescript": "^6.0.3"
   }

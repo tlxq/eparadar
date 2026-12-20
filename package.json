@@ -11,6 +11,7 @@
     "@clack/prompts": "1.9.0",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
+    "@eslint/json": "^2.1.2",
     "@expo/fingerprint": "0.20.17",
     "commitizen": "^4.3.2",
     "cz-conventional-changelog": "^3.3.0",
