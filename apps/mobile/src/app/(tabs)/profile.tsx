@@ -19,18 +19,15 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
-import {
-  removeAvatar,
-  fetchProfile,
-  removeAvatarFile,
-  updateProfile,
-} from '@/features/profile/api';
+import { removeAvatar, removeAvatarFile, updateProfile } from '@/features/profile/api';
+import { fetchProfile } from '@/lib/profile';
 import { type Post } from '@/features/feed/api';
 import { getErrorMessage } from '@/lib/errors';
 import { uploadAvatar } from '@/lib/image-upload';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast, showUndoToast } from '@/store/toast';
-import { useMyCars, useMyPostCount, usePersonPosts, useProfile } from '@/features/profile/hooks';
+import { useMyCars, useMyPostCount, usePersonPosts } from '@/features/profile/hooks';
+import { useProfile } from '@/hooks/use-profile';
 import { PostItem } from '@/features/feed/components/post-item';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { useFriends } from '@/features/friends/hooks';

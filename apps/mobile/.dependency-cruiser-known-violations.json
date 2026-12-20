@@ -141,24 +141,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/lib/push-notifications.ts",
-    "to": "src/features/profile/api.ts",
-    "unresolvedTo": "@/features/profile/api",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "shared-imports-feature"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/lib/session-change.ts",
     "to": "src/features/map/use-map-filters.ts",
     "unresolvedTo": "@/features/map/use-map-filters",

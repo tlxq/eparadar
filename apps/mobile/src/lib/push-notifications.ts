@@ -9,8 +9,9 @@ import { t } from '@/i18n';
 import { Colors } from '@/constants/theme';
 import { confirm } from '@/lib/confirm';
 import { supabase } from '@/lib/supabase';
-import type { NotificationKind } from '@/features/profile/api';
 import { ON_WEB } from '@/lib/platform';
+
+export type NotificationKind = 'messages' | 'friend_requests' | 'meets' | 'comments';
 
 const PROMPT_SHOWN_KEY = 'epaRadar/notificationPromptShown';
 

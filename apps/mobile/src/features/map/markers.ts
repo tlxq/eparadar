@@ -5,7 +5,7 @@ import { countHereNow, spotTitle, type Spot } from '@/features/map/spots';
 import type { MapPost } from '@/features/feed/api';
 import type { Meetup } from '@/features/meetups/api';
 import type { FriendLocation } from '@/features/map/api';
-import type { Profile } from '@/features/profile/api';
+import type { Profile } from '@/lib/profile';
 import type { DbRow } from '@/lib/db-types';
 import { t } from '@/i18n';
 import { isVisibleNow } from '@/lib/hide-timer';

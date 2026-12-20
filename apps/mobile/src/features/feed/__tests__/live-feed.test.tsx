@@ -18,7 +18,7 @@ jest.mock('@/hooks/use-realtime-table', () => ({
 }));
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
 jest.mock('@/features/feed/api', () => ({}));
-jest.mock('@/features/profile/hooks', () => ({ useProfile: () => ({ data: null }) }));
+jest.mock('@/hooks/use-profile', () => ({ useProfile: () => ({ data: null }) }));
 
 const loaded = [{ id: 'p1' }] as Post[];
 

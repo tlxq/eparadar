@@ -17,9 +17,9 @@ import {
   completeOnboarding,
   isUsernameAvailable,
   setNameAndUsername,
-  type Profile,
 } from '@/features/profile/api';
-import { useProfile } from '@/features/profile/hooks';
+import type { Profile } from '@/lib/profile';
+import { useProfile } from '@/hooks/use-profile';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { t } from '@/i18n';

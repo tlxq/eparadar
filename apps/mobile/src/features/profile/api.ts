@@ -1,28 +1,6 @@
-import type { DbRow, DbTables } from '@/lib/db-types';
+import type { DbTables } from '@/lib/db-types';
 import { supabase } from '@/lib/supabase';
-
-export type Profile = DbRow<'profiles'> & { bio: string | null };
-
-export type ProfileSummary = Pick<
-  DbRow<'profiles'>,
-  'id' | 'username' | 'display_name' | 'avatar_url'
->;
-
-export const PROFILE_CARD = 'id, username, display_name, avatar_url';
-
-export const PROFILE_CARD_NO_USERNAME = 'id, display_name, avatar_url';
-
-export async function fetchProfile(userId: string): Promise<Profile | null> {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('id, username, display_name, avatar_url, created_at, onboarded_at, profile_bios(bio)')
-    .eq('id', userId)
-    .maybeSingle();
-  if (error) throw error;
-  if (!data) return null;
-  const { profile_bios: bioRow, ...profile } = data;
-  return { ...profile, bio: bioRow?.bio ?? null };
-}
+import type { NotificationKind } from '@/lib/push-notifications';
 
 export async function removeAvatar(userId: string, avatarPath: string | null): Promise<void> {
   const { error } = await supabase.from('profiles').update({ avatar_url: null }).eq('id', userId);
@@ -71,8 +49,6 @@ export async function updateProfile(input: {
   });
   if (error) throw error;
 }
-
-export type NotificationKind = 'messages' | 'friend_requests' | 'meets' | 'comments';
 
 export type NotificationSettings = Record<NotificationKind, boolean>;
 

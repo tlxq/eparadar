@@ -6,7 +6,7 @@ import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { polareLink } from '@/features/friends/polare-link';
-import { useProfile } from '@/features/profile/hooks';
+import { useProfile } from '@/hooks/use-profile';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 

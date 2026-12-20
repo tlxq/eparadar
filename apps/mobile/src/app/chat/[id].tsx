@@ -44,7 +44,7 @@ import { haptic } from '@/lib/haptics';
 import { randomId } from '@/lib/random-id';
 import { showToast, showUndoToast } from '@/store/toast';
 import { activeTypists, TYPING_TTL_MS, typingLabel, useTypingStore } from '@/store/typing';
-import { useProfile } from '@/features/profile/hooks';
+import { useProfile } from '@/hooks/use-profile';
 import { useConversation, useFailedDrafts, useIsMuted, useMessages } from '@/features/chat/hooks';
 import {
   confirmClearChat,

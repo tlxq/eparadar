@@ -1,6 +1,6 @@
 import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
-import { PROFILE_CARD_NO_USERNAME, type Profile } from '@/features/profile/api';
+import { PROFILE_CARD_NO_USERNAME, type Profile } from '@/lib/profile';
 import type { DbTables } from '@/lib/db-types';
 import { HOUR_MS, MINUTE_MS } from '@/lib/time';
 

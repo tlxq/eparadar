@@ -1,7 +1,7 @@
 import { Share } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 
-import type { ProfileSummary } from '@/features/profile/api';
+import type { ProfileSummary } from '@/lib/profile';
 import { t } from '@/i18n';
 import { ON_WEB } from '@/lib/platform';
 import { supabase } from '@/lib/supabase';

@@ -11,7 +11,7 @@ import { t } from '@/i18n';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { queryKeys } from '@/lib/query-keys';
 import { setTypingPeers, subscribeTyping } from '@/lib/typing';
-import { useProfile } from '@/features/profile/hooks';
+import { useProfile } from '@/hooks/use-profile';
 import { useMyBirthYear } from '@/features/profile/age';
 import { useFriendRequests, useFriendshipsLive } from '@/features/friends/hooks';
 import { memberName } from '@/features/chat/api';

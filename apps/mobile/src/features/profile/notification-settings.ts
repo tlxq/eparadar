@@ -4,9 +4,9 @@ import { useUserId } from '@/hooks/use-user-id';
 import {
   fetchNotificationSettings,
   setNotificationSetting,
-  type NotificationKind,
   type NotificationSettings,
 } from '@/features/profile/api';
+import type { NotificationKind } from '@/lib/push-notifications';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';

@@ -45,7 +45,7 @@ jest.mock('@/store/auth', () => ({
     selector({ session: { user: { id: 'user-1' } } }),
 }));
 
-jest.mock('@/features/profile/hooks', () => ({
+jest.mock('@/hooks/use-profile', () => ({
   useProfile: () => ({ data: mockProfile }),
 }));
 

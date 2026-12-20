@@ -11,7 +11,7 @@ import {
   normalizeUsername,
   sharePolareLink,
 } from '@/features/friends/polare-link';
-import { useProfile } from '@/features/profile/hooks';
+import { useProfile } from '@/hooks/use-profile';
 import { t } from '@/i18n';
 import { getErrorMessage } from '@/lib/errors';
 

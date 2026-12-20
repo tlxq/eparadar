@@ -1,4 +1,4 @@
-import { type Profile, type ProfileSummary, PROFILE_CARD } from '@/features/profile/api';
+import { type Profile, type ProfileSummary, PROFILE_CARD } from '@/lib/profile';
 import type { DbRow } from '@/lib/db-types';
 import { supabase } from '@/lib/supabase';
 
