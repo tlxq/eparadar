@@ -84,11 +84,12 @@ function loadMapPage() {
 
   const post = (msg: object) =>
     window.dispatchEvent(new window.MessageEvent('message', { data: JSON.stringify(msg) }));
+  const clickMap = () => (handlers.click ?? []).forEach((fn) => fn({ lngLat: { lng: 0, lat: 0 } }));
   const zoomTo = (next: number) => {
     zoom = next;
     fire('zoom');
   };
-  return { sent, post, zoomTo, container, window, document };
+  return { sent, post, zoomTo, clickMap, container, window, document };
 }
 
 describe('placing a meetup on the map', () => {
@@ -101,7 +102,6 @@ describe('placing a meetup on the map', () => {
         {
           id: 'm1',
           title: 'Bilträff',
-          time: '18:00',
           lat: 1,
           lng: 2,
           interestCount: 0,
@@ -248,5 +248,91 @@ describe('the status sign on a friend pin', () => {
     });
     pins()[0].dispatchEvent(new page.window.MouseEvent('click', { bubbles: true }));
     expect(page.sent).toContainEqual({ type: 'FRIEND_TAP', id: '1', x: 0, y: 0 });
+  });
+});
+
+describe('labels on the map', () => {
+  let page: ReturnType<typeof loadMapPage>;
+  const MIN = 60_000;
+  const friend = (id: string, extra: object = {}) => ({
+    id,
+    lat: 10 * Number(id),
+    lng: 20 * Number(id),
+    ring: '#ff8a3d',
+    fill: '#333',
+    initial: 'E',
+    label: `Ella ${id}`,
+    updatedAt: Date.now(),
+    status: null,
+    statusExpiresAt: null,
+    ...extra,
+  });
+  beforeEach(() => {
+    page = loadMapPage();
+  });
+  afterEach(() => page.window.close());
+
+  const pins = () => Array.from(page.container.querySelectorAll<HTMLElement>('.mk.person'));
+  const click = (el: HTMLElement) =>
+    el.dispatchEvent(new page.window.MouseEvent('click', { bubbles: true }));
+
+  it('carries no name on a friend pin until it is tapped', () => {
+    page.post({ type: 'SET_FRIENDS', friends: [friend('1'), friend('2')] });
+    expect(page.container.querySelectorAll('.label')).toHaveLength(0);
+    click(pins()[0]);
+    const labels = page.container.querySelectorAll('.label');
+    expect(labels).toHaveLength(1);
+    expect(labels[0].textContent).toBe('Ella 1');
+    expect(pins()[0].contains(labels[0])).toBe(true);
+  });
+
+  it('moves the name to the next tapped pin and drops it on a tap on the map', () => {
+    page.post({ type: 'SET_FRIENDS', friends: [friend('1'), friend('2')] });
+    click(pins()[0]);
+    click(pins()[1]);
+    const labels = page.container.querySelectorAll('.label');
+    expect(labels).toHaveLength(1);
+    expect(labels[0].textContent).toBe('Ella 2');
+    page.clickMap();
+    expect(page.container.querySelectorAll('.label')).toHaveLength(0);
+  });
+
+  it('carries no title chip on spots, meetups or posts until tapped', () => {
+    page.post({
+      type: 'SET_MEETUPS',
+      meetups: [
+        {
+          id: 'm1',
+          title: 'Bilträff',
+          time: '18:00',
+          lat: 1,
+          lng: 2,
+          interestCount: 0,
+          hereNowCount: 0,
+        },
+      ],
+    });
+    expect(page.container.querySelectorAll('.pill')).toHaveLength(0);
+    click(page.container.querySelector('.mk.meet') as HTMLElement);
+    const chip = page.container.querySelector('.pill') as HTMLElement;
+    expect(chip.textContent).toBe('Bilträff');
+  });
+
+  it('keeps a pin at full strength when its plats is 29 minutes old', () => {
+    page.post({
+      type: 'SET_FRIENDS',
+      friends: [friend('1', { updatedAt: Date.now() - 29 * MIN })],
+    });
+    expect(pins()[0].classList.contains('is-stale')).toBe(false);
+  });
+
+  it('dims a pin once its plats is 30 minutes old and says how old on tap', () => {
+    page.post({
+      type: 'SET_FRIENDS',
+      friends: [friend('1', { updatedAt: Date.now() - 180 * MIN })],
+    });
+    expect(pins()[0].classList.contains('is-stale')).toBe(true);
+    click(pins()[0]);
+    expect(page.container.querySelector('.label')?.textContent).toBe('Ella 1 · för 3 h sedan');
   });
 });

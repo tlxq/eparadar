@@ -20,11 +20,10 @@ import { t } from '@/i18n';
 const SWEDEN_CENTER = { lat: 62.0, lng: 15.0, zoom: 4 };
 const LONG_PRESS_MS = 450;
 const MOVING_FRESH_MS = 3 * MINUTE_MS;
-const STALE_MS = 15 * MINUTE_MS;
+const STALE_MS = 30 * MINUTE_MS;
 const TIMER_LOW_MS = 30 * MINUTE_MS;
 const STREET_ZOOM = 13;
 const TOWN_ZOOM = 9.5;
-const TITLE_ZOOM = 11.5;
 
 const STATUS_MAX_CHARS = 44;
 
@@ -194,7 +193,6 @@ export function buildMapHtml(scheme: MapScheme) {
     .pill .cam svg { width: 13px; height: 13px; }
     .pill .n { background: ${M.success}; color: ${M.onSuccess}; padding: 1px 5px; border-radius: 6px; font-weight: 800; }
     .pill .t { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
-    .pill .when { color: ${M.accent}; }
     .press-ring {
       width: 64px; height: 64px; border-radius: 50%; border: 2px solid ${M.accent}; display: flex; align-items: center; justify-content: center;
       animation: pressGrow ${LONG_PRESS_MS}ms ease-out forwards;
@@ -476,7 +474,16 @@ export function buildMapHtml(scheme: MapScheme) {
       return 'region';
     }
     let step = stepFor(map.getZoom());
-    let titlesOn = map.getZoom() >= ${TITLE_ZOOM};
+    let selectedKey = null;
+    function isSelected(key) { return selectedKey === key && step !== 'region'; }
+    function selectPin(key) {
+      if (selectedKey === key) return;
+      selectedKey = key;
+      renderFriends();
+      renderMeetups();
+      renderSpots();
+      renderPosts();
+    }
     document.body.classList.add('z-' + step);
     const STACK_PX = { street: 46, town: 34, region: 16 };
 
@@ -615,7 +622,7 @@ export function buildMapHtml(scheme: MapScheme) {
     }
 
     function friendLabel(f) {
-      if (step !== 'street') return '';
+      if (!isSelected('friend:' + f.id)) return '';
       const parts = labelParts(f.label, Date.now() - f.updatedAt, isStale(f), isDriving(f));
       const extra = parts.extra ? ' <span class="ago">· ' + escapeHtml(parts.extra) + '</span>' : '';
       return '<span class="below label" data-name="' + escapeHtml(parts.name) + '">' + escapeHtml(parts.name) + extra + '</span>';
@@ -666,6 +673,7 @@ export function buildMapHtml(scheme: MapScheme) {
             if (current) map.easeTo({ center: [current.lng, current.lat], zoom: Math.max(map.getZoom(), 15) });
             const r = el.getBoundingClientRect();
             sendToNative({ type: 'FRIEND_TAP', id: id, x: r.left + r.width / 2, y: r.top });
+            selectPin('friend:' + id);
           });
           friendMarkers[id] = new maplibregl.Marker({ element: el }).setLngLat([f.lng, f.lat]).addTo(map);
         }
@@ -691,8 +699,8 @@ export function buildMapHtml(scheme: MapScheme) {
     const meetupMarkers = {};
     function meetupHtml(m) {
       const count = m.interestCount > 0 && step === 'street' ? '<span class="count">' + m.interestCount + '</span>' : '';
-      const chip = titlesOn
-        ? '<span class="below pill"><span class="t">' + escapeHtml(m.title) + '</span><span class="when">· ' + escapeHtml(m.time) + '</span></span>'
+      const chip = isSelected('meetup:' + m.id)
+        ? '<span class="below pill"><span class="t">' + escapeHtml(m.title) + '</span></span>'
         : '';
       return tileHtml('k-meet', m.icon || ${JSON.stringify(MEETUP_ICON)}, count, m.hereNowCount > 0) + chip;
     }
@@ -712,6 +720,7 @@ export function buildMapHtml(scheme: MapScheme) {
         el.addEventListener('click', function (e) {
           e.stopPropagation();
           sendToNative({ type: 'MEETUP_TAP', id: m.id });
+          selectPin('meetup:' + m.id);
         });
         meetupMarkers[m.id] = new maplibregl.Marker({ element: el }).setLngLat([m.lng, m.lat]).addTo(map);
       });
@@ -730,7 +739,7 @@ export function buildMapHtml(scheme: MapScheme) {
         : title + (sp.photoCount > 0 ? ' <span class="cam">' + CAM_MINI + sp.photoCount + '</span>' : '') +
           (sp.hereNow > 0 ? ' <span class="n">' + sp.hereNow + '</span>' : '');
       return tileHtml(spotKindClass(sp), sp.icon, timerHtml(sp), false) +
-        (titlesOn ? '<span class="below pill">' + chip + '</span>' : '');
+        (isSelected('spot:' + sp.id) ? '<span class="below pill">' + chip + '</span>' : '');
     }
     function spotLabel(sp) {
       return (sp.kind === 'varning' ? ${JSON.stringify(t('mapLabels.warning'))} : ${JSON.stringify(t('mapLabels.ragga'))}).replace('{{title}}', sp.title);
@@ -755,7 +764,7 @@ export function buildMapHtml(scheme: MapScheme) {
         const el = makeEl(cls, spotHtml(sp));
         el.setAttribute('role', 'button');
         el.setAttribute('aria-label', spotLabel(sp));
-        el.addEventListener('click', function (e) { e.stopPropagation(); sendToNative({ type: 'SPOT_TAP', id: sp.id }); });
+        el.addEventListener('click', function (e) { e.stopPropagation(); sendToNative({ type: 'SPOT_TAP', id: sp.id }); selectPin('spot:' + sp.id); });
         spotMarkers[sp.id] = new maplibregl.Marker({ element: el }).setLngLat([sp.lng, sp.lat]).addTo(map);
       });
     }
@@ -768,7 +777,7 @@ export function buildMapHtml(scheme: MapScheme) {
       const inner = pt.imageUrl
         ? '<img src="' + escapeHtml(pt.imageUrl) + '" alt="" />'
         : '<span class="initials">' + initials(pt.label) + '</span>';
-      const chip = step === 'street' ? '<span class="below pill" data-name="' + escapeHtml(pt.label) + '">' + escapeHtml(pt.label) + '</span>' : '';
+      const chip = isSelected('post:' + pt.id) ? '<span class="below pill" data-name="' + escapeHtml(pt.label) + '">' + escapeHtml(pt.label) + '</span>' : '';
       return '<div class="photo-pin"><div class="clip">' + inner + '</div></div>' + chip;
     }
     function renderPosts() {
@@ -785,22 +794,15 @@ export function buildMapHtml(scheme: MapScheme) {
           return;
         }
         const el = makeEl('mk drop', postHtml(pt));
-        el.addEventListener('click', function (e) { e.stopPropagation(); sendToNative({ type: 'POST_TAP', id: pt.id }); });
+        el.addEventListener('click', function (e) { e.stopPropagation(); sendToNative({ type: 'POST_TAP', id: pt.id }); selectPin('post:' + pt.id); });
         postMarkers[pt.id] = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([pt.lng, pt.lat]).addTo(map);
       });
     }
     setInterval(renderPosts, 60000);
 
     map.on('zoom', function () {
-      const nextTitles = map.getZoom() >= ${TITLE_ZOOM};
       const next = stepFor(map.getZoom());
-      if (next === step && nextTitles === titlesOn) return;
-      titlesOn = nextTitles;
-      if (next === step) {
-        renderMeetups();
-        renderSpots();
-        return;
-      }
+      if (next === step) return;
       document.body.classList.replace('z-' + step, 'z-' + next);
       step = next;
       renderMe();
@@ -882,6 +884,7 @@ export function buildMapHtml(scheme: MapScheme) {
       sendPin();
     });
     map.on('click', function (e) {
+      selectPin(null);
       if (placing) pinTo(e.lngLat);
     });
     map.getContainer().addEventListener('click', function (e) {
