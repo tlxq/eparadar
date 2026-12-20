@@ -1,3 +1,4 @@
+import { accountDeletion } from '@eparadar/legal';
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { Icon } from '@/components/icon';
@@ -21,8 +22,6 @@ import { confirm, confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
 import { goBackOr } from '@/lib/navigation';
-
-const WHAT_GOES = t('deleteAccount.whatGoes', { returnObjects: true });
 
 export default function DeleteAccountScreen() {
   const theme = useTheme();
@@ -84,7 +83,7 @@ export default function DeleteAccountScreen() {
             </View>
             <ThemedText themeColor="textSecondary">{t('deleteAccount.intro')}</ThemedText>
             <View style={[styles.list, { backgroundColor: theme.backgroundElement }]}>
-              {WHAT_GOES.map((item) => (
+              {accountDeletion.whatGoes.map((item) => (
                 <View key={item} style={styles.listRow}>
                   <Icon name="x-circle" size={20} color={theme.danger} />
                   <ThemedText style={styles.flex}>{item}</ThemedText>
@@ -92,7 +91,7 @@ export default function DeleteAccountScreen() {
               ))}
             </View>
             <ThemedText type="small" themeColor="textSecondary">
-              {t('deleteAccount.groupMessages')}
+              {accountDeletion.groupMessages}
             </ThemedText>
             <PasswordField
               label={t('auth.password')}

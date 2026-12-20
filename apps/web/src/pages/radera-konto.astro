@@ -1,5 +1,5 @@
 ---
-import { CONTACT_EMAIL, sectionId, type LegalDocument } from '@eparadar/legal';
+import { accountDeletion, CONTACT_EMAIL, sectionId, type LegalDocument } from '@eparadar/legal';
 import LegalPage from '../components/LegalPage.astro';
 import { SITE } from '../config/site';
 
@@ -11,11 +11,9 @@ const doc: LegalDocument = {
     {
       heading: 'Vad som raderas',
       blocks: [
-        [
-          'Din profil, dina EPA:or, inlägg, bilder, polare och din plats.',
-          'Dina 1:1-chattar och grupper där ingen annan är kvar. I grupper med andra lämnar du gruppen, och meddelanden du har skickat där försvinner också.',
-          'Pins, häng och aviseringstoken.',
-        ],
+        accountDeletion.whatGoes,
+        accountDeletion.groupMessages,
+        'Kopplingen som skickar aviseringar till din telefon raderas också.',
         'Rapporter som andra har gjort om innehåll kan sparas en kort tid om de behövs för att hantera ett ärende, enligt integritetspolicyn.',
       ],
     },

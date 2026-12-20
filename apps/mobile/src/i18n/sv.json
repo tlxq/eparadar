@@ -430,18 +430,10 @@
   },
   "deleteAccount": {
     "title": "Radera konto",
-    "whatGoes": [
-      "Din profil, profilbild och dina bilar",
-      "Alla dina inlägg och bilder",
-      "Dina polare och din plats på kartan",
-      "Dina chattar med en polare, och du lämnar alla grupper",
-      "Häng du har skapat"
-    ],
     "confirmTitle": "Radera kontot för alltid?",
     "confirmMessage": "Det här går inte att ångra.",
     "deleted": "Ditt konto är raderat.",
     "intro": "Allt det här tas bort direkt och kan inte återställas:",
-    "groupMessages": "Meddelanden du har skickat i grupper försvinner också.",
     "delete": "Radera kontot",
     "keep": "Behåll kontot",
     "failed": "Kunde inte radera kontot. Testa igen.",
