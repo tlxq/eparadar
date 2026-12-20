@@ -48,7 +48,15 @@ const setup = (files, live, functions = [], liveOnly = []) => {
         liveOnly.map((version) => ({ local: '', remote: version, time: '2026-12-08 12:00:00' })),
       ),
   });
-  stub('supabase', `printf '%s\\n' '${listing}'`);
+  stub(
+    'supabase',
+    [
+      'case "$*" in',
+      `  *"--output-format json"*) printf '%s\\n' '${listing}' ;;`,
+      "  *) echo '   Local | Remote | Time (UTC)' ;;",
+      'esac',
+    ].join('\n'),
+  );
   stub(
     'gh',
     [
