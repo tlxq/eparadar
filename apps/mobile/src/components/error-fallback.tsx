@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Icon } from '@/components/icon';
 import * as SplashScreen from 'expo-splash-screen';
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -10,6 +11,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 import { reportError } from '@/lib/crash-reports';
 import { reloadForNewVersion } from '@/lib/new-version';
+import { signedInHome } from '@/lib/web-return';
 
 type ErrorFallbackProps = {
   error: Error;
@@ -27,6 +29,11 @@ export function ErrorFallback({ error, retry }: ErrorFallbackProps) {
     if (!reloadForNewVersion(error)) reportError(error);
   }, [error]);
 
+  const goHome = () => {
+    router.replace(signedInHome());
+    return retry();
+  };
+
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <View style={[styles.icon, { backgroundColor: `${theme.danger}1F` }]}>
@@ -40,6 +47,7 @@ export function ErrorFallback({ error, retry }: ErrorFallbackProps) {
       </ThemedText>
       <View style={styles.button}>
         <Button label={t('common.retry')} icon="arrow-clockwise" onPress={() => retry()} />
+        <Button label={t('crash.home')} variant="secondary" onPress={goHome} />
       </View>
     </View>
   );
@@ -61,5 +69,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   center: { textAlign: 'center' },
-  button: { alignSelf: 'stretch' },
+  button: { alignSelf: 'stretch', gap: Spacing.two },
 });
