@@ -26,7 +26,7 @@ describe('check-email', () => {
   it('tells a new sign-up that a known email gets a login mail instead', async () => {
     mockParams.signUp = '1';
     const screen = await render(<CheckEmailScreen />);
-    expect(screen.getByText(/Har du redan ett konto\? Då har vi mejlat dig/)).toBeTruthy();
+    expect(screen.getByText(/Har du redan ett konto\? Mejlet säger hur du loggar in/)).toBeTruthy();
   });
 
   it('leaves that line out when coming from login', async () => {
