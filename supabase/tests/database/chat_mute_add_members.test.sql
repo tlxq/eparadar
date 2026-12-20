@@ -117,7 +117,7 @@ select is_empty(
 
 select throws_ok(
   $$ select public.add_conversation_members('6a000000-1111-0000-0000-000000000001', array['6a000003-0000-0000-0000-000000000001']::uuid[]) $$,
-  'Du kan bara lägga till dina kompisar.',
+  'Du kan bara lägga till dina polare.',
   'a non-friend cannot be added'
 );
 
@@ -129,7 +129,7 @@ select throws_ok(
 
 select throws_ok(
   $$ select public.add_conversation_members('6a000000-1111-0000-0000-000000000001', array['6a000002-0000-0000-0000-000000000001']::uuid[]) $$,
-  'Välj minst en kompis som inte redan är med.',
+  'Välj minst en polare som inte redan är med.',
   'adding someone who is already in the group is rejected'
 );
 
@@ -137,7 +137,7 @@ select tests.login_as('6a000002-0000-0000-0000-000000000001');
 
 select throws_ok(
   $$ select public.add_conversation_members('6a000000-1111-0000-0000-000000000001', array['6a000004-0000-0000-0000-000000000001']::uuid[]) $$,
-  'Du kan bara lägga till dina kompisar.',
+  'Du kan bara lägga till dina polare.',
   'a member can only add their own friends'
 );
 

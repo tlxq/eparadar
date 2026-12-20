@@ -55,7 +55,7 @@ select is(
 
 select throws_ok(
   format('select public.send_friend_request(%L)', 'eeeeeeee-0000-0000-0000-000000000005'),
-  'Du kan inte lägga till dig själv som vän.',
+  'Du kan inte lägga till dig själv som polare.',
   'sending a friend request to yourself raises the Swedish self-request error'
 );
 
@@ -111,7 +111,7 @@ select tests.login_as('cccccccc-0000-0000-0000-000000000003');
 
 select throws_ok(
   format('select public.send_friend_request(%L)', 'aaaaaaaa-0000-0000-0000-000000000001'),
-  'Du kan inte skicka en vänförfrågan just nu.',
+  'Kunde inte skicka förfrågan.',
   'a blocked user cannot send a new friend request to their blocker'
 );
 
