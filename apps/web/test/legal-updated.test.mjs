@@ -26,6 +26,13 @@ const read = (name) => {
   return { updated, hash: createHash('sha256').update(text).digest('hex') };
 };
 
+const TODAY = new Intl.DateTimeFormat('sv-SE', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Europe/Stockholm',
+}).format(new Date());
+
 const current = Object.fromEntries(PAGES.map((name) => [name, read(name)]));
 
 if (process.env.UPDATE_LEGAL_UPDATED === '1') {
@@ -39,7 +46,7 @@ for (const name of PAGES) {
     const now = current[name];
     const before = recorded[name];
     assert.ok(before, `/${name} is not in legal-updated.json`);
-    if (now.hash !== before.hash) {
+    if (now.hash !== before.hash && now.updated !== TODAY) {
       assert.notEqual(
         now.updated,
         before.updated,

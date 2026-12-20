@@ -5,3 +5,4 @@ export { privacyPolicy } from './privacy';
 export { termsOfUse } from './terms';
 export { communityRules } from './community';
 export { safety } from './safety';
+export { accountDeletion } from './delete-account';
