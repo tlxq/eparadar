@@ -48,7 +48,7 @@ export function isPickableTime(date: Date, now = new Date()): boolean {
   return ahead > 0 && ahead < MAX_DAYS_AHEAD * DAY_MS;
 }
 
-export const MEETUP_LIVE_HOURS = 3;
+const MEETUP_LIVE_HOURS = 3;
 
 function dayLabel(startsAt: Date, now: Date): string {
   const tomorrow = new Date(now);
