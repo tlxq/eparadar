@@ -58,6 +58,7 @@ export default function CheckEmailScreen() {
 
   return (
     <AuthShell
+      plain
       title={t('auth.checkMail')}
       subtitle={t('checkEmail.subtitle')}
       top={<AuthTopBar onBack={toLogin} {...(signUp === '1' ? signUpProgress('code') : {})} />}
