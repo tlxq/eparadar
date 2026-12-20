@@ -21,10 +21,15 @@ jest.mock('expo-location', () => ({}));
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'user-1' }));
 
 const mockCreatePost = jest.fn<(input: unknown) => Promise<string>>();
+const mockUpdatePostBody = jest.fn<(id: string, body: string | null) => Promise<void>>();
 jest.mock('@/features/feed/api', () => ({
   createPost: (input: unknown) => mockCreatePost(input),
+  updatePostBody: (id: string, body: string | null) => mockUpdatePostBody(id, body),
   dropPostOnMap: jest.fn(),
 }));
+
+let mockEditing: { body: string | null; image_url: string | null } | undefined;
+jest.mock('@/features/feed/hooks', () => ({ usePost: () => ({ data: mockEditing }) }));
 
 let mockCars: { id: string; nickname: string | null; make: string; model: string }[] = [];
 jest.mock('@/features/profile/hooks', () => ({
@@ -81,5 +86,31 @@ describe('NewPostScreen car picker', () => {
     mockCars = [{ id: 'car-1', nickname: 'Volvon', make: 'Volvo', model: '240' }];
     await publish('Volvon');
     expect(mockCreatePost).toHaveBeenCalledWith(expect.objectContaining({ carId: null }));
+  });
+});
+
+describe('NewPostScreen editing', () => {
+  beforeEach(() => {
+    mockParams = { edit: 'post-9' };
+    mockCars = [{ id: 'car-1', nickname: 'Volvon', make: 'Volvo', model: '240' }];
+    mockEditing = { body: 'Gammal text', image_url: null };
+    mockUpdatePostBody.mockReset();
+    mockUpdatePostBody.mockResolvedValue(undefined);
+    mockCreatePost.mockReset();
+  });
+
+  it('fills in the text and saves it on the same post', async () => {
+    const screen = await render(
+      <QueryWrapper>
+        <NewPostScreen />
+      </QueryWrapper>,
+    );
+    const input = screen.getByPlaceholderText('Vad händer med bilen?');
+    expect(input.props.value).toBe('Gammal text');
+    expect(screen.queryByText('Volvon')).toBeNull();
+    await fireEvent.changeText(input, 'Ny text');
+    await fireEvent.press(screen.getByText('Spara'));
+    expect(mockUpdatePostBody).toHaveBeenCalledWith('post-9', 'Ny text');
+    expect(mockCreatePost).not.toHaveBeenCalled();
   });
 });

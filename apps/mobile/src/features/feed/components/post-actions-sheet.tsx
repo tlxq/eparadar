@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
 
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { t } from '@/i18n';
@@ -46,6 +47,11 @@ export function usePostActions() {
     if (target.author_id === userId) {
       return [
         ...share,
+        {
+          label: t('postActions.edit'),
+          icon: 'pencil-simple',
+          onPress: () => router.push({ pathname: '/post/new', params: { edit: target.id } }),
+        },
         {
           label: t('postActions.remove'),
           icon: 'trash',
