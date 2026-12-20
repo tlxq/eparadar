@@ -54,7 +54,7 @@ export const LANDING = {
       h: 'Var först på kartan.',
       p: 'Skapa konto, så mejlar vi dig när appen släpps för iPhone och Android.',
     },
-    madeIn: 'För dig me EPA & A-traktor.',
+    madeIn: 'För dig med EPA & A-traktor.',
     legal: ['Integritetspolicy', 'Användarvillkor', 'Communityregler', 'Säkerhet', 'Radera konto'],
   },
   en: {
