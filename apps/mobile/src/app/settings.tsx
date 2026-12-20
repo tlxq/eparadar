@@ -18,7 +18,6 @@ import { NotificationSection } from '@/features/profile/components/notification-
 import { LinkRow, SettingsGroup } from '@/features/profile/components/settings-rows';
 import { useIsAdmin } from '@/features/moderation/admin';
 import { openProblemReport } from '@/store/problem-report';
-import { inviteFriends } from '@/lib/invite';
 import { t } from '@/i18n';
 import { ON_WEB } from '@/lib/platform';
 
@@ -117,13 +116,6 @@ export default function SettingsScreen() {
 
           <SectionLabel style={styles.sectionLabel}>{t('settings.help')}</SectionLabel>
           <SettingsGroup>
-            <LinkRow
-              testID="invite-friends"
-              role="button"
-              icon="share-network"
-              label={t('invite.action')}
-              onPress={() => void inviteFriends()}
-            />
             <LinkRow
               testID="problem-report"
               role="button"

@@ -10,7 +10,8 @@ import { SectionLabel } from '@/components/section-label';
 import { loadError, t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 import { useFriendRequests, useFriends, useOutgoingRequests } from '@/features/friends/hooks';
-import { inviteFriends } from '@/lib/invite';
+import { sharePolareLink } from '@/features/friends/polare-link';
+import { useProfile } from '@/features/profile/hooks';
 import { ON_WEB } from '@/lib/platform';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useUserId } from '@/hooks/use-user-id';
@@ -29,6 +30,7 @@ import { useWithoutPendingRemovals } from '@/store/pending-removals';
 export default function FriendsScreen() {
   const userId = useUserId();
   const contentStyle = useTabContentStyle();
+  const username = useProfile().data?.username;
 
   const { data: allFriends, isLoading: friendsLoading, isError, refetch } = useFriends();
   const friends = useWithoutPendingRemovals(allFriends);
@@ -123,8 +125,8 @@ export default function FriendsScreen() {
                 secondaryAction={
                   !ON_WEB
                     ? {
-                        label: t('invite.action'),
-                        onPress: () => void inviteFriends(),
+                        label: t('addFriend.shareLink'),
+                        onPress: () => username && void sharePolareLink(username),
                       }
                     : undefined
                 }

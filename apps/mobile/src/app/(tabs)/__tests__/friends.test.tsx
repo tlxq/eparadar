@@ -17,9 +17,14 @@ jest.mock('@/hooks/use-query-error-toast', () => ({ useQueryErrorToast: jest.fn(
 jest.mock('@/hooks/use-pull-refresh', () => ({
   usePullRefresh: () => ({ refreshing: false, onRefresh: jest.fn() }),
 }));
-const mockInvite = jest.fn();
+const mockShare = jest.fn();
 jest.mock('@/lib/platform', () => ({ ON_WEB: false }));
-jest.mock('@/lib/invite', () => ({ inviteFriends: () => mockInvite() }));
+jest.mock('@/features/friends/polare-link', () => ({
+  sharePolareLink: (username: string) => mockShare(username),
+}));
+jest.mock('@/features/profile/hooks', () => ({
+  useProfile: () => ({ data: { username: 'kim_t' } }),
+}));
 jest.mock('@/store/pending-removals', () => ({
   useWithoutPendingRemovals: (data: unknown) => data,
 }));
@@ -69,14 +74,14 @@ describe('FriendsScreen', () => {
     expect(mockRefetchRequests).toHaveBeenCalled();
   });
 
-  it('has one main button and a quiet invite link when empty', async () => {
+  it('has one main button and a quiet link to share your polare link when empty', async () => {
     mockRequests = { data: [], isError: false };
     const screen = await render(<FriendsScreen />);
     await fireEvent.press(screen.getAllByLabelText('Lägg till polare')[1]);
     expect(mockPush).toHaveBeenCalledWith('/friends/add');
-    expect(screen.getByLabelText('Bjud in polare').props.accessibilityRole).toBe('link');
-    await fireEvent.press(screen.getByLabelText('Bjud in polare'));
-    expect(mockInvite).toHaveBeenCalled();
+    expect(screen.getByLabelText('Dela min länk').props.accessibilityRole).toBe('link');
+    await fireEvent.press(screen.getByLabelText('Dela min länk'));
+    expect(mockShare).toHaveBeenCalledWith('kim_t');
   });
 
   it('says there are no polare only when nothing is waiting', async () => {

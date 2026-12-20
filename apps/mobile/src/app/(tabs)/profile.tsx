@@ -34,6 +34,7 @@ import { useMyCars, useMyPostCount, usePersonPosts, useProfile } from '@/feature
 import { PostItem } from '@/features/feed/components/post-item';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { useFriends } from '@/features/friends/hooks';
+import { sharePolareLink } from '@/features/friends/polare-link';
 import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { ActionSheet } from '@/components/action-sheet';
@@ -154,11 +155,20 @@ export default function ProfileScreen() {
             root
             title={t('profile.title')}
             actions={
-              <IconButton
-                icon="gear"
-                accessibilityLabel={t('settings.title')}
-                onPress={() => router.push('/settings')}
-              />
+              <>
+                {profile?.username ? (
+                  <IconButton
+                    icon="share-network"
+                    accessibilityLabel={t('addFriend.shareLink')}
+                    onPress={() => void sharePolareLink(profile.username)}
+                  />
+                ) : null}
+                <IconButton
+                  icon="gear"
+                  accessibilityLabel={t('settings.title')}
+                  onPress={() => router.push('/settings')}
+                />
+              </>
             }
           />
           <View style={styles.padded}>
