@@ -1160,7 +1160,8 @@
     "meetsHint": "När någon bjuder in dig eller vill med på ditt häng.",
     "comments": "Kommentarer",
     "commentsHint": "När någon kommenterar ditt inlägg.",
-    "loadError": "Kunde inte ladda aviseringarna."
+    "loadError": "Kunde inte ladda aviseringarna.",
+    "offOnPhone": "Aviseringar är av på telefonen"
   },
   "postGrid": {
     "post": "Inlägg: {{body}}",
