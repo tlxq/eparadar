@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/icon';
 import * as Location from 'expo-location';
 import { currentPosition } from '@/lib/current-position';
@@ -17,7 +17,8 @@ import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { createPost, dropPostOnMap } from '@/features/feed/api';
+import { createPost, dropPostOnMap, updatePostBody } from '@/features/feed/api';
+import { usePost } from '@/features/feed/hooks';
 import { getErrorMessage } from '@/lib/errors';
 import { uploadPostImage } from '@/lib/image-upload';
 import { queryKeys } from '@/lib/query-keys';
@@ -40,15 +41,25 @@ export default function NewPostScreen() {
   const userId = useUserId();
   const queryClient = useQueryClient();
   const [body, setBody] = useState('');
-  const params = useLocalSearchParams<{ carId?: string }>();
+  const params = useLocalSearchParams<{ carId?: string; edit?: string }>();
+  const editing = usePost(params.edit).data;
+  const isEdit = !!params.edit;
   const [carChoice, setCarChoice] = useState<string | null | undefined>(params.carId);
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [place, setPlace] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const published = useRef(false);
+  const filled = useRef(false);
 
-  const dirty = !!body.trim() || !!imageUri;
+  useEffect(() => {
+    if (!editing || filled.current) return;
+    filled.current = true;
+    setBody(editing.body ?? '');
+  }, [editing]);
+
+  const dirty = isEdit ? body.trim() !== (editing?.body ?? '') : !!body.trim() || !!imageUri;
+  const hasPhoto = isEdit ? !!editing?.image_url : !!imageUri;
 
   usePreventRemove(dirty, ({ repeat }) => {
     if (published.current) {
@@ -106,6 +117,10 @@ export default function NewPostScreen() {
 
   const mutation = useMutation({
     mutationFn: async () => {
+      if (isEdit) {
+        await updatePostBody(params.edit!, body.trim() || null);
+        return false;
+      }
       const imageUrl = imageUri ? await uploadPostImage(userId!, imageUri) : null;
       const postId = await createPost({ body: body.trim(), carId, imageUrl });
       if (!place) return false;
@@ -120,7 +135,9 @@ export default function NewPostScreen() {
       haptic('sent');
       published.current = true;
       queryClient.invalidateQueries({ queryKey: queryKeys.posts() });
-      if (dropped === null) {
+      if (isEdit) {
+        showToast({ tone: 'success', message: t('composer.edited') });
+      } else if (dropped === null) {
         showToast({ tone: 'error', message: t('composer.placeFailed') });
       } else {
         showToast({
@@ -137,30 +154,34 @@ export default function NewPostScreen() {
 
   return (
     <FormScreen
-      title={t('words.newPost')}
+      title={isEdit ? t('composer.editTitle') : t('words.newPost')}
       footer={
         <>
           {error ? <ThemedText type="error">{error}</ThemedText> : null}
           <View style={styles.footerRow}>
-            <IconButton
-              icon={PhotoSource.camera.icon}
-              accessibilityLabel={PhotoSource.camera.label}
-              onPress={() => handlePickImage('camera')}
-            />
-            <IconButton
-              icon={PhotoSource.library.icon}
-              accessibilityLabel={t('composer.addPhoto')}
-              onPress={() => handlePickImage('library')}
-            />
+            {isEdit ? null : (
+              <>
+                <IconButton
+                  icon={PhotoSource.camera.icon}
+                  accessibilityLabel={PhotoSource.camera.label}
+                  onPress={() => handlePickImage('camera')}
+                />
+                <IconButton
+                  icon={PhotoSource.library.icon}
+                  accessibilityLabel={t('composer.addPhoto')}
+                  onPress={() => handlePickImage('library')}
+                />
+              </>
+            )}
             <View style={styles.counter}>
               <CharacterCount length={body.length} max={MAX_LENGTH} />
             </View>
             <Button
-              label={t('words.publishPost')}
+              label={isEdit ? t('common.save') : t('words.publishPost')}
               size="sm"
               onPress={() => mutation.mutate()}
               loading={mutation.isPending}
-              disabled={(!body.trim() && !imageUri) || locating}
+              disabled={(!body.trim() && !hasPhoto) || locating || (isEdit && !dirty)}
             />
           </View>
         </>
@@ -177,7 +198,7 @@ export default function NewPostScreen() {
             value={body}
             onChangeText={setBody}
             placeholder={
-              imageUri ? t('composer.captionPlaceholder') : t('composer.textPlaceholder')
+              hasPhoto ? t('composer.captionPlaceholder') : t('composer.textPlaceholder')
             }
             placeholderTextColor={theme.textSecondary}
             accessibilityLabel={t('composer.textLabel')}
@@ -188,6 +209,14 @@ export default function NewPostScreen() {
           />
         </View>
       </View>
+
+      {isEdit && editing?.image_signed_url ? (
+        <Image
+          source={{ uri: editing.image_signed_url }}
+          style={styles.imagePreview}
+          accessibilityLabel={t('composer.chosenPhoto')}
+        />
+      ) : null}
 
       {imageUri ? (
         <View>
@@ -207,7 +236,7 @@ export default function NewPostScreen() {
         </View>
       ) : null}
 
-      {ON_WEB ? null : (
+      {ON_WEB || isEdit ? null : (
         <View style={[styles.drop, { borderColor: theme.separator }]}>
           <Icon
             name="map-pin"
@@ -229,7 +258,7 @@ export default function NewPostScreen() {
         </View>
       )}
 
-      {cars && cars.length > 0 ? (
+      {!isEdit && cars && cars.length > 0 ? (
         <View style={styles.carSection}>
           <SectionLabel>{t('composer.tagVehicle')}</SectionLabel>
           <ScrollView

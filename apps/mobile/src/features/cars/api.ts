@@ -23,7 +23,6 @@ export async function createCar(input: {
   year: number | null;
   nickname: string | null;
   photoUrl?: string | null;
-  color?: string | null;
 }) {
   const { error } = await supabase.from('cars').insert({
     owner_id: input.ownerId,
@@ -32,7 +31,6 @@ export async function createCar(input: {
     year: input.year,
     nickname: input.nickname,
     photo_url: input.photoUrl ?? null,
-    color: input.color ?? null,
   });
   if (error) throw error;
 }
@@ -51,7 +49,6 @@ export async function updateCar(
     year: number | null;
     nickname: string | null;
     photoUrl: string | null;
-    color: string | null;
   },
 ): Promise<void> {
   const { data, error } = await supabase
@@ -62,7 +59,6 @@ export async function updateCar(
       year: input.year,
       nickname: input.nickname,
       photo_url: input.photoUrl,
-      color: input.color,
     })
     .eq('id', carId)
     .select('id');

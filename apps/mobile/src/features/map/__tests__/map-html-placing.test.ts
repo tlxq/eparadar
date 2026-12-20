@@ -160,7 +160,14 @@ describe('placing a meetup on the map', () => {
 
 describe('the own pin', () => {
   let page: ReturnType<typeof loadMapPage>;
-  const me = { lat: 1, lng: 2, ring: '#ff8a3d', fill: '#333', initial: 'T', ghost: false };
+  const me = {
+    lat: 1,
+    lng: 2,
+    fill: '#333',
+    initial: 'T',
+    ghost: false,
+    updatedAt: Date.now(),
+  };
   beforeEach(() => {
     page = loadMapPage();
   });
@@ -186,6 +193,19 @@ describe('the own pin', () => {
     expect(pin().querySelector('.ghost-badge')).toBeNull();
   });
 
+  it('has a ring only while its position is fresh', () => {
+    page.post({ type: 'SET_ME', me });
+    expect(pin().querySelector('.ring.live')).not.toBeNull();
+    page.post({ type: 'SET_ME', me: { ...me, updatedAt: Date.now() - 6 * 60_000 } });
+    expect(pin().querySelector('.ring')).not.toBeNull();
+    expect(pin().querySelector('.ring.live')).toBeNull();
+  });
+
+  it('has no ring while hidden', () => {
+    page.post({ type: 'SET_ME', me: { ...me, ghost: true } });
+    expect(pin().querySelector('.ring.live')).toBeNull();
+  });
+
   it('sends where it was tapped', () => {
     page.post({ type: 'SET_ME', me });
     pin().dispatchEvent(new page.window.MouseEvent('click', { bubbles: true }));
@@ -200,7 +220,6 @@ describe('the status sign on a friend pin', () => {
     id,
     lat: 10 * Number(id),
     lng: 20 * Number(id),
-    ring: '#ff8a3d',
     fill: '#333',
     initial: 'E',
     label: 'Ella Ek',
@@ -258,7 +277,6 @@ describe('labels on the map', () => {
     id,
     lat: 10 * Number(id),
     lng: 20 * Number(id),
-    ring: '#ff8a3d',
     fill: '#333',
     initial: 'E',
     label: `Ella ${id}`,
@@ -334,5 +352,13 @@ describe('labels on the map', () => {
     expect(pins()[0].classList.contains('is-stale')).toBe(true);
     click(pins()[0]);
     expect(page.container.querySelector('.label')?.textContent).toBe('Ella 1 · för 3 h sedan');
+  });
+
+  it('rings a pin updated 4 minutes ago and drops the ring at 5', () => {
+    page.post({ type: 'SET_FRIENDS', friends: [friend('1', { updatedAt: Date.now() - 4 * MIN })] });
+    expect(pins()[0].querySelector('.ring.live')).not.toBeNull();
+    page.post({ type: 'SET_FRIENDS', friends: [friend('1', { updatedAt: Date.now() - 5 * MIN })] });
+    expect(pins()[0].querySelector('.ring.live')).toBeNull();
+    expect(pins()[0].querySelector('.ring img, .ring .initials')).not.toBeNull();
   });
 });

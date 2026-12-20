@@ -16,7 +16,6 @@ import { showToast } from '@/store/toast';
 import { FormSheet } from '@/components/form-sheet';
 import { t } from '@/i18n';
 import { carName } from '@/features/cars/car-name';
-import { carColorHex } from '@/features/map/car-colors';
 import { hasProfileChanges } from '@/features/profile/profile-changes';
 
 export const CAR_CARD_WIDTH = 160;
@@ -39,7 +38,6 @@ export function CarCard({ car, onPress, width = CAR_CARD_WIDTH }: CarCardProps) 
       <CarPhoto imageUrl={car.photo_url} size={width} radius={0} />
       <View style={styles.carText}>
         <View style={styles.carTitle}>
-          <View style={[styles.carDot, { backgroundColor: carColorHex(car.color) }]} />
           <ThemedText type="smallBold" numberOfLines={1} style={styles.flex}>
             {name}
           </ThemedText>
@@ -172,7 +170,6 @@ const styles = StyleSheet.create({
   statValue: { fontVariant: ['tabular-nums'] },
   carCard: { borderRadius: Radius.lg, overflow: 'hidden' },
   carTitle: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
-  carDot: { width: 10, height: 10, borderRadius: Radius.pill },
   flex: { flexShrink: 1 },
   carText: { padding: Spacing.twoHalf, gap: Spacing.half },
 });

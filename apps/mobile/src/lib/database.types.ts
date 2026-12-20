@@ -75,7 +75,6 @@ export type Database = {
       };
       cars: {
         Row: {
-          color: string | null;
           created_at: string;
           id: string;
           make: string | null;
@@ -86,7 +85,6 @@ export type Database = {
           year: number | null;
         };
         Insert: {
-          color?: string | null;
           created_at?: string;
           id?: string;
           make?: string | null;
@@ -97,7 +95,6 @@ export type Database = {
           year?: number | null;
         };
         Update: {
-          color?: string | null;
           created_at?: string;
           id?: string;
           make?: string | null;
@@ -956,6 +953,7 @@ export type Database = {
           body: string | null;
           car_id: string | null;
           created_at: string;
+          edited_at: string | null;
           id: string;
           image_url: string | null;
         };
@@ -964,6 +962,7 @@ export type Database = {
           body?: string | null;
           car_id?: string | null;
           created_at?: string;
+          edited_at?: string | null;
           id?: string;
           image_url?: string | null;
         };
@@ -972,6 +971,7 @@ export type Database = {
           body?: string | null;
           car_id?: string | null;
           created_at?: string;
+          edited_at?: string | null;
           id?: string;
           image_url?: string | null;
         };

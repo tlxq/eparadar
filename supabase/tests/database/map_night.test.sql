@@ -1,6 +1,6 @@
 begin;
 
-select plan(5);
+select plan(3);
 
 select tests.create_user('a2000000-0000-0000-0000-000000000021', 'test_night_alice', 'Alice');
 
@@ -27,20 +27,6 @@ select is(
   (select moving from public.locations where user_id = 'a2000000-0000-0000-0000-000000000021'),
   false,
   'Approximate sharing never reports moving'
-);
-
-select throws_ok(
-  $$insert into public.cars (owner_id, make, model, color)
-    values ('a2000000-0000-0000-0000-000000000021', 'Volvo', '240', 'hotpink')$$,
-  '23514',
-  null,
-  'Car color must be one of the palette keys'
-);
-
-select lives_ok(
-  $$insert into public.cars (owner_id, make, model, color)
-    values ('a2000000-0000-0000-0000-000000000021', 'Volvo', '240', 'rod')$$,
-  'A palette car color is accepted'
 );
 
 select * from finish();

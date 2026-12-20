@@ -184,6 +184,16 @@ export async function createPost(input: {
   return data.id;
 }
 
+export async function updatePostBody(postId: string, body: string | null): Promise<void> {
+  const { data, error } = await supabase
+    .from('posts')
+    .update({ body })
+    .eq('id', postId)
+    .select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error(t('errors.deleteOwn'));
+}
+
 export async function deletePost(post: Pick<Post, 'id' | 'image_url'>): Promise<void> {
   await deleteOwnRow('posts', post.id);
   if (post.image_url) await supabase.storage.from('post-images').remove([post.image_url]);
