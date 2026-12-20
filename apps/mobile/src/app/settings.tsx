@@ -16,7 +16,7 @@ import { hiddenUntil, hiddenUntilText, isVisibleNow } from '@/lib/hide-timer';
 import { useDataExport } from '@/features/profile/export';
 import { useAuthStore } from '@/store/auth';
 import { NotificationSection } from '@/features/profile/components/notification-section';
-import { LinkRow, SettingsGroup } from '@/features/profile/components/settings-rows';
+import { LinkRow, SettingsGroup } from '@/components/settings-rows';
 import { useIsAdmin } from '@/features/moderation/admin';
 import { openProblemReport } from '@/store/problem-report';
 import { t } from '@/i18n';

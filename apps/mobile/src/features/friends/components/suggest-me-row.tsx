@@ -1,5 +1,5 @@
 import { useSetSuggestMe, useSuggestMe } from '@/features/friends/hooks';
-import { SwitchRow } from '@/features/profile/components/settings-rows';
+import { SwitchRow } from '@/components/settings-rows';
 import { t } from '@/i18n';
 
 export function SuggestMeRow() {

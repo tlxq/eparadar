@@ -4,7 +4,7 @@ import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
-import { SettingsGroup, SwitchRow } from '@/features/profile/components/settings-rows';
+import { SettingsGroup, SwitchRow } from '@/components/settings-rows';
 import {
   useNotificationSettings,
   useSetNotificationSetting,

@@ -3,7 +3,7 @@ import { render } from '@testing-library/react-native';
 
 jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'light' }));
 
-import { LinkRow } from '@/features/profile/components/settings-rows';
+import { LinkRow } from '@/components/settings-rows';
 
 describe('LinkRow', () => {
   it('reads its own label, not the icon glyph', async () => {
