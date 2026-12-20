@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 
 const mockReplace = jest.fn();
-const mockSignUp = jest.fn(async (..._args: unknown[]) => undefined);
+const mockSignUp = jest.fn(async (..._args: unknown[]) => ({
+  needsConfirmation: true,
+  existingAccount: false,
+}));
 
 jest.mock('expo-router', () => ({
   Link: ({ children }: { children: unknown }) => children,
@@ -61,6 +64,59 @@ describe('sign-up', () => {
     });
     expect(screen.queryByText(/Du har 4/)).toBeNull();
     await waitFor(() => expect(mockSignUp).toHaveBeenCalled());
+  });
+
+  async function toAccountStep() {
+    const screen = await render(<SignUpScreen />);
+    await pickBirthDate(screen, '2009');
+    await fireEvent.press(screen.getByText('Nästa'));
+    await screen.findByText('Skapa ditt konto');
+    return screen;
+  }
+
+  it('offers the likely address when the domain looks mistyped, and fixes the field on tap', async () => {
+    const screen = await toAccountStep();
+    await fireEvent.changeText(screen.getByLabelText('E-post'), 'kim@gmial.com');
+    await fireEvent.press(screen.getByText('Menade du kim@gmail.com?'));
+    expect(screen.getByLabelText('E-post').props.value).toBe('kim@gmail.com');
+    expect(screen.queryByText(/Menade du/)).toBeNull();
+  });
+
+  it('says nothing about an address that looks right', async () => {
+    const screen = await toAccountStep();
+    await fireEvent.changeText(screen.getByLabelText('E-post'), 'kim@gmail.com');
+    expect(screen.queryByText(/Menade du/)).toBeNull();
+  });
+
+  it('offers Logga in with the address when the e-mail already has an account', async () => {
+    mockSignUp.mockResolvedValueOnce({ needsConfirmation: true, existingAccount: true });
+    const screen = await toAccountStep();
+    await fireEvent.changeText(screen.getByLabelText('E-post'), 'kim@example.com');
+    await fireEvent.changeText(screen.getByLabelText('Lösenord'), 'ett-langt-losenord-1');
+    await fireEvent.press(screen.getByText('Skapa konto'));
+
+    expect(await screen.findByText(/Det finns redan ett konto/)).toBeTruthy();
+    expect(mockReplace).not.toHaveBeenCalledWith(
+      expect.objectContaining({ pathname: '/(auth)/check-email' }),
+    );
+    await fireEvent.press(screen.getByText('Logga in'));
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/(auth)/login',
+      params: { email: 'kim@example.com' },
+    });
+  });
+
+  it('goes to the code screen for a new address', async () => {
+    const screen = await toAccountStep();
+    await fireEvent.changeText(screen.getByLabelText('E-post'), 'kim@example.com');
+    await fireEvent.changeText(screen.getByLabelText('Lösenord'), 'ett-langt-losenord-1');
+    await fireEvent.press(screen.getByText('Skapa konto'));
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith({
+        pathname: '/(auth)/check-email',
+        params: { email: 'kim@example.com', signUp: '1' },
+      }),
+    );
   });
 
   it('shows the age under the wheels once a date is picked', async () => {

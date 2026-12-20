@@ -2,7 +2,7 @@ import { t } from '@/i18n';
 
 export const MIN_PASSWORD_LENGTH = 8;
 const USERNAME_MIN = 3;
-const USERNAME_MAX = 20;
+export const USERNAME_MAX = 20;
 const DISPLAY_NAME_MAX = 40;
 
 export function displayNameError(input: string): string | null {

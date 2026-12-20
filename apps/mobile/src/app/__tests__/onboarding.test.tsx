@@ -140,6 +140,23 @@ describe('OnboardingScreen', () => {
     expect(mockAvailable).toHaveBeenCalledWith('kim_x');
   });
 
+  it('says a username is free while typing', async () => {
+    const screen = await renderNameStep();
+    await act(() => fireEvent.changeText(screen.getByLabelText('Användarnamn'), 'kim_x'));
+
+    expect(await screen.findByText('Ledigt. Går inte att ändra senare.')).toBeTruthy();
+  });
+
+  it('suggests a free username when taken and fills it in on tap', async () => {
+    mockAvailable.mockImplementation(async (name: string) => name !== 'kim_x');
+    const screen = await renderNameStep();
+    await act(() => fireEvent.changeText(screen.getByLabelText('Användarnamn'), 'kim_x'));
+
+    const suggestion = await screen.findByText(/^Använd kim_x\d\d$/);
+    await act(() => fireEvent.press(suggestion));
+    expect(screen.getByLabelText('Användarnamn').props.value).toMatch(/^kim_x\d\d$/);
+  });
+
   it('says the username is taken when saving loses the race', async () => {
     mockSetName.mockRejectedValue(Object.assign(new Error('dup'), { code: '23505' }));
     const screen = await renderNameStep();

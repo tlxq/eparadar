@@ -390,6 +390,8 @@
   },
   "signUp": {
     "accountTitle": "Skapa ditt konto",
+    "emailTypo": "Menade du {{email}}?",
+    "existingAccount": "Det finns redan ett konto med den e-posten. Logga in i stället.",
     "accountSubtitle": "Du får en kod i ett mejl för att bekräfta att det är du.",
     "displayName": "Visningsnamn",
     "username": "Användarnamn",
@@ -472,7 +474,9 @@
     "nameTitle": "Vem är du?",
     "nameSubtitle": "Det här ser dina polare. Ditt förnamn räcker.",
     "usernameHint": "Går inte att ändra senare.",
-    "usernameTaken": "Användarnamnet är upptaget. Testa ett annat."
+    "usernameFree": "Ledigt. Går inte att ändra senare.",
+    "usernameTaken": "Användarnamnet är upptaget. Testa ett annat.",
+    "usernameSuggest": "Använd {{name}}"
   },
   "tabs": {
     "feed": "Flöde",

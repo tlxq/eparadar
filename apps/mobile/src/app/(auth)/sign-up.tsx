@@ -8,9 +8,11 @@ import { AuthShell } from '@/components/auth-shell';
 import { BirthDatePicker, PickedAge, todayParts } from '@/components/birth-date-picker';
 import { Button } from '@/components/button';
 import { PasswordField } from '@/components/password-field';
+import { Tappable } from '@/components/tappable';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { AgeCheckError, checkSignUpAge, signUpWithBirthDate } from '@/features/auth/api';
+import { suggestEmail } from '@/features/auth/email-typo';
 import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
 import { signUpProgress } from '@/features/auth/sign-up-steps';
 import { MIN_PASSWORD_LENGTH, emailError, passwordError } from '@/features/auth/validation';
@@ -53,6 +55,8 @@ export default function SignUpScreen() {
   const [loading, setLoading] = useState(false);
   const [birthParts, setBirthParts] = useState<DateParts>(() => todayParts());
   const [refusedBefore, setRefusedBefore] = useState(false);
+  const [existingEmail, setExistingEmail] = useState<string | null>(null);
+  const emailSuggestion = suggestEmail(values.email);
 
   useEffect(() => {
     let active = true;
@@ -87,6 +91,7 @@ export default function SignUpScreen() {
   );
 
   function setValue(field: Field, value: string) {
+    if (field === 'email') setExistingEmail(null);
     valuesRef.current = { ...valuesRef.current, [field]: value };
     setValues(valuesRef.current);
     if (errors[field]) setErrors((current) => ({ ...current, [field]: VALIDATORS[field](value) }));
@@ -138,6 +143,10 @@ export default function SignUpScreen() {
         password: entered.password,
         birthDate: entered.birthDate,
       });
+      if (result.existingAccount) {
+        setExistingEmail(email);
+        return;
+      }
       if (result.needsConfirmation) {
         router.replace({ pathname: '/(auth)/check-email', params: { email, signUp: '1' } });
       }
@@ -199,6 +208,30 @@ export default function SignUpScreen() {
             onChangeText={(value) => setValue('email', value)}
             error={errors.email}
           />
+          {emailSuggestion && !existingEmail ? (
+            <Tappable
+              accessibilityLabel={t('signUp.emailTypo', { email: emailSuggestion })}
+              onPress={() => setValue('email', emailSuggestion)}
+            >
+              <ThemedText type="small" themeColor="brandOnSurface">
+                {t('signUp.emailTypo', { email: emailSuggestion })}
+              </ThemedText>
+            </Tappable>
+          ) : null}
+          {existingEmail ? (
+            <>
+              <ThemedText accessibilityLiveRegion="polite">
+                {t('signUp.existingAccount')}
+              </ThemedText>
+              <Button
+                label={t('auth.logIn')}
+                variant="secondary"
+                onPress={() =>
+                  router.replace({ pathname: '/(auth)/login', params: { email: existingEmail } })
+                }
+              />
+            </>
+          ) : null}
           <PasswordField
             ref={passwordRef}
             label={t('auth.password')}
