@@ -162,6 +162,7 @@ export default function SignUpScreen() {
 
   return (
     <AuthShell
+      plain
       title={COPY[step].title}
       subtitle={COPY[step].subtitle}
       top={<AuthTopBar onBack={goBack} {...signUpProgress(step)} />}

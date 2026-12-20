@@ -125,6 +125,7 @@ function NameStep({ top, onDone }: { top: ReactNode; onDone: () => Promise<void>
 
   return (
     <AuthShell
+      plain
       top={top}
       title={t('onboarding.nameTitle')}
       subtitle={t('onboarding.nameSubtitle')}
@@ -266,6 +267,7 @@ export default function OnboardingScreen() {
   if (step === 'location') {
     return (
       <AuthShell
+        plain
         top={top}
         title={t('onboarding.locationTitle')}
         subtitle={t('onboarding.locationText')}
@@ -293,6 +295,7 @@ export default function OnboardingScreen() {
 
   return (
     <AuthShell
+      plain
       top={top}
       title={
         firstName
