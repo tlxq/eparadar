@@ -21,6 +21,7 @@ jest.mock('@/lib/image-upload', () => ({
 }));
 
 import {
+  clearConversation,
   type Conversation,
   fetchConversations,
   fetchMessages,
@@ -114,7 +115,8 @@ describe('fetchConversations', () => {
       )
       .mockReturnValueOnce(
         query({ data: [{ conversation_id: 'new', muted_until: 'infinity' }], error: null }),
-      );
+      )
+      .mockReturnValueOnce(query({ data: [], error: null }));
     const result = await fetchConversations();
     expect(result.map((c) => [c.id, c.muted_until])).toEqual([
       ['active', null],
@@ -126,8 +128,49 @@ describe('fetchConversations', () => {
   it('fails when the mutes cannot be read', async () => {
     mockFrom
       .mockReturnValueOnce(query({ data: [], error: null }))
+      .mockReturnValueOnce(query({ data: null, error: failure }))
+      .mockReturnValueOnce(query({ data: [], error: null }));
+    await expect(fetchConversations()).rejects.toEqual(failure);
+  });
+
+  it('fails when the cleared chats cannot be read', async () => {
+    mockFrom
+      .mockReturnValueOnce(query({ data: [], error: null }))
+      .mockReturnValueOnce(query({ data: [], error: null }))
       .mockReturnValueOnce(query({ data: null, error: failure }));
     await expect(fetchConversations()).rejects.toEqual(failure);
+  });
+
+  it('hides a cleared chat until a newer message arrives', async () => {
+    mockFrom
+      .mockReturnValueOnce(
+        query({
+          data: [
+            chat('cleared', '2026-01-01T00:00:00Z'),
+            chat('back', '2026-01-01T00:00:00Z', '2026-03-01T00:00:00Z'),
+            chat('plain', '2026-02-01T00:00:00Z'),
+          ],
+          error: null,
+        }),
+      )
+      .mockReturnValueOnce(query({ data: [], error: null }))
+      .mockReturnValueOnce(
+        query({ data: [{ conversation_id: 'cleared' }, { conversation_id: 'back' }], error: null }),
+      );
+    const result = await fetchConversations();
+    expect(result.map((c) => c.id)).toEqual(['back', 'plain']);
+  });
+});
+
+describe('clearConversation', () => {
+  it('asks the server to clear the chat for the caller', async () => {
+    await clearConversation('c1');
+    expect(mockRpc).toHaveBeenCalledWith('clear_conversation', { p_conversation_id: 'c1' });
+  });
+
+  it('fails when the server refuses', async () => {
+    mockRpc.mockResolvedValueOnce({ error: failure });
+    await expect(clearConversation('c1')).rejects.toEqual(failure);
   });
 });
 

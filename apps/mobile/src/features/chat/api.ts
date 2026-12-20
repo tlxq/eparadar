@@ -87,6 +87,13 @@ export async function leaveConversation(conversationId: string): Promise<void> {
   if (error) throw error;
 }
 
+export async function clearConversation(conversationId: string): Promise<void> {
+  const { error } = await supabase.rpc('clear_conversation', {
+    p_conversation_id: conversationId,
+  });
+  if (error) throw error;
+}
+
 export async function removeMember(conversationId: string, userId: string): Promise<void> {
   const { error } = await supabase.rpc('remove_member', {
     p_conversation_id: conversationId,
@@ -111,7 +118,11 @@ export async function unsendMessage(messageId: string, imagePath?: string | null
 }
 
 export async function fetchConversations(): Promise<Conversation[]> {
-  const [{ data, error }, { data: mutes, error: mutesError }] = await Promise.all([
+  const [
+    { data, error },
+    { data: mutes, error: mutesError },
+    { data: clears, error: clearsError },
+  ] = await Promise.all([
     supabase
       .from('conversations')
       .select(
@@ -123,14 +134,19 @@ export async function fetchConversations(): Promise<Conversation[]> {
       .from('conversation_mutes')
       .select('conversation_id, muted_until')
       .gt('muted_until', new Date().toISOString()),
+    supabase.from('conversation_clears').select('conversation_id'),
   ]);
   if (error) throw error;
   if (mutesError) throw mutesError;
+  if (clearsError) throw clearsError;
+  const cleared = new Set((clears ?? []).map((clear) => clear.conversation_id));
   const mutedUntil = new Map((mutes ?? []).map((mute) => [mute.conversation_id, mute.muted_until]));
-  const conversations = ((data ?? []) as unknown as Conversation[]).map((conversation) => ({
-    ...conversation,
-    muted_until: mutedUntil.get(conversation.id) ?? null,
-  }));
+  const conversations = ((data ?? []) as unknown as Conversation[])
+    .filter((conversation) => !cleared.has(conversation.id) || conversation.messages?.length)
+    .map((conversation) => ({
+      ...conversation,
+      muted_until: mutedUntil.get(conversation.id) ?? null,
+    }));
   return conversations.sort((a, b) => lastActivity(b) - lastActivity(a));
 }
 

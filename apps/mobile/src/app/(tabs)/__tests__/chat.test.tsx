@@ -1,8 +1,9 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { QueryClientProvider } from '@tanstack/react-query';
 
 import { createTestQueryClient } from '@/test-utils/query-client';
+import { useConfirmStore } from '@/store/confirm';
 
 jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'light' }));
 jest.mock('react-native-safe-area-context', () => ({
@@ -23,6 +24,7 @@ jest.mock('@/features/chat/hooks', () => ({
   useConversations: () => ({
     data: [
       { id: 'c1', name: 'Kartgänget', is_group: true, conversation_members: [], messages: [] },
+      { id: 'c2', name: 'Saga Lind', is_group: false, conversation_members: [], messages: [] },
     ],
     isLoading: false,
     isError: false,
@@ -32,6 +34,8 @@ jest.mock('@/features/chat/hooks', () => ({
 jest.mock('@/features/chat/api', () => ({
   conversationTitle: (conversation: { name: string }) => conversation.name,
   markConversationRead: jest.fn(),
+  clearConversation: jest.fn(),
+  leaveConversation: jest.fn(),
 }));
 jest.mock('@/components/conversation-avatar', () => ({ ConversationAvatar: () => null }));
 
@@ -53,5 +57,34 @@ describe('ChatListScreen search', () => {
     expect(screen.getByLabelText('Sök i chattar').props.value).toBe('');
     expect(screen.getByText('Kartgänget')).toBeTruthy();
     expect(screen.queryByText('Inga träffar')).toBeNull();
+  });
+});
+
+describe('ChatListScreen row menu', () => {
+  function renderScreen() {
+    return render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <ChatListScreen />
+      </QueryClientProvider>,
+    );
+  }
+
+  it('offers to clear a one-to-one chat and asks first', async () => {
+    const screen = await renderScreen();
+    await fireEvent(screen.getByText('Saga Lind'), 'longPress');
+    expect(screen.queryByLabelText('Lämna gruppen')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Radera chatten'));
+    await waitFor(() => expect(useConfirmStore.getState().request).not.toBeNull());
+    const request = useConfirmStore.getState().request;
+    expect(request?.title).toBe('Radera chatten?');
+    expect(request?.confirmLabel).toBe('Radera');
+    expect(request?.destructive).toBe(true);
+  });
+
+  it('offers leaving, not clearing, for a group', async () => {
+    const screen = await renderScreen();
+    await fireEvent(screen.getByText('Kartgänget'), 'longPress');
+    expect(screen.getByLabelText('Lämna gruppen')).toBeTruthy();
+    expect(screen.queryByLabelText('Radera chatten')).toBeNull();
   });
 });

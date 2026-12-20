@@ -1,6 +1,11 @@
 import type { QueryClient } from '@tanstack/react-query';
 
-import { leaveConversation, MUTE_FOREVER, setConversationMute } from '@/features/chat/api';
+import {
+  clearConversation,
+  leaveConversation,
+  MUTE_FOREVER,
+  setConversationMute,
+} from '@/features/chat/api';
 import { t } from '@/i18n';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
@@ -73,5 +78,29 @@ export async function confirmLeaveGroup(
   queryClient.removeQueries({ queryKey: queryKeys.messages(conversationId) });
   queryClient.invalidateQueries({ queryKey: queryKeys.conversations(userId) });
   showToast({ message: t('chatActions.left', { title }) });
+  return true;
+}
+
+export async function confirmClearChat(
+  queryClient: QueryClient,
+  userId: string | undefined,
+  conversationId: string,
+): Promise<boolean> {
+  const ok = await confirmDestructive({
+    title: t('chatActions.clearTitle'),
+    message: t('chatActions.clearMessage'),
+    confirmLabel: t('chatActions.clear'),
+    icon: 'trash',
+  });
+  if (!ok) return false;
+  try {
+    await clearConversation(conversationId);
+  } catch (error) {
+    showToast({ tone: 'error', message: getErrorMessage(error) });
+    return false;
+  }
+  queryClient.removeQueries({ queryKey: queryKeys.messages(conversationId) });
+  queryClient.invalidateQueries({ queryKey: queryKeys.conversations(userId) });
+  showToast({ message: t('chatActions.cleared') });
   return true;
 }

@@ -33,7 +33,12 @@ import { HIDE_CARET } from '@/lib/app-env';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
-import { confirmLeaveGroup, muteConversation, muteItem } from '@/features/chat/actions';
+import {
+  confirmClearChat,
+  confirmLeaveGroup,
+  muteConversation,
+  muteItem,
+} from '@/features/chat/actions';
 import { MuteSheet } from '@/features/chat/components/mute-sheet';
 import { formatChatTimestamp } from '@/lib/time';
 import { activeTypists, typingLabel, useTypingStore } from '@/store/typing';
@@ -202,7 +207,14 @@ export default function ChatListScreen() {
                   ),
               },
             ]
-          : []),
+          : [
+              {
+                label: t('words.clearChat'),
+                icon: 'trash' as const,
+                destructive: true,
+                onPress: () => confirmClearChat(queryClient, userId, menuFor.id),
+              },
+            ]),
       ]
     : [];
 
