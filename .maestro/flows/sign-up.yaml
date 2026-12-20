@@ -41,7 +41,6 @@ name: Skapa ett konto och kom igång
 - tapOn:
     id: sign-up-code
 - inputText: ${output.code}
-- tapOn: Bekräfta
 - extendedWaitUntil:
     visible: Vem är du\?
     timeout: 30000

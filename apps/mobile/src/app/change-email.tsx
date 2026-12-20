@@ -37,14 +37,15 @@ function CodeStep({ newEmail }: { newEmail: string }) {
     sent: t('checkEmail.resent'),
   });
 
-  async function confirm() {
-    if (!isWholeCode(code)) {
+  async function confirm(entered = code) {
+    if (saving) return;
+    if (!isWholeCode(entered)) {
       setProblem(t('checkEmail.codeMissing'));
       return;
     }
     setSaving(true);
     try {
-      await verifyEmailChange(newEmail, code);
+      await verifyEmailChange(newEmail, entered);
       showToast({ tone: 'success', message: t('account.emailSaved') });
       router.back();
     } catch (err) {
@@ -63,11 +64,12 @@ function CodeStep({ newEmail }: { newEmail: string }) {
           setCode(value);
           setProblem(null);
         }}
-        onSubmit={confirm}
+        onSubmit={() => confirm()}
+        onComplete={confirm}
         error={problem}
         testID="email-code"
       />
-      <Button label={t('account.confirm')} onPress={confirm} loading={saving} />
+      <Button label={t('account.confirm')} onPress={() => confirm()} loading={saving} />
       <ResendButton label={label} waiting={waiting} sending={sending} onPress={resend} />
     </>
   );

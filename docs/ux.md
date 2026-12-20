@@ -45,6 +45,8 @@ What a senior on a small team holds an app for 15-year-olds to. Each line links 
 - Editing: one thing (a group name, a status, a name and a bio) opens a sheet (`FormSheet`) with Avbryt at the top
   left and Spara at the top right. A form with many fields, a photo or steps (a car, a häng, the email change)
   is a full screen. Never edit in place on the screen. The row shows the current value; a tap opens the edit.
+- A code from a mail goes on by itself once the last digit is typed or pasted; the button stays for a shorter
+  code. The mail card under it has Öppna mejlappen, and a step that sent the mail has a way back to fix the address.
 
 ## Tap size
 
