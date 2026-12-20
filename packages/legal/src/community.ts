@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, type LegalDocument } from './types';
 
 export const communityRules: LegalDocument = {
   title: 'Communityregler',
-  updated: '12 oktober 2026',
+  updated: '20 december 2026',
   intro: ['epaRadar ska vara ett ställe där alla känner sig trygga. Det här gäller för alla.'],
   sections: [
     {

@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
 export const termsOfUse: LegalDocument = {
   title: 'Användarvillkor',
-  updated: '10 december 2026',
+  updated: '20 december 2026',
   intro: [
     'De här villkoren gäller när du använder epaRadar. Genom att skapa ett konto godkänner du dem och våra communityregler.',
   ],
