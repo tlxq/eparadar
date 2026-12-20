@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 import { useBlockedUsers, useUnblockUser } from '@/features/friends/hooks';
-import { SettingsGroup } from '@/features/profile/components/settings-rows';
+import { SettingsGroup } from '@/components/settings-rows';
 import { useUserId } from '@/hooks/use-user-id';
 import { friendProfile } from '@/features/friends/api';
 import { getErrorMessage } from '@/lib/errors';

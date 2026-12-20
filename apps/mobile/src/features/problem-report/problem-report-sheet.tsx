@@ -7,7 +7,7 @@ import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Radius } from '@/constants/theme';
-import { SettingsGroup, SwitchRow } from '@/features/profile/components/settings-rows';
+import { SettingsGroup, SwitchRow } from '@/components/settings-rows';
 import { reportProblem } from '@/features/problem-report/api';
 import { showsFriendsOnMap } from '@/features/problem-report/context';
 import { useShakeToReport } from '@/features/problem-report/use-shake-to-report';
