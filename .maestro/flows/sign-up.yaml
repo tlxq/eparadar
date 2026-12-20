@@ -52,19 +52,15 @@ name: Skapa ett konto och kom igång
 - takeScreenshot: onboarding-namn
 - tapOn: Nästa
 - extendedWaitUntil:
-    visible: Välkommen, Kim\. Vem kör du med\?
+    visible: Synas på kartan\?
     timeout: 15000
-- assertVisible: Sök
-- takeScreenshot: onboarding-kompisar
-- tapOn: Nästa
-- assertVisible: Synas på kartan\?
 - assertVisible: Dina polare ser var du är, aldrig någon annan
 - takeScreenshot: onboarding-plats
 - tapOn: Hoppa över
-- assertVisible: Din bil
-- assertVisible: Lägg till bil
-- takeScreenshot: onboarding-bil
-- tapOn: Hoppa över
+- assertVisible: Välkommen, Kim\. Vem kör du med\?
+- assertVisible: Sök
+- takeScreenshot: onboarding-kompisar
+- tapOn: Klar
 - extendedWaitUntil:
     visible: Inga polare än
     timeout: 15000

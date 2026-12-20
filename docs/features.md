@@ -18,7 +18,7 @@ post or häng; location sharing there only works while the tab is open ([which a
 | Log in          | Log in with email and password; "Skicka nytt bekräftelsemejl" for an account not yet confirmed                                                                                                         | `(auth)/login.tsx`           |
 | Forgot password | Get a code by email, type it with a new password and you are signed in                                                                                                                                 | `(auth)/forgot-password.tsx` |
 | Age check       | Give a missing birth date (confirm step); under 15 is refused for good (device, and the confirmed e-mail when signed in) and ends on `age-refused.tsx`; can log out from here                          | `age.tsx`                    |
-| Onboarding      | Welcome, then add friends (search, your link and QR, scan), then location (allow it, or stay Gömd), then "Lägg till min EPA"                                                                           | `onboarding.tsx`             |
+| Onboarding      | Name and username, then location (allow it, or stay Gömd), then add friends (search, your link and QR, scan) and Klar. The car is added later from Profil                                              | `onboarding.tsx`             |
 
 ### 2. Map (Karta)
 

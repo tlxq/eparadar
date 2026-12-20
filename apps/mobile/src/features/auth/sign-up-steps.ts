@@ -1,5 +1,5 @@
 import { ON_WEB } from '@/lib/platform';
-const STEPS = ['birthDate', 'account', 'code', 'name', 'friends', 'location', 'car'] as const;
+const STEPS = ['birthDate', 'account', 'code', 'name', 'location', 'friends'] as const;
 const WEB_STEPS = STEPS.slice(0, STEPS.indexOf('name') + 1);
 
 type SignUpStep = (typeof STEPS)[number];
