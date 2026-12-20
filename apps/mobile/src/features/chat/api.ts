@@ -1,5 +1,5 @@
 import { t } from '@/i18n';
-import { type ProfileSummary, PROFILE_CARD } from '@/features/profile/api';
+import { type ProfileSummary, PROFILE_CARD } from '@/lib/profile';
 import { lastActivity } from '@/lib/chat-state';
 import type { DbRow } from '@/lib/db-types';
 import { uploadFile } from '@/lib/image-upload';

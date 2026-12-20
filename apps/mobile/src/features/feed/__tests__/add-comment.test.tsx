@@ -9,7 +9,7 @@ import { createTestQueryClient } from '@/test-utils/query-client';
 
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
 jest.mock('@/hooks/use-realtime-table', () => ({ useRealtimeTable: () => undefined }));
-jest.mock('@/features/profile/hooks', () => ({
+jest.mock('@/hooks/use-profile', () => ({
   useProfile: () => ({
     data: { id: 'me', username: 'me', display_name: 'Jag', avatar_url: null },
   }),

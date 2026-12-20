@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { t } from '@/i18n';
-import { PROFILE_CARD } from '@/features/profile/api';
+import { PROFILE_CARD } from '@/lib/profile';
 import { useUserId } from '@/hooks/use-user-id';
 import { queryKeys } from '@/lib/query-keys';
 import { supabase } from '@/lib/supabase';

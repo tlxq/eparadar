@@ -14,7 +14,7 @@ import { fetchSpotPhotoCounts, fetchSpots } from '@/features/map/spots';
 import { fetchEveningHeat, type HeatCell } from '@/features/map/status';
 import { useDevicePosition } from '@/features/map/use-device-position';
 import { useMeetups } from '@/features/meetups/hooks';
-import { useProfile } from '@/features/profile/hooks';
+import { useProfile } from '@/hooks/use-profile';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useSignedUrls } from '@/hooks/use-signed-url';
 import { useUserId } from '@/hooks/use-user-id';

@@ -21,8 +21,10 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('@/components/avatar', () => ({ Avatar: () => null }));
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
-jest.mock('@/features/profile/hooks', () => ({
+jest.mock('@/hooks/use-profile', () => ({
   usePersonProfile: () => ({ ...mockIdle, isSuccess: true, data: mockProfile }),
+}));
+jest.mock('@/features/profile/hooks', () => ({
   useIsFriend: () => ({ isFriend: mockFriend }),
   usePersonCars: () => ({ ...mockIdle, data: mockCars }),
   useMutualFriends: () => ({ ...mockIdle, data: mockMutual }),

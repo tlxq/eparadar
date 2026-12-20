@@ -31,8 +31,8 @@ import {
   usePersonCars,
   usePersonPostCount,
   usePersonPosts,
-  usePersonProfile,
 } from '@/features/profile/hooks';
+import { usePersonProfile } from '@/hooks/use-profile';
 import { useHeaderReveal } from '@/hooks/use-header-reveal';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTheme } from '@/hooks/use-theme';

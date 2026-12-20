@@ -6,12 +6,7 @@ import { useUserId } from '@/hooks/use-user-id';
 import { countMyPosts, fetchPosts } from '@/features/feed/api';
 import { fetchCar, fetchMyCars } from '@/features/cars/api';
 import { fetchMutualFriends, friendProfile } from '@/features/friends/api';
-import { fetchProfile } from '@/features/profile/api';
 import { queryKeys } from '@/lib/query-keys';
-
-export function useProfile() {
-  return usePersonProfile(useUserId());
-}
 
 export function useMyCars() {
   return usePersonCars(useUserId());
@@ -19,14 +14,6 @@ export function useMyCars() {
 
 export function useMyPostCount() {
   return usePersonPostCount(useUserId());
-}
-
-export function usePersonProfile(userId: string | undefined) {
-  return useQuery({
-    queryKey: queryKeys.profile(userId),
-    queryFn: () => fetchProfile(userId!),
-    enabled: !!userId,
-  });
 }
 
 export function usePersonCars(userId: string | undefined, enabled = true) {

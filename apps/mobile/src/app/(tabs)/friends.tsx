@@ -11,7 +11,7 @@ import { loadError, t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 import { useFriendRequests, useFriends, useOutgoingRequests } from '@/features/friends/hooks';
 import { sharePolareLink } from '@/features/friends/polare-link';
-import { useProfile } from '@/features/profile/hooks';
+import { useProfile } from '@/hooks/use-profile';
 import { ON_WEB } from '@/lib/platform';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useUserId } from '@/hooks/use-user-id';

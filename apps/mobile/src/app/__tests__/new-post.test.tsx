@@ -34,6 +34,8 @@ jest.mock('@/features/feed/hooks', () => ({ usePost: () => ({ data: mockEditing 
 let mockCars: { id: string; nickname: string | null; make: string; model: string }[] = [];
 jest.mock('@/features/profile/hooks', () => ({
   useMyCars: () => ({ data: mockCars }),
+}));
+jest.mock('@/hooks/use-profile', () => ({
   useProfile: () => ({ data: { display_name: 'Test' } }),
 }));
 

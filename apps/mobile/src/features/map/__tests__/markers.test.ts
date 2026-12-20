@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { meetupTimeLabel, meMarker, spotMarkers } from '@/features/map/markers';
 import type { Spot } from '@/features/map/spots';
-import type { Profile } from '@/features/profile/api';
+import type { Profile } from '@/lib/profile';
 import type { DbRow } from '@/lib/db-types';
 
 const profile = { display_name: 'Tom', avatar_url: null } as Profile;
