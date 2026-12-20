@@ -10,12 +10,9 @@ import { ModalHeader } from '@/components/modal-header';
 import { ScreenBackground } from '@/components/screen-background';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { RedeemPanel } from '@/features/friends/components/redeem-result';
-import { parseScannedFriendCode } from '@/features/friends/friend-code';
 import { parsePolareLink } from '@/features/friends/polare-link';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
-import { goBackOr } from '@/lib/navigation';
 
 const FRAME_SIZE = 240;
 const CORNER = 44;
@@ -35,13 +32,12 @@ function Viewfinder() {
   );
 }
 
-export default function ScanFriendCodeScreen() {
+export default function ScanPolareLinkScreen() {
   const theme = useTheme();
   const [permission, requestPermission] = useCameraPermissions();
   const [torch, setTorch] = useState(false);
   const [hint, setHint] = useState(DEFAULT_HINT);
   const handled = useRef(false);
-  const [scanned, setScanned] = useState<string | null>(null);
 
   useEffect(() => {
     if (hint === DEFAULT_HINT) return;
@@ -57,26 +53,7 @@ export default function ScanFriendCodeScreen() {
       router.replace(`/u/${username}`);
       return;
     }
-    const code = parseScannedFriendCode(data);
-    if (!code) {
-      setHint(t('scan.notOurs'));
-      return;
-    }
-    handled.current = true;
-    setScanned(code);
-  }
-
-  function scanAgain() {
-    handled.current = false;
-    setScanned(null);
-  }
-
-  function done() {
-    goBackOr('/friends');
-  }
-
-  if (scanned) {
-    return <RedeemPanel code={scanned} onScanAgain={scanAgain} onDone={done} />;
+    setHint(t('scan.notOurs'));
   }
 
   if (!permission) {

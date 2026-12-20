@@ -78,15 +78,14 @@ post or häng; location sharing there only works while the tab is open ([which a
 
 ### 6. Friends (Kompisar)
 
-| Feature         | What the user can do                                                                                                            | Screen                                           |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Friends list    | See friends and requests; a tap opens the profile; the tab counts waiting requests                                              | `(tabs)/friends.tsx`                             |
-| Add a friend    | Search an exact username (own age group), your QR and "Dela min länk" (`www.eparadar.se/u/<name>`), then Skanna kod             | `friends/add.tsx`                                |
-| Scan a code     | Scan a friend's QR (their link; an old 6-character code still works until step 5b) and open their profile                       | `friends/scan.tsx`                               |
-| Code result     | After a scan it says sent, accepted, own code, expired or invalid, already sent or already friends; at most 10 tries per 10 min | `features/friends/components/redeem-result.tsx`  |
-| Polare link     | The link opens the app on Android (App Links), else a page with the store button                                                | `u/[username].tsx`, `apps/web/src/pages/u.astro` |
-| Requests        | Accept or decline right on the row; a tap opens the profile; a request both ways is accepted at once                            | `(tabs)/friends.tsx`                             |
-| Remove a friend | "Ta bort kompis", with "Ångra"                                                                                                  | `(tabs)/friends.tsx`                             |
+| Feature         | What the user can do                                                                                                | Screen                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Friends list    | See friends and requests; a tap opens the profile; the tab counts waiting requests                                  | `(tabs)/friends.tsx`                             |
+| Add a friend    | Search an exact username (own age group), your QR and "Dela min länk" (`www.eparadar.se/u/<name>`), then Skanna kod | `friends/add.tsx`                                |
+| Scan a code     | Scan a friend's QR (their link) and open their profile                                                              | `friends/scan.tsx`                               |
+| Polare link     | The link opens the app on Android (App Links), else a page with the store button                                    | `u/[username].tsx`, `apps/web/src/pages/u.astro` |
+| Requests        | Accept or decline right on the row; a tap opens the profile; a request both ways is accepted at once                | `(tabs)/friends.tsx`                             |
+| Remove a friend | "Ta bort kompis", with "Ångra"                                                                                      | `(tabs)/friends.tsx`                             |
 
 ### 7. Profile and cars
 
@@ -187,7 +186,7 @@ What each role can see and do, as the database policies (RLS) allow it.
 
 **Cron jobs**
 
-- `purge-expired-map-data`, every 10 min: positions not updated for 8 h or past 05:00, expired statuses, radar presence after 2 min, heat points after 12 h or past 05:00, expired spots and photos, check-ins after 12 h, meetups 1 day after start; then asks for storage cleanup.
+- `purge-expired-map-data`, every 10 min: positions not updated for 8 h or past 05:00, expired statuses, heat points after 12 h or past 05:00, expired spots and photos, check-ins after 12 h, meetups 1 day after start; then asks for storage cleanup.
 - `purge-expired-post-places`, every 10 min: post places past 05:00.
 - `purge-expired-mutes`, hourly at :17.
 - `purge-unconfirmed-signups`, nightly at 03:23: accounts whose e-mail is still unconfirmed after 7 days.
@@ -195,7 +194,7 @@ What each role can see and do, as the database policies (RLS) allow it.
 
 **Other expiry**
 
-- Friend codes: 10 min. Code-try log: 1 h. Username search hits (`polare_lookups`): 24 h, purged every 10 min.
+- Username search hits (`polare_lookups`): 24 h, purged every 10 min.
 
 **Storage buckets** (all 10 MB at most, JPEG, PNG or WebP only)
 

@@ -195,8 +195,5 @@ set photo_url = 'http://127.0.0.1:54321/storage/v1/object/public/car-photos/' ||
 update posts set image_url = author_id || '/kvallsrunda.jpg' where id = '00000000-0000-4000-d000-000000000002';
 update posts set image_url = author_id || '/tvattad.jpg' where id = '00000000-0000-4000-d000-000000000004';
 
-insert into friend_codes (user_id, code, expires_at)
-values ('00000000-0000-4000-a000-000000000001', 'ABCD23', '2100-01-01');
-
 insert into admins (user_id)
 values ('00000000-0000-4000-a000-000000000001');

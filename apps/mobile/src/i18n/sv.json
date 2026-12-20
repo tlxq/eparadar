@@ -750,24 +750,6 @@
     "torchOff": "Släck lampan",
     "torchOn": "Tänd lampan"
   },
-  "redeem": {
-    "sentTitle": "Förfrågan skickad till {{name}}",
-    "whenAccepts": "Ni blir polare när {{name}} accepterar.",
-    "acceptedTitle": "Du och {{name}} är polare nu",
-    "acceptedMessage": "{{name}} hade redan skickat en förfrågan till dig.",
-    "alreadySentTitle": "Förfrågan är redan skickad",
-    "alreadyFriendsTitle": "Du och {{name}} är redan polare",
-    "alreadyFriendsMessage": "Ni hittar varandra under Polare.",
-    "ownTitle": "Det där är din egen kod",
-    "ownMessage": "Låt polaren skanna den i stället.",
-    "invalidTitle": "Koden har gått ut eller finns inte",
-    "invalidMessage": "Be polaren visa en ny kod och testa igen.",
-    "theFriend": "polaren",
-    "failed": "Kunde inte lägga till",
-    "adding": "Lägger till…",
-    "scanAgain": "Skanna igen",
-    "sendMessage": "Skicka meddelande"
-  },
   "person": {
     "missingTitle": "Profilen finns inte",
     "missingMessage": "Kontot kan ha tagits bort.",
