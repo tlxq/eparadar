@@ -91,7 +91,7 @@ export function PostItem({
               </>
             ) : null}
             <ThemedText type="caption" themeColor="textSecondary">
-              {age}
+              {post.edited_at ? `${age} · ${t('postItem.edited')}` : age}
             </ThemedText>
           </View>
         </View>

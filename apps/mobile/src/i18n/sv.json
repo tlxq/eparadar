@@ -641,11 +641,14 @@
     "placeOnHint": "Polare ser inlägget där du är nu, till 05:00. Slå av här om du ångrar dig.",
     "placeOffHint": "Bara polare ser det, och det försvinner från kartan klockan 05:00.",
     "tagVehicle": "Tagga bil",
-    "friendsOnly": "Bara dina polare ser det"
+    "friendsOnly": "Bara dina polare ser det",
+    "editTitle": "Redigera inlägg",
+    "edited": "Inlägget är ändrat."
   },
   "postItem": {
     "showVehicle": "Visa bilen {{car}}",
     "more": "Fler val för inlägget",
+    "edited": "ändrad",
     "photoLabel": "Bild från {{name}}, tryck för att förstora",
     "photo": "Bild från {{name}}"
   },
@@ -654,6 +657,7 @@
     "removeMessage": "Inlägget och dess bild tas bort för alla. Det går inte att ångra.",
     "removed": "Inlägget är raderat.",
     "sendInChat": "Skicka i chatt",
+    "edit": "Redigera",
     "remove": "Radera inlägg",
     "report": "Rapportera inlägg",
     "thePerson": "personen",

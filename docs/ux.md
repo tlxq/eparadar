@@ -167,6 +167,7 @@ The app talks like the big apps do in Swedish: short, plain, spoken.
 | bil in labels, EPA only in the brand and chatty text | kärran                                |
 | polare                                               | kompisar                              |
 | inlägg, Dela (to publish one)                        | post, Posta                           |
+| Redigera, ändrad (an edited inlägg)                  | Ändra, uppdaterad                     |
 | Sätt ut (on the map)                                 | Placera, Släpp                        |
 | pin (the thing on the map), its name                 | spot, ställe                          |
 | projekt (work on the EPA)                            | bygge                                 |
