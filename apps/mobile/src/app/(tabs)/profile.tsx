@@ -377,8 +377,8 @@ const styles = StyleSheet.create({
   },
   avatarBadge: {
     position: 'absolute',
-    right: 2,
-    bottom: Spacing.two + 2,
+    right: Spacing.half,
+    bottom: Spacing.two + Spacing.half,
     width: 32,
     height: 32,
     borderRadius: Radius.pill,

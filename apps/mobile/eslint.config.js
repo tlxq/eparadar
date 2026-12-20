@@ -70,6 +70,8 @@ const tokenRules = [
   },
 ];
 
+const tokenExempt = ['src/components/error-fallback.tsx'];
+
 const chatExempt = [
   'src/features/chat/use-start-chat.ts',
   'src/app/chat/new.tsx',
@@ -116,8 +118,8 @@ module.exports = [
     },
   },
   {
-    files: screenFiles,
-    ignores: screenIgnores,
+    files: [...screenFiles, 'src/components/**/*.{ts,tsx}'],
+    ignores: [...screenIgnores, ...tokenExempt],
     rules: {
       'no-restricted-syntax': ['error', ...noLiteralText, unlabelledTap, ...tokenRules],
     },
