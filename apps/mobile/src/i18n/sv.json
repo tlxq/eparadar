@@ -452,18 +452,23 @@
     "exportFirst": "Ladda ner dina uppgifter först"
   },
   "onboarding": {
-    "locationFacts": ["Dina polare ser var du är, aldrig någon annan"],
+    "locationFacts": {
+      "who": "Bara polare du har sagt ja till ser dig.",
+      "fades": "Din plats försvinner från kartan klockan 05:00.",
+      "hide": "Med spöket på kartan gömmer du dig.",
+      "skip": "Hoppar du över är du gömd. Du kan synas senare med spöket."
+    },
     "mapOff": "Du är gömd. Tryck på spöket på kartan för att synas.",
     "skip": "Hoppa över",
     "friendsTitle": "Vem kör du med?",
     "friendsText": "Sök på en polares användarnamn, eller skicka din länk. Ni blir polare först när den andra säger ja.",
     "locationTitle": "Synas på kartan?",
-    "locationText": "Polarna ser var du är på kartan medan du kör. Ingen annan ser dig. Du gömmer dig med spöket på kartan.",
+    "locationText": "Dina polare ser var du är när du har appen öppen.",
     "share": "Dela med polare",
     "friendsTitleName": "Välkommen, {{name}}. Vem kör du med?",
     "nameTitle": "Vem är du?",
     "nameSubtitle": "Det här ser dina polare. Ditt förnamn räcker.",
-    "usernameHint": "3–20 tecken: a–z, siffror, punkt och understreck. Går inte att ändra senare.",
+    "usernameHint": "Går inte att ändra senare.",
     "usernameTaken": "Användarnamnet är upptaget. Testa ett annat."
   },
   "tabs": {
