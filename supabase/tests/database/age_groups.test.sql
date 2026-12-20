@@ -46,15 +46,15 @@ insert into public.conversation_members (conversation_id, user_id) values
   ('f0000000-0000-0000-0000-0000000000c1', 'e2000002-0000-0000-0000-000000000002');
 
 select tests.login_anon();
-select throws_ok($$select public.same_age_group('e1000001-0000-0000-0000-000000000001')$$, '42501', null, 'logged out cannot call the group check');
+select throws_ok($$select private.same_age_group('e1000001-0000-0000-0000-000000000001')$$, '42501', null, 'logged out cannot call the group check');
 
 select tests.login_as('e1000001-0000-0000-0000-000000000001');
 
-select ok(public.same_age_group('e2000002-0000-0000-0000-000000000002'), '16 and 17 are the same group');
-select ok(not public.same_age_group('e3000003-0000-0000-0000-000000000003'), '16 and 30 are different groups');
-select ok(public.same_age_group('e5000005-0000-0000-0000-000000000005'), 'a user who is 18 this year is in the younger group');
-select ok(not public.same_age_group('e6000006-0000-0000-0000-000000000006'), 'a user who is 19 this year is in the adult group');
-select ok(not public.same_age_group('e4000004-0000-0000-0000-000000000004'), 'a user with no age is in no group');
+select ok(private.same_age_group('e2000002-0000-0000-0000-000000000002'), '16 and 17 are the same group');
+select ok(not private.same_age_group('e3000003-0000-0000-0000-000000000003'), '16 and 30 are different groups');
+select ok(private.same_age_group('e5000005-0000-0000-0000-000000000005'), 'a user who is 18 this year is in the younger group');
+select ok(not private.same_age_group('e6000006-0000-0000-0000-000000000006'), 'a user who is 19 this year is in the adult group');
+select ok(not private.same_age_group('e4000004-0000-0000-0000-000000000004'), 'a user with no age is in no group');
 
 select throws_ok(
   $$select public.send_friend_request('e3000003-0000-0000-0000-000000000003')$$,

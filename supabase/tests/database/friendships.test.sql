@@ -34,13 +34,13 @@ select is(
 );
 
 select is(
-  public.is_friend('aaaaaaaa-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002'),
+  private.is_friend('aaaaaaaa-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002'),
   true,
   'is_friend is true for an accepted friendship in either argument order'
 );
 
 select is(
-  public.is_friend('aaaaaaaa-0000-0000-0000-000000000001', 'cccccccc-0000-0000-0000-000000000003'),
+  private.is_friend('aaaaaaaa-0000-0000-0000-000000000001', 'cccccccc-0000-0000-0000-000000000003'),
   false,
   'is_friend is false while the request is still pending'
 );
@@ -157,7 +157,7 @@ select lives_ok(
 );
 
 select is(
-  public.is_friend('aaaaaaaa-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002'),
+  private.is_friend('aaaaaaaa-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002'),
   false,
   'is_friend becomes false immediately after blocking a former friend'
 );

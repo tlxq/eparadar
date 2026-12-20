@@ -38,7 +38,7 @@ select is(
 select tests.login_anon();
 
 select throws_ok(
-  $$select public.meetup_interest_count('6d0000c1-0000-0000-0000-000000000001')$$,
+  $$select private.meetup_interest_count('6d0000c1-0000-0000-0000-000000000001')$$,
   '42501',
   null,
   'a logged-out caller cannot read meetup counts'
@@ -47,7 +47,7 @@ select throws_ok(
 select tests.login_as('6d000003-0000-0000-0000-000000000003');
 
 select is(
-  public.meetup_interest_count('6d0000c1-0000-0000-0000-000000000001')::int,
+  private.meetup_interest_count('6d0000c1-0000-0000-0000-000000000001')::int,
   0,
   'a stranger gets no interest count for a meetup they cannot see'
 );
@@ -62,7 +62,7 @@ select throws_ok(
 select tests.login_as('6d000002-0000-0000-0000-000000000002');
 
 select is(
-  public.meetup_interest_count('6d0000c1-0000-0000-0000-000000000001')::int,
+  private.meetup_interest_count('6d0000c1-0000-0000-0000-000000000001')::int,
   1,
   'a friend sees the interest count'
 );
@@ -82,7 +82,7 @@ select is(
 select tests.login_as('6d000001-0000-0000-0000-000000000001');
 
 select is(
-  public.meetup_here_now_count('6d0000c1-0000-0000-0000-000000000001')::int,
+  private.meetup_here_now_count('6d0000c1-0000-0000-0000-000000000001')::int,
   1,
   'the owner sees how many are there now'
 );

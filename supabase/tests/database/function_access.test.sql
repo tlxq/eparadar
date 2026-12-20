@@ -38,14 +38,14 @@ select is(
 select tests.login_anon();
 
 select throws_ok(
-  $$ select public.is_friend('ac000001-0000-0000-0000-000000000001', 'ac000002-0000-0000-0000-000000000002') $$,
+  $$ select private.is_friend('ac000001-0000-0000-0000-000000000001', 'ac000002-0000-0000-0000-000000000002') $$,
   '42501',
   null,
   'a logged-out caller cannot ask whether two people are friends'
 );
 
 select throws_ok(
-  $$ select public.is_conversation_member('ac0000aa-0000-0000-0000-000000000001', 'ac000001-0000-0000-0000-000000000001') $$,
+  $$ select private.is_conversation_member('ac0000aa-0000-0000-0000-000000000001', 'ac000001-0000-0000-0000-000000000001') $$,
   '42501',
   null,
   'a logged-out caller cannot ask who is in a conversation'
@@ -55,37 +55,37 @@ select tests.logout();
 select tests.login_as('ac000003-0000-0000-0000-000000000003');
 
 select is(
-  public.is_friend('ac000001-0000-0000-0000-000000000001', 'ac000002-0000-0000-0000-000000000002'),
+  private.is_friend('ac000001-0000-0000-0000-000000000001', 'ac000002-0000-0000-0000-000000000002'),
   false,
   'a stranger cannot learn that two other people are friends'
 );
 
 select is(
-  public.has_any_friendship_row('ac000001-0000-0000-0000-000000000001', 'ac000002-0000-0000-0000-000000000002'),
+  private.has_any_friendship_row('ac000001-0000-0000-0000-000000000001', 'ac000002-0000-0000-0000-000000000002'),
   false,
   'a stranger cannot learn that two other people have a friendship row'
 );
 
 select is(
-  public.is_blocked_between('ac000001-0000-0000-0000-000000000001', 'ac000002-0000-0000-0000-000000000002'),
+  private.is_blocked_between('ac000001-0000-0000-0000-000000000001', 'ac000002-0000-0000-0000-000000000002'),
   false,
   'a stranger cannot ask about blocks between two other people'
 );
 
 select is(
-  public.is_conversation_member('ac0000aa-0000-0000-0000-000000000001', 'ac000001-0000-0000-0000-000000000001'),
+  private.is_conversation_member('ac0000aa-0000-0000-0000-000000000001', 'ac000001-0000-0000-0000-000000000001'),
   false,
   'a stranger cannot learn that someone else is in a conversation'
 );
 
 select is(
-  public.is_group_member('ac0000aa-0000-0000-0000-000000000001', 'ac000001-0000-0000-0000-000000000001'),
+  private.is_group_member('ac0000aa-0000-0000-0000-000000000001', 'ac000001-0000-0000-0000-000000000001'),
   false,
   'a stranger cannot learn that someone else is in a group'
 );
 
 select is(
-  public.is_blocked_direct_chat('ac0000aa-0000-0000-0000-000000000001', 'ac000001-0000-0000-0000-000000000001'),
+  private.is_blocked_direct_chat('ac0000aa-0000-0000-0000-000000000001', 'ac000001-0000-0000-0000-000000000001'),
   false,
   'a stranger cannot ask about someone else''s blocked chats'
 );
@@ -93,19 +93,19 @@ select is(
 select tests.login_as('ac000001-0000-0000-0000-000000000001');
 
 select is(
-  public.is_friend('ac000001-0000-0000-0000-000000000001', 'ac000002-0000-0000-0000-000000000002'),
+  private.is_friend('ac000001-0000-0000-0000-000000000001', 'ac000002-0000-0000-0000-000000000002'),
   true,
   'is_friend still answers for the caller''s own friendships'
 );
 
 select is(
-  public.is_conversation_member('ac0000aa-0000-0000-0000-000000000001', 'ac000001-0000-0000-0000-000000000001'),
+  private.is_conversation_member('ac0000aa-0000-0000-0000-000000000001', 'ac000001-0000-0000-0000-000000000001'),
   true,
   'is_conversation_member still answers for the caller'
 );
 
 select is(
-  public.is_group_member('ac0000aa-0000-0000-0000-000000000001', 'ac000001-0000-0000-0000-000000000001'),
+  private.is_group_member('ac0000aa-0000-0000-0000-000000000001', 'ac000001-0000-0000-0000-000000000001'),
   true,
   'is_group_member still answers for the caller'
 );

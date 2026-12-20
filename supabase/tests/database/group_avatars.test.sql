@@ -65,7 +65,7 @@ select is(
 );
 
 select is(
-  public.is_group_member('a8000000-1111-0000-0000-000000000002', 'a8000001-0000-0000-0000-000000000001'),
+  private.is_group_member('a8000000-1111-0000-0000-000000000002', 'a8000001-0000-0000-0000-000000000001'),
   false,
   'a 1:1 chat never counts as a group for the avatar rules'
 );

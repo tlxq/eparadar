@@ -102,7 +102,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $$ select public.meetup_here_now_count('ab0000aa-0000-0000-0000-000000000001') $$,
+  $$ select private.meetup_here_now_count('ab0000aa-0000-0000-0000-000000000001') $$,
   '42501',
   null,
   'a logged-out caller cannot ask how many are at a meetup'

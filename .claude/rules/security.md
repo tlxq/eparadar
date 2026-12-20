@@ -23,6 +23,10 @@ Supabase client code or the web API.
   `can_see_owner(owner)` is true for the owner and their kompisar. A policy with an extra
   condition (fresh, sharing on) adds it next to the helper.
 
+- A `security definer` helper that only policies and other functions call (`is_friend`,
+  `is_conversation_member`, …) goes in the `private` schema, which the API does not serve. Functions that
+  call it unqualified add `private` to their `search_path`. Only functions the app calls as RPCs stay in `public`.
+
 - Before adding a table to the `supabase_realtime` publication, check its select
   policy. Realtime delivers every row that policy allows.
 - Table listeners go through `useRealtimeTable`: it joins a private `db:` channel that only a signed-in
