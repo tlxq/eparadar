@@ -81,4 +81,22 @@ describe('sign-up', () => {
     await fireEvent.press(screen.getByText('Nästa'));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/age-refused'));
   });
+
+  it('refuses a year the wheels show right at the start, the way the flow picks it', async () => {
+    const screen = await render(<SignUpScreen />);
+    const year = new Date().getFullYear() - 1;
+    await fireEvent.press(screen.getByLabelText(`År ${year}`));
+    await fireEvent.press(screen.getByText('Nästa'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/age-refused'));
+    expect(screen.queryByText('Skapa ditt konto')).toBeNull();
+  });
+
+  it('refuses a 14-year-old picked with the month and day wheels too', async () => {
+    const now = new Date();
+    const screen = await render(<SignUpScreen />);
+    await pickBirthDate(screen, String(now.getFullYear() - 14));
+    await fireEvent.press(screen.getByText('Nästa'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/age-refused'));
+    expect(screen.queryByText('Skapa ditt konto')).toBeNull();
+  });
 });
