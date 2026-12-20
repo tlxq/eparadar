@@ -19,7 +19,6 @@ export function AuthTopBar({ onBack, step, total }: AuthTopBarProps) {
   return (
     <View style={styles.wrap}>
       <HeaderBar
-        title={showSteps ? t('common.stepOf', { step, total }) : undefined}
         left={
           onBack ? (
             <IconButton

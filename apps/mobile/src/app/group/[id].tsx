@@ -250,7 +250,7 @@ export default function GroupInfoScreen() {
                         }
                         action={
                           member.role === 'admin' ? (
-                            <View style={[styles.badge, { backgroundColor: `${theme.brand}2E` }]}>
+                            <View style={[styles.badge, { backgroundColor: theme.brandSoft }]}>
                               <ThemedText type="caption" themeColor="brandOnSurface">
                                 {t('group.admin')}
                               </ThemedText>

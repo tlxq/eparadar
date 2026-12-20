@@ -121,7 +121,7 @@ before its clip starts throws that, which is harmless.
 Picture runs hold the clock so two runs of one commit give the same pictures: `e2e.sh --pictures` sets the
 emulator to 12:00 (a fixed-offset zone) at the start of the current UTC hour before each flow, seeds the
 database relative to that hour (the reset's seed file sets `app.seed_anchor` first, read by `pg_temp.seed_now()`
-in `supabase/seed.sql`), and uses a fixed sign-up address (`PICTURE_STAMP`). Plain `e2e` keeps the real clock. Every e2e run turns the emulator's animations off, which the app and the
+in `supabase/seed.sql`), and uses a fixed sign-up address (`PICTURE_STAMP`). The app build gets the same hour as `EXPO_PUBLIC_PICTURE_NOW`: ages ("25 min") and the map's age labels count from it, the resend countdown stands still, the text caret and the scroll bar are hidden, images show without their fade-in and the map keeps its dusk look. Plain `e2e` keeps the real clock. Every e2e run turns the emulator's animations off, which the app and the
 map read as reduced motion (the map pulses stand still), hides the wifi icon, and
 `settle-map.yaml` waits until the map reports it is idle (testID `map-idle`) instead of a fixed pause.
 
@@ -130,7 +130,10 @@ connection error (`maestro_driver_failed` in `tools/lib/stack.sh`), `e2e.sh` res
 (on CI too), sets it up again and runs that flow once more, once per flow, whatever the retry count. On an
 emulator it did not start (the desk) it restarts adb, force-stops the driver and the app instead.
 
-The e2e workflow runs the flows as picture runs, once per mode (dark and light), and keeps the pictures as
+The e2e workflow runs the flows as picture runs, once per mode (dark and light) and in three shards per mode
+(six jobs side by side; `.maestro/shards` says which flow runs where, balanced by the flow times, and
+`tools/e2e-shards.test.js` fails when a flow is missing from it; `e2e.sh --shard N` runs one shard). Each job
+keeps its pictures for a day; the `pictures` job merges the three shards of a mode and keeps the result as
 the artifacts `pictures-dark` and `pictures-light` for 90 days. Its `compare` job finds the baseline with
 `tools/pictures-baseline`: the newest green e2e with pictures whose commit is in the history of where the
 branch meets `against` (default `master`; the night's master run is the next one), and writes the

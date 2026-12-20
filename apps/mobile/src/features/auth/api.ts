@@ -122,6 +122,24 @@ export async function verifySignUpCode(email: string, code: string): Promise<voi
   if (error) throw error;
 }
 
+const LINK_TYPES = ['email', 'signup'] as const;
+
+export class ConfirmLinkError extends Error {
+  constructor(readonly reason: 'dead' | 'failed') {
+    super(t(reason === 'dead' ? 'confirmLink.dead' : 'confirmLink.failed'));
+  }
+}
+
+export async function verifyConfirmLink(tokenHash: string, type: string): Promise<void> {
+  const linkType = LINK_TYPES.find((candidate) => candidate === type);
+  if (!tokenHash || !linkType) throw new ConfirmLinkError('dead');
+  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: linkType });
+  if (!error) return;
+  const status = error.status ?? 0;
+  const dead = error.code === 'otp_expired' || (status >= 400 && status < 500 && status !== 429);
+  throw new ConfirmLinkError(dead ? 'dead' : 'failed');
+}
+
 export async function sendPasswordReset(email: string): Promise<void> {
   const { error } = await supabase.auth.resetPasswordForEmail(email);
   if (error) throw error;

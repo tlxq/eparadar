@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
-import { FlatList, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
@@ -10,7 +10,7 @@ import { DropdownButton } from '@/components/dropdown-menu';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
-import { CharacterCount } from '@/components/text-field';
+import { Composer } from '@/components/composer';
 import { EmojiPicker } from '@/components/emoji-picker';
 import { ConversationAvatar } from '@/components/conversation-avatar';
 import { IconButton } from '@/components/icon-button';
@@ -22,7 +22,6 @@ import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
-import { useTheme } from '@/hooks/use-theme';
 import {
   markConversationRead,
   MAX_MESSAGE_LENGTH,
@@ -31,7 +30,6 @@ import {
   unsendMessage,
   type Message,
 } from '@/features/chat/api';
-import { HIDE_CARET } from '@/lib/app-env';
 import { getErrorMessage } from '@/lib/errors';
 import { uploadChatImage } from '@/lib/image-upload';
 import { conversationTitle, readersOf } from '@/lib/chat-state';
@@ -79,7 +77,6 @@ const LOADING_BUBBLES = [
 const VIEWER_CLOSE_MS = 250;
 
 export default function ConversationScreen() {
-  const theme = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const userId = useUserId();
   const queryClient = useQueryClient();
@@ -589,43 +586,32 @@ export default function ConversationScreen() {
               ) : undefined
             }
           />
-          <CharacterCount length={body.length} max={MAX_MESSAGE_LENGTH} style={styles.count} />
-          <View style={styles.composer}>
-            <IconButton
-              icon={PhotoSource.camera.icon}
-              size={44}
-              accessibilityLabel={PhotoSource.camera.label}
-              onPress={() => handlePickImage('camera')}
-            />
-            <IconButton
-              icon={PhotoSource.library.icon}
-              size={44}
-              accessibilityLabel={t('chat.sendPhoto')}
-              onPress={() => handlePickImage('library')}
-            />
-            <TextInput
-              value={body}
-              onChangeText={handleChangeText}
-              placeholder={t('chat.placeholder')}
-              placeholderTextColor={theme.textSecondary}
-              accessibilityLabel={t('chat.message')}
-              maxLength={MAX_MESSAGE_LENGTH}
-              caretHidden={HIDE_CARET}
-              multiline
-              style={[
-                styles.input,
-                { backgroundColor: theme.backgroundElement, color: theme.text },
-              ]}
-            />
-            <IconButton
-              icon="arrow-up"
-              variant="brand"
-              size={44}
-              accessibilityLabel={t('words.send')}
-              onPress={handleSend}
-              disabled={!canSend}
-            />
-          </View>
+          <Composer
+            value={body}
+            onChangeText={handleChangeText}
+            onSend={handleSend}
+            placeholder={t('chat.placeholder')}
+            inputLabel={t('chat.message')}
+            sendLabel={t('words.send')}
+            maxLength={MAX_MESSAGE_LENGTH}
+            sendDisabled={!canSend}
+            leading={
+              <>
+                <IconButton
+                  icon={PhotoSource.camera.icon}
+                  size={44}
+                  accessibilityLabel={PhotoSource.camera.label}
+                  onPress={() => handlePickImage('camera')}
+                />
+                <IconButton
+                  icon={PhotoSource.library.icon}
+                  size={44}
+                  accessibilityLabel={t('chat.sendPhoto')}
+                  onPress={() => handlePickImage('library')}
+                />
+              </>
+            }
+          />
         </KeyboardAvoider>
         <ActionSheet
           visible={!!selected}
@@ -691,22 +677,4 @@ const styles = StyleSheet.create({
   loadingThread: { gap: Spacing.two, paddingTop: Spacing.two },
   emptyThread: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.two },
   emptyName: { alignItems: 'center', gap: Spacing.half },
-  count: { paddingHorizontal: Spacing.four, paddingTop: Spacing.one },
-  composer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingTop: Spacing.two,
-    paddingBottom: Spacing.two,
-  },
-  input: {
-    flex: 1,
-    minHeight: 48,
-    maxHeight: 120,
-    borderRadius: Radius.xxl,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.twoHalf,
-    ...Typography.input,
-  },
 });

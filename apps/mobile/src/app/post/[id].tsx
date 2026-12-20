@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Composer } from '@/components/composer';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { ScreenBackground } from '@/components/screen-background';
@@ -11,7 +12,6 @@ import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { CommentComposer } from '@/features/feed/components/comment-composer';
 import { CommentList } from '@/features/feed/components/comment-list';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { PostItem } from '@/features/feed/components/post-item';
@@ -22,7 +22,7 @@ import {
   usePost,
   usePostLive,
 } from '@/features/feed/hooks';
-import { type Post } from '@/features/feed/api';
+import { MAX_COMMENT_LENGTH, type Post } from '@/features/feed/api';
 import { loadError, t } from '@/i18n';
 
 export default function PostScreen() {
@@ -98,7 +98,17 @@ export default function PostScreen() {
                 />
               ) : null}
             </ScrollView>
-            <CommentComposer ref={input} value={draft} onChangeText={setDraft} onSend={send} />
+            <Composer
+              ref={input}
+              value={draft}
+              onChangeText={setDraft}
+              onSend={send}
+              placeholder={t('comments.placeholder')}
+              inputLabel={t('comments.field')}
+              sendLabel={t('comments.send')}
+              maxLength={MAX_COMMENT_LENGTH}
+              sendDisabled={draft.trim().length === 0}
+            />
           </KeyboardAvoider>
         )}
       </SafeAreaView>

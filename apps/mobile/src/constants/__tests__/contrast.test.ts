@@ -69,7 +69,8 @@ function pairs(theme: Theme) {
   for (const fg of TEXT_ON_SURFACES) for (const bg of SURFACES) add(fg, bg, theme[bg], 4.5);
   for (const [fg, bg] of TEXT_ON_FILL) add(fg, bg, theme[bg], 4.5);
   for (const fg of PARTS_ON_SURFACES) for (const bg of SURFACES) add(fg, bg, theme[bg], 3);
-  add('success', 'success tint', `${theme.success}18`, 4.5);
+  add('success', 'successSoft', theme.successSoft, 4.5);
+  add('danger', 'dangerSoft', theme.dangerSoft, 4.5);
   rows.push({
     fg: 'brandOnSurface',
     bg: 'brandSoft on tabBar',

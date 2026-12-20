@@ -1,11 +1,10 @@
 import type { IconName } from '@eparadar/icons';
-import { Icon } from '@/components/icon';
+import { IconTile } from '@/components/icon-tile';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
-import { Pressed, Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { Pressed, Spacing } from '@/constants/theme';
 
 type EmptyStateProps = {
   icon: IconName;
@@ -16,13 +15,9 @@ type EmptyStateProps = {
 };
 
 export function EmptyState({ icon, title, message, action, secondaryAction }: EmptyStateProps) {
-  const theme = useTheme();
-
   return (
     <View style={styles.container}>
-      <View style={[styles.iconTile, { backgroundColor: theme.backgroundElement }]}>
-        <Icon name={icon} size={24} color={theme.brandOnSurface} />
-      </View>
+      <IconTile icon={icon} style={styles.iconTile} />
       <ThemedText type="headline" style={styles.center}>
         {title}
       </ThemedText>
@@ -59,11 +54,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
   },
   iconTile: {
-    width: 64,
-    height: 64,
-    borderRadius: Radius.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: Spacing.one,
   },
   center: { textAlign: 'center' },

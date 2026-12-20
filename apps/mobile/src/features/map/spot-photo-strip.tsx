@@ -9,7 +9,8 @@ import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
-import { deleteSpotPhoto, fetchSpotPhotos, type SpotPhoto } from '@/features/map/spots';
+import { deleteSpotPhoto, fetchSpotPhotos } from '@/features/map/api';
+import type { SpotPhoto } from '@/features/map/spots';
 import { SpotPhotoViewer } from '@/features/map/spot-photo-viewer';
 import {
   spotPhotoReportTarget,

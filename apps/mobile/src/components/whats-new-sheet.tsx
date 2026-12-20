@@ -1,11 +1,10 @@
-import { Icon } from '@/components/icon';
+import { IconTile } from '@/components/icon-tile';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Sheet } from '@/components/sheet';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { Spacing } from '@/constants/theme';
 import { t } from '@/i18n';
 
 type WhatsNewSheetProps = {
@@ -14,13 +13,9 @@ type WhatsNewSheetProps = {
 };
 
 export function WhatsNewSheet({ lines, onClose }: WhatsNewSheetProps) {
-  const theme = useTheme();
-
   return (
     <Sheet visible={!!lines} onClose={onClose} style={styles.sheet}>
-      <View style={[styles.iconTile, { backgroundColor: theme.backgroundSelected }]}>
-        <Icon name="sparkle" size={24} color={theme.brandOnSurface} />
-      </View>
+      <IconTile icon="sparkle" tone="raised" size={56} style={styles.iconTile} />
       <ThemedText type="subtitle" accessibilityRole="header" style={styles.center}>
         {t('whatsNew.title')}
       </ThemedText>
@@ -40,11 +35,6 @@ const styles = StyleSheet.create({
   sheet: { paddingHorizontal: Spacing.four, gap: Spacing.two },
   iconTile: {
     alignSelf: 'center',
-    width: 56,
-    height: 56,
-    borderRadius: Radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: Spacing.one,
   },
   center: { textAlign: 'center' },

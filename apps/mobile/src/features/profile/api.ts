@@ -77,3 +77,25 @@ export async function setNotificationSetting(
     .upsert(row, { onConflict: 'user_id' });
   if (error) throw error;
 }
+
+export async function fetchMyBirthYear(userId: string): Promise<number | null> {
+  const { data, error } = await supabase
+    .from('user_ages')
+    .select('birth_year')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.birth_year ?? null;
+}
+
+export async function saveBirthDate(birthDate: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('set_my_birth_date', { p_birth_date: birthDate });
+  if (error) throw error;
+  return data === true;
+}
+
+export async function exportMyData(): Promise<string> {
+  const { data, error } = await supabase.rpc('export_my_data');
+  if (error) throw error;
+  return JSON.stringify(data, null, 2);
+}

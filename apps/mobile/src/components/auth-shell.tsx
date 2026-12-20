@@ -21,6 +21,7 @@ import { NIGHT_POSTER, NightBackdrop } from '@/features/auth/components/night-ba
 import { useWideAuth } from '@/features/auth/use-wide-auth';
 import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
 import { ThemeScheme, useTheme } from '@/hooks/use-theme';
+import { PICTURE_RUN } from '@/lib/app-env';
 
 type AuthShellProps = {
   title: string;
@@ -28,6 +29,7 @@ type AuthShellProps = {
   children: ReactNode;
   footer: ReactNode;
   top?: ReactNode;
+  plain?: boolean;
 };
 
 const BAND_HEIGHT = 220;
@@ -95,13 +97,23 @@ function WideShell({ title, subtitle, children, footer, top }: AuthShellProps) {
   );
 }
 
+function PlainHeader({ top }: { top?: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View testID="plain-header" style={[styles.plain, { paddingTop: insets.top }]}>
+      {top}
+    </View>
+  );
+}
+
 export function AuthShell(props: AuthShellProps) {
   return useWideAuth() ? <WideShell {...props} /> : <PhoneShell {...props} />;
 }
 
-function PhoneShell({ title, subtitle, children, footer, top }: AuthShellProps) {
+function PhoneShell({ title, subtitle, children, footer, top, plain }: AuthShellProps) {
   const theme = useTheme();
-  const compact = useKeyboardOpen();
+  const keyboardOpen = useKeyboardOpen();
+  const compact = plain || keyboardOpen;
   const [offset, setOffset] = useState(0);
   const [viewHeight, setViewHeight] = useState(0);
   const [contentHeight, setContentHeight] = useState(0);
@@ -109,17 +121,18 @@ function PhoneShell({ title, subtitle, children, footer, top }: AuthShellProps) 
   const moreBelow = contentHeight - offset - viewHeight > 1;
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) =>
     setOffset(event.nativeEvent.contentOffset.y);
-  const header = <PhotoHeader top={top} compact={compact} />;
+  const header = plain ? <PlainHeader top={top} /> : <PhotoHeader top={top} compact={compact} />;
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.container}>
         <KeyboardAvoider style={styles.container}>
-          <StatusBar style={pastBand ? 'auto' : 'light'} />
+          <StatusBar style={plain || pastBand ? 'auto' : 'light'} />
           {compact ? header : null}
           <ScrollView
             testID="auth-scroll"
             contentContainerStyle={styles.scroll}
             keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={!PICTURE_RUN}
             onScroll={onScroll}
             onLayout={(event) => setViewHeight(event.nativeEvent.layout.height)}
             onContentSizeChange={(_, height) => setContentHeight(height)}
@@ -155,6 +168,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   bandTop: { minHeight: 56, marginHorizontal: -Spacing.four },
+  plain: { minHeight: 56 },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: FADE_HEIGHT },
   body: {
     gap: Spacing.four,

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { t } from '@/i18n';
 import { RESEND_COOLDOWN_S } from '@/features/auth/api';
+import { PICTURE_RUN } from '@/lib/app-env';
 import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
 
@@ -14,7 +15,7 @@ export function useResend(
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
-    if (secondsLeft <= 0) return;
+    if (secondsLeft <= 0 || PICTURE_RUN) return;
     const timer = setTimeout(() => setSecondsLeft((value) => value - 1), 1000);
     return () => clearTimeout(timer);
   }, [secondsLeft]);

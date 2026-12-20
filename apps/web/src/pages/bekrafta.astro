@@ -22,6 +22,10 @@ import { SITE } from '../config/site';
     <section data-show="ready" aria-labelledby="h-ready">
       <h1 id="h-ready" tabindex="-1">Bekräfta din e-post</h1>
       <p>Tryck på knappen så är ditt epaRadar-konto klart.</p>
+      <p class="hint">
+        Har du appen? Öppna mejlet på telefonen och tryck på knappen där, eller skriv koden från
+        mejlet i appen.
+      </p>
       <button class="btn" id="confirm-button" type="button">
         <span class="wait" hidden><Loader size={20} /></span>
         <span id="confirm-label">Bekräfta e-post</span>
@@ -124,6 +128,9 @@ import { SITE } from '../config/site';
     color: var(--brand-on-surface);
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+  .hint {
+    color: var(--text-secondary);
   }
   .wait {
     display: inline-flex;
