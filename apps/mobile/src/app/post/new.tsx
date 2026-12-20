@@ -170,6 +170,9 @@ export default function NewPostScreen() {
         <Avatar name={name || '?'} avatarPath={profile?.avatar_url} size={40} />
         <View style={styles.composerBody}>
           <ThemedText type="headline">{name}</ThemedText>
+          <ThemedText type="caption" themeColor="textSecondary">
+            {t('composer.friendsOnly')}
+          </ThemedText>
           <TextInput
             value={body}
             onChangeText={setBody}

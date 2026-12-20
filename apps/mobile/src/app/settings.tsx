@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { IconName } from '@eparadar/icons';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
@@ -11,16 +10,15 @@ import { ThemedText } from '@/components/themed-text';
 import { SectionLabel } from '@/components/section-label';
 import { Spacing } from '@/constants/theme';
 import { confirmSignOut } from '@/features/auth/confirm-sign-out';
-import { getErrorMessage } from '@/lib/errors';
 import { useMyLocation } from '@/features/map/hooks';
 import { hiddenUntil, hiddenUntilText, isVisibleNow } from '@/lib/hide-timer';
-import { shareMyData } from '@/features/profile/export';
+import { useDataExport } from '@/features/profile/export';
+import { useAuthStore } from '@/store/auth';
 import { NotificationSection } from '@/features/profile/components/notification-section';
 import { LinkRow, SettingsGroup } from '@/features/profile/components/settings-rows';
 import { useIsAdmin } from '@/features/moderation/admin';
 import { openProblemReport } from '@/store/problem-report';
 import { inviteFriends } from '@/lib/invite';
-import { showToast } from '@/store/toast';
 import { t } from '@/i18n';
 import { ON_WEB } from '@/lib/platform';
 
@@ -46,18 +44,8 @@ export default function SettingsScreen() {
     : hiddenText
       ? t('hide.until', { time: hiddenText })
       : t('mapActions.ghostOn');
-  const [exporting, setExporting] = useState(false);
-
-  async function handleExport() {
-    setExporting(true);
-    try {
-      await shareMyData();
-    } catch (err) {
-      showToast({ tone: 'error', message: getErrorMessage(err) });
-    } finally {
-      setExporting(false);
-    }
-  }
+  const { exporting, run: handleExport } = useDataExport();
+  const email = useAuthStore((s) => s.session?.user.email);
 
   function handleProblemReport() {
     openProblemReport({ source: 'settings', screen: 'settings', screenshotUri: null });
@@ -157,6 +145,7 @@ export default function SettingsScreen() {
             <LinkRow
               icon="envelope-simple"
               label={t('settings.changeEmail')}
+              value={email}
               chevron
               testID="change-email"
               onPress={() => router.push('/change-email')}
