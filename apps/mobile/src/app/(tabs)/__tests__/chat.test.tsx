@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { QueryClientProvider } from '@tanstack/react-query';
 
 import { createTestQueryClient } from '@/test-utils/query-client';
@@ -74,6 +74,7 @@ describe('ChatListScreen row menu', () => {
     await fireEvent(screen.getByText('Saga Lind'), 'longPress');
     expect(screen.queryByLabelText('Lämna gruppen')).toBeNull();
     await fireEvent.press(screen.getByLabelText('Radera chatten'));
+    await waitFor(() => expect(useConfirmStore.getState().request).not.toBeNull());
     const request = useConfirmStore.getState().request;
     expect(request?.title).toBe('Radera chatten?');
     expect(request?.confirmLabel).toBe('Radera');
