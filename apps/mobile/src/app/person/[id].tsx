@@ -2,7 +2,6 @@ import { useMemo, useRef, type ReactNode } from 'react';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Icon } from '@/components/icon';
 
 import { BrandRefreshControl } from '@/components/brand-refresh-control';
@@ -20,10 +19,9 @@ import { ThemedText } from '@/components/themed-text';
 import { loadError, t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { useOutgoingRequests, useSendFriendRequest } from '@/features/friends/hooks';
-import { carColorHex } from '@/features/map/car-colors';
+import { isPositionFresh } from '@/features/map/freshness';
 import { useStartChat } from '@/features/chat/use-start-chat';
 import { useFriendLocations } from '@/features/map/hooks';
-import { latestCarColor } from '@/features/map/markers';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { PostGrid, PostGridSkeleton } from '@/features/profile/components/post-grid';
 import { CarCard, Stat } from '@/features/profile/components/profile-parts';
@@ -45,7 +43,6 @@ import { goBackOr } from '@/lib/navigation';
 const AVATAR_SIZE = 96;
 const BIG_CAR_WIDTH = 240;
 const TITLE_REVEAL_Y = 140;
-const GLOW_HEIGHT = 360;
 const MUTUAL_AVATAR_SIZE = 52;
 const MUTUAL_WIDTH = 64;
 const CAR_CAPTION_HEIGHT = 52;
@@ -99,7 +96,6 @@ function PersonProfile({ personId }: { personId: string }) {
   );
 
   const name = profile?.display_name ?? '';
-  const glow = carColorHex(latestCarColor(cars));
   const requested = !!outgoing?.some((r) => r.addressee_id === personId);
   const location = locations?.find((l) => l.user_id === personId) ?? null;
 
@@ -147,7 +143,7 @@ function PersonProfile({ personId }: { personId: string }) {
   }
 
   return (
-    <Shell title={name} menu={menu} glow={glow} titleVisible={reveal.revealed}>
+    <Shell title={name} menu={menu} titleVisible={reveal.revealed}>
       <ScrollView
         ref={scrollRef}
         onScroll={reveal.onScroll}
@@ -162,7 +158,12 @@ function PersonProfile({ personId }: { personId: string }) {
             <View
               style={[
                 styles.ring,
-                { borderColor: glow, shadowColor: glow, backgroundColor: theme.background },
+                {
+                  borderColor: isPositionFresh(location?.updated_at)
+                    ? theme.brandOnSurface
+                    : 'transparent',
+                  backgroundColor: theme.background,
+                },
               ]}
             >
               {profile ? (
@@ -380,21 +381,13 @@ function PersonProfile({ personId }: { personId: string }) {
 type ShellProps = {
   title: string;
   menu: MenuItem[];
-  glow?: string;
   titleVisible?: boolean;
   children: ReactNode;
 };
 
-function Shell({ title, menu, glow, titleVisible, children }: ShellProps) {
+function Shell({ title, menu, titleVisible, children }: ShellProps) {
   return (
     <ScreenBackground style={styles.container}>
-      {glow ? (
-        <LinearGradient
-          colors={[`${glow}59`, `${glow}00`]}
-          style={styles.glow}
-          pointerEvents="none"
-        />
-      ) : null}
       <SafeAreaView style={styles.container} edges={['top']}>
         <ScreenHeader
           title={title}
@@ -439,7 +432,6 @@ function MutualFriend({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: GLOW_HEIGHT },
   scroll: { paddingBottom: Spacing.six, gap: Spacing.four },
   padded: { paddingHorizontal: Spacing.three, gap: Spacing.three },
   hero: { alignItems: 'center', gap: Spacing.one },
@@ -449,10 +441,6 @@ const styles = StyleSheet.create({
     borderRadius: AVATAR_SIZE / 2 + RING_WIDTH * 2,
     padding: RING_WIDTH,
     marginBottom: Spacing.two,
-    shadowOpacity: 0.7,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 8,
   },
   center: { textAlign: 'center' },
   bio: { maxWidth: BIO_MAX_WIDTH, marginTop: Spacing.one },

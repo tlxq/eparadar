@@ -1,4 +1,3 @@
-import type { Car } from '@/features/cars/api';
 import { type ProfileSummary, PROFILE_CARD } from '@/features/profile/api';
 import type { DbRow, DbTables } from '@/lib/db-types';
 import { supabase } from '@/lib/supabase';
@@ -8,9 +7,7 @@ type LocationRow = DbRow<'locations'>;
 export type FriendLocation = Omit<LocationRow, 'lat' | 'lng'> & {
   lat: number;
   lng: number;
-  profile: ProfileSummary & {
-    cars: Pick<Car, 'color' | 'created_at'>[];
-  };
+  profile: ProfileSummary;
 };
 
 export async function fetchMyLocation(userId: string): Promise<LocationRow | null> {
@@ -74,7 +71,7 @@ export async function setHiddenUntil(userId: string, until: string | null): Prom
 export async function fetchFriendLocations(userId: string): Promise<FriendLocation[]> {
   const { data, error } = await supabase
     .from('locations')
-    .select(`*, profile:profiles(${PROFILE_CARD}, cars(color, created_at))`)
+    .select(`*, profile:profiles(${PROFILE_CARD})`)
     .eq('sharing_enabled', true)
     .not('lat', 'is', null)
     .neq('user_id', userId);

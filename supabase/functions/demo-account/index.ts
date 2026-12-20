@@ -93,7 +93,6 @@ async function giveCar(user: SupabaseClient, userId: string, car: DemoCar): Prom
     model: car.model,
     year: car.year,
     nickname: car.nickname,
-    color: car.color,
     photo_url: photoUrl,
   });
   if (carError) throw carError;

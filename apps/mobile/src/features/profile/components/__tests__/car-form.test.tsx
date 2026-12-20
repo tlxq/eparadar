@@ -14,7 +14,6 @@ jest.mock('@/components/form-screen', () => ({
     </>
   ),
 }));
-jest.mock('@/features/map/car-color-picker', () => ({ CarColorPicker: () => null }));
 jest.mock('@/components/action-sheet', () => ({
   ActionSheet: ({ actions }: { actions: { label: string; onPress: () => void }[] }) => {
     const Pressable = mockPressable;
@@ -119,7 +118,6 @@ describe('CarForm', () => {
         model: null,
         year: null,
         nickname: null,
-        color: null,
         photoUrl: 'user-1/car.jpg',
       }),
     );

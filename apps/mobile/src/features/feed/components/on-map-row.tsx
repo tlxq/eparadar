@@ -10,8 +10,7 @@ import { SectionLabel } from '@/components/section-label';
 import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { carColorHex } from '@/features/map/car-colors';
-import { latestCarColor } from '@/features/map/markers';
+import { isPositionFresh } from '@/features/map/freshness';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { type FriendLocation } from '@/features/map/api';
@@ -100,7 +99,7 @@ export function OnMapRow({
           {friends.map((friend) => {
             const name = friend.profile.display_name;
             const status = liveStatus(friend);
-            const ring = carColorHex(latestCarColor(friend.profile.cars));
+            const ring = isPositionFresh(friend.updated_at) ? theme.brandOnSurface : 'transparent';
             return (
               <Tappable
                 key={friend.user_id}

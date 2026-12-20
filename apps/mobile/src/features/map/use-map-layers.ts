@@ -14,7 +14,7 @@ import { fetchSpotPhotoCounts, fetchSpots } from '@/features/map/spots';
 import { fetchEveningHeat, type HeatCell } from '@/features/map/status';
 import { useDevicePosition } from '@/features/map/use-device-position';
 import { useMeetups } from '@/features/meetups/hooks';
-import { useMyCars, useProfile } from '@/features/profile/hooks';
+import { useProfile } from '@/features/profile/hooks';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useSignedUrls } from '@/hooks/use-signed-url';
 import { useUserId } from '@/hooks/use-user-id';
@@ -31,7 +31,6 @@ export function useMapLayers() {
   const { data: meetups } = useMeetups();
   const { data: myLocation } = useMyLocation();
   const { data: myProfile } = useProfile();
-  const { data: myCars } = useMyCars();
   const { data: heatCells } = useQuery({
     queryKey: queryKeys.eveningHeat(userId),
     queryFn: fetchEveningHeat,
@@ -95,10 +94,9 @@ export function useMapLayers() {
         motion: device.motion,
         location: myLocation,
         profile: myProfile,
-        cars: myCars,
         avatarUrls,
       }),
-    [device.position, device.motion, myLocation, myProfile, myCars, avatarUrls],
+    [device.position, device.motion, myLocation, myProfile, avatarUrls],
   );
   const meetupLayer = useMemo(() => meetupMarkers(meetups), [meetups]);
   const postLayer = useMemo(() => postMarkers(mapPosts, avatarUrls), [mapPosts, avatarUrls]);

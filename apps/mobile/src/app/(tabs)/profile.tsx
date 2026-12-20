@@ -34,8 +34,6 @@ import { useMyCars, useMyPostCount, usePersonPosts, useProfile } from '@/feature
 import { PostItem } from '@/features/feed/components/post-item';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { useFriends } from '@/features/friends/hooks';
-import { carColorHex } from '@/features/map/car-colors';
-import { latestCarColor } from '@/features/map/markers';
 import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { ActionSheet } from '@/components/action-sheet';
@@ -175,8 +173,7 @@ export default function ProfileScreen() {
                     <Avatar
                       name={profile.display_name}
                       avatarPath={profile.avatar_url}
-                      ring={carColorHex(latestCarColor(cars))}
-                      size={AVATAR_SIZE + Spacing.half * 4}
+                      size={AVATAR_SIZE}
                     />
                   ) : profileError ? (
                     <View

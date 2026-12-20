@@ -21,7 +21,6 @@ import { loadError, t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { PostItem } from '@/features/feed/components/post-item';
-import { CAR_COLORS, carColorHex } from '@/features/map/car-colors';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { carName } from '@/features/cars/car-name';
 import { useCar, useCarPosts, useIsFriend, usePersonProfile } from '@/features/profile/hooks';
@@ -65,8 +64,6 @@ export default function CarScreen() {
 
   const name = car ? carName(car) : '';
   const ownerName = owner?.display_name ?? '';
-  const colorLabel =
-    CAR_COLORS.find((color) => color.key === car?.color)?.label ?? t('car.standardColor');
 
   async function handleDelete() {
     if (!car) return;
@@ -143,15 +140,7 @@ export default function CarScreen() {
             }
           >
             <View style={styles.padded}>
-              <View
-                style={[
-                  styles.photo,
-                  {
-                    backgroundColor: theme.backgroundElement,
-                    shadowColor: carColorHex(car.color),
-                  },
-                ]}
-              >
+              <View style={[styles.photo, { backgroundColor: theme.backgroundElement }]}>
                 {photoUrl ? (
                   <Image
                     source={{ uri: photoUrl }}
@@ -168,13 +157,7 @@ export default function CarScreen() {
               <View style={[styles.details, { backgroundColor: theme.backgroundElement }]}>
                 <Detail label={t('car.make')} value={car.make ?? '–'} />
                 <Detail label={t('car.model')} value={car.model ?? '–'} />
-                <Detail label={t('car.year')} value={car.year ? String(car.year) : '–'} />
-                <Detail
-                  label={t('carColor.title')}
-                  value={colorLabel}
-                  dot={carColorHex(car.color)}
-                  last
-                />
+                <Detail label={t('car.year')} value={car.year ? String(car.year) : '–'} last />
               </View>
               {isOwner ? (
                 <Button
@@ -263,9 +246,9 @@ export default function CarScreen() {
   );
 }
 
-type DetailProps = { label: string; value: string; dot?: string; last?: boolean };
+type DetailProps = { label: string; value: string; last?: boolean };
 
-function Detail({ label, value, dot, last }: DetailProps) {
+function Detail({ label, value, last }: DetailProps) {
   const theme = useTheme();
   return (
     <View
@@ -281,7 +264,6 @@ function Detail({ label, value, dot, last }: DetailProps) {
         {label}
       </ThemedText>
       <View style={styles.detailValue}>
-        {dot ? <View style={[styles.dot, { backgroundColor: dot }]} /> : null}
         <ThemedText type="smallBold">{value}</ThemedText>
       </View>
     </View>
@@ -314,7 +296,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.twoHalf,
   },
   detailValue: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
-  dot: { width: 12, height: 12, borderRadius: Radius.pill },
   ownerRow: {
     flexDirection: 'row',
     alignItems: 'center',

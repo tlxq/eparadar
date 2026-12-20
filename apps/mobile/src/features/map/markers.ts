@@ -1,11 +1,9 @@
 import { clockText, weekdayText } from '@/lib/time';
 import { avatarFill, avatarInitial } from '@/lib/avatar-look';
-import { carColorHex } from '@/features/map/car-colors';
 import { meetupVibe, SPOT_ICONS, spotIconKey } from '@/features/map/map-icons';
 import { countHereNow, spotTitle, type Spot } from '@/features/map/spots';
 import type { MapPost } from '@/features/feed/api';
 import type { Meetup } from '@/features/meetups/api';
-import type { Car } from '@/features/cars/api';
 import type { FriendLocation } from '@/features/map/api';
 import type { Profile } from '@/features/profile/api';
 import type { DbRow } from '@/lib/db-types';
@@ -22,16 +20,6 @@ function avatarUrl(avatarUrls: AvatarUrls, path: string | null | undefined): str
 }
 type Motion = { moving: boolean; heading: number | null };
 
-export function latestCarColor(
-  cars: Pick<Car, 'color' | 'created_at'>[] | undefined,
-): string | null {
-  return (
-    [...(cars ?? [])]
-      .sort((a, b) => b.created_at.localeCompare(a.created_at))
-      .find((car) => car.color)?.color ?? null
-  );
-}
-
 export function friendMarkers(
   friends: FriendLocation[] | undefined,
   avatarUrls: AvatarUrls = NO_AVATARS,
@@ -44,7 +32,6 @@ export function friendMarkers(
     initial: avatarInitial(f.profile.display_name),
     fill: avatarFill(f.profile.display_name),
     avatarUrl: avatarUrl(avatarUrls, f.profile.avatar_url),
-    ring: carColorHex(latestCarColor(f.profile.cars)),
     heading: f.heading,
     moving: f.moving,
     updatedAt: new Date(f.updated_at).getTime(),
@@ -61,14 +48,12 @@ export function meMarker({
   motion,
   location,
   profile,
-  cars,
   avatarUrls = NO_AVATARS,
 }: {
   devicePosition: LatLng | null;
   motion: Motion;
   location: DbRow<'locations'> | null | undefined;
   profile: Profile | null | undefined;
-  cars: Car[] | undefined;
   avatarUrls?: AvatarUrls;
 }) {
   const stored =
@@ -83,7 +68,7 @@ export function meMarker({
     initial: avatarInitial(profile.display_name),
     fill: avatarFill(profile.display_name),
     avatarUrl: avatarUrl(avatarUrls, profile.avatar_url),
-    ring: carColorHex(latestCarColor(cars)),
+    updatedAt: location?.updated_at ? new Date(location.updated_at).getTime() : null,
     ghost,
     moving: motion.moving,
     heading: motion.heading,
