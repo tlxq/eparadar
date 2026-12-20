@@ -10,6 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { SectionLabel } from '@/components/section-label';
 import { Spacing } from '@/constants/theme';
 import { confirmSignOut } from '@/features/auth/confirm-sign-out';
+import { SuggestMeRow } from '@/features/friends/components/suggest-me-row';
 import { useMyLocation } from '@/features/map/hooks';
 import { hiddenUntil, hiddenUntilText, isVisibleNow } from '@/lib/hide-timer';
 import { useDataExport } from '@/features/profile/export';
@@ -89,6 +90,7 @@ export default function SettingsScreen() {
 
           <SectionLabel style={styles.sectionLabel}>{t('settings.privacySection')}</SectionLabel>
           <SettingsGroup>
+            <SuggestMeRow />
             <LinkRow
               testID="blocked-link"
               icon="prohibit"

@@ -40,6 +40,8 @@ erDiagram
     profiles ||--o| user_ages : "born"
     profiles ||--o| profile_bios : "has"
     profiles ||--o| notification_settings : "has"
+    profiles ||--o| privacy_settings : "has"
+    profiles ||--o{ hidden_suggestions : "hides"
     profiles ||--o{ push_tokens : "has"
     profiles ||--o{ friendships : "asks"
     profiles ||--o{ friendships : "is asked"
@@ -88,6 +90,14 @@ erDiagram
         uuid user_id PK, FK
         bool messages
         bool friend_requests
+    }
+    privacy_settings {
+        uuid user_id PK, FK
+        bool suggest_me
+    }
+    hidden_suggestions {
+        uuid user_id PK, FK
+        uuid hidden_id PK, FK
     }
     push_tokens {
         uuid id PK
