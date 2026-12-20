@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
+import BackLink from '../components/BackLink.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../config/site';
 ---
@@ -11,7 +12,9 @@ import { SITE } from '../config/site';
   canonicalPath={SITE.routes.invite}
   robotsNoindex
 >
-  <Header />
+  <Header>
+    <BackLink />
+  </Header>
   <main>
     <section aria-labelledby="invite" id="valid" hidden>
       <h1 id="invite" tabindex="-1">Öppna <span id="name"></span> i epaRadar</h1>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
+import BackLink from '../components/BackLink.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../config/site';
 ---
@@ -10,7 +11,9 @@ import { SITE } from '../config/site';
   description="Bli testare av epaRadar på Android och hjälp appen in i Google Play."
   canonicalPath={SITE.routes.test}
 >
-  <Header />
+  <Header>
+    <BackLink />
+  </Header>
   <main>
     <h1>Testa epaRadar på Android</h1>
     <p>

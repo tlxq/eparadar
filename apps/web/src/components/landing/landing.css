@@ -500,6 +500,22 @@
   font-size: 16px;
 }
 
+.lp .hero .alt,
+.lp .hero .iphone a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lp .hero .iphone {
+  margin: 8px 0 0;
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+
 .lp .screen {
   width: min(300px, 70vw);
   border-radius: var(--screen);
