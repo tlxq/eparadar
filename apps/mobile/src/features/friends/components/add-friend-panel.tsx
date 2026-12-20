@@ -5,12 +5,8 @@ import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/button';
 import { SearchField } from '@/components/search-field';
 import { PolareLinkCard } from '@/features/friends/components/polare-link-card';
-import {
-  findPolare,
-  isUsername,
-  normalizeUsername,
-  sharePolareLink,
-} from '@/features/friends/polare-link';
+import { findPolare } from '@/features/friends/api';
+import { isUsername, normalizeUsername, sharePolareLink } from '@/features/friends/polare-link';
 import { useProfile } from '@/hooks/use-profile';
 import { t } from '@/i18n';
 import { getErrorMessage } from '@/lib/errors';

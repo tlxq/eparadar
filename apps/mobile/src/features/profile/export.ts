@@ -2,16 +2,10 @@ import { useState } from 'react';
 import { Share } from 'react-native';
 
 import { t } from '@/i18n';
-import { supabase } from '@/lib/supabase';
+import { exportMyData } from '@/features/profile/api';
 import { getErrorMessage } from '@/lib/errors';
 import { ON_WEB } from '@/lib/platform';
 import { showToast } from '@/store/toast';
-
-async function exportMyData(): Promise<string> {
-  const { data, error } = await supabase.rpc('export_my_data');
-  if (error) throw error;
-  return JSON.stringify(data, null, 2);
-}
 
 async function shareMyData(): Promise<void> {
   const json = await exportMyData();

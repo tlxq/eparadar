@@ -26,6 +26,22 @@ module.exports = {
       to: { circular: true },
     },
     {
+      name: 'supabase-only-in-api',
+      severity: 'error',
+      comment:
+        "Calls to supabase live in a feature's api.ts or in lib, and screens and hooks wrap them.",
+      from: {
+        path: '^src/(app|features|components|hooks|store)/',
+        pathNot: [
+          '/api\\.ts$',
+          '/__tests__/',
+          '^src/app/_layout\\.tsx$',
+          '^src/hooks/use-realtime-table\\.ts$',
+        ],
+      },
+      to: { path: '^src/lib/supabase\\.ts$' },
+    },
+    {
       name: 'not-to-test-utils',
       severity: 'error',
       comment: 'test-utils is for tests only.',
