@@ -1030,11 +1030,6 @@
     "nickname": "Smeknamn",
     "photoTitle": "Bild på bilen"
   },
-  "invite": {
-    "action": "Bjud in polare",
-    "message": "Kolla in epaRadar, kartan för EPA-förare och deras polare: {{url}}",
-    "copied": "Länken är kopierad"
-  },
   "whatsNew": {
     "title": "Nytt i appen"
   },
