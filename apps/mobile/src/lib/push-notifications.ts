@@ -179,6 +179,10 @@ export async function maybeRequestNotificationPermission(
     icon: 'bell',
   });
   if (!ok) return;
+  await requestPushPermission(userId);
+}
+
+export async function requestPushPermission(userId: string): Promise<void> {
   const result = await Notifications.requestPermissionsAsync();
   if (result.status !== 'granted') return;
   try {
