@@ -13,9 +13,8 @@ import { Radius, Spacing } from '@/constants/theme';
 import { isPositionFresh } from '@/features/map/freshness';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
-import { type FriendLocation } from '@/features/map/api';
+import { fetchSpots, type FriendLocation } from '@/features/map/api';
 import { isEvening, isLive, isTonight } from '@/features/feed/evening';
-import { fetchSpots } from '@/features/map/spots';
 import { useMeetups } from '@/features/meetups/hooks';
 import { queryKeys } from '@/lib/query-keys';
 

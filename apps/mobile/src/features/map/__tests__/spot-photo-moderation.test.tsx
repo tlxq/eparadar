@@ -18,7 +18,7 @@ jest.mock('react-native-safe-area-context', () => ({
 jest.mock('@/features/moderation/use-block-person', () => ({
   useBlockPerson: () => mockBlockPerson,
 }));
-jest.mock('@/features/map/spots', () => ({
+jest.mock('@/features/map/api', () => ({
   fetchSpotPhotos: () => mockFetch(),
   deleteSpotPhoto: jest.fn(),
 }));

@@ -11,14 +11,13 @@ import { SkeletonList } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { loadError, t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
-import { REPORT_REASONS } from '@/features/moderation/api';
+import { REPORT_REASONS, type AdminReport } from '@/features/moderation/api';
 import {
   TARGET_LABELS,
   canRemove,
   useMarkHandled,
   useOpenReports,
   useRemoveReported,
-  type AdminReport,
 } from '@/features/moderation/admin';
 import { NewMembers } from '@/features/moderation/new-members';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';

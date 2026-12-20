@@ -37,6 +37,7 @@ import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 import { openProfile } from '@/store/person-sheet';
 import { showToast } from '@/store/toast';
+import { IMAGE_FADE_MS } from '@/lib/app-env';
 
 const TITLE_REVEAL_Y = 300;
 
@@ -144,6 +145,7 @@ export default function CarScreen() {
               <View style={[styles.photo, { backgroundColor: theme.backgroundElement }]}>
                 {photoUrl ? (
                   <Image
+                    fadeDuration={IMAGE_FADE_MS}
                     source={{ uri: photoUrl }}
                     style={StyleSheet.absoluteFill}
                     accessibilityLabel={t('car.photoOf', { name })}

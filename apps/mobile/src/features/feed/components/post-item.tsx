@@ -17,6 +17,7 @@ import { formatPostAge } from '@/lib/time';
 import { openCar, openPerson } from '@/store/person-sheet';
 import { ON_WEB } from '@/lib/platform';
 import { carName } from '@/features/cars/car-name';
+import { IMAGE_FADE_MS } from '@/lib/app-env';
 
 export function carLabel(car: Post['car']) {
   return car ? carName(car) : null;
@@ -112,6 +113,7 @@ export function PostItem({
           onPress={() => setViewerOpen(true)}
         >
           <Image
+            fadeDuration={IMAGE_FADE_MS}
             source={{ uri: post.image_signed_url }}
             style={[styles.image, { backgroundColor: theme.backgroundElement }]}
           />

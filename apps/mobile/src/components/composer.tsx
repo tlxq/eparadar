@@ -5,7 +5,7 @@ import { IconButton } from '@/components/icon-button';
 import { CharacterCount } from '@/components/text-field';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { HIDE_CARET } from '@/lib/app-env';
+import { PICTURE_RUN } from '@/lib/app-env';
 
 type ComposerProps = {
   value: string;
@@ -47,7 +47,7 @@ export function Composer({
           placeholderTextColor={theme.textSecondary}
           accessibilityLabel={inputLabel}
           maxLength={maxLength}
-          caretHidden={HIDE_CARET}
+          caretHidden={PICTURE_RUN}
           multiline
           style={[styles.input, { backgroundColor: theme.backgroundElement, color: theme.text }]}
         />

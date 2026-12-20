@@ -1,10 +1,8 @@
 import { Share } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 
-import type { ProfileSummary } from '@/lib/profile';
 import { t } from '@/i18n';
 import { ON_WEB } from '@/lib/platform';
-import { supabase } from '@/lib/supabase';
 import { showToast } from '@/store/toast';
 
 const LINK_BASE = 'https://www.eparadar.se/u/';
@@ -44,10 +42,4 @@ export async function sharePolareLink(username: string): Promise<void> {
     return;
   }
   await Share.share({ message });
-}
-
-export async function findPolare(username: string): Promise<ProfileSummary | null> {
-  const { data, error } = await supabase.rpc('find_polare', { p_username: username });
-  if (error) throw error;
-  return data?.[0] ?? null;
 }

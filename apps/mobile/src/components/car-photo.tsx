@@ -3,6 +3,7 @@ import { Icon, nearestIconSize } from '@/components/icon';
 
 import { useCarPhotoUrl } from '@/hooks/use-car-photo-url';
 import { useTheme } from '@/hooks/use-theme';
+import { IMAGE_FADE_MS } from '@/lib/app-env';
 
 type CarPhotoProps = {
   size?: number;
@@ -17,6 +18,7 @@ export function CarPhoto({ size = 40, imageUrl, radius = size * 0.25 }: CarPhoto
   if (url) {
     return (
       <Image
+        fadeDuration={IMAGE_FADE_MS}
         source={{ uri: url }}
         style={[styles.box, { width: size, height: size, borderRadius: radius }]}
       />

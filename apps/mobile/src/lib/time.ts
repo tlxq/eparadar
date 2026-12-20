@@ -1,4 +1,5 @@
 import { sentenceStart, t } from '@/i18n';
+import { PICTURE_NOW } from '@/lib/app-env';
 
 export const MINUTE_MS = 60 * 1000;
 export const HOUR_MS = 60 * MINUTE_MS;
@@ -15,6 +16,10 @@ export const AGO_STEPS: { below: number | null; unit: number; one: string; many:
   { below: 35 * DAY_MS, unit: 7 * DAY_MS, one: t('time.units.week'), many: t('time.units.weeks') },
   { below: null, unit: 30 * DAY_MS, one: t('time.units.month'), many: t('time.units.months') },
 ];
+
+export function displayNow(): number {
+  return PICTURE_NOW ?? Date.now();
+}
 
 export function startOfDay(date: Date): Date {
   const copy = new Date(date);
@@ -54,7 +59,7 @@ export function timeAgo(ms: number): string {
   return t('time.ago', { count, unit: count === 1 ? step.one : step.many });
 }
 
-export function formatPostAge(iso: string, now = new Date()): string {
+export function formatPostAge(iso: string, now = new Date(displayNow())): string {
   const date = new Date(iso);
   const minutes = Math.floor((now.getTime() - date.getTime()) / MINUTE_MS);
   if (minutes < 1) return t('time.now');

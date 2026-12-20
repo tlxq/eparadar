@@ -4,12 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import {
-  fetchWarningVotes,
-  voteOnWarning,
-  WARNING_CLEAR_VOTES,
-  type WarningVotes,
-} from '@/features/map/spots';
+import { fetchWarningVotes, voteOnWarning } from '@/features/map/api';
+import { WARNING_CLEAR_VOTES, type WarningVotes } from '@/features/map/spots';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';

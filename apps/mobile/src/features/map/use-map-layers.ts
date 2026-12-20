@@ -10,8 +10,8 @@ import {
   postMarkers,
   spotMarkers,
 } from '@/features/map/markers';
-import { fetchSpotPhotoCounts, fetchSpots } from '@/features/map/spots';
-import { fetchEveningHeat, type HeatCell } from '@/features/map/status';
+import { fetchEveningHeat, fetchSpotPhotoCounts, fetchSpots } from '@/features/map/api';
+import type { HeatCell } from '@/features/map/status';
 import { useDevicePosition } from '@/features/map/use-device-position';
 import { useMeetups } from '@/features/meetups/hooks';
 import { useProfile } from '@/hooks/use-profile';
