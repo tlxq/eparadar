@@ -54,7 +54,7 @@ name: Skapa ett konto och kom igång
 - extendedWaitUntil:
     visible: Välkommen, Kim\. Vem kör du med\?
     timeout: 15000
-- assertVisible: Skanna kod
+- assertVisible: Sök
 - takeScreenshot: onboarding-kompisar
 - tapOn: Nästa
 - assertVisible: Synas på kartan\?

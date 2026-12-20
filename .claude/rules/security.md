@@ -49,8 +49,8 @@ Supabase client code or the web API.
 - The first folder in the object path is the id the policy checks (user id,
   conversation id or spot id).
 - Every bucket, `avatars` included, is private and read through signed URLs
-  (`hooks/use-signed-url.ts`). Logged-in users read only the avatar a profile currently
-  shows; car photos are readable by the owner and kompisar only. A new column that points at a
+  (`hooks/use-signed-url.ts`). Logged-in users read only the avatar of a profile they can
+  see (`can_see_profile`), and only the one it currently shows; car photos are readable by the owner and kompisar only. A new column that points at a
   file holds its storage path, never a URL.
 - Every storage path column is checked against its owner's folder with a check constraint (posts: the
   author's id as first folder; spot photos: the spot as folder and the uploader's id as file name prefix),

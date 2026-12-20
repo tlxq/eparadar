@@ -2,6 +2,10 @@
 
 Fixes #
 
+## Senior bar
+
+What the reference apps do here, and where this PR still falls short (a real answer; "nothing" only with the reason):
+
 ## Checks
 
 - [ ] Tests of what the change touches, run on the desk (the full `mise run check` runs on GitHub)
