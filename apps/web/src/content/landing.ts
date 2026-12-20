@@ -20,6 +20,8 @@ export const LANDING = {
     h1: ['Vart är det drag ikväll?'],
     lead: 'Kolla vad som händer. Dra igång nästa häng.',
     note: 'Släpps snart för iPhone och Android.',
+    android: 'Testa på Android',
+    iphone: 'Har du iPhone? Använd epaRadar i webbläsaren på',
     alts: {
       hero: 'En gammal kombi på en grusväg en natt, LGF-skylten lyser',
       rastplats: 'Tre bilar på en rastplats bland björkar en natt',
@@ -74,6 +76,8 @@ export const LANDING = {
     h1: ['Where’s everyone tonight?', 'Check the radar.'],
     lead: 'See where it’s happening tonight. Drop the next hangout.',
     note: 'Dropping soon on iPhone and Android.',
+    android: 'Test on Android (in Swedish)',
+    iphone: 'Got an iPhone? Use epaRadar in your browser at',
     alts: {
       hero: 'An old estate car on a gravel road at night, its LGF sign lit',
       rastplats: 'Three cars at a rest stop among birches at night',

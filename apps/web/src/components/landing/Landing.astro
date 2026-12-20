@@ -107,8 +107,10 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
         <p class="lead">{t.lead}</p>
         <div class="row">
           <a class="btn" id="hero-cta" href={SITE.app.signUp}>{t.cta}</a>
+          <a class="alt" href={SITE.routes.test} hreflang="sv">{t.android}</a>
           <small>{t.note}</small>
         </div>
+        <p class="iphone">{t.iphone} <a href={SITE.app.web}>app.eparadar.se</a>.</p>
       </div>
     </section>
 
@@ -195,7 +197,7 @@ const heroSmall = await getImage({ src: heroTall, widths: [480, 864], format: 'w
         <a class="lang" href={t.other.href} hreflang={t.other.label.toLowerCase()} aria-label={t.other.aria}>{t.other.label}</a>
       </div>
       <nav aria-label={t.legalNav}>
-        {SITE.legal.map((link, i) => <a href={link.href}>{t.legal[i]}</a>)}
+        {SITE.legal.map((link, i) => <a href={link.href} hreflang={lang === 'en' ? 'sv' : undefined}>{t.legal[i]}</a>)}
         <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
       </nav>
     </div>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
+import BackLink from '../components/BackLink.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../config/site';
 ---
@@ -11,7 +12,9 @@ import { SITE } from '../config/site';
   canonicalPath="/404"
   robotsNoindex
 >
-  <Header />
+  <Header>
+    <BackLink />
+  </Header>
   <main>
     <h1>Sidan finns inte</h1>
     <p>Länken kan vara fel, eller så har sidan flyttats.</p>

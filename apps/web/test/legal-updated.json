@@ -1,0 +1,22 @@
+{
+  "integritetspolicy": {
+    "updated": "20 december 2026",
+    "hash": "c0f509b80a6bed135a1afeda864ae12b68d92e65e453f0f3333915fc9acacbe5"
+  },
+  "anvandarvillkor": {
+    "updated": "10 december 2026",
+    "hash": "6d968ddf9a4b2394b555daacd009d71923e004d7563c5af9ae7d3639cdd03900"
+  },
+  "communityregler": {
+    "updated": "12 oktober 2026",
+    "hash": "62e5784a91280b69cf7c845a0c41e3cec790a4e416662631874f992708434216"
+  },
+  "sakerhet": {
+    "updated": "8 december 2026",
+    "hash": "152f81896e86560bf82801aaebcee32659d2342e1ee0512fa5a07421187a363a"
+  },
+  "radera-konto": {
+    "updated": "12 oktober 2026",
+    "hash": "0923630e4d3c3aa0420c6789dae0892665317b9c2ef811b6f09b3f5dfa8a9917"
+  }
+}
