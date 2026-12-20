@@ -10,6 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { saveBirthDate } from '@/features/profile/age';
 import { useUserId } from '@/hooks/use-user-id';
 import { birthDateError, toBirthDate, type DateParts } from '@/lib/age';
+import { markAgeRefused } from '@/lib/age-refusal';
 import { phoneSaysTooYoung } from '@/lib/age-signal';
 import { signOut } from '@/features/auth/api';
 import { getErrorMessage } from '@/lib/errors';
@@ -41,6 +42,7 @@ export default function AgeScreen() {
     setError(null);
     try {
       if ((await phoneSaysTooYoung()) || !(await saveBirthDate(birthDate))) {
+        void markAgeRefused();
         router.replace('/age-refused');
         return;
       }

@@ -20,11 +20,14 @@ jest.mock('@/features/auth/api', () => ({
   signUpWithBirthDate: (...args: unknown[]) => mockSignUp(...args),
 }));
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import SignUpScreen from '@/app/(auth)/sign-up';
 
 describe('sign-up', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
+    await AsyncStorage.clear();
   });
 
   async function pickBirthDate(screen: Awaited<ReturnType<typeof render>>, year: string) {
@@ -98,5 +101,24 @@ describe('sign-up', () => {
     await fireEvent.press(screen.getByText('Nästa'));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/age-refused'));
     expect(screen.queryByText('Skapa ditt konto')).toBeNull();
+  });
+
+  it('shows the refusal again on the next start and never offers the wheels', async () => {
+    const first = await render(<SignUpScreen />);
+    await pickBirthDate(first, String(new Date().getFullYear() - 10));
+    await fireEvent.press(first.getByText('Nästa'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/age-refused'));
+    first.unmount();
+    mockReplace.mockClear();
+
+    const second = await render(<SignUpScreen />);
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/age-refused'));
+    expect(second.queryByLabelText('Dag 14')).toBeNull();
+  });
+
+  it('does not refuse a phone that was never refused', async () => {
+    await render(<SignUpScreen />);
+    await act(async () => {});
+    expect(mockReplace).not.toHaveBeenCalled();
   });
 });
