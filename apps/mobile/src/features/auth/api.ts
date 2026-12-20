@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 
 export const RESEND_COOLDOWN_S = 60;
 export const CODE_LENGTH = 8;
+const CODE_LENGTHS = [6, CODE_LENGTH];
 const WRONG_CODE = t('auth.wrongCode');
 
 function authRedirectUrl() {
@@ -115,13 +116,31 @@ export async function resendConfirmation(email: string): Promise<void> {
 }
 
 export function isWholeCode(code: string): boolean {
-  return code.length === CODE_LENGTH;
+  return CODE_LENGTHS.includes(code.length);
 }
 
 export async function verifySignUpCode(email: string, code: string): Promise<void> {
   const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
   if (error?.code === 'otp_expired') throw new Error(WRONG_CODE);
   if (error) throw error;
+}
+
+const LINK_TYPES = ['email', 'signup'] as const;
+
+export class ConfirmLinkError extends Error {
+  constructor(readonly reason: 'dead' | 'failed') {
+    super(t(reason === 'dead' ? 'confirmLink.dead' : 'confirmLink.failed'));
+  }
+}
+
+export async function verifyConfirmLink(tokenHash: string, type: string): Promise<void> {
+  const linkType = LINK_TYPES.find((candidate) => candidate === type);
+  if (!tokenHash || !linkType) throw new ConfirmLinkError('dead');
+  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: linkType });
+  if (!error) return;
+  const status = error.status ?? 0;
+  const dead = error.code === 'otp_expired' || (status >= 400 && status < 500 && status !== 429);
+  throw new ConfirmLinkError(dead ? 'dead' : 'failed');
 }
 
 export async function sendPasswordReset(email: string): Promise<void> {

@@ -487,10 +487,10 @@ try {
     await fresh.getByText('Födelsedatum').first().waitFor();
     const wheel = await fresh.getByTestId('birth-year').boundingBox();
     const shown = await fresh
-      .getByRole('button', { name: `År ${new Date().getFullYear() - 15}` })
+      .getByRole('button', { name: `År ${new Date().getFullYear()}` })
       .boundingBox();
     if (Math.abs(shown.y + shown.height / 2 - (wheel.y + wheel.height / 2)) > 4)
-      throw new Error('the year wheel does not start on the default year');
+      throw new Error('the year wheel does not start on the current year');
     await fresh.getByRole('button', { name: 'År 2009' }).click();
     await fresh.getByText(/^\d+ år$/).waitFor();
     await fresh.getByRole('button', { name: 'Nästa' }).click();

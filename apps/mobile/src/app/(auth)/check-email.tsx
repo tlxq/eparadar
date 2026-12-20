@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Link, router, useLocalSearchParams } from 'expo-router';
+import { StyleSheet } from 'react-native';
 
 import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
@@ -12,6 +13,7 @@ import { MailSentCard } from '@/features/auth/components/mail-sent-card';
 import { ResendButton } from '@/features/auth/components/resend-button';
 import { useResend } from '@/features/auth/use-resend';
 import { signUpProgress } from '@/features/auth/sign-up-steps';
+import { Spacing } from '@/constants/theme';
 import { getErrorMessage } from '@/lib/errors';
 
 export default function CheckEmailScreen() {
@@ -42,14 +44,15 @@ export default function CheckEmailScreen() {
     setError(null);
   }
 
-  async function confirm() {
-    if (!isWholeCode(code)) {
+  async function confirm(entered = code) {
+    if (checking) return;
+    if (!isWholeCode(entered)) {
       setError(t('checkEmail.codeMissing'));
       return;
     }
     setChecking(true);
     try {
-      await verifySignUpCode(email, code);
+      await verifySignUpCode(email, entered);
     } catch (err) {
       setError(getErrorMessage(err));
       setChecking(false);
@@ -68,7 +71,7 @@ export default function CheckEmailScreen() {
             label={t('checkEmail.confirm')}
             loading={checking}
             disabled={!email}
-            onPress={confirm}
+            onPress={() => confirm()}
           />
           <ResendButton
             label={label}
@@ -84,15 +87,31 @@ export default function CheckEmailScreen() {
       <CodeField
         value={code}
         onChange={changeCode}
-        onSubmit={confirm}
+        onSubmit={() => confirm()}
+        onComplete={confirm}
         error={error}
         testID="sign-up-code"
       />
       {signUp === '1' ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          {t('checkEmail.hadAccount')}
-        </ThemedText>
+        <>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('checkEmail.hadAccount')}
+          </ThemedText>
+          <Link
+            replace
+            href={{ pathname: '/(auth)/sign-up', params: { email } }}
+            style={styles.link}
+          >
+            <ThemedText type="smallBold" themeColor="brandOnSurface">
+              {t('checkEmail.wrongEmail')}
+            </ThemedText>
+          </Link>
+        </>
       ) : null}
     </AuthShell>
   );
 }
+
+const styles = StyleSheet.create({
+  link: { alignSelf: 'flex-start', paddingVertical: Spacing.twoHalf + Spacing.half },
+});

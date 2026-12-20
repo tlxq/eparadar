@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
 import { StatusSheet } from '@/features/map/status-sheet';
-import { setMapStatus } from '@/features/map/status';
+import { setMapStatus } from '@/features/map/api';
 
 jest.mock('@/hooks/use-color-scheme', () => ({
   useColorScheme: () => 'dark',
@@ -17,8 +17,8 @@ jest.mock('react-native-safe-area-context', () => {
   };
 });
 
-jest.mock('@/features/map/status', () => ({
-  ...jest.requireActual<object>('@/features/map/status'),
+jest.mock('@/features/map/api', () => ({
+  ...jest.requireActual<object>('@/features/map/api'),
   setMapStatus: jest.fn(async () => undefined),
 }));
 

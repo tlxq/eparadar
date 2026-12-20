@@ -203,6 +203,7 @@ function RootLayout() {
               name="age-refused"
               options={{ gestureEnabled: false, animation: 'fade' }}
             />
+            <Stack.Screen name="bekrafta" options={{ gestureEnabled: false, animation: 'fade' }} />
             <Stack.Screen name="privacy" />
             <Stack.Screen name="terms" />
             <Stack.Screen name="community" />

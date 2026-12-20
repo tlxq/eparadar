@@ -11,7 +11,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-67fhrP0+BkBqmgGGXTtgiVO/9EQs3QruYNU/7fnRkI8=' 'sha256-jorlkXVOtuN3Ga8hgen1+ShBjK0RG2UO7gD8K9IHegI=' 'sha256-t6UePkdQQu/UVQcyTRvXfA/oMHxkaz2p2D6DXYvjBQo=' 'sha256-Z0e9w+//kI3hnPIDMhvY6ccby/hQCI1vu9vcg4NfK9o=' 'sha256-gGHQWDpuwk5RsghzpEzlzsXP0faurs5m7z5oKt40f9U='; worker-src blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://tiles.openfreemap.org blob:; frame-ancestors http://localhost:3030; base-uri 'self'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-67fhrP0+BkBqmgGGXTtgiVO/9EQs3QruYNU/7fnRkI8=' 'sha256-HkZv10WgcimESZQFA5oNGlzOB3q7TCTZHDUH8HKFs6k=' 'sha256-t6UePkdQQu/UVQcyTRvXfA/oMHxkaz2p2D6DXYvjBQo=' 'sha256-Z0e9w+//kI3hnPIDMhvY6ccby/hQCI1vu9vcg4NfK9o=' 'sha256-KwQD5sa+Nx3Dsh3c6waYzLvF0FlRCCp5MpKumA12j4M='; worker-src blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://tiles.openfreemap.org blob:; frame-ancestors http://localhost:3030; base-uri 'self'; form-action 'self'; object-src 'none'"
         },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { createSpot } from '@/features/map/spots';
+import { createSpot } from '@/features/map/api';
 import { getErrorMessage } from '@/lib/errors';
 import { FormSheet } from '@/components/form-sheet';
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MINIMUM_AGE } from '@eparadar/legal';
-import { Link, router, useFocusEffect } from 'expo-router';
+import { Link, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { BackHandler, Keyboard, type TextInputInstance } from 'react-native';
 
 import { t } from '@/i18n';
@@ -47,7 +47,8 @@ const COPY = {
 export default function SignUpScreen() {
   const theme = useTheme();
   const [stepIndex, setStepIndex] = useState(0);
-  const [values, setValues] = useState<Values>({ birthDate: '', email: '', password: '' });
+  const { email: typedEmail = '' } = useLocalSearchParams<{ email?: string }>();
+  const [values, setValues] = useState<Values>({ birthDate: '', email: typedEmail, password: '' });
   const valuesRef = useRef(values);
   const passwordRef = useRef<TextInputInstance>(null);
   const [errors, setErrors] = useState<Partial<Record<Field, string | null>>>({});

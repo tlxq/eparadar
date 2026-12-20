@@ -2,6 +2,7 @@ import { accountDeletion } from '@eparadar/legal';
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { Icon } from '@/components/icon';
+import { IconTile } from '@/components/icon-tile';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
@@ -78,9 +79,7 @@ export default function DeleteAccountScreen() {
         <ScreenHeader title={t('deleteAccount.title')} />
         <KeyboardAvoider style={styles.container}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <View style={[styles.icon, { backgroundColor: `${theme.danger}1F` }]}>
-              <Icon name="warning" size={24} color={theme.danger} />
-            </View>
+            <IconTile icon="warning" tone="danger" size={56} />
             <ThemedText themeColor="textSecondary">{t('deleteAccount.intro')}</ThemedText>
             <View style={[styles.list, { backgroundColor: theme.backgroundElement }]}>
               {accountDeletion.whatGoes.map((item) => (
@@ -141,13 +140,6 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   flex: { flex: 1 },
   content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
-  icon: {
-    width: 56,
-    height: 56,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   list: { borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.two },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
 });

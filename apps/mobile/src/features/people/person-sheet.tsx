@@ -16,7 +16,8 @@ import {
 } from '@/features/friends/hooks';
 import { useStartChat } from '@/features/chat/use-start-chat';
 import { useFriendLocations } from '@/features/map/hooks';
-import { useIsFriend, usePersonCars, usePersonProfile } from '@/features/profile/hooks';
+import { useIsFriend, usePersonCars } from '@/features/profile/hooks';
+import { usePersonProfile } from '@/hooks/use-profile';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { type Car } from '@/features/cars/api';

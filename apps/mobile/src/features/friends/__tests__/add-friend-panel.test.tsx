@@ -8,12 +8,11 @@ const mockFind = jest.fn<(username: string) => Promise<{ id: string } | null>>()
 
 jest.mock('expo-router', () => ({ router: { push: (href: string) => mockPush(href) } }));
 jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'light' }));
-jest.mock('@/features/profile/hooks', () => ({
+jest.mock('@/hooks/use-profile', () => ({
   useProfile: () => ({ data: { id: 'me', display_name: 'Kim', username: 'kim_t' } }),
 }));
 jest.mock('@/features/friends/components/polare-link-card', () => ({ PolareLinkCard: () => null }));
-jest.mock('@/features/friends/polare-link', () => ({
-  ...jest.requireActual<object>('@/features/friends/polare-link'),
+jest.mock('@/features/friends/api', () => ({
   findPolare: (username: string) => mockFind(username),
 }));
 

@@ -61,7 +61,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         {
           action: 'VIEW',
           autoVerify: true,
-          data: [{ scheme: 'https', host: 'www.eparadar.se', pathPrefix: '/u/' }],
+          data: [
+            { scheme: 'https', host: 'www.eparadar.se', pathPrefix: '/u/' },
+            { scheme: 'https', host: 'www.eparadar.se', path: '/bekrafta' },
+          ],
           category: ['BROWSABLE', 'DEFAULT'],
         },
       ],

@@ -23,7 +23,7 @@ import {
   type PostReaction,
 } from '@/features/feed/api';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
-import { useProfile } from '@/features/profile/hooks';
+import { useProfile } from '@/hooks/use-profile';
 import { useUserId } from '@/hooks/use-user-id';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';

@@ -23,7 +23,8 @@ import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet'
 import { PostItem } from '@/features/feed/components/post-item';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { carName } from '@/features/cars/car-name';
-import { useCar, useCarPosts, useIsFriend, usePersonProfile } from '@/features/profile/hooks';
+import { useCar, useCarPosts, useIsFriend } from '@/features/profile/hooks';
+import { usePersonProfile } from '@/hooks/use-profile';
 import { useCarPhotoUrl } from '@/hooks/use-car-photo-url';
 import { useHeaderReveal } from '@/hooks/use-header-reveal';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
@@ -36,6 +37,7 @@ import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 import { openProfile } from '@/store/person-sheet';
 import { showToast } from '@/store/toast';
+import { IMAGE_FADE_MS } from '@/lib/app-env';
 
 const TITLE_REVEAL_Y = 300;
 
@@ -143,6 +145,7 @@ export default function CarScreen() {
               <View style={[styles.photo, { backgroundColor: theme.backgroundElement }]}>
                 {photoUrl ? (
                   <Image
+                    fadeDuration={IMAGE_FADE_MS}
                     source={{ uri: photoUrl }}
                     style={StyleSheet.absoluteFill}
                     accessibilityLabel={t('car.photoOf', { name })}

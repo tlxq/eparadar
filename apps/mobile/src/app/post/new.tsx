@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/icon';
 import * as Location from 'expo-location';
+import { PICTURE_RUN } from '@/lib/app-env';
 import { currentPosition } from '@/lib/current-position';
 import { router, useLocalSearchParams } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
@@ -23,7 +24,8 @@ import { getErrorMessage } from '@/lib/errors';
 import { uploadPostImage } from '@/lib/image-upload';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
-import { useMyCars, useProfile } from '@/features/profile/hooks';
+import { useMyCars } from '@/features/profile/hooks';
+import { useProfile } from '@/hooks/use-profile';
 import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { PhotoSource } from '@/lib/photo-source';
@@ -204,6 +206,7 @@ export default function NewPostScreen() {
             accessibilityLabel={t('composer.textLabel')}
             multiline
             autoFocus
+            caretHidden={PICTURE_RUN}
             maxLength={MAX_LENGTH}
             style={[styles.input, { color: theme.text }]}
           />

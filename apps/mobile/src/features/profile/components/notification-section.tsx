@@ -11,7 +11,7 @@ import {
 } from '@/features/profile/notification-settings';
 import { useNotificationPermission } from '@/features/profile/use-notification-permission';
 import { useUserId } from '@/hooks/use-user-id';
-import type { NotificationKind } from '@/features/profile/api';
+import type { NotificationKind } from '@/lib/push-notifications';
 
 const KINDS: { kind: NotificationKind; title: string; hint: string }[] = [
   {

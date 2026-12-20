@@ -6,6 +6,7 @@ import { t } from '@/i18n';
 import { QUICK_REACTION } from '@/constants/reactions';
 import { Radius } from '@/constants/theme';
 import { useSignedUrl } from '@/hooks/use-signed-url';
+import { IMAGE_FADE_MS } from '@/lib/app-env';
 
 const IMAGE_WIDTH = 220;
 
@@ -40,7 +41,11 @@ export function ChatImage({
       onLongPress={onLongPress}
     >
       {url ? (
-        <Image source={{ uri: url }} style={[chatImageStyle, corners]} />
+        <Image
+          fadeDuration={IMAGE_FADE_MS}
+          source={{ uri: url }}
+          style={[chatImageStyle, corners]}
+        />
       ) : (
         <Skeleton width={IMAGE_WIDTH} height={IMAGE_HEIGHT} radius={Radius.xl} />
       )}

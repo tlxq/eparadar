@@ -1,4 +1,5 @@
 export const Radius = {
+  grabber: 3,
   sm: 8,
   md: 12,
   lg: 16,

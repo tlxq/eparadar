@@ -1,4 +1,4 @@
-import { type Profile, type ProfileSummary, PROFILE_CARD } from '@/features/profile/api';
+import { type Profile, type ProfileSummary, PROFILE_CARD } from '@/lib/profile';
 import type { DbRow } from '@/lib/db-types';
 import { supabase } from '@/lib/supabase';
 
@@ -145,4 +145,10 @@ export async function respondToFriendRequest(requestId: string, accept: boolean)
 export async function removeFriend(friendshipId: string): Promise<void> {
   const { error } = await supabase.from('friendships').delete().eq('id', friendshipId);
   if (error) throw error;
+}
+
+export async function findPolare(username: string): Promise<ProfileSummary | null> {
+  const { data, error } = await supabase.rpc('find_polare', { p_username: username });
+  if (error) throw error;
+  return data?.[0] ?? null;
 }

@@ -1,28 +1,6 @@
-import type { DbRow, DbTables } from '@/lib/db-types';
+import type { DbTables } from '@/lib/db-types';
 import { supabase } from '@/lib/supabase';
-
-export type Profile = DbRow<'profiles'> & { bio: string | null };
-
-export type ProfileSummary = Pick<
-  DbRow<'profiles'>,
-  'id' | 'username' | 'display_name' | 'avatar_url'
->;
-
-export const PROFILE_CARD = 'id, username, display_name, avatar_url';
-
-export const PROFILE_CARD_NO_USERNAME = 'id, display_name, avatar_url';
-
-export async function fetchProfile(userId: string): Promise<Profile | null> {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('id, username, display_name, avatar_url, created_at, onboarded_at, profile_bios(bio)')
-    .eq('id', userId)
-    .maybeSingle();
-  if (error) throw error;
-  if (!data) return null;
-  const { profile_bios: bioRow, ...profile } = data;
-  return { ...profile, bio: bioRow?.bio ?? null };
-}
+import type { NotificationKind } from '@/lib/push-notifications';
 
 export async function removeAvatar(userId: string, avatarPath: string | null): Promise<void> {
   const { error } = await supabase.from('profiles').update({ avatar_url: null }).eq('id', userId);
@@ -72,8 +50,6 @@ export async function updateProfile(input: {
   if (error) throw error;
 }
 
-export type NotificationKind = 'messages' | 'friend_requests' | 'meets' | 'comments';
-
 export type NotificationSettings = Record<NotificationKind, boolean>;
 
 export async function fetchNotificationSettings(userId: string): Promise<NotificationSettings> {
@@ -100,4 +76,26 @@ export async function setNotificationSetting(
     .from('notification_settings')
     .upsert(row, { onConflict: 'user_id' });
   if (error) throw error;
+}
+
+export async function fetchMyBirthYear(userId: string): Promise<number | null> {
+  const { data, error } = await supabase
+    .from('user_ages')
+    .select('birth_year')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.birth_year ?? null;
+}
+
+export async function saveBirthDate(birthDate: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('set_my_birth_date', { p_birth_date: birthDate });
+  if (error) throw error;
+  return data === true;
+}
+
+export async function exportMyData(): Promise<string> {
+  const { data, error } = await supabase.rpc('export_my_data');
+  if (error) throw error;
+  return JSON.stringify(data, null, 2);
 }

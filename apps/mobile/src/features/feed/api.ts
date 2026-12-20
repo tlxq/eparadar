@@ -1,10 +1,6 @@
 import { t } from '@/i18n';
 import type { Car } from '@/features/cars/api';
-import {
-  type ProfileSummary,
-  PROFILE_CARD,
-  PROFILE_CARD_NO_USERNAME,
-} from '@/features/profile/api';
+import { type ProfileSummary, PROFILE_CARD, PROFILE_CARD_NO_USERNAME } from '@/lib/profile';
 import type { DbRow } from '@/lib/db-types';
 import { deleteOwnRow } from '@/lib/delete-own';
 import { signedUrls } from '@/lib/storage';

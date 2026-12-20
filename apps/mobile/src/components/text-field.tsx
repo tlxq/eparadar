@@ -16,7 +16,7 @@ import { t } from '@/i18n';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { HIDE_CARET } from '@/lib/app-env';
+import { PICTURE_RUN } from '@/lib/app-env';
 
 type TextFieldProps = TextInputProps & {
   label?: string;
@@ -83,7 +83,7 @@ export function TextField({
 
   const input = (
     <TextInput
-      caretHidden={HIDE_CARET}
+      caretHidden={PICTURE_RUN}
       placeholderTextColor={theme.textSecondary}
       accessibilityLabel={fullLabel ?? props.accessibilityLabel ?? props.placeholder}
       accessibilityHint={error ?? hint}
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     ...Typography.input,
   },
   multiline: { minHeight: 96, textAlignVertical: 'top' },
-  withTrailing: { paddingRight: 52 },
+  withTrailing: { paddingRight: Spacing.fiveHalf + Spacing.one },
   trailing: {
     position: 'absolute',
     right: Spacing.one,

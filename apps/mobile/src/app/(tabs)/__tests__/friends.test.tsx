@@ -22,7 +22,7 @@ jest.mock('@/lib/platform', () => ({ ON_WEB: false }));
 jest.mock('@/features/friends/polare-link', () => ({
   sharePolareLink: (username: string) => mockShare(username),
 }));
-jest.mock('@/features/profile/hooks', () => ({
+jest.mock('@/hooks/use-profile', () => ({
   useProfile: () => ({ data: { username: 'kim_t' } }),
 }));
 jest.mock('@/store/pending-removals', () => ({

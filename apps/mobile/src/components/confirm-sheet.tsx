@@ -1,29 +1,29 @@
-import { Icon } from '@/components/icon';
+import { IconTile } from '@/components/icon-tile';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Sheet } from '@/components/sheet';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { Spacing } from '@/constants/theme';
 import { useConfirmStore } from '@/store/confirm';
 
 export function ConfirmSheetHost() {
-  const theme = useTheme();
   const request = useConfirmStore((state) => state.request);
   const answer = useConfirmStore((state) => state.answer);
 
-  const tone = request?.destructive ? theme.danger : theme.brandOnSurface;
   const icon = request?.icon ?? (request?.destructive ? 'trash' : 'question');
 
   return (
     <Sheet visible={!!request} onClose={() => answer(false)} style={styles.sheet}>
       {request ? (
         <>
-          <View style={[styles.iconTile, { backgroundColor: `${tone}24` }]}>
-            <Icon name={icon} size={24} color={tone} />
-          </View>
+          <IconTile
+            icon={icon}
+            tone={request.destructive ? 'danger' : 'brand'}
+            size={56}
+            style={styles.iconTile}
+          />
           <ThemedText type="subtitle" accessibilityRole="header" style={styles.center}>
             {request.title}
           </ThemedText>
@@ -52,11 +52,6 @@ const styles = StyleSheet.create({
   sheet: { paddingHorizontal: Spacing.four, gap: Spacing.two },
   iconTile: {
     alignSelf: 'center',
-    width: 56,
-    height: 56,
-    borderRadius: Radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: Spacing.one,
   },
   center: { textAlign: 'center' },

@@ -12,6 +12,7 @@ import { carLabel } from '@/features/feed/components/post-item';
 import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
 import { usePost } from '@/features/feed/hooks';
 import { useTheme } from '@/hooks/use-theme';
+import { IMAGE_FADE_MS } from '@/lib/app-env';
 
 const CARD_WIDTH = 230;
 
@@ -55,7 +56,11 @@ export function SharedPostCard({
       style={[styles.card, { backgroundColor: theme.backgroundElement }]}
     >
       {post.image_signed_url ? (
-        <Image source={{ uri: post.image_signed_url }} style={styles.image} />
+        <Image
+          fadeDuration={IMAGE_FADE_MS}
+          source={{ uri: post.image_signed_url }}
+          style={styles.image}
+        />
       ) : null}
       <View style={styles.body}>
         <View style={styles.author}>

@@ -19,9 +19,11 @@ refusal and never offers the birth date wheels. A refusal of a signed-in user st
 a child isn't told which date to pick.
 
 **Confirming the e-mail:** one mail with a 6-digit code (typed in the app, iOS fills it in) and
-a "Bekräfta i appen" button to `eparadar.se/bekrafta`. That page confirms only when its button
-is pressed, so a mail scanner that opens links can't use the token up. The app's code screen
-logs the user in at once; the web page says to log in in the app.
+a "Bekräfta i appen" button to `www.eparadar.se/bekrafta?token_hash=…&type=email`. On Android with the app
+the link opens the app (App Link), `bekrafta.tsx` verifies the token hash and the user goes on to the Namn step
+signed in; a dead link sends to login, where an unconfirmed account gets a new code. Otherwise the web page confirms
+only when its button is pressed, so a mail scanner that opens links can't use the token up, and
+says to log in in the app. The app's code screen logs the user in at once.
 
 **Why:** no BankID and no paid service. The phone answer is not trusted when positive (iOS before
 26 answers 18 for everyone, and in Sweden the OS usually gives no regulated answer), so the date
