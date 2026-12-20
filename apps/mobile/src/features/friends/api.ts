@@ -146,3 +146,9 @@ export async function removeFriend(friendshipId: string): Promise<void> {
   const { error } = await supabase.from('friendships').delete().eq('id', friendshipId);
   if (error) throw error;
 }
+
+export async function findPolare(username: string): Promise<ProfileSummary | null> {
+  const { data, error } = await supabase.rpc('find_polare', { p_username: username });
+  if (error) throw error;
+  return data?.[0] ?? null;
+}

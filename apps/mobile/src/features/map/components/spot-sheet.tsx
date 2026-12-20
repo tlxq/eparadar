@@ -11,14 +11,8 @@ import { Spacing } from '@/constants/theme';
 import { SpotPhotoStrip } from '@/features/map/spot-photo-strip';
 import { fetchProfile } from '@/lib/profile';
 import { useTheme } from '@/hooks/use-theme';
-import {
-  addSpotPhoto,
-  deleteSpot,
-  distanceMeters,
-  formatDistance,
-  spotTitle,
-  type Spot,
-} from '@/features/map/spots';
+import { addSpotPhoto, deleteSpot } from '@/features/map/api';
+import { distanceMeters, formatDistance, spotTitle, type Spot } from '@/features/map/spots';
 import { useUserId } from '@/hooks/use-user-id';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';

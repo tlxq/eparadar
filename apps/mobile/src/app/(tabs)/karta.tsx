@@ -33,7 +33,8 @@ import { mapScheme } from '@/features/map/map-style';
 import { type MeetupVibe } from '@/features/map/map-icons';
 import { SpotComposer } from '@/features/map/spot-composer';
 import { WarningKindSheet } from '@/features/map/components/warning-kind-sheet';
-import { createSpot, type SpotKind, type WarningType } from '@/features/map/spots';
+import { createSpot, setMapStatus } from '@/features/map/api';
+import type { SpotKind, WarningType } from '@/features/map/spots';
 import { StatusSheet } from '@/features/map/status-sheet';
 import { isVisibleNow } from '@/lib/hide-timer';
 import { fixLocationAccess, locationGranted } from '@/features/map/use-device-position';
@@ -50,7 +51,6 @@ import { useUserId } from '@/hooks/use-user-id';
 import { queryKeys } from '@/lib/query-keys';
 import { openPerson } from '@/store/person-sheet';
 import { showToast, showUndoToast } from '@/store/toast';
-import { setMapStatus } from '@/features/map/status';
 import { getErrorMessage } from '@/lib/errors';
 import { ON_WEB } from '@/lib/platform';
 

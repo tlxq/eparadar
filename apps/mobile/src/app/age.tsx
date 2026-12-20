@@ -7,7 +7,7 @@ import { AuthShell } from '@/components/auth-shell';
 import { BirthDatePicker, PickedAge, todayParts } from '@/components/birth-date-picker';
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
-import { saveBirthDate } from '@/features/profile/age';
+import { saveBirthDate } from '@/features/profile/api';
 import { useUserId } from '@/hooks/use-user-id';
 import { birthDateError, toBirthDate, type DateParts } from '@/lib/age';
 import { markAgeRefused } from '@/lib/age-refusal';
