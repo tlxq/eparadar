@@ -217,6 +217,7 @@ export default function GroupInfoScreen() {
                   <ListRow
                     title={t('newChat.groupName')}
                     subtitle={title}
+                    trailing={<Icon name="caret-right" size={20} color={theme.textSecondary} />}
                     onPress={() => setNameOpen(true)}
                   />
                 </View>

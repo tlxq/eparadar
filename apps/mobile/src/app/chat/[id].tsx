@@ -46,7 +46,12 @@ import { showToast, showUndoToast } from '@/store/toast';
 import { activeTypists, TYPING_TTL_MS, typingLabel, useTypingStore } from '@/store/typing';
 import { useProfile } from '@/features/profile/hooks';
 import { useConversation, useFailedDrafts, useIsMuted, useMessages } from '@/features/chat/hooks';
-import { confirmLeaveGroup, muteConversation, muteItem } from '@/features/chat/actions';
+import {
+  confirmClearChat,
+  confirmLeaveGroup,
+  muteConversation,
+  muteItem,
+} from '@/features/chat/actions';
 import { MuteSheet } from '@/features/chat/components/mute-sheet';
 import { useUserId } from '@/hooks/use-user-id';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
@@ -440,6 +445,14 @@ export default function ConversationScreen() {
         ]
       : [
           muteMenuItem,
+          {
+            label: t('words.clearChat'),
+            icon: 'trash' as const,
+            destructive: true,
+            onPress: async () => {
+              if (await confirmClearChat(queryClient, userId, id)) router.dismissTo('/chat');
+            },
+          },
           ...(otherMemberId
             ? moderationItems({
                 report: { type: 'profile', id: otherMemberId, userId: otherMemberId, name: title },

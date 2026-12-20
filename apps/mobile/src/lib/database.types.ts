@@ -117,6 +117,32 @@ export type Database = {
           },
         ];
       };
+      conversation_clears: {
+        Row: {
+          cleared_at: string;
+          conversation_id: string;
+          user_id: string;
+        };
+        Insert: {
+          cleared_at?: string;
+          conversation_id: string;
+          user_id: string;
+        };
+        Update: {
+          cleared_at?: string;
+          conversation_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'conversation_clears_conversation_id_user_id_fkey';
+            columns: ['conversation_id', 'user_id'];
+            isOneToOne: true;
+            referencedRelation: 'conversation_members';
+            referencedColumns: ['conversation_id', 'user_id'];
+          },
+        ];
+      };
       conversation_members: {
         Row: {
           added_at: string | null;
@@ -1489,6 +1515,10 @@ export type Database = {
       claim_existing_account_mail: {
         Args: { p_email: string };
         Returns: boolean;
+      };
+      clear_conversation: {
+        Args: { p_conversation_id: string };
+        Returns: undefined;
       };
       clear_delete_account_attempts: {
         Args: { p_user_id: string };

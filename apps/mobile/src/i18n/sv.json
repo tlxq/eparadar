@@ -60,6 +60,7 @@
     "members": "{{n}} medlemmar",
     "addMembers": "Lägg till medlemmar",
     "leaveGroup": "Lämna gruppen",
+    "clearChat": "Radera chatten",
     "noOneFound": "Ingen hittades.",
     "searchFriends": "Sök bland dina polare",
     "selectName": "Välj {{name}}",
@@ -868,7 +869,11 @@
     "leaveTitle": "Lämna gruppen?",
     "leaveMessage": "Du slutar få meddelanden från gruppen. Någon som är kvar kan lägga till dig igen senare.",
     "leave": "Lämna",
-    "left": "Du har lämnat {{title}}."
+    "left": "Du har lämnat {{title}}.",
+    "clearTitle": "Radera chatten?",
+    "clearMessage": "Chatten tas bara bort för dig. Den andra behåller sin. Kommer det nya meddelanden dyker chatten upp igen, utan det som hänt innan.",
+    "clear": "Radera",
+    "cleared": "Chatten är raderad."
   },
   "imagePreview": {
     "label": "Bilden du ska skicka",
