@@ -32,7 +32,7 @@ import {
   unsendMessage,
   type Message,
 } from '@/features/chat/api';
-import { HIDE_CARET } from '@/lib/app-env';
+import { PICTURE_RUN } from '@/lib/app-env';
 import { getErrorMessage } from '@/lib/errors';
 import { uploadChatImage } from '@/lib/image-upload';
 import { readersOf } from '@/lib/chat-state';
@@ -611,7 +611,7 @@ export default function ConversationScreen() {
               placeholderTextColor={theme.textSecondary}
               accessibilityLabel={t('chat.message')}
               maxLength={MAX_MESSAGE_LENGTH}
-              caretHidden={HIDE_CARET}
+              caretHidden={PICTURE_RUN}
               multiline
               style={[
                 styles.input,

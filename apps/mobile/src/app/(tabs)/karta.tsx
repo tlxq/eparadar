@@ -36,6 +36,7 @@ import { WarningKindSheet } from '@/features/map/components/warning-kind-sheet';
 import { createSpot, setMapStatus } from '@/features/map/api';
 import type { SpotKind, WarningType } from '@/features/map/spots';
 import { StatusSheet } from '@/features/map/status-sheet';
+import { PICTURE_RUN } from '@/lib/app-env';
 import { isVisibleNow } from '@/lib/hide-timer';
 import { fixLocationAccess, locationGranted } from '@/features/map/use-device-position';
 import { useOnceHint } from '@/features/map/use-once-hint';
@@ -49,6 +50,7 @@ import { updateMeetup } from '@/features/meetups/api';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { useUserId } from '@/hooks/use-user-id';
 import { queryKeys } from '@/lib/query-keys';
+import { displayNow } from '@/lib/time';
 import { openPerson } from '@/store/person-sheet';
 import { showToast, showUndoToast } from '@/store/toast';
 import { getErrorMessage } from '@/lib/errors';
@@ -142,8 +144,12 @@ export default function MapScreen() {
   const [loadAttempt, setLoadAttempt] = useState(0);
   const mapTimedOut = useMapLoadTimeout(mapReady, loadAttempt);
 
+  const sentToMap = useRef(0);
   const postToMap = useCallback((message: object) => {
-    webviewRef.current?.postMessage(JSON.stringify(message));
+    const view = webviewRef.current;
+    if (!view) return;
+    sentToMap.current += 1;
+    view.postMessage(JSON.stringify(message));
   }, []);
 
   const centerOnMe = useCallback(
@@ -411,13 +417,14 @@ export default function MapScreen() {
     try {
       const msg = JSON.parse(data);
       if (msg.type === 'MAP_READY') {
+        sentToMap.current = 0;
         setMapReady(true);
         sendAll();
         if (wantFollowRef.current) postToMap({ type: 'FOLLOW_ME' });
         postToMap({ type: 'SET_INSETS', top: belowTop, bottom: tabBarInset });
         if (overviewRef.current) postToMap({ type: 'OVERVIEW', ...overviewRef.current });
       } else if (msg.type === 'MAP_IDLE') {
-        setMapIdle(true);
+        setMapIdle(!PICTURE_RUN || msg.handled >= sentToMap.current);
       } else if (msg.type === 'MAP_BUSY') {
         setMapIdle(false);
       } else if (msg.type === 'FOLLOW_CHANGED') {
@@ -430,7 +437,7 @@ export default function MapScreen() {
             id: msg.id,
             x: Number(msg.x) || 0,
             y: Number(msg.y) || 0,
-            at: Date.now(),
+            at: displayNow(),
           });
         } else {
           openPerson(msg.id, { fromMap: true });
@@ -595,7 +602,7 @@ export default function MapScreen() {
           />
         )}
         {placing ? null : (
-          <MapListButton bottom={tabBarInset} onPress={() => setListOpenedAt(Date.now())} />
+          <MapListButton bottom={tabBarInset} onPress={() => setListOpenedAt(displayNow())} />
         )}
         <MapList
           visible={listOpenedAt !== null}

@@ -21,6 +21,7 @@ import { NIGHT_POSTER, NightBackdrop } from '@/features/auth/components/night-ba
 import { useWideAuth } from '@/features/auth/use-wide-auth';
 import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
 import { ThemeScheme, useTheme } from '@/hooks/use-theme';
+import { PICTURE_RUN } from '@/lib/app-env';
 
 type AuthShellProps = {
   title: string;
@@ -120,6 +121,7 @@ function PhoneShell({ title, subtitle, children, footer, top }: AuthShellProps) 
             testID="auth-scroll"
             contentContainerStyle={styles.scroll}
             keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={!PICTURE_RUN}
             onScroll={onScroll}
             onLayout={(event) => setViewHeight(event.nativeEvent.layout.height)}
             onContentSizeChange={(_, height) => setContentHeight(height)}
