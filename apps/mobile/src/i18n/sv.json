@@ -415,7 +415,7 @@
     "title": "Bekräftar din e-post",
     "subtitle": "Ett ögonblick, sen går vi vidare.",
     "dead": "Länken har gått ut eller är redan använd. Logga in, så skickar vi en ny kod om kontot inte är bekräftat.",
-    "failed": "Det gick inte att bekräfta. Kolla nätet och testa igen.",
+    "failed": "Kunde inte bekräfta. Kolla nätet och testa igen.",
     "retry": "Testa igen",
     "logIn": "Logga in"
   },
