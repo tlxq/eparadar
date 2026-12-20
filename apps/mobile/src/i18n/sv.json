@@ -520,11 +520,6 @@
     "moveHere": "Flytta hit",
     "placeHere": "Sätt ut här"
   },
-  "carColor": {
-    "title": "Färg på kartan",
-    "why": "Syns som ringen runt dig för dina polare.",
-    "preview": "Så ser du ut på kartan"
-  },
   "spotComposer": {
     "titleRagg": "Nytt ställe",
     "nameMissing": "Skriv ett namn, t.ex. Max-rondellen.",
@@ -1008,7 +1003,6 @@
     "sendTo": "Skicka hänget till {{name}}"
   },
   "car": {
-    "standardColor": "Standard",
     "unnamed": "Bil",
     "deleteTitle": "Radera {{name}}?",
     "deleteMessage": "Bilen och dess bild raderas. Inlägg där den är taggad finns kvar, utan taggen.",

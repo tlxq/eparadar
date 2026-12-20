@@ -22,21 +22,21 @@ post or häng; location sharing there only works while the tab is open ([which a
 
 ### 2. Map (Karta)
 
-| Feature           | What the user can do                                                                                            | Screen                                |
-| ----------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| Friends map       | See friends' live positions; the last position stays up, with its age, until 8 h after its last update or 05:00 | `(tabs)/karta.tsx`                    |
-| Sending the spot  | The spot updates only while the app is open and on screen, on any tab; never in the background                  | `features/map/use-location-sync.ts`   |
-| Synlig / Gömd     | One control in the me menu (your pin or the ghost button); says who sees you; Gömd for 3 h, 24 h or until shown | `features/map/components/me-menu.tsx` |
-| Status            | Set a status text (1–30 characters) that ends at 05:00                                                          | `(tabs)/karta.tsx`                    |
-| Filters           | Show or hide friends, meetups, spots, warnings and posts                                                        | `(tabs)/karta.tsx`                    |
-| Ragg spot         | Mark a named spot (1–40 characters) for friends; ends at 05:00; shows how many are there now                    | `(tabs)/karta.tsx`                    |
-| Warning           | Mark road works, ice, a pothole or a closed road; expires after 2 h; a banner shows when one is nearby          | `(tabs)/karta.tsx`                    |
-| Warning votes     | Vote "still there" or "gone"; 5 "gone" votes remove it                                                          | `(tabs)/karta.tsx`                    |
-| Spot photos       | Add photos to a spot; they end at 05:00; the author or the spot's creator can delete them                       | `(tabs)/karta.tsx`                    |
-| Evening heat      | See where at least 2 friends were this evening, until 05:00                                                     | `(tabs)/karta.tsx`                    |
-| Add by long-press | "Lägg till här": a ragg spot, a warning or a meetup                                                             | `(tabs)/karta.tsx`                    |
-| Posts on the map  | See where a post was made, until 05:00                                                                          | `(tabs)/karta.tsx`                    |
-| Map links         | Open the map on a friend, a place or a meetup; move a meetup's pin                                              | `(tabs)/karta.tsx`                    |
+| Feature           | What the user can do                                                                                                                                                       | Screen                                |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Friends map       | See friends' live positions, with an accent ring while the position is under 5 min old; the last position stays up, with its age, until 8 h after its last update or 05:00 | `(tabs)/karta.tsx`                    |
+| Sending the spot  | The spot updates only while the app is open and on screen, on any tab; never in the background                                                                             | `features/map/use-location-sync.ts`   |
+| Synlig / Gömd     | One control in the me menu (your pin or the ghost button); says who sees you; Gömd for 3 h, 24 h or until shown                                                            | `features/map/components/me-menu.tsx` |
+| Status            | Set a status text (1–30 characters) that ends at 05:00                                                                                                                     | `(tabs)/karta.tsx`                    |
+| Filters           | Show or hide friends, meetups, spots, warnings and posts                                                                                                                   | `(tabs)/karta.tsx`                    |
+| Ragg spot         | Mark a named spot (1–40 characters) for friends; ends at 05:00; shows how many are there now                                                                               | `(tabs)/karta.tsx`                    |
+| Warning           | Mark road works, ice, a pothole or a closed road; expires after 2 h; a banner shows when one is nearby                                                                     | `(tabs)/karta.tsx`                    |
+| Warning votes     | Vote "still there" or "gone"; 5 "gone" votes remove it                                                                                                                     | `(tabs)/karta.tsx`                    |
+| Spot photos       | Add photos to a spot; they end at 05:00; the author or the spot's creator can delete them                                                                                  | `(tabs)/karta.tsx`                    |
+| Evening heat      | See where at least 2 friends were this evening, until 05:00                                                                                                                | `(tabs)/karta.tsx`                    |
+| Add by long-press | "Lägg till här": a ragg spot, a warning or a meetup                                                                                                                        | `(tabs)/karta.tsx`                    |
+| Posts on the map  | See where a post was made, until 05:00                                                                                                                                     | `(tabs)/karta.tsx`                    |
+| Map links         | Open the map on a friend, a place or a meetup; move a meetup's pin                                                                                                         | `(tabs)/karta.tsx`                    |
 
 ### 3. Meetups (Häng)
 
@@ -90,12 +90,12 @@ post or häng; location sharing there only works while the tab is open ([which a
 
 ### 7. Profile and cars
 
-| Feature           | What the user can do                                                             | Screen                                                      |
-| ----------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| My profile        | Avatar, bio (1–160 characters, friends only), counts and own posts               | `(tabs)/profile.tsx`                                        |
-| Someone's profile | Chat, add, show on map, mutual friends, block, report                            | `person/[id].tsx`                                           |
-| Cars ("EPA")      | Add, view, edit and delete a car: make, model, year, nickname, photo, 10 colours | `cars/new.tsx`, `cars/[id]/index.tsx`, `cars/[id]/edit.tsx` |
-| Car photos        | Seen by the owner and friends only                                               | `cars/[id]/index.tsx`                                       |
+| Feature           | What the user can do                                                 | Screen                                                      |
+| ----------------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
+| My profile        | Avatar, bio (1–160 characters, friends only), counts and own posts   | `(tabs)/profile.tsx`                                        |
+| Someone's profile | Chat, add, show on map, mutual friends, block, report                | `person/[id].tsx`                                           |
+| Cars ("EPA")      | Add, view, edit and delete a car: make, model, year, nickname, photo | `cars/new.tsx`, `cars/[id]/index.tsx`, `cars/[id]/edit.tsx` |
+| Car photos        | Seen by the owner and friends only                                   | `cars/[id]/index.tsx`                                       |
 
 ### 8. Community
 

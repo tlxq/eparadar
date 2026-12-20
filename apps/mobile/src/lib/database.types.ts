@@ -75,7 +75,6 @@ export type Database = {
       };
       cars: {
         Row: {
-          color: string | null;
           created_at: string;
           id: string;
           make: string | null;
@@ -86,7 +85,6 @@ export type Database = {
           year: number | null;
         };
         Insert: {
-          color?: string | null;
           created_at?: string;
           id?: string;
           make?: string | null;
@@ -97,7 +95,6 @@ export type Database = {
           year?: number | null;
         };
         Update: {
-          color?: string | null;
           created_at?: string;
           id?: string;
           make?: string | null;
