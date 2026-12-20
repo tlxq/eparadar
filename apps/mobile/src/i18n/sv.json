@@ -103,8 +103,8 @@
     "meetup": "hänget"
   },
   "moderation": {
-    "blocked": "{{name}} kan inte längre se dig eller skriva till dig.",
-    "blockedUnnamed": "Hen kan inte längre se dig eller skriva till dig.",
+    "blocked": "{{name}} kan inte längre se dig eller skriva till dig, och du ser inte det {{name}} skriver i grupper.",
+    "blockedUnnamed": "Hen kan inte längre se dig eller skriva till dig, och du ser inte det hen skriver i grupper.",
     "reportThanks": "Tack, rapporten är skickad. {{name}} får inte veta att du rapporterade.",
     "reportThanksUnnamed": "Tack, rapporten är skickad. Ingen får veta att du rapporterade."
   },

@@ -60,7 +60,8 @@ What a senior on a small team holds an app for 15-year-olds to. Each line links 
 
 - Only for what can't be undone. The app's bottom sheet (`confirm`): a question as the title ("Radera posten?"),
   one line of what happens, "Avbryt" and the red verb. The red button is never the default.
-- Anything that can be undone just happens and offers "Ångra".
+- Anything that can be undone just happens and offers "Ångra". One exception: Blockera asks first, as a safety
+  step for 15-year-olds, and its line says what the other person loses and that their group messages go too.
 - A choice before an action (how long to share) is a bottom sheet with the options and "Avbryt" (`choose`).
   Avbryt changes nothing.
 
