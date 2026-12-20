@@ -71,13 +71,13 @@ describe('buildMapHtml marker titles', () => {
     return html.slice(start, html.indexOf('function ', start + 10));
   };
 
-  it('shows spot, warning and meetup titles in a capped chip under the marker, only from zoom 11.5', () => {
-    expect(fn('spotHtml')).toContain('(titlesOn ? \'<span class="below pill">\'');
+  it('shows a title chip only for the selected pin, never for all of them', () => {
+    expect(fn('spotHtml')).toContain("isSelected('spot:' + sp.id)");
     expect(fn('spotHtml')).toContain('<span class="t">\' + escapeHtml(sp.title)');
-    expect(fn('meetupHtml')).toContain('titlesOn');
-    expect(html).toContain('let titlesOn = map.getZoom() >= 11.5;');
-    expect(html).toContain('const nextTitles = map.getZoom() >= 11.5;');
+    expect(fn('meetupHtml')).toContain("isSelected('meetup:' + m.id)");
     expect(fn('meetupHtml')).toContain('<span class="t">\' + escapeHtml(m.title)');
+    expect(fn('meetupHtml')).not.toContain('when');
+    expect(html).not.toContain('titlesOn');
     expect(html).toMatch(/\.pill \.t \{[^}]*max-width: 120px;[^}]*text-overflow: ellipsis/);
   });
 

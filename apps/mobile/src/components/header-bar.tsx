@@ -87,6 +87,8 @@ export function HeaderBar({
   );
 }
 
+const MIN_TAP = 48;
+
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
@@ -96,7 +98,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
   },
-  side: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  side: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    minHeight: MIN_TAP,
+  },
   start: { justifyContent: 'flex-start' },
   end: { justifyContent: 'flex-end' },
   center: { flexShrink: 1, maxWidth: '60%', alignItems: 'center' },
