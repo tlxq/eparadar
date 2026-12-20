@@ -41,7 +41,7 @@ import { isVisibleNow } from '@/lib/hide-timer';
 import { fixLocationAccess, locationGranted } from '@/features/map/use-device-position';
 import { useOnceHint } from '@/features/map/use-once-hint';
 import { useMapLoadTimeout } from '@/features/map/use-map-load-timeout';
-import { hiddenFriendCount, useMapFilters, visibleLayers } from '@/features/map/use-map-filters';
+import { hiddenFriendCount, useMapFilters, visibleLayers } from '@/store/map-filters';
 import { useMapLayers } from '@/features/map/use-map-layers';
 import { useAfterClose } from '@/features/map/use-after-close';
 import { useNearbyWarning } from '@/features/map/use-nearby-warning';

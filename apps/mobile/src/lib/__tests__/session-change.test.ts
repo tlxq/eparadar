@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 import type { Session } from '@supabase/supabase-js';
 
-import { useMapFilters } from '@/features/map/use-map-filters';
+import { useMapFilters } from '@/store/map-filters';
 import { queryClient } from '@/lib/queryClient';
 import { applySession } from '@/lib/session-change';
 import { useAuthStore } from '@/store/auth';

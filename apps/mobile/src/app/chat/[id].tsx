@@ -23,7 +23,6 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import {
-  conversationTitle,
   markConversationRead,
   MAX_MESSAGE_LENGTH,
   sendMessage,
@@ -33,7 +32,7 @@ import {
 } from '@/features/chat/api';
 import { getErrorMessage } from '@/lib/errors';
 import { uploadChatImage } from '@/lib/image-upload';
-import { readersOf } from '@/lib/chat-state';
+import { conversationTitle, readersOf } from '@/lib/chat-state';
 import { queryKeys } from '@/lib/query-keys';
 import { sendStoppedTyping, sendTyping } from '@/lib/typing';
 import { ScreenHeader } from '@/components/screen-header';

@@ -26,7 +26,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { t } from '@/i18n';
 import { getErrorMessage } from '@/lib/errors';
-import { enableLocationSharing, sharingStartedMessage } from '@/lib/location-sharing';
+import { enableLocationSharing, sharingStartedMessage } from '@/features/map/location-sharing';
 import { queryKeys } from '@/lib/query-keys';
 import { signedInHome } from '@/lib/web-return';
 import { showToast } from '@/store/toast';

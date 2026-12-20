@@ -7,14 +7,9 @@ import { t } from '@/i18n';
 import { ActionSheet } from '@/components/action-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import {
-  canSwitchTestUser,
-  TEST_USER_PASSWORD,
-  TEST_USERS,
-  type TestUser,
-} from '@/features/dev/test-users';
+import { canSwitchTestUser, TEST_USER_PASSWORD, TEST_USERS, type TestUser } from '@/lib/test-users';
 import { useTheme } from '@/hooks/use-theme';
-import { signIn } from '@/features/auth/api';
+import { signIn } from '@/lib/sign-in';
 import { APP_ENV, type AppEnv } from '@/lib/app-env';
 import { getErrorMessage } from '@/lib/errors';
 import { useAuthStore } from '@/store/auth';

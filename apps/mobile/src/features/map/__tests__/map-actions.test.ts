@@ -5,7 +5,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   setItem: jest.fn(),
 }));
 
-import { visibleLayers } from '@/features/map/use-map-filters';
+import { visibleLayers } from '@/store/map-filters';
 import { findNearbyWarning, roundedDistance } from '@/features/map/use-nearby-warning';
 
 const here = { lat: 59.3, lng: 18.1 };

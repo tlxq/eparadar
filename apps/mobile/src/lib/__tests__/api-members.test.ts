@@ -8,7 +8,7 @@ import {
   memberName,
   type Conversation,
   type ConversationMember,
-} from '@/features/chat/api';
+} from '@/lib/chat-state';
 
 const me: ConversationMember = {
   user_id: 'me',

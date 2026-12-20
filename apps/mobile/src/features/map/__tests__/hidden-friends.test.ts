@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { hiddenFriendCount } from '@/features/map/use-map-filters';
+import { hiddenFriendCount } from '@/store/map-filters';
 
 describe('hiddenFriendCount', () => {
   it('counts sharing friends while the friends layer is off', () => {

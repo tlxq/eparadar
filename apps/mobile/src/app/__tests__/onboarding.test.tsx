@@ -69,7 +69,7 @@ jest.mock('@/features/friends/components/polare-link-card', () => ({
 type EnableResult = { ok: boolean; cancelled?: boolean };
 const mockEnable =
   jest.fn<(userId: string, options: { explained?: boolean }) => Promise<EnableResult>>();
-jest.mock('@/lib/location-sharing', () => ({
+jest.mock('@/features/map/location-sharing', () => ({
   enableLocationSharing: (userId: string, options: object) => mockEnable(userId, options),
   sharingStartedMessage: () => 'Du delar nu',
 }));

@@ -2,9 +2,9 @@ import { describe, expect, it } from '@jest/globals';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { canSwitchTestUser, TEST_USERS } from '@/features/dev/test-users';
+import { canSwitchTestUser, TEST_USERS } from '@/lib/test-users';
 
-const SEED = join(__dirname, '../../../../../../supabase/seed.sql');
+const SEED = join(__dirname, '../../../../../supabase/seed.sql');
 
 describe('test users', () => {
   it('match the seed users', () => {

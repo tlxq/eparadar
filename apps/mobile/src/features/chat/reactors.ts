@@ -1,6 +1,7 @@
 import { t } from '@/i18n';
 import type { Reactor } from '@/components/reactors-sheet';
-import type { Conversation, Message } from '@/features/chat/api';
+import type { Message } from '@/features/chat/api';
+import type { Conversation } from '@/lib/chat-state';
 
 export function reactorsOfMessage(
   message: Message,

@@ -22,7 +22,7 @@ jest.mock('@/features/map/use-foreground-location-sync', () => ({
 }));
 const mockPermission = jest.fn<() => Promise<{ status: string }>>();
 const mockTurnSharingOff = jest.fn<(userId: string) => Promise<void>>();
-jest.mock('@/lib/location-sharing', () => ({
+jest.mock('@/features/map/location-sharing', () => ({
   turnSharingOff: (userId: string) => mockTurnSharingOff(userId),
 }));
 jest.mock('expo-location', () => ({

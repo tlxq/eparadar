@@ -22,12 +22,8 @@ import { loadError, t } from '@/i18n';
 import { Fonts, Radius, Spacing } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
-import {
-  conversationTitle,
-  markConversationRead,
-  memberName,
-  type Conversation,
-} from '@/features/chat/api';
+import { markConversationRead } from '@/features/chat/api';
+import { conversationTitle, memberName, type Conversation } from '@/lib/chat-state';
 import { isMuted, isUnread, readersOf } from '@/lib/chat-state';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';

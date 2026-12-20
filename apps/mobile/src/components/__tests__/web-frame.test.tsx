@@ -25,7 +25,7 @@ jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('expo-linear-gradient', () => ({
   LinearGradient: ({ children }: { children: unknown }) => children,
 }));
-jest.mock('@/features/auth/confirm-sign-out', () => ({ confirmSignOut: jest.fn() }));
+const mockSignOut = jest.fn();
 
 function signIn(signedIn: boolean) {
   useAuthStore.setState({ session: signedIn ? ({} as never) : null });
@@ -39,13 +39,13 @@ describe('WebFrame brand', () => {
 
   it('links to the website when signed out', async () => {
     signIn(false);
-    const view = await render(<WebFrame>{null}</WebFrame>);
+    const view = await render(<WebFrame onSignOut={mockSignOut}>{null}</WebFrame>);
     expect(view.getByLabelText(t('web.toWebsite')).props.href).toBe(WEBSITE_URL);
   });
 
   it('links to the profile when signed in', async () => {
     signIn(true);
-    const view = await render(<WebFrame>{null}</WebFrame>);
+    const view = await render(<WebFrame onSignOut={mockSignOut}>{null}</WebFrame>);
     expect(view.getByLabelText(t('web.home')).props.href).toBe('/profile');
   });
 });
@@ -74,7 +74,7 @@ describe('AppOnly back button', () => {
 
 describe('WebFrame column', () => {
   async function columnWidth() {
-    const view = await render(<WebFrame>{null}</WebFrame>);
+    const view = await render(<WebFrame onSignOut={mockSignOut}>{null}</WebFrame>);
     return StyleSheet.flatten(view.getByTestId('web-column').props.style).maxWidth;
   }
 
@@ -102,24 +102,32 @@ describe('WebFrame menu', () => {
   });
 
   it('opens Polare from the menu', async () => {
-    const view = await render(<WebFrame>{null}</WebFrame>);
+    const view = await render(<WebFrame onSignOut={mockSignOut}>{null}</WebFrame>);
     await fireEvent.press(view.getByText(t('words.friends')));
     expect(mockNavigate).toHaveBeenCalledWith('/friends');
   });
 
   it('counts waiting friend requests on Polare', async () => {
-    const view = await render(<WebFrame friendRequests={2}>{null}</WebFrame>);
+    const view = await render(
+      <WebFrame friendRequests={2} onSignOut={mockSignOut}>
+        {null}
+      </WebFrame>,
+    );
     expect(view.getByLabelText(t('tabs.friendsBadge', { count: 2 }))).toBeTruthy();
   });
 
   it('counts unread chats on Chatt', async () => {
-    const view = await render(<WebFrame unreadChats={3}>{null}</WebFrame>);
+    const view = await render(
+      <WebFrame unreadChats={3} onSignOut={mockSignOut}>
+        {null}
+      </WebFrame>,
+    );
     expect(view.getByLabelText(t('tabs.chatBadge', { count: 3 }))).toBeTruthy();
   });
 
   it.each(['/onboarding', '/age', '/age-refused'])('hides the menu on %s', async (path) => {
     mockPath = path;
-    const view = await render(<WebFrame>{null}</WebFrame>);
+    const view = await render(<WebFrame onSignOut={mockSignOut}>{null}</WebFrame>);
     expect(view.queryByText(t('words.friends'))).toBeNull();
   });
 });

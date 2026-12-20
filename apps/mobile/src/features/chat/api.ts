@@ -1,32 +1,10 @@
-import { t } from '@/i18n';
 import { type ProfileSummary, PROFILE_CARD } from '@/lib/profile';
-import { lastActivity } from '@/lib/chat-state';
+import { type Conversation, lastActivity } from '@/lib/chat-state';
 import type { DbRow } from '@/lib/db-types';
 import { uploadFile } from '@/lib/image-upload';
 import { supabase } from '@/lib/supabase';
 
 export const MAX_MESSAGE_LENGTH = 2000;
-
-export type ConversationMember = {
-  user_id: string;
-  last_read_at: string | null;
-  role: 'admin' | 'member';
-  joined_at?: string;
-  added_at?: string | null;
-  profiles: ProfileSummary | null;
-};
-
-export type Conversation = DbRow<'conversations'> & {
-  conversation_members: ConversationMember[];
-  messages?: {
-    body: string;
-    created_at: string;
-    sender_id: string;
-    image_path: string | null;
-    post_id: string | null;
-  }[];
-  muted_until?: string | null;
-};
 
 export type Message = DbRow<'messages'> & {
   sender: ProfileSummary | null;
@@ -35,27 +13,6 @@ export type Message = DbRow<'messages'> & {
   failed?: boolean;
   localImageUri?: string;
 };
-
-export function memberName(member: ConversationMember): string {
-  return member.profiles?.display_name ?? t('words.unknownUser');
-}
-
-export function conversationTitle(conversation: Conversation, myUserId: string): string {
-  if (conversation.is_group) {
-    return conversation.name ?? t('chat.group');
-  }
-  const other = conversation.conversation_members.find((member) => member.user_id !== myUserId);
-  return other?.profiles?.display_name ?? t('words.unknownUser');
-}
-
-export function conversationAvatarPath(
-  conversation: Conversation,
-  myUserId: string,
-): string | null {
-  if (conversation.is_group) return null;
-  const other = conversation.conversation_members.find((member) => member.user_id !== myUserId);
-  return other?.profiles?.avatar_url ?? null;
-}
 
 export async function renameConversation(conversationId: string, name: string): Promise<void> {
   const { error } = await supabase.rpc('rename_conversation', {

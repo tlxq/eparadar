@@ -14,7 +14,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useConversations } from '@/features/chat/hooks';
 import { sharePostToChat } from '@/features/feed/api';
 import { useUserId } from '@/hooks/use-user-id';
-import { conversationTitle } from '@/features/chat/api';
+import { conversationTitle } from '@/lib/chat-state';
 import { getErrorMessage } from '@/lib/errors';
 import { haptic } from '@/lib/haptics';
 import { queryKeys } from '@/lib/query-keys';

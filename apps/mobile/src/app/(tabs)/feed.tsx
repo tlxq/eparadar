@@ -23,7 +23,7 @@ import { PostItem } from '@/features/feed/components/post-item';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { OnMapRow } from '@/features/feed/components/on-map-row';
 import { useFriends } from '@/features/friends/hooks';
-import { usePostPages } from '@/hooks/use-post-pages';
+import { usePostPages } from '@/features/feed/use-post-pages';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { ON_WEB } from '@/lib/platform';
 function FeedSkeleton() {

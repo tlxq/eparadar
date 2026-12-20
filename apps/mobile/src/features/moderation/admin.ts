@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { t } from '@/i18n';
 import { useUserId } from '@/hooks/use-user-id';
 import { queryKeys } from '@/lib/query-keys';
+import type { ReportTargetType } from '@/store/report-sheet';
 
 import {
   fetchIsAdmin,
@@ -10,7 +11,6 @@ import {
   fetchOpenReports,
   markReportHandled,
   removeReportedContent,
-  type ReportTargetType,
 } from './api';
 
 const NEW_MEMBERS_REFRESH_MS = 10_000;

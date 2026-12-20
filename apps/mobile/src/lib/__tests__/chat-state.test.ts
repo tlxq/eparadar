@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import type { Conversation } from '@/features/chat/api';
+import type { Conversation } from '@/lib/chat-state';
 import { isMuted, isUnread, lastActivity, readersOf } from '@/lib/chat-state';
 
 const ME = 'me';

@@ -7,9 +7,12 @@ const mockForget = jest.fn();
 
 jest.mock('expo-router', () => ({ Redirect: () => null }));
 jest.mock('@/features/auth/demo-code', () => ({ DEMO_CODE: 'klass' }));
+jest.mock('@/lib/sign-in', () => ({
+  signIn: (email: string, password: string) => mockSignIn(email, password),
+}));
+
 jest.mock('@/features/auth/api', () => ({
   reserveDemoAccount: (code: string) => mockReserve(code),
-  signIn: (email: string, password: string) => mockSignIn(email, password),
   forgetDemoLogin: () => mockForget(),
 }));
 

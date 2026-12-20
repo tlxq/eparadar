@@ -1,6 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 
-import { useMapFilters } from '@/features/map/use-map-filters';
+import { useMapFilters } from '@/store/map-filters';
 import { queryClient } from '@/lib/queryClient';
 import { useAuthStore } from '@/store/auth';
 

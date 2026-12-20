@@ -27,7 +27,7 @@ const unlabelledTap = {
 };
 
 const screenFiles = ['src/app/**/*.{ts,tsx}', 'src/features/**/*.{ts,tsx}'];
-const screenIgnores = ['**/__tests__/**', '**/*.test.{ts,tsx}', 'src/features/dev/**'];
+const screenIgnores = ['**/__tests__/**', '**/*.test.{ts,tsx}', 'src/lib/test-users.ts'];
 
 const chatImportPath = {
   name: '@/features/chat/api',
@@ -98,7 +98,7 @@ module.exports = [
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['**/__tests__/**', '**/*.test.{ts,tsx}', 'src/features/dev/**'],
+    ignores: ['**/__tests__/**', '**/*.test.{ts,tsx}', 'src/lib/test-users.ts'],
     rules: {
       'no-restricted-syntax': ['error', ...noLiteralText, unlabelledTap],
     },
