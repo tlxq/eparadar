@@ -399,14 +399,14 @@
     "privacy": "integritetspolicyn"
   },
   "checkEmail": {
-    "subtitle": "Skriv koden från mejlet, eller tryck på Bekräfta i mejlet. Sen är kontot klart.",
+    "subtitle": "Du kan också trycka på Bekräfta i mejlet. Sen är kontot klart.",
     "resend": "Skicka ny kod",
     "resent": "Ny kod på väg.",
     "codeMissing": "Skriv hela koden från mejlet.",
     "confirm": "Bekräfta",
     "hasCode": "Skriv koden från mejlet.",
     "code": "Kod",
-    "hadAccount": "Har du redan ett konto? Då har vi mejlat dig hur du loggar in."
+    "hadAccount": "Har du redan ett konto? Mejlet säger hur du loggar in."
   },
   "forgotPassword": {
     "subtitle": "Lugnt, det händer. Skriv din e-post så får du en kod för att välja ett nytt.",
