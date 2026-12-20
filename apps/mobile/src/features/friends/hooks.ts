@@ -8,6 +8,9 @@ import {
   fetchOutgoingRequests,
   fetchPendingRequests,
   fetchSuggestedPolare,
+  fetchSuggestMe,
+  hideSuggestion,
+  setSuggestMe,
   respondToFriendRequest,
   sendFriendRequest,
 } from '@/features/friends/api';
@@ -68,6 +71,48 @@ export function useSuggestedPolare() {
     queryFn: fetchSuggestedPolare,
     enabled: !!userId,
     staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useHideSuggestion() {
+  const userId = useUserId();
+  const removeWithUndo = useUndoableRemoval(queryKeys.suggestedPolare(userId));
+  return (person: { id: string; display_name: string }) =>
+    removeWithUndo({
+      id: person.id,
+      message: t('friends.suggestionHidden', { name: person.display_name }),
+      commit: () => hideSuggestion(userId!, person.id),
+      errorMessage: t('friends.suggestionHideFailed'),
+    });
+}
+
+export function useSuggestMe() {
+  const userId = useUserId();
+  return useQuery({
+    queryKey: queryKeys.suggestMe(userId),
+    queryFn: () => fetchSuggestMe(userId!),
+    enabled: !!userId,
+  });
+}
+
+export function useSetSuggestMe() {
+  const userId = useUserId();
+  const queryClient = useQueryClient();
+  const key = queryKeys.suggestMe(userId);
+
+  return useMutation({
+    mutationFn: (suggestMe: boolean) => setSuggestMe(userId!, suggestMe),
+    onMutate: async (suggestMe) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<boolean>(key);
+      queryClient.setQueryData(key, suggestMe);
+      return { previous };
+    },
+    onError: (error, _vars, context) => {
+      if (context?.previous !== undefined) queryClient.setQueryData(key, context.previous);
+      showToast({ tone: 'error', message: getErrorMessage(error) });
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
   });
 }
 

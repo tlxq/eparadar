@@ -340,6 +340,39 @@ export type Database = {
           },
         ];
       };
+      hidden_suggestions: {
+        Row: {
+          created_at: string;
+          hidden_id: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          hidden_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          hidden_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'hidden_suggestions_hidden_id_fkey';
+            columns: ['hidden_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'hidden_suggestions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       locations: {
         Row: {
           approximate_enabled: boolean;
@@ -904,6 +937,32 @@ export type Database = {
             columns: ['car_id'];
             isOneToOne: false;
             referencedRelation: 'cars';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      privacy_settings: {
+        Row: {
+          suggest_me: boolean;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          suggest_me?: boolean;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          suggest_me?: boolean;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'privacy_settings_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
         ];

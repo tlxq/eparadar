@@ -12,3 +12,9 @@ name: Folk du kanske känner
 - assertVisible: Elsa Strand
 - assertVisible: Lägg till polare
 - back
+- runFlow: ../subflows/settle.yaml
+- tapOn: Dölj Elsa Strand
+- assertVisible: Elsa Strand föreslås inte igen.
+- assertNotVisible: '@elsa · 2 gemensamma polare'
+- tapOn: Ångra
+- assertVisible: '@elsa · 2 gemensamma polare'

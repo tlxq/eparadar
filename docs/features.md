@@ -78,14 +78,15 @@ post or häng; location sharing there only works while the tab is open ([which a
 
 ### 6. Friends (Kompisar)
 
-| Feature         | What the user can do                                                                                                | Screen                                           |
-| --------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Friends list    | See friends and requests; a tap opens the profile; the tab counts waiting requests                                  | `(tabs)/friends.tsx`                             |
-| Add a friend    | Search an exact username (own age group), your QR and "Dela min länk" (`www.eparadar.se/u/<name>`), then Skanna kod | `friends/add.tsx`                                |
-| Scan a code     | Scan a friend's QR (their link) and open their profile                                                              | `friends/scan.tsx`                               |
-| Polare link     | The link opens the app on Android (App Links), else a page with the store button                                    | `u/[username].tsx`, `apps/web/src/pages/u.astro` |
-| Requests        | Accept or decline right on the row; a tap opens the profile; a request both ways is accepted at once                | `(tabs)/friends.tsx`                             |
-| Remove a friend | "Ta bort kompis", with "Ångra"                                                                                      | `(tabs)/friends.tsx`                             |
+| Feature         | What the user can do                                                                                                                                  | Screen                                           |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Friends list    | See friends and requests; a tap opens the profile; the tab counts waiting requests                                                                    | `(tabs)/friends.tsx`                             |
+| Add a friend    | Search an exact username (own age group), your QR and "Dela min länk" (`www.eparadar.se/u/<name>`), then Skanna kod                                   | `friends/add.tsx`                                |
+| Scan a code     | Scan a friend's QR (their link) and open their profile                                                                                                | `friends/scan.tsx`                               |
+| Polare link     | The link opens the app on Android (App Links), else a page with the store button                                                                      | `u/[username].tsx`, `apps/web/src/pages/u.astro` |
+| Requests        | Accept or decline right on the row; a tap opens the profile; a request both ways is accepted at once                                                  | `(tabs)/friends.tsx`                             |
+| Remove a friend | "Ta bort kompis", with "Ångra"                                                                                                                        | `(tabs)/friends.tsx`                             |
+| Suggestions     | "Folk du kanske känner": polares polare in your age group; ✕ hides one for good, with "Ångra"; "Föreslå mig för andra" under Integritet turns you off | `(tabs)/friends.tsx`, `settings.tsx`             |
 
 ### 7. Profile and cars
 

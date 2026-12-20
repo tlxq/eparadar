@@ -28,6 +28,33 @@ export async function fetchSuggestedPolare(): Promise<SuggestedPolare[]> {
   return data ?? [];
 }
 
+export async function hideSuggestion(userId: string, hiddenId: string): Promise<void> {
+  const { error } = await supabase
+    .from('hidden_suggestions')
+    .upsert({ user_id: userId, hidden_id: hiddenId }, { ignoreDuplicates: true });
+  if (error) throw error;
+}
+
+export async function fetchSuggestMe(userId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('privacy_settings')
+    .select('suggest_me')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.suggest_me ?? true;
+}
+
+export async function setSuggestMe(userId: string, suggestMe: boolean): Promise<void> {
+  const { error } = await supabase
+    .from('privacy_settings')
+    .upsert(
+      { user_id: userId, suggest_me: suggestMe, updated_at: new Date().toISOString() },
+      { onConflict: 'user_id' },
+    );
+  if (error) throw error;
+}
+
 type FriendshipStatus = 'pending' | 'accepted' | 'blocked';
 
 type FriendshipRow = Omit<DbRow<'friendships'>, 'status'> & {
