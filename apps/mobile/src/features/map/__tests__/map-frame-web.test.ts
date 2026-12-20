@@ -45,6 +45,11 @@ describe('the web app CSP lets the map frame run', () => {
     expect(missing).toEqual([]);
   });
 
+  it('keeps the router script of every web page allowed', () => {
+    const [hydrate] = scriptHashes('<script>globalThis.__EXPO_ROUTER_HYDRATE__=true;</script>');
+    expect(directive('script-src')).toContain(hydrate);
+  });
+
   it('lets the map fetch tiles and start its workers', () => {
     expect(directive('connect-src')).toContain('https://tiles.openfreemap.org');
     expect(directive('connect-src')).toContain('blob:');
