@@ -33,7 +33,12 @@ import { ON_WEB } from '@/lib/platform';
 type Step = 'name' | 'location' | 'friends';
 
 const CHECK_DELAY_MS = 400;
-const LOCATION_FACTS = t('onboarding.locationFacts', { returnObjects: true });
+const LOCATION_FACTS = [
+  { icon: 'users', text: t('onboarding.locationFacts.who') },
+  { icon: 'clock', text: t('onboarding.locationFacts.fades') },
+  { icon: 'ghost', text: t('onboarding.locationFacts.hide') },
+  { icon: 'eye-slash', text: t('onboarding.locationFacts.skip') },
+] as const;
 const QR_SIZE = 160;
 
 function chosenName(profile: Profile | null | undefined) {
@@ -164,9 +169,9 @@ function LocationStep() {
   return (
     <View style={styles.facts}>
       {LOCATION_FACTS.map((fact) => (
-        <View key={fact} style={styles.fact}>
-          <Icon name="check-circle" size={20} color={theme.success} />
-          <ThemedText style={styles.flex}>{fact}</ThemedText>
+        <View key={fact.icon} style={styles.fact}>
+          <Icon name={fact.icon} size={20} color={theme.textSecondary} />
+          <ThemedText style={styles.flex}>{fact.text}</ThemedText>
         </View>
       ))}
     </View>

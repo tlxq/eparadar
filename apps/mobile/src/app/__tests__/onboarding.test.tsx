@@ -194,6 +194,18 @@ describe('OnboardingScreen', () => {
     await screen.findByText('Välkommen, Kim. Vem kör du med?');
   });
 
+  it('says who sees you, when it fades, how to hide and that skipping keeps you hidden', async () => {
+    const screen = await renderOnboarding();
+    expect(screen.getByText('Bara polare du har sagt ja till ser dig.')).toBeTruthy();
+    expect(screen.getByText('Din plats försvinner från kartan klockan 05:00.')).toBeTruthy();
+    expect(screen.getByText('Med spöket på kartan gömmer du dig.')).toBeTruthy();
+    expect(
+      screen.getByText('Hoppar du över är du gömd. Du kan synas senare med spöket.'),
+    ).toBeTruthy();
+    await act(() => fireEvent.press(screen.getByText('Hoppa över')));
+    expect(useToastStore.getState().toast).toBeNull();
+  });
+
   it('skips sharing and still finishes on the map without asking for a car', async () => {
     const screen = await renderFriendsStep();
     expect(screen.queryByText('Din bil')).toBeNull();

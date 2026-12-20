@@ -54,7 +54,7 @@ name: Skapa ett konto och kom igång
 - extendedWaitUntil:
     visible: Synas på kartan\?
     timeout: 15000
-- assertVisible: Dina polare ser var du är, aldrig någon annan
+- assertVisible: Hoppar du över är du gömd. Du kan synas senare med spöket.
 - takeScreenshot: onboarding-plats
 - tapOn: Hoppa över
 - assertVisible: Välkommen, Kim\. Vem kör du med\?
