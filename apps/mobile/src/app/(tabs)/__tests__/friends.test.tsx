@@ -6,7 +6,8 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: unknown }) => children,
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ router: { push: (href: string) => mockPush(href) } }));
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
 jest.mock('@/hooks/use-tab-bar-inset', () => ({
   useTabContentStyle: () => ({}),
@@ -16,7 +17,9 @@ jest.mock('@/hooks/use-query-error-toast', () => ({ useQueryErrorToast: jest.fn(
 jest.mock('@/hooks/use-pull-refresh', () => ({
   usePullRefresh: () => ({ refreshing: false, onRefresh: jest.fn() }),
 }));
-jest.mock('@/lib/invite', () => ({ inviteFriends: jest.fn() }));
+const mockInvite = jest.fn();
+jest.mock('@/lib/platform', () => ({ ON_WEB: false }));
+jest.mock('@/lib/invite', () => ({ inviteFriends: () => mockInvite() }));
 jest.mock('@/store/pending-removals', () => ({
   useWithoutPendingRemovals: (data: unknown) => data,
 }));
@@ -64,6 +67,16 @@ describe('FriendsScreen', () => {
     ).toBeTruthy();
     await fireEvent.press(screen.getByText('Testa igen'));
     expect(mockRefetchRequests).toHaveBeenCalled();
+  });
+
+  it('has one main button and a quiet invite link when empty', async () => {
+    mockRequests = { data: [], isError: false };
+    const screen = await render(<FriendsScreen />);
+    await fireEvent.press(screen.getAllByLabelText('Lägg till polare')[1]);
+    expect(mockPush).toHaveBeenCalledWith('/friends/add');
+    expect(screen.getByLabelText('Bjud in polare').props.accessibilityRole).toBe('link');
+    await fireEvent.press(screen.getByLabelText('Bjud in polare'));
+    expect(mockInvite).toHaveBeenCalled();
   });
 
   it('says there are no polare only when nothing is waiting', async () => {

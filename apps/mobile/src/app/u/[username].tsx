@@ -36,7 +36,10 @@ export default function PolareLinkScreen() {
         icon="user"
         title={t('addFriend.notFound', { username })}
         message={t('addFriend.notFoundMessage')}
-        action={{ label: t('words.addFriend'), onPress: () => router.replace('/friends/add') }}
+        action={{
+          label: t('addFriend.searchAgain'),
+          onPress: () => router.replace('/friends/add'),
+        }}
       />
     );
 

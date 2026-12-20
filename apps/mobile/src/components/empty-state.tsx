@@ -1,10 +1,10 @@
 import type { IconName } from '@eparadar/icons';
 import { Icon } from '@/components/icon';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Pressed, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type EmptyStateProps = {
@@ -12,7 +12,7 @@ type EmptyStateProps = {
   title: string;
   message: string;
   action?: { label: string; onPress: () => void; icon?: IconName };
-  secondaryAction?: { label: string; onPress: () => void; icon?: IconName };
+  secondaryAction?: { label: string; onPress: () => void };
 };
 
 export function EmptyState({ icon, title, message, action, secondaryAction }: EmptyStateProps) {
@@ -35,13 +35,17 @@ export function EmptyState({ icon, title, message, action, secondaryAction }: Em
         </View>
       ) : null}
       {secondaryAction ? (
-        <Button
-          label={secondaryAction.label}
-          icon={secondaryAction.icon}
-          size="sm"
-          variant="ghost"
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={secondaryAction.label}
+          hitSlop={8}
+          style={({ pressed }) => [styles.link, pressed && Pressed.control]}
           onPress={secondaryAction.onPress}
-        />
+        >
+          <ThemedText type="small" themeColor="brandOnSurface" style={styles.linkText}>
+            {secondaryAction.label}
+          </ThemedText>
+        </Pressable>
       ) : null}
     </View>
   );
@@ -65,4 +69,6 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   message: { maxWidth: 280 },
   action: { marginTop: Spacing.two },
+  link: { minHeight: 44, justifyContent: 'center' },
+  linkText: { textDecorationLine: 'underline' },
 });
