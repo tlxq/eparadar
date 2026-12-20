@@ -728,6 +728,7 @@
   "addFriend": {
     "searchLabel": "Användarnamn",
     "search": "Sök",
+    "searchAgain": "Sök igen",
     "notFound": "Ingen med användarnamnet {{username}}",
     "notFoundMessage": "Kolla stavningen, eller be polaren skicka sin länk.",
     "qrLabel": "QR-kod med {{name}}s länk",

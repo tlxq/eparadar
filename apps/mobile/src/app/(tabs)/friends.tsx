@@ -124,7 +124,6 @@ export default function FriendsScreen() {
                   !ON_WEB
                     ? {
                         label: t('invite.action'),
-                        icon: 'share-network',
                         onPress: () => void inviteFriends(),
                       }
                     : undefined

@@ -25,6 +25,7 @@ export function RequestRow({ request }: { request: Friendship }) {
   const requester = request.requester;
   const accept = useAcceptFriendRequest();
   const declineRequest = useDeclineFriendRequest();
+  const moderationItems = useModerationItems();
 
   function decline() {
     declineRequest({ requestId: request.id, name: requester.display_name });
@@ -40,6 +41,20 @@ export function RequestRow({ request }: { request: Friendship }) {
           name={requester.display_name}
           avatarPath={requester.avatar_url}
           size={AVATAR_SIZE}
+        />
+      }
+      action={
+        <DropdownButton
+          variant="plain"
+          accessibilityLabel={t('common.moreFor', { name: requester.display_name })}
+          items={moderationItems({
+            report: {
+              type: 'profile',
+              id: requester.id,
+              userId: requester.id,
+              name: requester.display_name,
+            },
+          })}
         />
       }
       extra={
