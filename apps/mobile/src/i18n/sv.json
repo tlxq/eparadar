@@ -495,7 +495,7 @@
     "youAreVisible": "Du är synlig",
     "youAreHidden": "Du är gömd",
     "status": "Status",
-    "noStatus": "Ingen"
+    "setStatus": "Sätt status"
   },
   "mapActions": {
     "ghostOn": "Gömd",

@@ -80,12 +80,14 @@ export function MeMenu({ visible, location, anchor, top, onClose, onStatus }: Me
       ) : (
         <>
           <ListRow
-            title={t('meMenu.status')}
+            title={location?.status_text ? t('meMenu.status') : t('meMenu.setStatus')}
             leading={<Icon name="chat-circle-dots" size={24} color={theme.text} />}
             trailing={
-              <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-                {location?.status_text ?? t('meMenu.noStatus')}
-              </ThemedText>
+              location?.status_text ? (
+                <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+                  {location.status_text}
+                </ThemedText>
+              ) : undefined
             }
             onPress={() => {
               onClose();
