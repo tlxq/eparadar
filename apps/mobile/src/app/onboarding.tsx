@@ -6,11 +6,13 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
+import { Tappable } from '@/components/tappable';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { AuthTopBar } from '@/features/auth/components/auth-top-bar';
 import { signUpProgress } from '@/features/auth/sign-up-steps';
+import { usernameCandidate } from '@/features/auth/username-suggestion';
 import { displayNameError, normalizeUsername, usernameError } from '@/features/auth/validation';
 import { AddFriendPanel } from '@/features/friends/components/add-friend-panel';
 import {
@@ -33,6 +35,7 @@ import { ON_WEB } from '@/lib/platform';
 type Step = 'name' | 'location' | 'friends';
 
 const CHECK_DELAY_MS = 400;
+const SUGGESTION_TRIES = 2;
 const LOCATION_FACTS = [
   { icon: 'users', text: t('onboarding.locationFacts.who') },
   { icon: 'clock', text: t('onboarding.locationFacts.fades') },
@@ -47,20 +50,33 @@ function chosenName(profile: Profile | null | undefined) {
   return { displayName: profile.display_name, username: profile.username };
 }
 
-function useUsernameTaken(input: string) {
-  const [checked, setChecked] = useState<{ username: string; taken: boolean } | null>(null);
+type Checked = { username: string; taken: boolean; suggestion: string | null };
+
+async function findFreeUsername(base: string): Promise<string | null> {
+  for (let attempt = 0; attempt < SUGGESTION_TRIES; attempt++) {
+    const candidate = usernameCandidate(base);
+    if ((await isUsernameAvailable(candidate)) === true) return candidate;
+  }
+  return null;
+}
+
+function useUsernameCheck(input: string) {
+  const [checked, setChecked] = useState<Checked | null>(null);
   const username = normalizeUsername(input);
   const valid = !usernameError(username);
 
   useEffect(() => {
     if (!valid) return;
     let active = true;
-    const timer = setTimeout(() => {
-      isUsernameAvailable(username)
-        .then((available) => {
-          if (active) setChecked({ username, taken: available === false });
-        })
-        .catch(() => undefined);
+    const timer = setTimeout(async () => {
+      try {
+        const available = await isUsernameAvailable(username);
+        if (!active || available === null) return;
+        const suggestion = available ? null : await findFreeUsername(username).catch(() => null);
+        if (active) setChecked({ username, taken: !available, suggestion });
+      } catch {
+        return;
+      }
     }, CHECK_DELAY_MS);
     return () => {
       active = false;
@@ -68,9 +84,14 @@ function useUsernameTaken(input: string) {
     };
   }, [username, valid]);
 
-  const taken = valid && checked?.username === username && checked.taken;
-  const markTaken = () => setChecked({ username, taken: true });
-  return [taken, markTaken] as const;
+  const current = valid && checked?.username === username ? checked : null;
+  const markTaken = () => setChecked({ username, taken: true, suggestion: null });
+  return {
+    taken: !!current?.taken,
+    free: !!current && !current.taken,
+    suggestion: current?.suggestion ?? null,
+    markTaken,
+  };
 }
 
 function NameStep({ top, onDone }: { top: ReactNode; onDone: () => Promise<void> }) {
@@ -81,7 +102,7 @@ function NameStep({ top, onDone }: { top: ReactNode; onDone: () => Promise<void>
   const [values, setValues] = useState(() => chosenName(profile));
   const [errors, setErrors] = useState<{ name?: string | null; username?: string | null }>({});
   const [saving, setSaving] = useState(false);
-  const [taken, markTaken] = useUsernameTaken(values.username);
+  const { taken, free, suggestion, markTaken } = useUsernameCheck(values.username);
   const [filledFor, setFilledFor] = useState(profile?.id);
 
   if (profile && filledFor !== profile.id) {
@@ -151,12 +172,22 @@ function NameStep({ top, onDone }: { top: ReactNode; onDone: () => Promise<void>
         autoComplete="username-new"
         textContentType="username"
         maxLength={21}
-        hint={t('onboarding.usernameHint')}
+        hint={free ? t('onboarding.usernameFree') : t('onboarding.usernameHint')}
         value={values.username}
         onChangeText={setUsername}
         onSubmitEditing={save}
         error={errors.username ?? (taken ? t('onboarding.usernameTaken') : null)}
       />
+      {taken && suggestion ? (
+        <Tappable
+          accessibilityLabel={t('onboarding.usernameSuggest', { name: suggestion })}
+          onPress={() => setUsername(suggestion)}
+        >
+          <ThemedText type="smallBold" themeColor="brandOnSurface">
+            {t('onboarding.usernameSuggest', { name: suggestion })}
+          </ThemedText>
+        </Tappable>
+      ) : null}
     </AuthShell>
   );
 }
