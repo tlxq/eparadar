@@ -1,4 +1,3 @@
-import { MINIMUM_AGE } from '@eparadar/legal';
 import { StyleSheet, View } from 'react-native';
 
 import { t } from '@/i18n';
@@ -57,10 +56,8 @@ export function BirthDatePicker({ value, onChange, now = new Date() }: BirthDate
   );
 }
 
-export function minimumAgeParts(now = new Date()): DateParts {
-  const month = now.getMonth() + 1;
-  const year = now.getFullYear() - MINIMUM_AGE;
-  return { year, month, day: Math.min(now.getDate(), daysInMonth(year, month)) };
+export function todayParts(now = new Date()): DateParts {
+  return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
 }
 
 export function PickedAge({

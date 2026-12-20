@@ -4,12 +4,13 @@ import { router } from 'expo-router';
 
 import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
-import { BirthDatePicker, PickedAge, minimumAgeParts } from '@/components/birth-date-picker';
+import { BirthDatePicker, PickedAge, todayParts } from '@/components/birth-date-picker';
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { saveBirthDate } from '@/features/profile/age';
 import { useUserId } from '@/hooks/use-user-id';
 import { birthDateError, toBirthDate, type DateParts } from '@/lib/age';
+import { markAgeRefused } from '@/lib/age-refusal';
 import { phoneSaysTooYoung } from '@/lib/age-signal';
 import { signOut } from '@/features/auth/api';
 import { getErrorMessage } from '@/lib/errors';
@@ -18,7 +19,7 @@ import { queryKeys } from '@/lib/query-keys';
 export default function AgeScreen() {
   const userId = useUserId();
   const queryClient = useQueryClient();
-  const [parts, setParts] = useState<DateParts>(() => minimumAgeParts());
+  const [parts, setParts] = useState<DateParts>(() => todayParts());
   const [picked, setPicked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -41,6 +42,7 @@ export default function AgeScreen() {
     setError(null);
     try {
       if ((await phoneSaysTooYoung()) || !(await saveBirthDate(birthDate))) {
+        void markAgeRefused();
         router.replace('/age-refused');
         return;
       }

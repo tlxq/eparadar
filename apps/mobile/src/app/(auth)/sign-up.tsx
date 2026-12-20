@@ -1,11 +1,11 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { MINIMUM_AGE } from '@eparadar/legal';
 import { Link, router, useFocusEffect } from 'expo-router';
 import { BackHandler, Keyboard, type TextInputInstance } from 'react-native';
 
 import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
-import { BirthDatePicker, PickedAge, minimumAgeParts } from '@/components/birth-date-picker';
+import { BirthDatePicker, PickedAge, todayParts } from '@/components/birth-date-picker';
 import { Button } from '@/components/button';
 import { PasswordField } from '@/components/password-field';
 import { TextField } from '@/components/text-field';
@@ -16,6 +16,7 @@ import { signUpProgress } from '@/features/auth/sign-up-steps';
 import { MIN_PASSWORD_LENGTH, emailError, passwordError } from '@/features/auth/validation';
 import { useTheme } from '@/hooks/use-theme';
 import { ageOn, birthDateError, toBirthDate, type DateParts } from '@/lib/age';
+import { markAgeRefused, wasAgeRefused } from '@/lib/age-refusal';
 import { phoneSaysTooYoung } from '@/lib/age-signal';
 import { getErrorMessage } from '@/lib/errors';
 import { ON_WEB } from '@/lib/platform';
@@ -49,7 +50,20 @@ export default function SignUpScreen() {
   const passwordRef = useRef<TextInputInstance>(null);
   const [errors, setErrors] = useState<Partial<Record<Field, string | null>>>({});
   const [loading, setLoading] = useState(false);
-  const [birthParts, setBirthParts] = useState<DateParts>(() => minimumAgeParts());
+  const [birthParts, setBirthParts] = useState<DateParts>(() => todayParts());
+  const [refusedBefore, setRefusedBefore] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    wasAgeRefused().then((refused) => {
+      if (!active || !refused) return;
+      setRefusedBefore(true);
+      router.replace('/age-refused');
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const step = STEPS[stepIndex];
   const isLast = stepIndex === STEPS.length - 1;
@@ -88,6 +102,7 @@ export default function SignUpScreen() {
   }
 
   function refuse() {
+    void markAgeRefused();
     router.replace('/age-refused');
   }
 
@@ -157,7 +172,7 @@ export default function SignUpScreen() {
         />
       }
     >
-      {step === 'birthDate' ? (
+      {refusedBefore ? null : step === 'birthDate' ? (
         <>
           <BirthDatePicker value={birthParts} onChange={setBirthDate} />
           <PickedAge value={birthParts} picked={!!values.birthDate} />
