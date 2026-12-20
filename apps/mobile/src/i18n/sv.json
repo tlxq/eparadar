@@ -290,7 +290,7 @@
     "invalid": "Det datumet ser inte rätt ut.",
     "missing": "Välj ditt födelsedatum.",
     "title": "Födelsedatum",
-    "why": "Det gör epaRadar tryggare. Bara födelseåret sparas, och bara du ser det. Det går inte att ändra senare."
+    "why": "Ingen annan ser ditt födelsedatum."
   },
   "detail": {
     "showProfile": "Visa din profil",
