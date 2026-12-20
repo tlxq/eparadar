@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { Icon } from '@/components/icon';
+import { IconTile } from '@/components/icon-tile';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { Spacing } from '@/constants/theme';
 
 type ErrorStateProps = {
   message: string;
@@ -14,7 +13,6 @@ type ErrorStateProps = {
 };
 
 export function ErrorState({ message, onRetry }: ErrorStateProps) {
-  const theme = useTheme();
   const [retrying, setRetrying] = useState(false);
 
   async function retry() {
@@ -28,9 +26,7 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
 
   return (
     <View accessibilityRole="alert" style={styles.container}>
-      <View style={[styles.iconTile, { backgroundColor: `${theme.danger}24` }]}>
-        <Icon name="cloud-slash" size={24} color={theme.danger} />
-      </View>
+      <IconTile icon="cloud-slash" tone="danger" style={styles.iconTile} />
       <ThemedText style={[styles.center, styles.message]}>{message}</ThemedText>
       <View style={styles.action}>
         <Button
@@ -54,11 +50,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
   },
   iconTile: {
-    width: 64,
-    height: 64,
-    borderRadius: Radius.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: Spacing.one,
   },
   center: { textAlign: 'center' },
