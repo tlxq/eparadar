@@ -38,9 +38,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const packageName = isStore ? STORE_PACKAGE : DEV_PACKAGE;
   const googleServicesFile = process.env.GOOGLE_SERVICES_JSON ?? config.android?.googleServicesFile;
   const hasFirebase = hasAndroidClient(googleServicesFile, packageName);
+  const {
+    codeSigningCertificate: _cert,
+    codeSigningMetadata: _meta,
+    ...unsignedUpdates
+  } = config.updates ?? {};
 
   return {
     ...config,
+    updates: isStore ? config.updates : unsignedUpdates,
     name: isStore ? config.name : `${config.name} Dev`,
     icon: isStore ? config.icon : './assets/images/dev/icon.png',
     ios: {
