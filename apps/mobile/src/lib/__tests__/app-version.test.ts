@@ -42,8 +42,9 @@ describe('storeLinkIfTooOld', () => {
     expect(storeLinkIfTooOld(file, 'android', '1.0')).toBeNull();
   });
 
-  it('keeps every build working with the published file', () => {
-    expect(storeLinkIfTooOld(versionFile, 'android', '1')).toBeNull();
+  it('lets 0.6.0 (build 15) through and sends older builds to the store', () => {
+    expect(storeLinkIfTooOld(versionFile, 'android', '15')).toBeNull();
+    expect(storeLinkIfTooOld(versionFile, 'android', '14')).toBe(store);
     expect(versionFile.android.store).toBe(store);
   });
 });

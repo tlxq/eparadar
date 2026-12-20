@@ -253,58 +253,6 @@ export type Database = {
         };
         Relationships: [];
       };
-      friend_code_attempts: {
-        Row: {
-          attempted_at: string;
-          id: number;
-          user_id: string;
-        };
-        Insert: {
-          attempted_at?: string;
-          id?: never;
-          user_id: string;
-        };
-        Update: {
-          attempted_at?: string;
-          id?: never;
-          user_id?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'friend_code_attempts_user_id_fkey';
-            columns: ['user_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      friend_codes: {
-        Row: {
-          code: string;
-          expires_at: string;
-          user_id: string;
-        };
-        Insert: {
-          code: string;
-          expires_at: string;
-          user_id: string;
-        };
-        Update: {
-          code?: string;
-          expires_at?: string;
-          user_id?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'friend_codes_user_id_fkey';
-            columns: ['user_id'];
-            isOneToOne: true;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
       friendships: {
         Row: {
           addressee_id: string;
@@ -725,38 +673,6 @@ export type Database = {
             foreignKeyName: 'messages_sender_id_fkey';
             columns: ['sender_id'];
             isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      nearby_presence: {
-        Row: {
-          lat: number;
-          lng: number;
-          open: boolean;
-          seen_at: string;
-          user_id: string;
-        };
-        Insert: {
-          lat: number;
-          lng: number;
-          open?: boolean;
-          seen_at?: string;
-          user_id: string;
-        };
-        Update: {
-          lat?: number;
-          lng?: number;
-          open?: boolean;
-          seen_at?: string;
-          user_id?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'nearby_presence_user_id_fkey';
-            columns: ['user_id'];
-            isOneToOne: true;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
@@ -1529,20 +1445,6 @@ export type Database = {
         Args: { group_name?: string; other_user_ids: string[] };
         Returns: string;
       };
-      current_friend_code: {
-        Args: { rotate?: boolean };
-        Returns: {
-          code: string;
-          expires_at: string;
-          user_id: string;
-        };
-        SetofOptions: {
-          from: '*';
-          to: 'friend_codes';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
       delete_account_attempt: { Args: { p_user_id: string }; Returns: boolean };
       evening_heat: {
         Args: never;
@@ -1565,7 +1467,6 @@ export type Database = {
       };
       flush_problem_mails: { Args: never; Returns: number };
       flush_report_mails: { Args: never; Returns: undefined };
-      generate_friend_code: { Args: never; Returns: string };
       has_any_friendship_row: {
         Args: { a: string; b: string };
         Returns: boolean;
@@ -1599,17 +1500,12 @@ export type Database = {
         Args: { p_conversation_id: string };
         Returns: undefined;
       };
-      leave_nearby: { Args: never; Returns: undefined };
       mark_conversation_read: {
         Args: { p_conversation_id: string };
         Returns: string;
       };
       meetup_here_now_count: { Args: { p_meetup_id: string }; Returns: number };
       meetup_interest_count: { Args: { p_meetup_id: string }; Returns: number };
-      metres_between: {
-        Args: { lat1: number; lat2: number; lng1: number; lng2: number };
-        Returns: number;
-      };
       mutual_friends: {
         Args: { p_user_id: string };
         Returns: {
@@ -1632,20 +1528,10 @@ export type Database = {
       purge_expired_mutes: { Args: never; Returns: undefined };
       purge_expired_post_places: { Args: never; Returns: undefined };
       purge_expired_problem_reports: { Args: never; Returns: number };
-      purge_friend_code_attempts: { Args: never; Returns: undefined };
       purge_polare_lookups: { Args: never; Returns: undefined };
       purge_rate_limit_attempts: { Args: never; Returns: undefined };
       purge_unconfirmed_signups: { Args: never; Returns: undefined };
       queue_orphan_storage_files: { Args: never; Returns: number };
-      redeem_friend_code: {
-        Args: { friend_code: string };
-        Returns: {
-          avatar_url: string;
-          display_name: string;
-          outcome: string;
-          user_id: string;
-        }[];
-      };
       release_problem_mail: {
         Args: { p_problem_id: string };
         Returns: undefined;
@@ -1690,16 +1576,6 @@ export type Database = {
       same_age_group_pair: {
         Args: { p_a: string; p_b: string };
         Returns: boolean;
-      };
-      scan_nearby: {
-        Args: { p_lat: number; p_lng: number };
-        Returns: {
-          avatar_url: string;
-          display_name: string;
-          request_state: string;
-          user_id: string;
-          username: string;
-        }[];
       };
       send_friend_request: {
         Args: { target_user_id: string };

@@ -32,7 +32,7 @@ The database decides who sees what. Every read goes through a policy that checks
 Every table in `public`, with its links. `||--o{` is one-to-many (one profile has many posts),
 `||--o|` is one-to-one. Every table has row-level security; a column marked `expires` is
 cleared by a server job on a timer (see "What runs on a timer"). Left out: the bookkeeping tables (`admins`,
-`analytics_events`, `rate_limit_attempts`, `friend_code_attempts`, `delete_account_attempts`,
+`analytics_events`, `rate_limit_attempts`, `delete_account_attempts`,
 `age_refusals`, `report_mails`, `storage_cleanup`).
 
 ```mermaid
@@ -41,11 +41,9 @@ erDiagram
     profiles ||--o| profile_bios : "has"
     profiles ||--o| notification_settings : "has"
     profiles ||--o{ push_tokens : "has"
-    profiles ||--o| friend_codes : "shares"
     profiles ||--o{ friendships : "asks"
     profiles ||--o{ friendships : "is asked"
     profiles ||--o| locations : "shares"
-    profiles ||--o| nearby_presence : "is near"
     profiles ||--o{ heat_points : "leaves"
     profiles ||--o{ cars : "owns"
     profiles ||--o{ posts : "writes"
@@ -96,11 +94,6 @@ erDiagram
         uuid user_id FK
         text token
     }
-    friend_codes {
-        uuid user_id PK, FK
-        text code
-        timestamptz expires_at "expires"
-    }
     friendships {
         uuid id PK
         uuid requester_id FK
@@ -116,12 +109,6 @@ erDiagram
         timestamptz hidden_until "hide ends"
         text status_text
         timestamptz status_expires_at "expires"
-    }
-    nearby_presence {
-        uuid user_id PK, FK
-        float8 lat
-        float8 lng
-        timestamptz seen_at "expires"
     }
     heat_points {
         uuid user_id PK, FK
