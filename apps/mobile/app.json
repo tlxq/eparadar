@@ -144,9 +144,7 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.ACTIVITY_RECOGNITION",
-        "android.permission.READ_CALENDAR",
-        "android.permission.WRITE_CALENDAR"
+        "android.permission.ACTIVITY_RECOGNITION"
       ],
       "package": "com.tlxq.eparadar",
       "googleServicesFile": "./google-services.json"
@@ -169,15 +167,6 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "epaRadar använder din plats för att visa var du är på kartan för dina kompisar."
-        }
-      ],
-      [
-        "expo-calendar",
-        {
-          "writeOnlyAccess": true,
-          "calendarPermission": "epaRadar öppnar din kalender så att du kan lägga till ett häng. Appen läser aldrig dina kalenderhändelser.",
-          "writeOnlyCalendarPermission": "epaRadar lägger bara till det häng du väljer i din kalender. Appen läser aldrig dina kalenderhändelser.",
-          "remindersPermission": false
         }
       ],
       [
