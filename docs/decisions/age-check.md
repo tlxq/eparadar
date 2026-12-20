@@ -12,7 +12,7 @@ that user. Only the birth year is kept (`user_ages`), the full date is dropped.
 
 **Order, like the big social apps:** the app opens on a start page (Skapa konto, Logga in). Sign-up asks
 the birth date first, on day, month and year wheels titled "Födelsedatum", without saying the
-limit. Under 15 before an account exists shows a calm explanation and "Till start"; nothing is
+limit; the wheels start on today's date. Under 15 before an account exists shows a calm explanation and "Till start"; nothing is
 saved on the device, so someone who typed the wrong date can start over. A refusal of a
 signed-in user stays final through `set_my_birth_date`. The limit isn't shown beforehand, so
 a child isn't told which date to pick.

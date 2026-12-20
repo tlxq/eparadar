@@ -9,7 +9,7 @@ name: Skapa ett konto och kom igång
     timeout: 15000
 - takeScreenshot: registrering
 - repeat:
-    times: 30
+    times: 60
     while:
       notVisible: År 2009
     commands:

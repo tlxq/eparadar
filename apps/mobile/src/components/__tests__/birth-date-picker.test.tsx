@@ -1,15 +1,19 @@
 import { describe, expect, it } from '@jest/globals';
 import { render } from '@testing-library/react-native';
 
-import { PickedAge, minimumAgeParts } from '@/components/birth-date-picker';
+import { MINIMUM_AGE } from '@eparadar/legal';
 
-describe('minimumAgeParts', () => {
-  it('is the date exactly 15 years ago', () => {
-    expect(minimumAgeParts(new Date(2026, 11, 8))).toEqual({ year: 2011, month: 12, day: 8 });
+import { PickedAge, todayParts } from '@/components/birth-date-picker';
+
+describe('todayParts', () => {
+  it('is today, not a date that depends on the age limit', () => {
+    expect(todayParts(new Date(2026, 11, 8))).toEqual({ year: 2026, month: 12, day: 8 });
+    expect(todayParts(new Date(2028, 1, 29))).toEqual({ year: 2028, month: 2, day: 29 });
   });
 
-  it('falls back to the last day when the day does not exist then', () => {
-    expect(minimumAgeParts(new Date(2028, 1, 29))).toEqual({ year: 2013, month: 2, day: 28 });
+  it('does not start on the year of the minimum age', () => {
+    const now = new Date(2026, 11, 8);
+    expect(todayParts(now).year).not.toBe(now.getFullYear() - MINIMUM_AGE);
   });
 });
 

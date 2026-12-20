@@ -5,7 +5,7 @@ import { BackHandler, Keyboard, type TextInputInstance } from 'react-native';
 
 import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
-import { BirthDatePicker, PickedAge, minimumAgeParts } from '@/components/birth-date-picker';
+import { BirthDatePicker, PickedAge, todayParts } from '@/components/birth-date-picker';
 import { Button } from '@/components/button';
 import { PasswordField } from '@/components/password-field';
 import { TextField } from '@/components/text-field';
@@ -49,7 +49,7 @@ export default function SignUpScreen() {
   const passwordRef = useRef<TextInputInstance>(null);
   const [errors, setErrors] = useState<Partial<Record<Field, string | null>>>({});
   const [loading, setLoading] = useState(false);
-  const [birthParts, setBirthParts] = useState<DateParts>(() => minimumAgeParts());
+  const [birthParts, setBirthParts] = useState<DateParts>(() => todayParts());
 
   const step = STEPS[stepIndex];
   const isLast = stepIndex === STEPS.length - 1;

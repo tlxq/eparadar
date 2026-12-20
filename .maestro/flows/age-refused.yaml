@@ -7,12 +7,12 @@ name: Åldersgräns
     visible: Födelsedatum
     timeout: 15000
 - repeat:
-    times: 4
+    times: 3
     commands:
       - swipe:
           from:
             id: birth-year
-          direction: UP
+          direction: DOWN
           duration: 300
 - tapOn: Nästa
 - extendedWaitUntil:

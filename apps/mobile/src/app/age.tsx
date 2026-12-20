@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 
 import { t } from '@/i18n';
 import { AuthShell } from '@/components/auth-shell';
-import { BirthDatePicker, PickedAge, minimumAgeParts } from '@/components/birth-date-picker';
+import { BirthDatePicker, PickedAge, todayParts } from '@/components/birth-date-picker';
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { saveBirthDate } from '@/features/profile/age';
@@ -18,7 +18,7 @@ import { queryKeys } from '@/lib/query-keys';
 export default function AgeScreen() {
   const userId = useUserId();
   const queryClient = useQueryClient();
-  const [parts, setParts] = useState<DateParts>(() => minimumAgeParts());
+  const [parts, setParts] = useState<DateParts>(() => todayParts());
   const [picked, setPicked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
