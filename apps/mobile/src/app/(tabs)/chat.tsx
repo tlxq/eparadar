@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
-import { FlatList, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -11,15 +11,15 @@ import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { Avatar } from '@/components/avatar';
 import { ConversationAvatar } from '@/components/conversation-avatar';
 import { EmptyState } from '@/components/empty-state';
-import { IconButton } from '@/components/icon-button';
 import { Fab } from '@/components/fab';
 import { ListRow } from '@/components/list-row';
 import { ScreenBackground } from '@/components/screen-background';
 import { ScreenHeader } from '@/components/screen-header';
+import { SearchField } from '@/components/search-field';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { loadError, t } from '@/i18n';
-import { Fonts, Radius, Spacing, Typography } from '@/constants/theme';
+import { Fonts, Radius, Spacing } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
 import {
@@ -29,7 +29,6 @@ import {
   type Conversation,
 } from '@/features/chat/api';
 import { isMuted, isUnread, readersOf } from '@/lib/chat-state';
-import { HIDE_CARET } from '@/lib/app-env';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
@@ -136,7 +135,6 @@ function useTicker(active: boolean) {
 }
 
 export default function ChatListScreen() {
-  const theme = useTheme();
   const typingByConversation = useTypingStore((state) => state.byConversation);
   const anyTyping = Object.values(typingByConversation).some(
     (typists) => Object.keys(typists).length > 0,
@@ -258,30 +256,12 @@ export default function ChatListScreen() {
               <ScreenHeader root title={t('chatList.title')} />
               <View style={styles.headerBlock}>
                 {hasAny ? (
-                  <View style={[styles.search, { backgroundColor: theme.backgroundElement }]}>
-                    <Icon name="magnifying-glass" size={20} color={theme.textSecondary} />
-                    <TextInput
-                      value={query}
-                      onChangeText={setQuery}
-                      placeholder={t('chatList.search')}
-                      placeholderTextColor={theme.textSecondary}
-                      accessibilityLabel={t('chatList.search')}
-                      caretHidden={HIDE_CARET}
-                      returnKeyType="search"
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      style={[styles.searchInput, { color: theme.text }]}
-                    />
-                    {query ? (
-                      <IconButton
-                        icon="x-circle"
-                        variant="plain"
-                        size={32}
-                        accessibilityLabel={t('common.clearSearch')}
-                        onPress={() => setQuery('')}
-                      />
-                    ) : null}
-                  </View>
+                  <SearchField
+                    value={query}
+                    onChangeText={setQuery}
+                    placeholder={t('chatList.search')}
+                    accessibilityLabel={t('chatList.search')}
+                  />
                 ) : null}
               </View>
             </>
@@ -335,19 +315,6 @@ const styles = StyleSheet.create({
   headerBlock: {
     paddingHorizontal: Spacing.three,
     paddingBottom: Spacing.two,
-  },
-  search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    minHeight: 48,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Radius.md,
-  },
-  searchInput: {
-    flex: 1,
-    ...Typography.input,
-    paddingVertical: Spacing.two,
   },
   meta: { alignItems: 'flex-end', gap: Spacing.one, minWidth: 40 },
   metaTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
