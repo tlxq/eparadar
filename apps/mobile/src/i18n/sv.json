@@ -443,7 +443,12 @@
     "groupMessages": "Meddelanden du har skickat i grupper försvinner också.",
     "delete": "Radera kontot",
     "keep": "Behåll kontot",
-    "failed": "Kunde inte radera kontot. Testa igen."
+    "failed": "Kunde inte radera kontot. Testa igen.",
+    "forgotPassword": "Glömt lösenord?",
+    "forgotTitle": "Logga ut och byt lösenord?",
+    "forgotMessage": "Du loggas ut och får en kod på e-post för att välja ett nytt lösenord.",
+    "forgotConfirm": "Logga ut",
+    "exportFirst": "Ladda ner dina uppgifter först"
   },
   "onboarding": {
     "locationFacts": ["Dina polare ser var du är, aldrig någon annan"],
@@ -637,7 +642,8 @@
     "chosenPhoto": "Vald bild",
     "placeOnHint": "Polare ser inlägget där du är nu, till 05:00. Slå av här om du ångrar dig.",
     "placeOffHint": "Bara polare ser det, och det försvinner från kartan klockan 05:00.",
-    "tagVehicle": "Tagga bil"
+    "tagVehicle": "Tagga bil",
+    "friendsOnly": "Bara dina polare ser det"
   },
   "postItem": {
     "showVehicle": "Visa bilen {{car}}",

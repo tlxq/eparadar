@@ -17,8 +17,9 @@ jest.mock('expo-router', () => ({
 }));
 
 jest.mock('@/store/auth', () => ({
-  useAuthStore: (selector: (state: { session: { user: { id: string } } }) => unknown) =>
-    selector({ session: { user: { id: 'user-1' } } }),
+  useAuthStore: (
+    selector: (state: { session: { user: { id: string; email: string } } }) => unknown,
+  ) => selector({ session: { user: { id: 'user-1', email: 'anna@example.com' } } }),
 }));
 
 const mockFetchMyLocation = jest.fn();
@@ -163,6 +164,17 @@ describe('SettingsScreen privacy section', () => {
     const logOut = await screen.findByText('Logga ut');
     const remove = screen.getByText('Radera konto');
     expect(cardOf(logOut)).not.toBe(cardOf(remove));
+    await screen.unmount();
+    client.clear();
+  });
+});
+
+describe('SettingsScreen account section', () => {
+  it('shows the current address on the Byt e-post row', async () => {
+    mockFetchMyLocation.mockResolvedValue(null as never);
+    const { client, screen } = await renderSettings();
+    const row = await screen.findByTestId('change-email');
+    expect(row.props.accessibilityLabel).toBe('Byt e-post anna@example.com');
     await screen.unmount();
     client.clear();
   });

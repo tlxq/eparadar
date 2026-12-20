@@ -53,6 +53,15 @@ describe('NewPostScreen car picker', () => {
     return screen;
   }
 
+  it('says that only friends see the post', async () => {
+    const screen = await render(
+      <QueryWrapper>
+        <NewPostScreen />
+      </QueryWrapper>,
+    );
+    expect(screen.getByText('Bara dina polare ser det')).toBeTruthy();
+  });
+
   it('tags the only car without a tap', async () => {
     mockCars = [{ id: 'car-1', nickname: 'Volvon', make: 'Volvo', model: '240' }];
     await publish(null);

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { router } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,8 +14,10 @@ import { PasswordField } from '@/components/password-field';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { deleteAccount } from '@/features/auth/api';
-import { confirmDestructive } from '@/lib/confirm';
+import { deleteAccount, signOut } from '@/features/auth/api';
+import { useAuthStore } from '@/store/auth';
+import { useDataExport } from '@/features/profile/export';
+import { confirm, confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import { showToast } from '@/store/toast';
 import { goBackOr } from '@/lib/navigation';
@@ -27,6 +30,8 @@ export default function DeleteAccountScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const email = useAuthStore((s) => s.session?.user.email ?? '');
+  const { exporting, run: exportData } = useDataExport();
 
   async function handleDelete() {
     if (!password) {
@@ -48,6 +53,22 @@ export default function DeleteAccountScreen() {
       showToast({ message: t('deleteAccount.deleted') });
     } catch (err) {
       setBusy(false);
+      setError(getErrorMessage(err));
+    }
+  }
+
+  async function handleForgot() {
+    const ok = await confirm({
+      title: t('deleteAccount.forgotTitle'),
+      message: t('deleteAccount.forgotMessage'),
+      confirmLabel: t('deleteAccount.forgotConfirm'),
+      icon: 'sign-out',
+    });
+    if (!ok) return;
+    try {
+      await signOut();
+      router.push({ pathname: '/(auth)/forgot-password', params: { email } });
+    } catch (err) {
       setError(getErrorMessage(err));
     }
   }
@@ -85,6 +106,21 @@ export default function DeleteAccountScreen() {
               error={error}
               returnKeyType="done"
               onSubmitEditing={handleDelete}
+            />
+            <Button
+              label={t('deleteAccount.forgotPassword')}
+              variant="ghost"
+              size="sm"
+              disabled={busy}
+              onPress={handleForgot}
+            />
+            <Button
+              label={exporting ? t('settings.exporting') : t('deleteAccount.exportFirst')}
+              variant="ghost"
+              size="sm"
+              loading={exporting}
+              disabled={busy}
+              onPress={exportData}
             />
             <Button label={t('deleteAccount.keep')} disabled={busy} onPress={() => goBackOr('/')} />
             <Button
