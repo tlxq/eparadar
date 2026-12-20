@@ -27,7 +27,6 @@ import {
   useMeetupDetail,
   useToggleInterest,
 } from '@/features/meetups/hooks';
-import { AddToCalendarRow } from '@/features/meetups/add-to-calendar-row';
 import { InviteCard } from '@/features/meetups/invite-card';
 import { InviteMeetupSheet } from '@/features/meetups/invite-meetup-sheet';
 import { ShareMeetupSheet } from '@/features/meetups/share-meetup-sheet';
@@ -298,12 +297,6 @@ export default function MeetupDetailScreen() {
               </View>
             )}
           </View>
-
-          {over || ON_WEB ? null : (
-            <View style={styles.rowsBleed}>
-              <AddToCalendarRow meetup={meetup} />
-            </View>
-          )}
 
           {meetup.hereNow.length > 0 && !ON_WEB ? (
             <PeopleSection label={t('meetup.hereNow')} people={meetup.hereNow} />
