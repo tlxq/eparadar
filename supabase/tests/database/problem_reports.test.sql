@@ -1,6 +1,6 @@
 begin;
 
-select plan(27);
+select plan(30);
 
 select tests.create_user('a7000001-0000-0000-0000-000000000001', 'test_problem_alice', 'Alice');
 select tests.create_user('b7000002-0000-0000-0000-000000000002', 'test_problem_bob', 'Bob');
@@ -15,6 +15,10 @@ select vault.create_secret('http://localhost:9/notify-report', 'notify_report_fu
 
 create temp table queued_before as select count(*)::int as n from net.http_request_queue;
 grant select on queued_before to public;
+
+select hasnt_index('public', 'problem_reports', 'problem_reports_time_idx', 'problem reports have no index on created_at alone');
+select has_index('public', 'problem_reports', 'problem_reports_reporter_time_idx', array['reporter_id', 'created_at'], 'the rate limit reads reporter and time from an index');
+select has_index('public', 'problem_reports', 'problem_reports_unmailed_idx', 'created_at', 'the mail retry reads unmailed reports from an index');
 
 select tests.login_anon();
 
