@@ -18,8 +18,8 @@ request. Nothing is shared until the other person accepts it.
 - On Android the link opens the app (App Links: `assetlinks.json` on www.eparadar.se and an intent filter in
   `app.config.ts`). Elsewhere it opens a static page that shows the name from the link and the store button; it
   looks nothing up, so it can't be used to check whether a username exists.
-- The radar, the 5-minute codes and their tables stay on the server until the build with this sheet is the oldest
-  one allowed (`apps/web/public/app/version.json`), then go (plan step 5b).
+- The radar, the 5-minute codes and their tables stayed on the server until 0.6.0 (build 15), the first build
+  with this sheet, was the oldest one allowed (`apps/web/public/app/version.json`); then they went.
 
 **Why:** the reference apps add friends by username and link, with one control (the request). The old rule
 (friends only from a live scan or the 100 m radar) was a rule only we knew, kept two people who don't meet
