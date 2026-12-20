@@ -18,8 +18,8 @@ export async function fetchMyCars(userId: string): Promise<Car[]> {
 
 export async function createCar(input: {
   ownerId: string;
-  make: string;
-  model: string;
+  make: string | null;
+  model: string | null;
   year: number | null;
   nickname: string | null;
   photoUrl?: string | null;
@@ -46,8 +46,8 @@ export async function fetchCar(carId: string): Promise<Car | null> {
 export async function updateCar(
   carId: string,
   input: {
-    make: string;
-    model: string;
+    make: string | null;
+    model: string | null;
     year: number | null;
     nickname: string | null;
     photoUrl: string | null;

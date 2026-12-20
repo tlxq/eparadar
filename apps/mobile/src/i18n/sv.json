@@ -996,6 +996,7 @@
   },
   "car": {
     "standardColor": "Standard",
+    "unnamed": "Bil",
     "deleteTitle": "Radera {{name}}?",
     "deleteMessage": "Bilen och dess bild raderas. Inlägg där den är taggad finns kvar, utan taggen.",
     "deleted": "Bilen är raderad.",
@@ -1023,8 +1024,7 @@
     "clearYear": "Ta bort årsmodell",
     "updated": "Bilen är uppdaterad.",
     "added": "Bilen är tillagd.",
-    "makeMissing": "Skriv vilket märke det är.",
-    "modelMissing": "Skriv vilken modell det är.",
+    "photoMissing": "Välj en bild på bilen.",
     "saveChanges": "Spara ändringar",
     "save": "Spara bil",
     "changePhoto": "Byt bild",

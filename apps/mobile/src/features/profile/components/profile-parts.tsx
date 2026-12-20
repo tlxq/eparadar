@@ -15,14 +15,11 @@ import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 import { FormSheet } from '@/components/form-sheet';
 import { t } from '@/i18n';
+import { carName } from '@/features/cars/car-name';
 import { carColorHex } from '@/features/map/car-colors';
 import { hasProfileChanges } from '@/features/profile/profile-changes';
 
 export const CAR_CARD_WIDTH = 160;
-
-export function carName(car: Pick<Car, 'nickname' | 'make' | 'model'>) {
-  return car.nickname ?? `${car.make} ${car.model}`;
-}
 
 type CarCardProps = {
   car: Car;
@@ -48,7 +45,7 @@ export function CarCard({ car, onPress, width = CAR_CARD_WIDTH }: CarCardProps) 
           </ThemedText>
         </View>
         <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1}>
-          {[`${car.make} ${car.model}`, car.year].filter(Boolean).join(' · ')}
+          {[car.make, car.model, car.year].filter(Boolean).join(' · ')}
         </ThemedText>
       </View>
     </Tappable>

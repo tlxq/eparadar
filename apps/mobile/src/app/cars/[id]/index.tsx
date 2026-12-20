@@ -23,7 +23,7 @@ import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet'
 import { PostItem } from '@/features/feed/components/post-item';
 import { CAR_COLORS, carColorHex } from '@/features/map/car-colors';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
-import { carName } from '@/features/profile/components/profile-parts';
+import { carName } from '@/features/cars/car-name';
 import { useCar, useCarPosts, useIsFriend, usePersonProfile } from '@/features/profile/hooks';
 import { useCarPhotoUrl } from '@/hooks/use-car-photo-url';
 import { useHeaderReveal } from '@/hooks/use-header-reveal';
@@ -166,8 +166,8 @@ export default function CarScreen() {
                 <ThemedText type="title">{name}</ThemedText>
               </View>
               <View style={[styles.details, { backgroundColor: theme.backgroundElement }]}>
-                <Detail label={t('car.make')} value={car.make} />
-                <Detail label={t('car.model')} value={car.model} />
+                <Detail label={t('car.make')} value={car.make ?? '–'} />
+                <Detail label={t('car.model')} value={car.model ?? '–'} />
                 <Detail label={t('car.year')} value={car.year ? String(car.year) : '–'} />
                 <Detail
                   label={t('carColor.title')}

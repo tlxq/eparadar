@@ -31,6 +31,7 @@ import { haptic } from '@/lib/haptics';
 import { confirmDestructive } from '@/lib/confirm';
 import { Switch } from '@/components/switch';
 import { ON_WEB } from '@/lib/platform';
+import { carName } from '@/features/cars/car-name';
 
 const MAX_LENGTH = 500;
 
@@ -238,7 +239,7 @@ export default function NewPostScreen() {
               return (
                 <Chip
                   key={car.id}
-                  label={car.nickname ?? `${car.make} ${car.model}`}
+                  label={carName(car)}
                   selected={selected}
                   onPress={() => setCarChoice(selected ? null : car.id)}
                   leading={(isSelected, color) => (
