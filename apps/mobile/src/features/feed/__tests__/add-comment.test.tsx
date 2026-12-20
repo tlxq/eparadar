@@ -38,9 +38,11 @@ describe('adding a comment', () => {
     add.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
     const { result } = await setup();
     await act(async () => result.current.actions.send('Hej'));
-    expect(result.current.pending).toMatchObject([
-      { body: 'Hej', sendState: 'sending', author_id: 'me', author: { display_name: 'Jag' } },
-    ]);
+    await waitFor(() =>
+      expect(result.current.pending).toMatchObject([
+        { body: 'Hej', sendState: 'sending', author_id: 'me', author: { display_name: 'Jag' } },
+      ]),
+    );
     await act(async () => finish());
     await waitFor(() => expect(result.current.pending).toHaveLength(0));
   });
