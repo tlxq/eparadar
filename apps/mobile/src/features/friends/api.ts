@@ -20,6 +20,14 @@ export async function fetchMutualFriends(userId: string): Promise<MutualFriend[]
   return data ?? [];
 }
 
+type SuggestedPolare = ProfileSummary & { mutual_count: number };
+
+export async function fetchSuggestedPolare(): Promise<SuggestedPolare[]> {
+  const { data, error } = await supabase.rpc('suggested_polare');
+  if (error) throw error;
+  return data ?? [];
+}
+
 type FriendshipStatus = 'pending' | 'accepted' | 'blocked';
 
 type FriendshipRow = Omit<DbRow<'friendships'>, 'status'> & {

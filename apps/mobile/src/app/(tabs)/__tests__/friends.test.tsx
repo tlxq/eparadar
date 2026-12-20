@@ -45,6 +45,10 @@ jest.mock('@/features/friends/components/friend-rows', () => ({
   RequestRow: () => null,
 }));
 
+jest.mock('@/features/friends/components/suggested-polare', () => ({
+  SuggestedPolare: () => null,
+}));
+
 import FriendsScreen from '@/app/(tabs)/friends';
 
 describe('FriendsScreen', () => {

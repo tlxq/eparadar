@@ -1,6 +1,6 @@
 begin;
 
-select plan(29);
+select plan(28);
 
 select tests.create_user('e1000001-0000-0000-0000-000000000001', 'test_grp_teen', 'GrpTeen', 16);
 select tests.create_user('e2000002-0000-0000-0000-000000000002', 'test_grp_mate', 'GrpMate', 17);
@@ -122,14 +122,9 @@ select is(
 );
 
 select is(
-  (select array_agg(username order by username) from public.suggested_friends_mutual()),
+  (select array_agg(username order by username) from public.suggested_polare()),
   array['test_grp_teen3'],
-  'mutual-friend suggestions leave out the other group'
-);
-select is(
-  (select array_agg(username order by username) from public.suggested_friends_from_meetups()),
-  array['test_grp_teen3'],
-  'meetup suggestions leave out the other group'
+  'suggestions leave out the other group'
 );
 select throws_ok(
   $$select public.add_conversation_members('f0000000-0000-0000-0000-0000000000a2', array['e7000007-0000-0000-0000-000000000007']::uuid[])$$,

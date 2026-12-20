@@ -1,0 +1,14 @@
+appId: com.tlxq.eparadar.dev
+name: Folk du kanske känner
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn:
+    id: tab-friends
+- runFlow: ../subflows/settle.yaml
+- assertVisible: Folk du kanske känner
+- assertVisible: '@elsa · 2 gemensamma polare'
+- takeScreenshot: folk-du-kanske-kanner
+- tapOn: Elsa Strand, 2 gemensamma polare. Visa profil
+- assertVisible: Elsa Strand
+- assertVisible: Lägg till polare
+- back

@@ -7,6 +7,7 @@ import {
   fetchFriends,
   fetchOutgoingRequests,
   fetchPendingRequests,
+  fetchSuggestedPolare,
   respondToFriendRequest,
   sendFriendRequest,
 } from '@/features/friends/api';
@@ -60,6 +61,16 @@ export function useOutgoingRequests() {
   });
 }
 
+export function useSuggestedPolare() {
+  const userId = useUserId();
+  return useQuery({
+    queryKey: queryKeys.suggestedPolare(userId),
+    queryFn: fetchSuggestedPolare,
+    enabled: !!userId,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
 export function useHasNoPolare() {
   const friends = useFriends().data;
   const incoming = useFriendRequests().data;
@@ -96,6 +107,7 @@ export function useSendFriendRequest() {
       queryClient.invalidateQueries({ queryKey: queryKeys.outgoingRequests(userId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.friends(userId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.friendRequests(userId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.suggestedPolare(userId) });
       showToast({ tone: 'success', message: friendRequestToast(row.status, name) });
       if (userId)
         maybeRequestNotificationPermission(userId, friendRequestPermissionReason(row.status));
@@ -144,6 +156,10 @@ export function useFriendshipsLive(userId: string | undefined) {
     queryClient.invalidateQueries({ queryKey: queryKeys.friendRequests(userId) });
     queryClient.invalidateQueries({ queryKey: queryKeys.outgoingRequests(userId) });
     queryClient.invalidateQueries({ queryKey: queryKeys.friendLocations(userId) });
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.suggestedPolare(userId),
+      refetchType: 'none',
+    });
   }
 
   useRealtimeTable({
