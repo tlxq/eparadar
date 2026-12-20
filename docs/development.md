@@ -356,7 +356,7 @@ same runtime fingerprint (`runtimeVersion` policy `fingerprint`): the same nativ
 plugins and `app.json`, version included. A native change or a merged release PR needs a new build;
 the update then waits for it. Updates are code-signed: builds carry the certificate
 `apps/mobile/certs/certificate.pem` and reject an update not signed with its private key, which lives only on the desk
-in `~/.config/eparadar/ota-signing/` (mode 600, never in the repo or EAS). Losing the key means the next update needs
+in `~/.config/eparadar/ota-signing/` (mode 600, never in the repo or EAS). Only the store variant carries it (`app.config.ts`): a dev build loads from Metro, which cannot sign. Losing the key means the next update needs
 a new store build with a new certificate. `tools/ota-target` stops `release:update` when no finished build on the channel
 has this commit's fingerprint, since such an update would reach no phone. It also stops when packages
 are not installed or `apps/mobile/google-services.json` is missing (a fresh worktree), since the

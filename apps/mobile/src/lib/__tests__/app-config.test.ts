@@ -47,6 +47,15 @@ describe('app config', () => {
     expect(() => build('./missing-google-services.json')).toThrow('EXPO_PUBLIC_SUPABASE_KEY');
   });
 
+  it('signs updates only in the store build, since Metro cannot sign a dev manifest', () => {
+    const dev = build('./missing-google-services.json');
+    process.env.APP_VARIANT = 'store';
+    const store = build('./missing-google-services.json');
+
+    expect(dev.updates).toEqual({ url: appJson.expo.updates.url });
+    expect(store.updates).toEqual(appJson.expo.updates);
+  });
+
   it('builds a store config without a key, as the OTA fingerprint does', () => {
     process.env.APP_VARIANT = 'store';
     delete process.env.EXPO_PUBLIC_SUPABASE_KEY;
