@@ -4,13 +4,11 @@ import { Avatar } from '@/components/avatar';
 import { IconButton } from '@/components/icon-button';
 import { ListRow } from '@/components/list-row';
 import { SectionLabel } from '@/components/section-label';
-import { Spacing } from '@/constants/theme';
+import { AvatarSize, Spacing } from '@/constants/theme';
 import { useHideSuggestion, useSuggestedPolare } from '@/features/friends/hooks';
 import { t } from '@/i18n';
 import { useWithoutPendingRemovals } from '@/store/pending-removals';
 import { openProfile } from '@/store/person-sheet';
-
-const AVATAR_SIZE = 52;
 
 export function SuggestedPolare() {
   const data = useWithoutPendingRemovals(useSuggestedPolare().data);
@@ -47,7 +45,7 @@ export function SuggestedPolare() {
               <Avatar
                 name={person.display_name}
                 avatarPath={person.avatar_url}
-                size={AVATAR_SIZE}
+                size={AvatarSize.list}
               />
             }
           />

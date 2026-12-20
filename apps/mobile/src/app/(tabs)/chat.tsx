@@ -19,7 +19,7 @@ import { SearchField } from '@/components/search-field';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { loadError, t } from '@/i18n';
-import { Fonts, Radius, Spacing } from '@/constants/theme';
+import { AvatarSize, Fonts, Radius, Spacing } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
 import {
@@ -238,7 +238,13 @@ export default function ChatListScreen() {
                 emphasized={unread}
                 accessibilityLabel={unread ? t('chatList.rowUnread', { title }) : title}
                 accessibilityHint={t('chatList.rowHint')}
-                leading={<ConversationAvatar conversation={item} myUserId={userId!} size={52} />}
+                leading={
+                  <ConversationAvatar
+                    conversation={item}
+                    myUserId={userId!}
+                    size={AvatarSize.list}
+                  />
+                }
                 trailing={<RowMeta conversation={item} myUserId={userId!} />}
                 onPress={() => router.push(`/chat/${item.id}`)}
                 onLongPress={() => {

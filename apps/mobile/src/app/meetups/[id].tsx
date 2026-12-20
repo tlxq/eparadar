@@ -17,7 +17,7 @@ import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { ScreenBackground } from '@/components/screen-background';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { AvatarSize, Radius, Spacing } from '@/constants/theme';
 import { distanceMeters, formatDistance } from '@/features/map/spots';
 import { useLastKnownPosition } from '@/features/map/use-last-known-position';
 import { meetupVibe } from '@/features/map/map-icons';
@@ -69,7 +69,11 @@ function PeopleSection({
               title={person.display_name}
               subtitle={subtitle}
               leading={
-                <Avatar name={person.display_name} avatarPath={person.avatar_url} size={40} />
+                <Avatar
+                  name={person.display_name}
+                  avatarPath={person.avatar_url}
+                  size={AvatarSize.compact}
+                />
               }
               accessibilityLabel={t('detail.showPerson', { name: person.display_name })}
               onPress={() => openProfile(person.id)}

@@ -5,7 +5,7 @@ import { Button } from '@/components/button';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
-import { Spacing } from '@/constants/theme';
+import { AvatarSize, Spacing } from '@/constants/theme';
 import { useBlockedUsers, useUnblockUser } from '@/features/friends/hooks';
 import { SettingsGroup } from '@/components/settings-rows';
 import { useUserId } from '@/hooks/use-user-id';
@@ -46,7 +46,11 @@ export function BlockedList() {
       const person = friendProfile(row, userId);
       return (
         <View key={row.id} style={styles.row}>
-          <Avatar name={person.display_name} avatarPath={person.avatar_url} size={40} />
+          <Avatar
+            name={person.display_name}
+            avatarPath={person.avatar_url}
+            size={AvatarSize.compact}
+          />
           <View style={styles.text}>
             <ThemedText type="headline" numberOfLines={1}>
               {person.display_name}

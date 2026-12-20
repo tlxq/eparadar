@@ -7,7 +7,7 @@ import { IconButton } from '@/components/icon-button';
 import { ListRow } from '@/components/list-row';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { AvatarSize, Spacing } from '@/constants/theme';
 import { useStartChat } from '@/features/chat/use-start-chat';
 import { useUndoableRemoval } from '@/features/friends/use-undoable-removal';
 import { useAcceptFriendRequest, useDeclineFriendRequest } from '@/features/friends/hooks';
@@ -18,8 +18,6 @@ import { friendProfile, removeFriend, type Friendship } from '@/features/friends
 import { queryKeys } from '@/lib/query-keys';
 import { openProfile } from '@/store/person-sheet';
 import { t } from '@/i18n';
-
-const AVATAR_SIZE = 52;
 
 export function RequestRow({ request }: { request: Friendship }) {
   const requester = request.requester;
@@ -40,7 +38,7 @@ export function RequestRow({ request }: { request: Friendship }) {
         <Avatar
           name={requester.display_name}
           avatarPath={requester.avatar_url}
-          size={AVATAR_SIZE}
+          size={AvatarSize.list}
         />
       }
       action={
@@ -106,7 +104,7 @@ export function OutgoingRequestRow({
         <Avatar
           name={addressee.display_name}
           avatarPath={addressee.avatar_url}
-          size={AVATAR_SIZE}
+          size={AvatarSize.list}
         />
       }
       trailing={
@@ -159,7 +157,7 @@ export function FriendRow({ friendship, myUserId }: { friendship: Friendship; my
         ) : null
       }
       leading={
-        <Avatar name={friend.display_name} avatarPath={friend.avatar_url} size={AVATAR_SIZE} />
+        <Avatar name={friend.display_name} avatarPath={friend.avatar_url} size={AvatarSize.list} />
       }
       action={
         <View style={styles.actions}>
@@ -200,7 +198,7 @@ export function FriendsSkeleton() {
     <View style={styles.skeleton}>
       {[0, 1, 2].map((key) => (
         <View key={key} style={styles.skeletonRow}>
-          <Skeleton width={AVATAR_SIZE} height={AVATAR_SIZE} radius={AVATAR_SIZE / 2} />
+          <Skeleton width={AvatarSize.list} height={AvatarSize.list} radius={AvatarSize.list / 2} />
           <View style={styles.skeletonLines}>
             <Skeleton width="45%" />
             <Skeleton width="30%" />
