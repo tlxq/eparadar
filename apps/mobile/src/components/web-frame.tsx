@@ -8,7 +8,6 @@ import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { confirmSignOut } from '@/features/auth/confirm-sign-out';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 import { WEBSITE_URL } from '@/lib/app-version';
@@ -69,10 +68,12 @@ export function WebFrame({
   children,
   friendRequests = 0,
   unreadChats = 0,
+  onSignOut,
 }: {
   children: ReactNode;
   friendRequests?: number;
   unreadChats?: number;
+  onSignOut: () => void;
 }) {
   const theme = useTheme();
   const signedIn = useAuthStore((state) => !!state.session);
@@ -95,12 +96,7 @@ export function WebFrame({
             </Pressable>
           </Link>
           {signedIn ? (
-            <Button
-              label={t('auth.logOut')}
-              icon="sign-out"
-              variant="ghost"
-              onPress={confirmSignOut}
-            />
+            <Button label={t('auth.logOut')} icon="sign-out" variant="ghost" onPress={onSignOut} />
           ) : null}
         </View>
       </View>

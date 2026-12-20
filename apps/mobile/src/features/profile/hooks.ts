@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useFriends } from '@/features/friends/hooks';
-import { usePostPages } from '@/hooks/use-post-pages';
+import { usePostPages } from '@/features/feed/use-post-pages';
 import { useUserId } from '@/hooks/use-user-id';
 import { countMyPosts, fetchPosts } from '@/features/feed/api';
 import { fetchCar, fetchMyCars } from '@/features/cars/api';

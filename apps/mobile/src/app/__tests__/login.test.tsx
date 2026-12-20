@@ -27,14 +27,16 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({}),
 }));
 
-jest.mock('@/features/auth/api', () => ({
+jest.mock('@/lib/sign-in', () => ({
   signIn: (email: string, password: string) => mockSignIn(email, password),
+}));
+jest.mock('@/features/auth/api', () => ({
   isUnconfirmedEmailError: jest.fn(),
   resendConfirmation: jest.fn(),
 }));
 
-jest.mock('@/features/dev/test-users', () => ({
-  ...(jest.requireActual('@/features/dev/test-users') as object),
+jest.mock('@/lib/test-users', () => ({
+  ...(jest.requireActual('@/lib/test-users') as object),
   canSwitchTestUser: () => mockCanSwitch,
 }));
 

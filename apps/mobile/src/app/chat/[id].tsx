@@ -24,7 +24,6 @@ import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useTheme } from '@/hooks/use-theme';
 import {
-  conversationTitle,
   markConversationRead,
   MAX_MESSAGE_LENGTH,
   sendMessage,
@@ -35,7 +34,7 @@ import {
 import { HIDE_CARET } from '@/lib/app-env';
 import { getErrorMessage } from '@/lib/errors';
 import { uploadChatImage } from '@/lib/image-upload';
-import { readersOf } from '@/lib/chat-state';
+import { conversationTitle, readersOf } from '@/lib/chat-state';
 import { queryKeys } from '@/lib/query-keys';
 import { sendStoppedTyping, sendTyping } from '@/lib/typing';
 import { ScreenHeader } from '@/components/screen-header';

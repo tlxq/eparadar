@@ -22,13 +22,8 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useTheme } from '@/hooks/use-theme';
-import {
-  conversationTitle,
-  memberName,
-  removeMember,
-  setGroupAvatar,
-  type ConversationMember,
-} from '@/features/chat/api';
+import { removeMember, setGroupAvatar } from '@/features/chat/api';
+import { conversationTitle, memberName, type ConversationMember } from '@/lib/chat-state';
 import { confirmDestructive } from '@/lib/confirm';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';

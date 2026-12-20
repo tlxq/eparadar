@@ -3,7 +3,8 @@ import { Avatar } from '@/components/avatar';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
-import { type Conversation, type Message, memberName } from '@/features/chat/api';
+import { type Message } from '@/features/chat/api';
+import { type Conversation, memberName } from '@/lib/chat-state';
 import { readersOf } from '@/lib/chat-state';
 import { clockText } from '@/lib/time';
 

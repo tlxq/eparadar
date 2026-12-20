@@ -10,7 +10,7 @@ import {
   enableLocationSharing,
   sharingStartedMessage,
   turnSharingOff,
-} from '@/lib/location-sharing';
+} from '@/features/map/location-sharing';
 import { queryKeys } from '@/lib/query-keys';
 import { chooseHideUntil, hiddenUntilText } from '@/lib/hide-timer';
 import { showToast } from '@/store/toast';

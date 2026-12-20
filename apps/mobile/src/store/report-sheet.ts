@@ -1,6 +1,15 @@
 import { create } from 'zustand';
 
-import type { ReportTargetType } from '@/features/moderation/api';
+export type ReportTargetType =
+  | 'post'
+  | 'comment'
+  | 'message'
+  | 'profile'
+  | 'spot'
+  | 'spot_photo'
+  | 'meetup'
+  | 'status'
+  | 'conversation';
 
 export type ReportTarget = {
   type: ReportTargetType;

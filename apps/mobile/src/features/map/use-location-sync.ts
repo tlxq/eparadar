@@ -9,7 +9,7 @@ import { useForegroundLocationSync } from '@/features/map/use-foreground-locatio
 import { useHideExpiry } from '@/features/map/use-hide-expiry';
 import { useUserId } from '@/hooks/use-user-id';
 import { hiddenUntil } from '@/lib/hide-timer';
-import { turnSharingOff } from '@/lib/location-sharing';
+import { turnSharingOff } from '@/features/map/location-sharing';
 import { ON_WEB } from '@/lib/platform';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';

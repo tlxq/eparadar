@@ -236,11 +236,6 @@ export async function handleAuthLink(url: string): Promise<AuthLinkResult> {
   return { kind: 'session', type: params.type ?? null };
 }
 
-export async function signIn(email: string, password: string) {
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) throw error;
-}
-
 async function turnSharingOffQuietly(): Promise<void> {
   try {
     const { data } = await supabase.auth.getSession();

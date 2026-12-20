@@ -16,7 +16,7 @@ jest.mock('@/hooks/use-query-error-toast', () => ({ useQueryErrorToast: jest.fn(
 jest.mock('@/hooks/use-pull-refresh', () => ({
   usePullRefresh: () => ({ refreshing: false, onRefresh: jest.fn() }),
 }));
-jest.mock('@/hooks/use-post-pages', () => ({
+jest.mock('@/features/feed/use-post-pages', () => ({
   usePostPages: () => ({
     data: { pages: [[]] },
     isLoading: false,

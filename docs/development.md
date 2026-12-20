@@ -100,7 +100,7 @@ away.
 The app it builds is the dev app: `com.tlxq.eparadar.dev`, named "epaRadar Dev", with a green icon.
 It sits beside the store app on the same phone. A pill at the top of every screen says which
 database it talks to ("Local"); production builds have no pill. In a dev build, hold the pill to
-sign in as another seed user (password `testtest`); the list in `apps/mobile/src/features/dev/test-users.ts` is
+sign in as another seed user (password `testtest`); the list in `apps/mobile/src/lib/test-users.ts` is
 checked against `supabase/seed.sql`.
 
 | `--env`           | Database                          | Supabase values from         |

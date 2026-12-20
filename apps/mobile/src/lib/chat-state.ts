@@ -1,4 +1,27 @@
-import type { Conversation, ConversationMember } from '@/features/chat/api';
+import { t } from '@/i18n';
+import type { DbRow } from '@/lib/db-types';
+import type { ProfileSummary } from '@/lib/profile';
+
+export type ConversationMember = {
+  user_id: string;
+  last_read_at: string | null;
+  role: 'admin' | 'member';
+  joined_at?: string;
+  added_at?: string | null;
+  profiles: ProfileSummary | null;
+};
+
+export type Conversation = DbRow<'conversations'> & {
+  conversation_members: ConversationMember[];
+  messages?: {
+    body: string;
+    created_at: string;
+    sender_id: string;
+    image_path: string | null;
+    post_id: string | null;
+  }[];
+  muted_until?: string | null;
+};
 
 function time(iso: string): number {
   return new Date(iso).getTime();
@@ -33,4 +56,25 @@ export function readersOf(
 export function isMuted(conversation: Conversation, now = Date.now()): boolean {
   if (!conversation.muted_until) return false;
   return conversation.muted_until === 'infinity' || time(conversation.muted_until) > now;
+}
+
+export function memberName(member: ConversationMember): string {
+  return member.profiles?.display_name ?? t('words.unknownUser');
+}
+
+export function conversationTitle(conversation: Conversation, myUserId: string): string {
+  if (conversation.is_group) {
+    return conversation.name ?? t('chat.group');
+  }
+  const other = conversation.conversation_members.find((member) => member.user_id !== myUserId);
+  return other?.profiles?.display_name ?? t('words.unknownUser');
+}
+
+export function conversationAvatarPath(
+  conversation: Conversation,
+  myUserId: string,
+): string | null {
+  if (conversation.is_group) return null;
+  const other = conversation.conversation_members.find((member) => member.user_id !== myUserId);
+  return other?.profiles?.avatar_url ?? null;
 }

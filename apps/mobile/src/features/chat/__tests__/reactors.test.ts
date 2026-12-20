@@ -1,7 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { reactorsOfMessage } from '@/features/chat/reactors';
-import type { Conversation, Message } from '@/features/chat/api';
+import type { Message } from '@/features/chat/api';
+import type { Conversation } from '@/lib/chat-state';
 
 const conversation = {
   conversation_members: [

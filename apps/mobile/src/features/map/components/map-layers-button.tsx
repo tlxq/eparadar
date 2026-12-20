@@ -9,7 +9,7 @@ import { Switch } from '@/components/switch';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { MapControl, Spacing } from '@/constants/theme';
-import { useMapFilters, type MapLayer } from '@/features/map/use-map-filters';
+import { useMapFilters, type MapLayer } from '@/store/map-filters';
 import { useTheme } from '@/hooks/use-theme';
 
 type ThemeColor = 'text' | 'brandOnSurface' | 'info' | 'warning';

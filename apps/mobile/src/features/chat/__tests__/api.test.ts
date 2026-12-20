@@ -22,13 +22,13 @@ jest.mock('@/lib/image-upload', () => ({
 
 import {
   clearConversation,
-  type Conversation,
   fetchConversations,
   fetchMessages,
   sendMessage,
   setGroupAvatar,
   unsendMessage,
 } from '@/features/chat/api';
+import { type Conversation } from '@/lib/chat-state';
 
 const failure = { code: '42501', message: 'denied' };
 

@@ -16,7 +16,7 @@ jest.mock('@/lib/location-permission', () => ({
 import * as Location from 'expo-location';
 import { upsertLocation } from '@/features/map/api';
 import { currentPosition, POSITION_TIMEOUT_MS } from '@/lib/current-position';
-import { enableLocationSharing } from '@/lib/location-sharing';
+import { enableLocationSharing } from '@/features/map/location-sharing';
 
 const here = { coords: { latitude: 59.3, longitude: 18.1 } };
 

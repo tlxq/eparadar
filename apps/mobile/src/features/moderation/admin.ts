@@ -5,8 +5,7 @@ import { PROFILE_CARD } from '@/lib/profile';
 import { useUserId } from '@/hooks/use-user-id';
 import { queryKeys } from '@/lib/query-keys';
 import { supabase } from '@/lib/supabase';
-
-import type { ReportTargetType } from './api';
+import type { ReportTargetType } from '@/store/report-sheet';
 
 export type AdminReport = {
   id: string;

@@ -25,6 +25,7 @@ import { ToastHost } from '@/components/toast-host';
 import { WhatsNewSheet } from '@/components/whats-new-sheet';
 import { UpdateRequired } from '@/components/update-required';
 import { WebFrame } from '@/components/web-frame';
+import { confirmSignOut } from '@/features/auth/confirm-sign-out';
 import { useUnreadChatCount } from '@/features/chat/hooks';
 import { useFriendRequests } from '@/features/friends/hooks';
 import { useAuthLinks } from '@/features/auth/use-auth-links';
@@ -58,7 +59,11 @@ function AppWebFrame({ children }: { children: ReactNode }) {
   const { data: requests } = useFriendRequests();
   const unreadChats = useUnreadChatCount();
   return (
-    <WebFrame friendRequests={requests?.length ?? 0} unreadChats={unreadChats}>
+    <WebFrame
+      friendRequests={requests?.length ?? 0}
+      unreadChats={unreadChats}
+      onSignOut={confirmSignOut}
+    >
       {children}
     </WebFrame>
   );

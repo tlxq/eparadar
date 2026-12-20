@@ -1,17 +1,7 @@
 import type { IconName } from '@eparadar/icons';
 import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
-
-export type ReportTargetType =
-  | 'post'
-  | 'comment'
-  | 'message'
-  | 'profile'
-  | 'spot'
-  | 'spot_photo'
-  | 'meetup'
-  | 'status'
-  | 'conversation';
+import type { ReportTargetType } from '@/store/report-sheet';
 
 export type ReportReason =
   'hat' | 'sexuellt' | 'hot' | 'mobbning' | 'spam' | 'farligt' | 'under15' | 'annat';

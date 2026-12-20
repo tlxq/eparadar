@@ -14,7 +14,7 @@ import { setTypingPeers, subscribeTyping } from '@/lib/typing';
 import { useProfile } from '@/hooks/use-profile';
 import { useMyBirthYear } from '@/features/profile/age';
 import { useFriendRequests, useFriendshipsLive } from '@/features/friends/hooks';
-import { memberName } from '@/features/chat/api';
+import { memberName } from '@/lib/chat-state';
 import { useConversations, useUnreadChatCount } from '@/features/chat/hooks';
 import { useUserId } from '@/hooks/use-user-id';
 import { ON_WEB } from '@/lib/platform';
