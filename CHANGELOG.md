@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.6.0](https://github.com/tlxq/eparadar/compare/v0.5.0...v0.6.0) (2026-12-20)
+
+
+### Features
+
+* **db:** folk du kanske känner on the Polare tab ([#609](https://github.com/tlxq/eparadar/issues/609)) ([7866e1c](https://github.com/tlxq/eparadar/commit/7866e1c14e3ab582188cdd28bc94447b3e634cab))
+* **db:** profiles of strangers are readable only after finding them by username ([#603](https://github.com/tlxq/eparadar/issues/603)) ([a4b52e2](https://github.com/tlxq/eparadar/commit/a4b52e28bb0515baac57bee399ca15feecf1e1c1))
+* **mobile:** add polare by username, link and QR of the link ([#602](https://github.com/tlxq/eparadar/issues/602)) ([1a63a69](https://github.com/tlxq/eparadar/commit/1a63a69dcf156e883c2fdffd1e1ae8e59fb656e1))
+* **mobile:** one Synlig/Gömd control and the map fades at 05:00 ([#601](https://github.com/tlxq/eparadar/issues/601)) ([7ae9387](https://github.com/tlxq/eparadar/commit/7ae938789bdd68935510d6414481229ae3f3b4e6))
+
+
+### Bug Fixes
+
+* **ci:** db-approve asks the Supabase CLI for JSON, which it prints only to agents by default ([#611](https://github.com/tlxq/eparadar/issues/611)) ([6dbbf2c](https://github.com/tlxq/eparadar/commit/6dbbf2c380b6531109505f727d24a8fded74f2c9))
+* **mobile:** center the spinner while older posts load ([#607](https://github.com/tlxq/eparadar/issues/607)) ([101a94b](https://github.com/tlxq/eparadar/commit/101a94b08aed238ff69bb6f70ecdd991afb9d2c7))
+* **mobile:** error screen offers a way to the start page when trying again fails ([#608](https://github.com/tlxq/eparadar/issues/608)) ([5f7deba](https://github.com/tlxq/eparadar/commit/5f7deba973dd2d6f1b7a45f91328d3653214c6f2))
+* **mobile:** sign-up flow checks the search button, not the scan button below the fold ([#604](https://github.com/tlxq/eparadar/issues/604)) ([f0e3672](https://github.com/tlxq/eparadar/commit/f0e36724cbf9a38bc461693092ebd89557f5e034))
+* **mobile:** stop waiting for a position after 10 s ([#590](https://github.com/tlxq/eparadar/issues/590)) ([7bab64c](https://github.com/tlxq/eparadar/commit/7bab64cb9ee2a7dcd118dbb5a9b960b78ae70cae))
+
 ## [0.5.0](https://github.com/tlxq/eparadar/compare/v0.4.0...v0.5.0) (2026-12-16)
 
 
