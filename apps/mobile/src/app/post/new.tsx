@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/icon';
 import * as Location from 'expo-location';
+import { PICTURE_RUN } from '@/lib/app-env';
 import { currentPosition } from '@/lib/current-position';
 import { router, useLocalSearchParams } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
@@ -205,6 +206,7 @@ export default function NewPostScreen() {
             accessibilityLabel={t('composer.textLabel')}
             multiline
             autoFocus
+            caretHidden={PICTURE_RUN}
             maxLength={MAX_LENGTH}
             style={[styles.input, { color: theme.text }]}
           />

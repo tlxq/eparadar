@@ -15,6 +15,7 @@ import {
   type MapScheme,
 } from '@/features/map/map-style';
 import { FRESH_MS } from '@/features/map/freshness';
+import { PICTURE_NOW, PICTURE_RUN } from '@/lib/app-env';
 import { MINUTE_MS } from '@/lib/time';
 import { glyphIcon, MEETUP_ICON } from '@/features/map/map-icons';
 import { t } from '@/i18n';
@@ -207,7 +208,7 @@ export function buildMapHtml(scheme: MapScheme) {
     }
     .press-ring::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: ${M.accent}; }
     @keyframes pressGrow { from { transform: scale(0.4); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) { .me .bubble::after, .tile.live { animation: none; } #center-pin { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .me .bubble::after, .tile.live { animation: none; } #center-pin { transition: none; } .car svg { transition: none; } }
   </style>
 </head>
 <body>
@@ -221,6 +222,8 @@ export function buildMapHtml(scheme: MapScheme) {
     }
 
     const SCHEME = '${scheme}';
+    const HOLD_MOOD = ${PICTURE_RUN};
+    const SHOWN_NOW = ${PICTURE_NOW === null ? 'null' : PICTURE_NOW};
     const LIGHT_PALETTE = ${JSON.stringify(LIGHT_PALETTE)};
     const BUILDING_PAINT = ${JSON.stringify(buildingPaint(scheme))};
     const LIGHT_AND_SKY = ${JSON.stringify(mapLightAndSky(scheme))};
@@ -300,13 +303,14 @@ export function buildMapHtml(scheme: MapScheme) {
     }
     let mood = null;
     function applyMood() {
-      if (SCHEME !== 'dark' || !map.isStyleLoaded()) return;
+      if (SCHEME !== 'dark' || !map.isStyleLoaded()) return false;
       const c = map.getCenter();
-      const next = sunAltitude(Date.now(), c.lat, c.lng) < -0.83 ? 'night' : 'dusk';
-      if (next === mood) return;
+      const next = !HOLD_MOOD && sunAltitude(Date.now(), c.lat, c.lng) < -0.83 ? 'night' : 'dusk';
+      if (next === mood) return false;
       mood = next;
       const paint = next === 'night' ? NIGHT_PAINT : DUSK_PAINT;
       Object.keys(paint).forEach(function (id) { setPaint(id, paint[id]); });
+      return true;
     }
     setInterval(applyMood, 5 * 60 * 1000);
     map.on('moveend', function () { if (map.getZoom() < 9) return; applyMood(); });
@@ -634,7 +638,7 @@ export function buildMapHtml(scheme: MapScheme) {
 
     function friendLabel(f) {
       if (!isSelected('friend:' + f.id)) return '';
-      const parts = labelParts(f.label, Date.now() - f.updatedAt, isStale(f), isDriving(f));
+      const parts = labelParts(f.label, (SHOWN_NOW === null ? Date.now() : SHOWN_NOW) - f.updatedAt, isStale(f), isDriving(f));
       const extra = parts.extra ? ' <span class="ago">· ' + escapeHtml(parts.extra) + '</span>' : '';
       return '<span class="below label" data-name="' + escapeHtml(parts.name) + '">' + escapeHtml(parts.name) + extra + '</span>';
     }
@@ -963,9 +967,27 @@ export function buildMapHtml(scheme: MapScheme) {
       Object.keys(friendMarkers).forEach(function (id) { applyHeadings(friendMarkers[id].getElement()); });
     });
 
+    let handled = 0;
+    function reportIdle() {
+      if (!HOLD_MOOD) { sendToNative({ type: 'MAP_IDLE' }); return; }
+      const photos = Array.prototype.slice.call(document.querySelectorAll('.maplibregl-marker img'));
+      const decoded = Promise.all(photos.map(function (img) { return img.decode ? img.decode().catch(function () {}) : Promise.resolve(); }));
+      decoded.then(function () {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            if (!mapBusy) sendToNative({ type: 'MAP_IDLE', handled: handled });
+          });
+        });
+      });
+    }
+
     function handleMessage(event) {
       let msg;
       try { msg = JSON.parse(event.data); } catch (e) { return; }
+      if (HOLD_MOOD) {
+        handled += 1;
+        setTimeout(reportIdle, 0);
+      }
       if (msg.type === 'SET_INSETS') {
         document.documentElement.style.setProperty('--inset-bottom', msg.bottom + 'px');
         document.documentElement.style.setProperty('--inset-top', msg.top + 'px');
@@ -1017,8 +1039,9 @@ export function buildMapHtml(scheme: MapScheme) {
     map.on('movestart', markBusy);
     map.on('dataloading', markBusy);
     map.on('idle', function () {
+      if (HOLD_MOOD && applyMood()) return;
       mapBusy = false;
-      sendToNative({ type: 'MAP_IDLE' });
+      reportIdle();
     });
   </script>
 </body>

@@ -4,6 +4,7 @@ import { ThemedText } from '@/components/themed-text';
 import { useSignedUrl } from '@/hooks/use-signed-url';
 import { AvatarInk } from '@eparadar/theme/colors';
 import { avatarFill, avatarInitial } from '@/lib/avatar-look';
+import { IMAGE_FADE_MS } from '@/lib/app-env';
 
 type AvatarProps = {
   name: string;
@@ -19,6 +20,7 @@ export function Avatar({ name, size = 36, imageUrl, avatarPath }: AvatarProps) {
   if (source) {
     return (
       <Image
+        fadeDuration={IMAGE_FADE_MS}
         accessible
         accessibilityRole="image"
         accessibilityLabel={name}

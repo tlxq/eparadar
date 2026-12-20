@@ -13,6 +13,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { t } from '@/i18n';
 import type { Post } from '@/features/feed/api';
+import { IMAGE_FADE_MS } from '@/lib/app-env';
 
 const COLUMNS = 3;
 const GAP = Spacing.one;
@@ -43,7 +44,11 @@ export function PostGrid({ posts }: { posts: Post[] }) {
             ]}
           >
             {post.image_signed_url ? (
-              <Image source={{ uri: post.image_signed_url }} style={StyleSheet.absoluteFill} />
+              <Image
+                fadeDuration={IMAGE_FADE_MS}
+                source={{ uri: post.image_signed_url }}
+                style={StyleSheet.absoluteFill}
+              />
             ) : (
               <ThemedText type="caption" numberOfLines={5} style={styles.tileText}>
                 {post.body}
