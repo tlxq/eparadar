@@ -25,6 +25,8 @@ Supabase client code or the web API.
 
 - Before adding a table to the `supabase_realtime` publication, check its select
   policy. Realtime delivers every row that policy allows.
+- Table listeners go through `useRealtimeTable`: it joins a private `db:` channel that only a signed-in
+  user may join. Any other channel is private with its own `realtime.messages` policy (see typing).
 - Anything tied to a place or a moment gets an `expires_at` column, and the select
   policy filters on it. Add a scheduled cleanup so rows are deleted, not only hidden.
 

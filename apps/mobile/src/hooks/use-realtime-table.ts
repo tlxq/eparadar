@@ -33,7 +33,7 @@ export function useRealtimeTable({
     if (!enabled) return;
 
     const channel = supabase
-      .channel(`${channelName}:${instanceId}`)
+      .channel(`db:${channelName}:${instanceId}`, { config: { private: true } })
       .on(
         'postgres_changes',
         filter ? { event, schema: 'public', table, filter } : { event, schema: 'public', table },
