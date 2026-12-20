@@ -25,6 +25,7 @@ A real phone is never touched. GitHub runs the same script in .github/workflows/
   --pictures D save the flows' pictures in the folder D, with the device clock held at one hour
                (reads 12:00 in a fixed zone) and the demo data seeded relative to it (needs the reset), so two runs match
   --theme T    run the emulator in dark (default) or light mode
+  --shard N    run only the flows listed for shard N in .maestro/shards (the workflow runs shards 1 to 3 side by side)
 EOF
 }
 
@@ -32,6 +33,7 @@ reset=1
 setup=0
 pictures=""
 theme=dark
+shard=""
 flows=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -43,6 +45,10 @@ while [ $# -gt 0 ]; do
       ;;
     --theme)
       theme="$2"
+      shift
+      ;;
+    --shard)
+      shard="$2"
       shift
       ;;
     -h | --help)
@@ -326,6 +332,10 @@ if [ "${#flows[@]}" -eq 0 ]; then
 fi
 if [ "${flows[*]}" = ".maestro" ]; then
   flows=(.maestro/flows/*.yaml)
+fi
+if [ -n "$shard" ]; then
+  mapfile -t flows < <(awk -v s="$shard" '$1 == s { print ".maestro/flows/" $2 ".yaml" }' .maestro/shards)
+  [ "${#flows[@]}" -gt 0 ] || fail "No flows are listed for shard $shard in .maestro/shards."
 fi
 if [ -n "$pictures" ]; then
   rm -rf "$pictures"
