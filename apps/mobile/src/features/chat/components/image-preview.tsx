@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { Image, Modal, StyleSheet, TextInput, View } from 'react-native';
+import { Image, Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Composer } from '@/components/composer';
 import { IconButton } from '@/components/icon-button';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
-import { CharacterCount } from '@/components/text-field';
 import { MAX_MESSAGE_LENGTH } from '@/features/chat/api';
 import { t } from '@/i18n';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type ImagePreviewProps = {
@@ -39,36 +39,18 @@ export function ImagePreview({ uri, onCancel, onSend }: ImagePreviewProps) {
               ) : null}
             </View>
             <View style={{ backgroundColor: theme.background }}>
-              <CharacterCount
-                length={caption.length}
-                max={MAX_MESSAGE_LENGTH}
-                style={styles.count}
+              <Composer
+                value={caption}
+                onChangeText={setCaption}
+                onSend={() => {
+                  onSend(caption.trim());
+                  setCaption('');
+                }}
+                placeholder={t('imagePreview.placeholder')}
+                inputLabel={t('imagePreview.caption')}
+                sendLabel={t('words.send')}
+                maxLength={MAX_MESSAGE_LENGTH}
               />
-              <View style={styles.composer}>
-                <TextInput
-                  value={caption}
-                  onChangeText={setCaption}
-                  placeholder={t('imagePreview.placeholder')}
-                  placeholderTextColor={theme.textSecondary}
-                  accessibilityLabel={t('imagePreview.caption')}
-                  multiline
-                  maxLength={MAX_MESSAGE_LENGTH}
-                  style={[
-                    styles.input,
-                    { backgroundColor: theme.backgroundElement, color: theme.text },
-                  ]}
-                />
-                <IconButton
-                  icon="arrow-up"
-                  variant="brand"
-                  size={44}
-                  accessibilityLabel={t('words.send')}
-                  onPress={() => {
-                    onSend(caption.trim());
-                    setCaption('');
-                  }}
-                />
-              </View>
             </View>
           </KeyboardAvoider>
         </SafeAreaView>
@@ -82,20 +64,4 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'flex-end', padding: Spacing.three },
   imageWrap: { flex: 1, paddingHorizontal: Spacing.three },
   image: { width: '100%', height: '100%' },
-  count: { paddingHorizontal: Spacing.four, paddingTop: Spacing.two },
-  composer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: Spacing.two,
-    padding: Spacing.three,
-  },
-  input: {
-    flex: 1,
-    minHeight: 48,
-    maxHeight: 120,
-    borderRadius: Radius.xxl,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.twoHalf,
-    ...Typography.input,
-  },
 });

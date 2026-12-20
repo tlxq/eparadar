@@ -133,7 +133,8 @@ module.exports = [
       'src/app/chat/[[]id].tsx',
       'src/app/group/add-members.tsx',
       'src/app/post/new.tsx',
-      'src/features/feed/components/comment-composer.tsx',
+      'src/components/composer.tsx',
+      'src/app/post/[[]id].tsx',
       'src/features/chat/components/image-preview.tsx',
     ],
     rules: {
