@@ -40,7 +40,7 @@ What a senior on a small team holds an app for 15-year-olds to. Each line links 
   example value (a name, a car, a year, an email). A hint goes below the field when one is needed. The lint
   stops a placeholder outside those files (`apps/mobile/eslint.config.js`).
 - A form shows the chosen value, not every option: one row with the current value, a tap opens a sheet with the
-  choices. When the app can pick a good default (the ring colour from the car photo), it does, and the row only
+  choices. When the app can pick a good default (a time zone, a sound on), it does, and the row only
   changes it. The parts: `.claude/rules/design.md`.
 - Editing: one thing (a group name, a status, a name and a bio) opens a sheet (`FormSheet`) with Avbryt at the top
   left and Spara at the top right. A form with many fields, a photo or steps (a car, a häng, the email change)
@@ -121,6 +121,7 @@ What a senior on a small team holds an app for 15-year-olds to. Each line links 
 ## Times
 
 - "nu", "3 min", "2 h", then "i går", the weekday ("mån"), then "26 okt" (24-hour clock). A chat day line adds the clock: "I går 14:20". The exact time on long press.
+- A pin has an accent ring only while the position is fresh (updated within 5 minutes); no ring means just the photo. The ring shows state, never a chosen colour, and colour is not the only sign: the tapped label says how old an old position is.
 - Where a friend is stays relative ("nyss", "för 3 min sedan", "för 2 h sedan"), so you see how fresh it is.
 - Two words for days: "i dag", "i går", "i morgon", "i kväll", never "idag".
 - A time something ends is a clock time ("Till 14:20", "Gömd till 14:20"), never a countdown. What tells where
@@ -167,6 +168,7 @@ The app talks like the big apps do in Swedish: short, plain, spoken.
 | bil in labels, EPA only in the brand and chatty text | kärran                                |
 | polare                                               | kompisar                              |
 | inlägg, Dela (to publish one)                        | post, Posta                           |
+| Redigera, ändrad (an edited inlägg)                  | Ändra, uppdaterad                     |
 | Sätt ut (on the map)                                 | Placera, Släpp                        |
 | pin (the thing on the map), its name                 | spot, ställe                          |
 | projekt (work on the EPA)                            | bygge                                 |

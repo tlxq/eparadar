@@ -6,7 +6,7 @@ import { Avatar } from '@/components/avatar';
 import { Chip } from '@/components/chip';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import {
   useAcceptFriendRequest,
   useDeclineFriendRequest,
@@ -15,7 +15,6 @@ import {
   useSendFriendRequest,
 } from '@/features/friends/hooks';
 import { useStartChat } from '@/features/chat/use-start-chat';
-import { carColorHex } from '@/features/map/car-colors';
 import { useFriendLocations } from '@/features/map/hooks';
 import { useIsFriend, usePersonCars, usePersonProfile } from '@/features/profile/hooks';
 import { useTheme } from '@/hooks/use-theme';
@@ -209,7 +208,6 @@ function CarTag({ car, onPress, onClose }: { car: Car; onPress: () => void; onCl
     <Chip
       label={carName(car)}
       selected={false}
-      leading={<View style={[styles.carDot, { backgroundColor: carColorHex(car.color) }]} />}
       onPress={() => {
         onClose();
         onPress();
@@ -236,5 +234,4 @@ const styles = StyleSheet.create({
   identity: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   identityText: { flex: 1, gap: Spacing.half },
   cars: { gap: Spacing.two },
-  carDot: { width: 10, height: 10, borderRadius: Radius.pill },
 });

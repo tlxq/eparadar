@@ -8,7 +8,6 @@ name: Bilen, ny och redigera
 - assertVisible: Märke (valfritt)
 - assertVisible: Modell (valfritt)
 - assertVisible: Välj årsmodell
-- assertVisible: Färg på kartan
 - tapOn: Spara bil
 - assertVisible: Välj en bild på bilen.
 - takeScreenshot: ny-epa
@@ -20,5 +19,4 @@ name: Bilen, ny och redigera
 - runFlow: ../subflows/settle.yaml
 - assertVisible: Märke (valfritt)
 - assertVisible: Årsmodell
-- assertVisible: Färg på kartan
 - takeScreenshot: redigera-epa

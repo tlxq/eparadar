@@ -1,6 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { carColorHex, DEFAULT_RING_HEX } from '@/features/map/car-colors';
 import { motionFromCoords } from '@/features/map/motion';
 
 describe('motionFromCoords', () => {
@@ -21,16 +20,5 @@ describe('motionFromCoords', () => {
       heading: null,
     });
     expect(motionFromCoords({ speed: 12, heading: -1 })).toEqual({ moving: true, heading: null });
-  });
-});
-
-describe('carColorHex', () => {
-  it('maps palette keys to their hex', () => {
-    expect(carColorHex('rod')).toBe('#E5484D');
-  });
-
-  it('falls back to the brand ring for missing or unknown colors', () => {
-    expect(carColorHex(null)).toBe(DEFAULT_RING_HEX);
-    expect(carColorHex('hotpink')).toBe(DEFAULT_RING_HEX);
   });
 });

@@ -1,8 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { latestCarColor, meetupTimeLabel, meMarker, spotMarkers } from '@/features/map/markers';
+import { meetupTimeLabel, meMarker, spotMarkers } from '@/features/map/markers';
 import type { Spot } from '@/features/map/spots';
-import type { Car } from '@/features/cars/api';
 import type { Profile } from '@/features/profile/api';
 import type { DbRow } from '@/lib/db-types';
 
@@ -21,21 +20,6 @@ function location(overrides: Partial<DbRow<'locations'>>) {
   } as DbRow<'locations'>;
 }
 
-describe('latestCarColor', () => {
-  it('picks the newest car that has a color', () => {
-    const cars = [
-      { color: 'red', created_at: '2026-01-01' },
-      { color: null, created_at: '2026-03-01' },
-      { color: 'blue', created_at: '2026-02-01' },
-    ] as Pick<Car, 'color' | 'created_at'>[];
-    expect(latestCarColor(cars)).toBe('blue');
-  });
-
-  it('returns null without cars', () => {
-    expect(latestCarColor(undefined)).toBeNull();
-  });
-});
-
 describe('meMarker', () => {
   it('prefers the device position over the stored one', () => {
     const me = meMarker({
@@ -43,7 +27,6 @@ describe('meMarker', () => {
       motion: still,
       location: location({}),
       profile,
-      cars: [],
     });
     expect(me).toMatchObject({ lat: 1, lng: 2, ghost: false, status: 'Ute och rullar' });
   });
@@ -55,7 +38,6 @@ describe('meMarker', () => {
       motion: still,
       location: location({}),
       profile: { ...profile, avatar_url: 'u1/avatar-1.jpg' },
-      cars: [],
       avatarUrls,
     });
     const unsigned = meMarker({
@@ -63,7 +45,6 @@ describe('meMarker', () => {
       motion: still,
       location: location({}),
       profile: { ...profile, avatar_url: 'u1/avatar-2.jpg' },
-      cars: [],
       avatarUrls,
     });
     expect(withAvatar?.avatarUrl).toBe('https://signed/u1');
@@ -76,15 +57,12 @@ describe('meMarker', () => {
       motion: still,
       location: location({ sharing_enabled: false }),
       profile,
-      cars: [],
     });
     expect(me).toMatchObject({ ghost: true, status: null });
   });
 
   it('is null without a position or profile', () => {
-    expect(
-      meMarker({ devicePosition: null, motion: still, location: null, profile, cars: [] }),
-    ).toBeNull();
+    expect(meMarker({ devicePosition: null, motion: still, location: null, profile })).toBeNull();
   });
 });
 
@@ -102,7 +80,7 @@ describe('spotMarkers', () => {
   } as Spot;
 
   it('counts me as here unless I am a ghost', () => {
-    const base = { devicePosition: { lat: 59.3, lng: 18.0 }, motion: still, profile, cars: [] };
+    const base = { devicePosition: { lat: 59.3, lng: 18.0 }, motion: still, profile };
     const visible = meMarker({ ...base, location: location({}) });
     const ghost = meMarker({ ...base, location: location({ sharing_enabled: false }) });
     expect(spotMarkers([spot], [], visible, { s1: 2 })[0]).toMatchObject({
@@ -121,7 +99,6 @@ describe('spotMarkers', () => {
       motion: still,
       location: location({}),
       profile,
-      cars: [],
     });
     expect(spotMarkers([spot], [], me, undefined, 'u1')[0]).toMatchObject({ mine: true });
     expect(spotMarkers([spot], [], me, undefined, 'u2')[0]).toMatchObject({ mine: false });

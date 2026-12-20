@@ -13,6 +13,7 @@ import {
   NIGHT_PALETTE,
   type MapScheme,
 } from '@/features/map/map-style';
+import { FRESH_MS } from '@/features/map/freshness';
 import { MINUTE_MS } from '@/lib/time';
 import { glyphIcon, MEETUP_ICON } from '@/features/map/map-icons';
 import { t } from '@/i18n';
@@ -21,6 +22,7 @@ const SWEDEN_CENTER = { lat: 62.0, lng: 15.0, zoom: 4 };
 const LONG_PRESS_MS = 450;
 const MOVING_FRESH_MS = 3 * MINUTE_MS;
 const STALE_MS = 30 * MINUTE_MS;
+const RING_MS = FRESH_MS;
 const TIMER_LOW_MS = 30 * MINUTE_MS;
 const STREET_ZOOM = 13;
 const TOWN_ZOOM = 9.5;
@@ -103,19 +105,21 @@ export function buildMapHtml(scheme: MapScheme) {
     .bubble { position: relative; width: 48px; height: 48px; }
     .z-town .bubble { width: 34px; height: 34px; }
     .ring {
-      position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--ring);
+      position: absolute; inset: 0; border-radius: 50%; border: 0;
       background: ${M.surface}; overflow: hidden; display: flex; align-items: center; justify-content: center;
       box-shadow: 0 0 0 2px ${M.edge}, 0 6px 16px ${M.shadow};
     }
-    .z-town .ring { border-width: 2.5px; }
+    .ring.live { border: 3px solid ${M.accent}; }
+    .z-town .ring.live { border-width: 2.5px; }
     .ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .initials { color: ${M.onAvatar}; font-weight: 800; font-size: 15px; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
     .photo-pin .initials { background: ${M.surface}; color: ${M.ink}; text-transform: uppercase; }
     .z-town .initials { font-size: 12px; }
     .dot {
-      width: 14px; height: 14px; border-radius: 50%; background: var(--ring);
-      box-shadow: 0 0 0 2px ${M.edge}, 0 0 10px var(--ring);
+      width: 14px; height: 14px; border-radius: 50%; background: ${M.inkSoft};
+      box-shadow: 0 0 0 2px ${M.edge};
     }
+    .dot.live { background: ${M.accent}; box-shadow: 0 0 0 2px ${M.edge}, 0 0 10px ${M.accent}; }
     .dot.many {
       width: 22px; height: 22px; background: ${M.ink}; color: ${M.onInk}; font-size: 11px; font-weight: 800;
       display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px ${M.edge}, 0 4px 10px ${M.shadow};
@@ -127,15 +131,15 @@ export function buildMapHtml(scheme: MapScheme) {
     .label .ago { color: ${M.inkSoft}; }
     .is-stale .bubble, .is-stale .dot { opacity: 0.45; filter: grayscale(0.6); }
     .car { position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
-    .car svg { width: 46px; height: 46px; filter: drop-shadow(0 0 8px var(--ring)) drop-shadow(0 4px 8px ${M.shadow}); transition: transform 0.4s ease; }
+    .car svg { width: 46px; height: 46px; filter: drop-shadow(0 0 8px ${M.accent}) drop-shadow(0 4px 8px ${M.shadow}); transition: transform 0.4s ease; }
     .z-town .car { width: 34px; height: 34px; }
     .z-town .car svg { width: 34px; height: 34px; }
     .me .bubble { width: 58px; height: 58px; }
     .z-town .me .bubble { width: 42px; height: 42px; }
     .z-region .me .bubble { width: 34px; height: 34px; }
-    .me .ring { box-shadow: 0 0 0 2px ${M.edge}, 0 0 22px 4px var(--ring), 0 6px 16px ${M.shadow}; }
-    .me .bubble::after {
-      content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--ring);
+    .me .ring.live { box-shadow: 0 0 0 2px ${M.edge}, 0 0 22px 4px ${M.accent}, 0 6px 16px ${M.shadow}; }
+    .me.is-live .bubble::after {
+      content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid ${M.accent};
       animation: pulse 2.4s ease-out infinite;
     }
     .me .initials { font-size: 18px; }
@@ -155,8 +159,10 @@ export function buildMapHtml(scheme: MapScheme) {
     }
     @keyframes pulse { 0% { transform: scale(0.95); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
     .cluster { display: flex; align-items: center; }
-    .cluster .ring { position: relative; width: 38px; height: 38px; border-width: 2.5px; }
-    .z-town .cluster .ring { width: 30px; height: 30px; border-width: 2px; }
+    .cluster .ring { position: relative; width: 38px; height: 38px; }
+    .cluster .ring.live { border-width: 2.5px; }
+    .z-town .cluster .ring { width: 30px; height: 30px; }
+    .z-town .cluster .ring.live { border-width: 2px; }
     .cluster .ring + .ring { margin-left: -12px; }
     .z-town .cluster .ring + .ring { margin-left: -10px; }
     .cluster .more { font-weight: 800; font-size: 12px; color: ${M.onInk}; }
@@ -499,6 +505,9 @@ export function buildMapHtml(scheme: MapScheme) {
       const fresh = !p.updatedAt || Date.now() - p.updatedAt < ${MOVING_FRESH_MS};
       return !!p.moving && fresh && !p.ghost;
     }
+    function isLive(p) {
+      return !p.ghost && !!p.updatedAt && Date.now() - p.updatedAt < ${RING_MS};
+    }
     function isStale(p) {
       return !!p.updatedAt && Date.now() - p.updatedAt >= ${STALE_MS};
     }
@@ -523,10 +532,11 @@ export function buildMapHtml(scheme: MapScheme) {
         : ${JSON.stringify(t('mapLabels.friend'))}.replace('{{name}}', name);
     }
     function personHtml(p, below, isMe) {
-      if (step === 'region' && !isMe) return '<div class="dot"></div>';
+      const live = isLive(p);
+      if (step === 'region' && !isMe) return '<div class="dot' + (live ? ' live' : '') + '"></div>';
       const body = isDriving(p) && step !== 'region'
-        ? '<div class="car"><span data-heading="' + (p.heading == null ? '' : p.heading) + '">' + carTop(p.ring) + '</span></div>'
-        : '<div class="bubble"><div class="ring">' + faceHtml(p) + '</div></div>';
+        ? '<div class="car"><span data-heading="' + (p.heading == null ? '' : p.heading) + '">' + carTop('${M.accent}') + '</span></div>'
+        : '<div class="bubble"><div class="ring' + (live ? ' live' : '') + '">' + faceHtml(p) + '</div></div>';
       const badge = isMe && p.ghost ? '<span class="ghost-badge">' + ${JSON.stringify(ICON_GHOST)} + '</span>' : '';
       return (isMe ? statusHtml(p) : signHtml(p)) + body + badge + (below || '');
     }
@@ -587,7 +597,7 @@ export function buildMapHtml(scheme: MapScheme) {
         if (meMarker) { meMarker.remove(); meMarker = null; }
         return;
       }
-      const cls = 'mk person me' + (me.ghost ? ' is-ghost' : '');
+      const cls = 'mk person me' + (me.ghost ? ' is-ghost' : '') + (isLive(me) ? ' is-live' : '');
       const html = personHtml(me, '', true);
       if (!meMarker) {
         const el = makeEl(cls, html);
@@ -601,7 +611,6 @@ export function buildMapHtml(scheme: MapScheme) {
         el.innerHTML = html;
         meMarker.setLngLat([me.lng, me.lat]);
       }
-      meMarker.getElement().style.setProperty('--ring', me.ring);
       applyHeadings(meMarker.getElement());
     }
 
@@ -637,8 +646,8 @@ export function buildMapHtml(scheme: MapScheme) {
         const shown = g.members.slice(0, 2);
         const rest = g.members.length - shown.length;
         const html = step === 'region' ? '<div class="dot many">' + g.members.length + '</div>' : '<div class="cluster">' + shown.map(function (f) {
-          return '<div class="ring" style="--ring:' + f.ring + '">' + faceHtml(f) + '</div>';
-        }).join('') + (rest > 0 ? '<div class="ring" style="--ring:${M.ink};background:${M.ink}"><span class="more">+' + rest + '</span></div>' : '') +
+          return '<div class="ring' + (isLive(f) ? ' live' : '') + '">' + faceHtml(f) + '</div>';
+        }).join('') + (rest > 0 ? '<div class="ring" style="background:${M.ink}"><span class="more">+' + rest + '</span></div>' : '') +
           '</div>' + (step === 'street' ? '<span class="below label">' + ${JSON.stringify(t('mapLabels.friendsHere'))}.replace('{{count}}', g.members.length) + '</span>' : '');
         const el = makeEl('mk person', html);
         const lngLat = map.unproject([g.x, g.y]);
@@ -660,13 +669,11 @@ export function buildMapHtml(scheme: MapScheme) {
           setClasses(el, cls);
           el.innerHTML = html;
           el.setAttribute('aria-label', friendAria(f));
-          el.style.setProperty('--ring', f.ring);
           friendMarkers[id].setLngLat([f.lng, f.lat]);
         } else {
           const el = makeEl(cls, html);
           el.setAttribute('role', 'button');
           el.setAttribute('aria-label', friendAria(f));
-          el.style.setProperty('--ring', f.ring);
           el.addEventListener('click', function (e) {
             e.stopPropagation();
             const current = friends.find(function (x) { return x.id === id; });
@@ -680,7 +687,7 @@ export function buildMapHtml(scheme: MapScheme) {
         applyHeadings(friendMarkers[id].getElement());
       });
     }
-    setInterval(renderFriends, 60000);
+    setInterval(function () { renderFriends(); renderMe(); }, 60000);
 
     function timerHtml(item) {
       if (!item.mine || !item.expiresAt || !item.createdAt || step === 'region') return '';

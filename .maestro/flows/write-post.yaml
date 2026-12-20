@@ -13,3 +13,15 @@ name: Skriv ett inlägg
 - extendedWaitUntil:
     visible: Maestro testar kärran
     timeout: 15000
+- tapOn:
+    text: Fler val för inlägget
+    index: 0
+- tapOn: Redigera
+- tapOn: Inlägg
+- inputText: ' och redigerar den'
+- hideKeyboard
+- tapOn: Spara
+- extendedWaitUntil:
+    visible: 'Maestro testar kärran och redigerar den'
+    timeout: 15000
+- assertVisible: '.*ändrad'

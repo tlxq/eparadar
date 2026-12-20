@@ -15,7 +15,6 @@ import { Radius, Spacing } from '@/constants/theme';
 import { t } from '@/i18n';
 import { suggestMakes } from '@/features/cars/car-makes';
 import { YearPicker } from '@/features/cars/year-picker';
-import { CarColorPicker } from '@/features/map/car-color-picker';
 import { ActionSheet } from '@/components/action-sheet';
 import { photoRemoveAction, photoSourceActions } from '@/lib/photo-source';
 import { useCarPhotoUrl } from '@/hooks/use-car-photo-url';
@@ -41,7 +40,6 @@ export function CarForm({ car }: { car?: Car }) {
   const [nickname, setNickname] = useState(car?.nickname ?? '');
   const [photoUrl, setPhotoUrl] = useState<string | null>(car?.photo_url ?? null);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
-  const [color, setColor] = useState<string | null>(car?.color ?? null);
   const [photoSheet, setPhotoSheet] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -70,7 +68,6 @@ export function CarForm({ car }: { car?: Car }) {
         model: model.trim() || null,
         year,
         nickname: nickname.trim() || null,
-        color,
       };
       if (!car) {
         await createCar({ ownerId: userId!, ...fields, photoUrl: uploaded });
@@ -201,7 +198,6 @@ export function CarForm({ car }: { car?: Car }) {
         maxLength={40}
         onSubmitEditing={handleSave}
       />
-      <CarColorPicker value={color} onChange={setColor} />
       <YearPicker
         visible={yearSheet}
         value={year}
