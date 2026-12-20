@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Icon } from '@/components/icon';
+import { IconTile } from '@/components/icon-tile';
 import * as SplashScreen from 'expo-splash-screen';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -36,9 +36,7 @@ export function ErrorFallback({ error, retry }: ErrorFallbackProps) {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <View style={[styles.icon, { backgroundColor: `${theme.danger}1F` }]}>
-        <Icon name="wrench" size={24} color={theme.danger} />
-      </View>
+      <IconTile icon="wrench" tone="danger" />
       <ThemedText type="subtitle" style={styles.center}>
         {t('crash.title')}
       </ThemedText>
@@ -60,13 +58,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.three,
     padding: Spacing.four,
-  },
-  icon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   center: { textAlign: 'center' },
   button: { alignSelf: 'stretch', gap: Spacing.two },
