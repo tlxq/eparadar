@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js';
 import {
   useMutation,
+  useMutationState,
   useQuery,
   useQueryClient,
   type InfiniteData,
@@ -123,20 +124,75 @@ export function useComments(postId: string | undefined) {
   });
 }
 
+export type PendingComment = PostComment & { sendState: 'sending' | 'failed'; mutationId: number };
+
+function addCommentKey(postId: string) {
+  return ['addComment', postId] as const;
+}
+
 export function useAddComment(postId: string) {
   const queryClient = useQueryClient();
   const userId = useUserId();
-  return useMutation({
+  const mutation = useMutation({
+    mutationKey: addCommentKey(postId),
     mutationFn: async (body: string) => {
       if (!userId) throw new Error('not signed in');
       await addComment({ postId, authorId: userId, body });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.postComments(postId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.posts() });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.postComments(postId) });
     },
-    onError: (error) => showToast({ tone: 'error', message: getErrorMessage(error) }),
   });
+  const { mutate } = mutation;
+  const retry = useCallback(
+    (comment: PendingComment) => {
+      const cache = queryClient.getMutationCache();
+      const failed = cache.getAll().find((m) => m.mutationId === comment.mutationId);
+      if (failed) cache.remove(failed);
+      mutate(comment.body);
+    },
+    [queryClient, mutate],
+  );
+  return { send: mutate, retry };
+}
+
+export function usePendingComments(postId: string): PendingComment[] {
+  const userId = useUserId();
+  const { data: profile } = useProfile();
+  const states = useMutationState({
+    filters: { mutationKey: addCommentKey(postId) },
+    select: (m) => ({
+      mutationId: m.mutationId,
+      status: m.state.status,
+      body: m.state.variables as string,
+      submittedAt: m.state.submittedAt,
+    }),
+  });
+  const author = profile
+    ? {
+        id: profile.id,
+        username: profile.username,
+        display_name: profile.display_name,
+        avatar_url: profile.avatar_url,
+      }
+    : null;
+  return states.flatMap((state) =>
+    state.status === 'pending' || state.status === 'error'
+      ? [
+          {
+            id: `sending-${state.mutationId}`,
+            post_id: postId,
+            author_id: userId ?? '',
+            body: state.body,
+            created_at: new Date(state.submittedAt).toISOString(),
+            author,
+            sendState: state.status === 'error' ? ('failed' as const) : ('sending' as const),
+            mutationId: state.mutationId,
+          },
+        ]
+      : [],
+  );
 }
 
 export function useDeleteComment(postId: string) {
