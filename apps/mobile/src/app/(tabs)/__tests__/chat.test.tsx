@@ -37,7 +37,7 @@ jest.mock('@/features/chat/api', () => ({
   leaveConversation: jest.fn(),
 }));
 jest.mock('@/lib/chat-state', () => ({
-  ...jest.requireActual('@/lib/chat-state'),
+  ...jest.requireActual<typeof import('@/lib/chat-state')>('@/lib/chat-state'),
   conversationTitle: (conversation: { name: string }) => conversation.name,
 }));
 jest.mock('@/components/conversation-avatar', () => ({ ConversationAvatar: () => null }));
