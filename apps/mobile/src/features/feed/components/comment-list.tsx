@@ -8,7 +8,7 @@ import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { type Post, type PostComment } from '@/features/feed/api';
-import { useDeleteComment } from '@/features/feed/hooks';
+import { type PendingComment, useDeleteComment } from '@/features/feed/hooks';
 import {
   commentReportTarget,
   useModerationItems,
@@ -22,10 +22,12 @@ export function CommentList({
   post,
   comments,
   onReply,
+  onRetry,
 }: {
   post: Post;
-  comments: PostComment[];
+  comments: (PostComment | PendingComment)[];
   onReply: (name: string) => void;
+  onRetry: (comment: PendingComment) => void;
 }) {
   const userId = useUserId();
   const moderationItems = useModerationItems();
@@ -61,6 +63,41 @@ export function CommentList({
     <View style={styles.list}>
       {comments.map((comment) => {
         const name = comment.author?.display_name ?? t('words.unknownUser');
+        if ('sendState' in comment) {
+          return (
+            <View
+              key={comment.id}
+              style={[styles.row, comment.sendState === 'sending' && styles.unsent]}
+            >
+              <Avatar name={name} avatarPath={comment.author?.avatar_url} size={32} />
+              <View style={styles.text}>
+                <View style={styles.meta}>
+                  <ThemedText type="smallBold" numberOfLines={1} style={styles.name}>
+                    {name}
+                  </ThemedText>
+                  {comment.sendState === 'sending' ? (
+                    <ThemedText type="caption" themeColor="textSecondary">
+                      {t('comments.sending')}
+                    </ThemedText>
+                  ) : null}
+                </View>
+                <ThemedText type="small">{comment.body}</ThemedText>
+                {comment.sendState === 'failed' ? (
+                  <Tappable
+                    accessibilityLabel={t('common.retry')}
+                    onPress={() => onRetry(comment)}
+                    hitSlop={{ top: 12, bottom: 12, left: 8, right: 16 }}
+                    style={styles.reply}
+                  >
+                    <ThemedText type="caption" themeColor="danger">
+                      {t('common.retry')}
+                    </ThemedText>
+                  </Tappable>
+                ) : null}
+              </View>
+            </View>
+          );
+        }
         return (
           <Tappable
             key={comment.id}
@@ -125,5 +162,6 @@ const styles = StyleSheet.create({
   text: { flex: 1, gap: Spacing.half },
   meta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   name: { flexShrink: 1 },
+  unsent: { opacity: 0.6 },
   reply: { alignSelf: 'flex-start', minHeight: 24, justifyContent: 'center' },
 });

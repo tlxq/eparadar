@@ -12,13 +12,12 @@ type Props = {
   value: string;
   onChangeText: (text: string) => void;
   onSend: () => void;
-  sending: boolean;
 };
 
 export const CommentComposer = forwardRef<ComponentRef<typeof TextInput>, Props>(
-  function CommentComposer({ value, onChangeText, onSend, sending }, ref) {
+  function CommentComposer({ value, onChangeText, onSend }, ref) {
     const theme = useTheme();
-    const canSend = value.trim().length > 0 && !sending;
+    const canSend = value.trim().length > 0;
 
     return (
       <View>

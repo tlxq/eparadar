@@ -15,7 +15,13 @@ import { CommentComposer } from '@/features/feed/components/comment-composer';
 import { CommentList } from '@/features/feed/components/comment-list';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
 import { PostItem } from '@/features/feed/components/post-item';
-import { useAddComment, useComments, usePost, usePostLive } from '@/features/feed/hooks';
+import {
+  useAddComment,
+  useComments,
+  usePendingComments,
+  usePost,
+  usePostLive,
+} from '@/features/feed/hooks';
 import { type Post } from '@/features/feed/api';
 import { loadError, t } from '@/i18n';
 
@@ -26,6 +32,7 @@ export default function PostScreen() {
   const { data: comments, isError: commentsError, refetch: refetchComments } = useComments(id);
   usePostLive(id);
   const addComment = useAddComment(id);
+  const pendingComments = usePendingComments(id);
   const [draft, setDraft] = useState('');
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -34,12 +41,9 @@ export default function PostScreen() {
   function send() {
     const body = draft.trim();
     if (!body) return;
-    addComment.mutate(body, {
-      onSuccess: () => {
-        setDraft('');
-        showNewComment.current = true;
-      },
-    });
+    addComment.send(body);
+    setDraft('');
+    showNewComment.current = true;
   }
 
   function reply(name: string) {
@@ -81,21 +85,20 @@ export default function PostScreen() {
               <PostItem post={post} onMore={() => setSelected(post)} inDetail />
               {commentsError && !comments ? (
                 <ErrorState message={loadError('comments')} onRetry={refetchComments} />
-              ) : comments && comments.length === 0 ? (
+              ) : comments && comments.length + pendingComments.length === 0 ? (
                 <ThemedText themeColor="textSecondary" style={styles.empty}>
                   {t('comments.empty')}
                 </ThemedText>
               ) : comments ? (
-                <CommentList post={post} comments={comments} onReply={reply} />
+                <CommentList
+                  post={post}
+                  comments={[...comments, ...pendingComments]}
+                  onReply={reply}
+                  onRetry={addComment.retry}
+                />
               ) : null}
             </ScrollView>
-            <CommentComposer
-              ref={input}
-              value={draft}
-              onChangeText={setDraft}
-              onSend={send}
-              sending={addComment.isPending}
-            />
+            <CommentComposer ref={input} value={draft} onChangeText={setDraft} onSend={send} />
           </KeyboardAvoider>
         )}
       </SafeAreaView>

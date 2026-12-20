@@ -663,6 +663,7 @@
     "placeholder": "Skriv en kommentar…",
     "field": "Kommentar",
     "send": "Skicka kommentaren",
+    "sending": "Skickar…",
     "reply": "Svara",
     "replyTo": "Svara {{name}}",
     "more": "Fler val för kommentaren",
