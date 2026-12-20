@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     ...Typography.input,
   },
   multiline: { minHeight: 96, textAlignVertical: 'top' },
-  withTrailing: { paddingRight: 52 },
+  withTrailing: { paddingRight: Spacing.fiveHalf + Spacing.one },
   trailing: {
     position: 'absolute',
     right: Spacing.one,
