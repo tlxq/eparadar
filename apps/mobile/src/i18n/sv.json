@@ -411,6 +411,14 @@
     "hadAccount": "Har du redan ett konto? Mejlet säger hur du loggar in.",
     "wrongEmail": "Fel e-post? Ändra"
   },
+  "confirmLink": {
+    "title": "Bekräftar din e-post",
+    "subtitle": "Ett ögonblick, sen går vi vidare.",
+    "dead": "Länken har gått ut eller är redan använd. Logga in, så skickar vi en ny kod om kontot inte är bekräftat.",
+    "failed": "Det gick inte att bekräfta. Kolla nätet och testa igen.",
+    "retry": "Testa igen",
+    "logIn": "Logga in"
+  },
   "forgotPassword": {
     "subtitle": "Lugnt, det händer. Skriv din e-post så får du en kod för att välja ett nytt.",
     "send": "Skicka kod",
