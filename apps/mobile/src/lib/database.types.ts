@@ -78,8 +78,8 @@ export type Database = {
           color: string | null;
           created_at: string;
           id: string;
-          make: string;
-          model: string;
+          make: string | null;
+          model: string | null;
           nickname: string | null;
           owner_id: string;
           photo_url: string | null;
@@ -89,8 +89,8 @@ export type Database = {
           color?: string | null;
           created_at?: string;
           id?: string;
-          make: string;
-          model: string;
+          make?: string | null;
+          model?: string | null;
           nickname?: string | null;
           owner_id: string;
           photo_url?: string | null;
@@ -100,8 +100,8 @@ export type Database = {
           color?: string | null;
           created_at?: string;
           id?: string;
-          make?: string;
-          model?: string;
+          make?: string | null;
+          model?: string | null;
           nickname?: string | null;
           owner_id?: string;
           photo_url?: string | null;

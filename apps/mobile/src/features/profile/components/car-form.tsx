@@ -44,8 +44,7 @@ export function CarForm({ car }: { car?: Car }) {
   const [color, setColor] = useState<string | null>(car?.color ?? null);
   const [photoSheet, setPhotoSheet] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [makeError, setMakeError] = useState<string | null>(null);
-  const [modelError, setModelError] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   const makeSuggestions = suggestMakes(make);
   const signedPhoto = useCarPhotoUrl(photoUrl);
@@ -55,6 +54,7 @@ export function CarForm({ car }: { car?: Car }) {
     const uri = await pickImage({ aspect: [16, 9], source });
     if (!uri) return;
     setPhotoUri(uri);
+    setPhotoError(null);
   }
 
   function handleRemovePhoto() {
@@ -66,8 +66,8 @@ export function CarForm({ car }: { car?: Car }) {
     mutationFn: async () => {
       const uploaded = photoUri ? await uploadCarPhoto(userId!, photoUri) : null;
       const fields = {
-        make: make.trim(),
-        model: model.trim(),
+        make: make.trim() || null,
+        model: model.trim() || null,
         year,
         nickname: nickname.trim() || null,
         color,
@@ -96,11 +96,10 @@ export function CarForm({ car }: { car?: Car }) {
   });
 
   function handleSave() {
-    const nextMakeError = make.trim() ? null : t('carForm.makeMissing');
-    const nextModelError = model.trim() ? null : t('carForm.modelMissing');
-    setMakeError(nextMakeError);
-    setModelError(nextModelError);
-    if (nextMakeError || nextModelError) return;
+    if (!car && !shownPhoto) {
+      setPhotoError(t('carForm.photoMissing'));
+      return;
+    }
     mutation.mutate();
   }
 
@@ -147,32 +146,27 @@ export function CarForm({ car }: { car?: Car }) {
           </>
         )}
       </Tappable>
+      {photoError ? <ThemedText type="error">{photoError}</ThemedText> : null}
       <View style={styles.row}>
         <View style={styles.flex}>
           <TextField
             label={t('car.make')}
+            optional
             nextField={modelRef}
             maxLength={40}
             value={make}
-            onChangeText={(text) => {
-              setMake(text);
-              if (makeError) setMakeError(null);
-            }}
-            error={makeError}
+            onChangeText={setMake}
           />
         </View>
         <View style={styles.flex}>
           <TextField
             label={t('car.model')}
+            optional
             ref={modelRef}
             nextField={nicknameRef}
             maxLength={40}
             value={model}
-            onChangeText={(text) => {
-              setModel(text);
-              if (modelError) setModelError(null);
-            }}
-            error={modelError}
+            onChangeText={setModel}
           />
         </View>
       </View>
@@ -185,7 +179,6 @@ export function CarForm({ car }: { car?: Car }) {
               selected={false}
               onPress={() => {
                 setMake(suggestion);
-                setMakeError(null);
                 modelRef.current?.focus();
               }}
             />

@@ -26,6 +26,7 @@ import { openCar, openProfile, usePersonSheetStore } from '@/store/person-sheet'
 import { openReport } from '@/store/report-sheet';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { t } from '@/i18n';
+import { carName } from '@/features/cars/car-name';
 
 export function PersonSheetHost() {
   const userId = usePersonSheetStore((state) => state.userId);
@@ -206,7 +207,7 @@ function PersonSheet({
 function CarTag({ car, onPress, onClose }: { car: Car; onPress: () => void; onClose: () => void }) {
   return (
     <Chip
-      label={car.nickname ?? `${car.make} ${car.model}`}
+      label={carName(car)}
       selected={false}
       leading={<View style={[styles.carDot, { backgroundColor: carColorHex(car.color) }]} />}
       onPress={() => {

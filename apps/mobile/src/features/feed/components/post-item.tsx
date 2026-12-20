@@ -16,9 +16,10 @@ import { type Post } from '@/features/feed/api';
 import { formatPostAge } from '@/lib/time';
 import { openCar, openPerson } from '@/store/person-sheet';
 import { ON_WEB } from '@/lib/platform';
+import { carName } from '@/features/cars/car-name';
 
 export function carLabel(car: Post['car']) {
-  return car ? (car.nickname ?? `${car.make} ${car.model}`) : null;
+  return car ? carName(car) : null;
 }
 
 function showOnMap(place: NonNullable<Post['place']>) {
