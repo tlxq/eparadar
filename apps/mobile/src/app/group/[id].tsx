@@ -19,7 +19,7 @@ import { ScreenBackground } from '@/components/screen-background';
 import { Skeleton } from '@/components/skeleton';
 import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { AvatarSize, Radius, Spacing } from '@/constants/theme';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useTheme } from '@/hooks/use-theme';
 import { removeMember, setGroupAvatar } from '@/features/chat/api';
@@ -245,7 +245,7 @@ export default function GroupInfoScreen() {
                           <Avatar
                             name={memberName(member)}
                             avatarPath={member.profiles?.avatar_url ?? null}
-                            size={44}
+                            size={AvatarSize.compact}
                           />
                         }
                         action={

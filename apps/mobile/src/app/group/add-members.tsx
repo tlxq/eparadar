@@ -14,7 +14,7 @@ import { SkeletonList } from '@/components/skeleton';
 import { SearchField } from '@/components/search-field';
 import { ThemedText } from '@/components/themed-text';
 import { loadError, t } from '@/i18n';
-import { Spacing } from '@/constants/theme';
+import { AvatarSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { addConversationMembers } from '@/features/chat/api';
@@ -148,7 +148,11 @@ export default function AddMembersScreen() {
                 title={friend.display_name}
                 subtitle={`@${friend.username}`}
                 leading={
-                  <Avatar name={friend.display_name} avatarPath={friend.avatar_url} size={44} />
+                  <Avatar
+                    name={friend.display_name}
+                    avatarPath={friend.avatar_url}
+                    size={AvatarSize.compact}
+                  />
                 }
                 trailing={
                   <Icon

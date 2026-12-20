@@ -9,7 +9,7 @@ import { Icon } from '@/components/icon';
 import { ListRow } from '@/components/list-row';
 import { SkeletonList } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { AvatarSize, Spacing } from '@/constants/theme';
 import { friendProfile, sortByName } from '@/features/friends/api';
 import { useFriends } from '@/features/friends/hooks';
 import { useInviteToMeetup } from '@/features/meetups/hooks';
@@ -102,7 +102,11 @@ export function InviteMeetupSheet({
                   key={profile.id}
                   title={profile.display_name}
                   leading={
-                    <Avatar name={profile.display_name} avatarPath={profile.avatar_url} size={40} />
+                    <Avatar
+                      name={profile.display_name}
+                      avatarPath={profile.avatar_url}
+                      size={AvatarSize.compact}
+                    />
                   }
                   trailing={
                     <Icon

@@ -10,7 +10,7 @@ import { ConversationAvatar } from '@/components/conversation-avatar';
 import { Skeleton } from '@/components/skeleton';
 import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { AvatarSize, Radius, Spacing } from '@/constants/theme';
 import { useConversations } from '@/features/chat/hooks';
 import { sharePostToChat } from '@/features/feed/api';
 import { useUserId } from '@/hooks/use-user-id';
@@ -84,7 +84,11 @@ export function ShareSheetHost() {
                   feedback="row"
                   style={styles.row}
                 >
-                  <ConversationAvatar conversation={conversation} myUserId={userId!} size={40} />
+                  <ConversationAvatar
+                    conversation={conversation}
+                    myUserId={userId!}
+                    size={AvatarSize.compact}
+                  />
                   <ThemedText type="headline" numberOfLines={1} style={styles.title}>
                     {title}
                   </ThemedText>

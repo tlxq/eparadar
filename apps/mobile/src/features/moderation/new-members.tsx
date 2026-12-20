@@ -5,7 +5,7 @@ import { Button } from '@/components/button';
 import { ListRow } from '@/components/list-row';
 import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { AvatarSize, Spacing } from '@/constants/theme';
 import { friendProfile } from '@/features/friends/api';
 import { useFriends, useOutgoingRequests, useSendFriendRequest } from '@/features/friends/hooks';
 import { type NewMember } from '@/features/moderation/api';
@@ -14,8 +14,6 @@ import { useUserId } from '@/hooks/use-user-id';
 import { t } from '@/i18n';
 import { formatPostAge } from '@/lib/time';
 import { openProfile } from '@/store/person-sheet';
-
-const AVATAR_SIZE = 44;
 
 type MemberStatus = 'friend' | 'sent' | 'none';
 
@@ -79,7 +77,7 @@ export function NewMembers() {
               <Avatar
                 name={member.display_name}
                 avatarPath={member.avatar_url}
-                size={AVATAR_SIZE}
+                size={AvatarSize.compact}
               />
             }
             action={<MemberAction member={member} status={statusOf(member.id)} />}

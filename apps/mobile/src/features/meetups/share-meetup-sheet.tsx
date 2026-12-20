@@ -9,7 +9,7 @@ import { FormSheet } from '@/components/form-sheet';
 import { ListRow } from '@/components/list-row';
 import { SkeletonList } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { AvatarSize, Spacing } from '@/constants/theme';
 import { useConversations } from '@/features/chat/hooks';
 import type { Meetup } from '@/features/meetups/api';
 import { formatMeetupTime } from '@/features/meetups/time';
@@ -85,7 +85,11 @@ export function ShareMeetupSheet({ meetup, onClose }: ShareMeetupSheetProps) {
               title={conversationTitle(conversation, userId)}
               subtitle={sendingTo === conversation.id ? t('shareMeetup.sending') : null}
               leading={
-                <ConversationAvatar conversation={conversation} myUserId={userId} size={44} />
+                <ConversationAvatar
+                  conversation={conversation}
+                  myUserId={userId}
+                  size={AvatarSize.compact}
+                />
               }
               accessibilityLabel={t('shareMeetup.sendTo', {
                 name: conversationTitle(conversation, userId),

@@ -17,7 +17,7 @@ import { SearchField } from '@/components/search-field';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { loadError, t } from '@/i18n';
-import { Radius, Spacing } from '@/constants/theme';
+import { AvatarSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { createConversation } from '@/features/chat/api';
 import { friendProfile } from '@/features/friends/api';
@@ -176,7 +176,11 @@ export default function NewChatScreen() {
           )}
           {results.map((item) => {
             const leading = (
-              <Avatar name={item.display_name} avatarPath={item.avatar_url} size={44} />
+              <Avatar
+                name={item.display_name}
+                avatarPath={item.avatar_url}
+                size={AvatarSize.compact}
+              />
             );
             if (!groupMode) {
               const starting = mutation.isPending && mutation.variables?.[0] === item.id;

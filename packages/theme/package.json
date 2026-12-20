@@ -8,6 +8,7 @@
     "./spacing": "./src/spacing.ts",
     "./map": "./src/map.ts",
     "./fonts": "./src/fonts.ts",
+    "./avatar": "./src/avatar.ts",
     "./radius": "./src/radius.ts",
     "./motion": "./src/motion.ts",
     "./elevation": "./src/elevation.ts",
