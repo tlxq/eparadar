@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 
 export const RESEND_COOLDOWN_S = 60;
 export const CODE_LENGTH = 8;
+const CODE_LENGTHS = [6, CODE_LENGTH];
 const WRONG_CODE = t('auth.wrongCode');
 
 function authRedirectUrl() {
@@ -112,7 +113,7 @@ export async function resendConfirmation(email: string): Promise<void> {
 }
 
 export function isWholeCode(code: string): boolean {
-  return code.length === CODE_LENGTH;
+  return CODE_LENGTHS.includes(code.length);
 }
 
 export async function verifySignUpCode(email: string, code: string): Promise<void> {

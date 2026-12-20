@@ -12,6 +12,7 @@ jest.mock('expo-router', () => ({
     back: jest.fn(),
   },
   useFocusEffect: () => undefined,
+  useLocalSearchParams: () => ({}),
 }));
 jest.mock('@/lib/age-signal', () => ({ phoneSaysTooYoung: async () => false }));
 jest.mock('@/features/auth/api', () => ({

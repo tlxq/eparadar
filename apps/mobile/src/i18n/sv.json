@@ -355,6 +355,8 @@
     "checkMail": "Kolla mejlen",
     "mailSentTo": "Mejl skickat till",
     "checkSpam": "{{action}} Hittar du inget? Kolla skräpposten.",
+    "openMailApp": "Öppna mejlappen",
+    "noMailApp": "Hittade ingen mejlapp. Öppna mejlen som du brukar.",
     "resend": "Skicka mejlet igen",
     "resent": "Nytt mejl på väg.",
     "resendIn": "Skicka igen om {{seconds}} s",
@@ -406,7 +408,8 @@
     "confirm": "Bekräfta",
     "hasCode": "Skriv koden från mejlet.",
     "code": "Kod",
-    "hadAccount": "Har du redan ett konto? Mejlet säger hur du loggar in."
+    "hadAccount": "Har du redan ett konto? Mejlet säger hur du loggar in.",
+    "wrongEmail": "Fel e-post? Ändra"
   },
   "forgotPassword": {
     "subtitle": "Lugnt, det händer. Skriv din e-post så får du en kod för att välja ett nytt.",
