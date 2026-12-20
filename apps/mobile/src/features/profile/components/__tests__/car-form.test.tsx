@@ -118,7 +118,6 @@ describe('CarForm', () => {
         model: null,
         year: null,
         nickname: null,
-        color: null,
         photoUrl: 'user-1/car.jpg',
       }),
     );
