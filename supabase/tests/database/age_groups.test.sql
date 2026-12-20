@@ -74,7 +74,7 @@ select is(
 
 select throws_ok(
   $$select public.send_friend_request('e3000003-0000-0000-0000-000000000003')$$,
-  'P0001', 'Det gick inte att kontakta den här personen.', 'a request across groups is refused'
+  'P0001', 'Kunde inte kontakta den här personen.', 'a request across groups is refused'
 );
 select is(
   (select outcome from public.redeem_friend_code('AAAAAA')),
@@ -108,7 +108,7 @@ select is(
 );
 select throws_ok(
   $$select public.create_conversation(array['e7000007-0000-0000-0000-000000000007']::uuid[])$$,
-  'P0001', 'Det gick inte att kontakta den här personen.', 'a new conversation with an old cross-group friend is refused'
+  'P0001', 'Kunde inte kontakta den här personen.', 'a new conversation with an old cross-group friend is refused'
 );
 select is(
   public.create_conversation(array['e2000002-0000-0000-0000-000000000002']::uuid[]),
@@ -128,11 +128,11 @@ select is(
 );
 select throws_ok(
   $$select public.add_conversation_members('f0000000-0000-0000-0000-0000000000a2', array['e7000007-0000-0000-0000-000000000007']::uuid[])$$,
-  'P0001', 'Det gick inte att kontakta den här personen.', 'adding a cross-group friend to a group is refused'
+  'P0001', 'Kunde inte kontakta den här personen.', 'adding a cross-group friend to a group is refused'
 );
 select throws_ok(
   $$select public.add_conversation_members('f0000000-0000-0000-0000-0000000000a1', array['e9000009-0000-0000-0000-000000000009']::uuid[])$$,
-  'P0001', 'Det gick inte att kontakta den här personen.', 'an old mixed group cannot gain a member who is not in every members group'
+  'P0001', 'Kunde inte kontakta den här personen.', 'an old mixed group cannot gain a member who is not in every members group'
 );
 select is(
   public.add_conversation_members('f0000000-0000-0000-0000-0000000000a2', array['e9000009-0000-0000-0000-000000000009']::uuid[]),
@@ -143,7 +143,7 @@ select is(
 select tests.login_as('e2000002-0000-0000-0000-000000000002');
 select throws_ok(
   $$select public.respond_to_friend_request((select id from public.friendships where requester_id = 'e3000003-0000-0000-0000-000000000003'), true)$$,
-  'P0001', 'Det gick inte att kontakta den här personen.', 'accepting a pending cross-group request is refused'
+  'P0001', 'Kunde inte kontakta den här personen.', 'accepting a pending cross-group request is refused'
 );
 
 select lives_ok(
@@ -160,7 +160,7 @@ select lives_ok(
 select tests.login_as('e4000004-0000-0000-0000-000000000004');
 select throws_ok(
   $$select public.send_friend_request('e3000003-0000-0000-0000-000000000003')$$,
-  'P0001', 'Det gick inte att kontakta den här personen.', 'a user with no age cannot send a request'
+  'P0001', 'Kunde inte kontakta den här personen.', 'a user with no age cannot send a request'
 );
 select is(
   (select outcome from public.redeem_friend_code('AAAAAA')),

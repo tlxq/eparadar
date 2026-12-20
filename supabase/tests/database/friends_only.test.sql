@@ -33,7 +33,7 @@ select lives_ok(
 select throws_ok(
   $$ select public.create_conversation(array['fe000003-0000-0000-0000-000000000001']::uuid[]) $$,
   'P0001',
-  'Du kan bara chatta med dina vänner.',
+  'Du kan bara chatta med dina polare.',
   'cannot start a chat with a stranger'
 );
 
@@ -43,14 +43,14 @@ select throws_ok(
        'Blandat'
      ) $$,
   'P0001',
-  'Du kan bara chatta med dina vänner.',
+  'Du kan bara chatta med dina polare.',
   'cannot add a stranger to a new group'
 );
 
 select throws_ok(
   $$ select public.create_conversation(array['fe000004-0000-0000-0000-000000000001']::uuid[]) $$,
   'P0001',
-  'Du kan bara chatta med dina vänner.',
+  'Du kan bara chatta med dina polare.',
   'cannot start a chat with a blocked user'
 );
 

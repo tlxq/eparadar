@@ -17,8 +17,8 @@ describe('getErrorMessage', () => {
   });
 
   it('keeps Swedish messages raised by the database', () => {
-    expect(getErrorMessage({ code: 'P0001', message: 'Ni är redan vänner.' })).toBe(
-      'Ni är redan vänner.',
+    expect(getErrorMessage({ code: 'P0001', message: 'Ni är redan polare.' })).toBe(
+      'Ni är redan polare.',
     );
   });
 
