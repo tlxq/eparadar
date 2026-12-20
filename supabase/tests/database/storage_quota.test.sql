@@ -25,7 +25,7 @@ select tests.login_anon();
 select is((select count(*)::int from storage.objects), 0, 'a logged-out caller sees no files');
 
 select throws_ok(
-  $$select public.storage_upload_allowed('avatars', '5c000001-0000-0000-0000-000000000001/x.jpg')$$,
+  $$select private.storage_upload_allowed('avatars', '5c000001-0000-0000-0000-000000000001/x.jpg')$$,
   '42501',
   null,
   'a logged-out caller cannot run the quota check'

@@ -1413,12 +1413,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      can_see_message: {
-        Args: { p_conversation_id: string; p_created_at: string };
-        Returns: boolean;
-      };
       can_see_owner: { Args: { owner: string }; Returns: boolean };
-      can_see_profile: { Args: { p_id: string }; Returns: boolean };
       check_in_at_meetup: {
         Args: { p_lat: number; p_lng: number; p_meetup_id: string };
         Returns: boolean;
@@ -1467,10 +1462,6 @@ export type Database = {
       };
       flush_problem_mails: { Args: never; Returns: number };
       flush_report_mails: { Args: never; Returns: undefined };
-      has_any_friendship_row: {
-        Args: { a: string; b: string };
-        Returns: boolean;
-      };
       hash_email: { Args: { p_email: string }; Returns: string };
       hit_rate_limit: {
         Args: { p_ip: string; p_max: number; p_scope: string };
@@ -1481,21 +1472,6 @@ export type Database = {
         Returns: number;
       };
       is_admin: { Args: never; Returns: boolean };
-      is_blocked_between: { Args: { a: string; b: string }; Returns: boolean };
-      is_blocked_by_me: { Args: { p_user_id: string }; Returns: boolean };
-      is_blocked_direct_chat: {
-        Args: { p_conversation_id: string; p_user_id: string };
-        Returns: boolean;
-      };
-      is_conversation_member: {
-        Args: { conversation_id: string; user_id: string };
-        Returns: boolean;
-      };
-      is_friend: { Args: { a: string; b: string }; Returns: boolean };
-      is_group_member: {
-        Args: { p_conversation_id: string; p_user_id: string };
-        Returns: boolean;
-      };
       leave_conversation: {
         Args: { p_conversation_id: string };
         Returns: undefined;
@@ -1504,8 +1480,6 @@ export type Database = {
         Args: { p_conversation_id: string };
         Returns: string;
       };
-      meetup_here_now_count: { Args: { p_meetup_id: string }; Returns: number };
-      meetup_interest_count: { Args: { p_meetup_id: string }; Returns: number };
       mutual_friends: {
         Args: { p_user_id: string };
         Returns: {
@@ -1572,7 +1546,6 @@ export type Database = {
         Args: { accept: boolean; request_id: string };
         Returns: undefined;
       };
-      same_age_group: { Args: { p_other: string }; Returns: boolean };
       same_age_group_pair: {
         Args: { p_a: string; p_b: string };
         Returns: boolean;
@@ -1611,10 +1584,6 @@ export type Database = {
         Returns: string;
       };
       set_my_birth_date: { Args: { p_birth_date: string }; Returns: boolean };
-      storage_upload_allowed: {
-        Args: { p_bucket: string; p_name: string };
-        Returns: boolean;
-      };
       suggested_polare: {
         Args: never;
         Returns: {

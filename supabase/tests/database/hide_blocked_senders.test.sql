@@ -61,7 +61,7 @@ select is(
   'the blocked person still sees the whole group, including the blocker''s messages'
 );
 select is(
-  public.is_blocked_by_me('a8000001-0000-0000-0000-000000000001'),
+  private.is_blocked_by_me('a8000001-0000-0000-0000-000000000001'),
   false,
   'the blocked person has not blocked the blocker'
 );
@@ -95,14 +95,14 @@ select lives_ok(
   'the blocker can still post in the group'
 );
 select is(
-  public.is_blocked_by_me('a8000003-0000-0000-0000-000000000001'),
+  private.is_blocked_by_me('a8000003-0000-0000-0000-000000000001'),
   true,
   'the blocker has blocked the person'
 );
 
 select tests.login_anon();
 select throws_ok(
-  $$ select public.is_blocked_by_me('a8000003-0000-0000-0000-000000000001') $$,
+  $$ select private.is_blocked_by_me('a8000003-0000-0000-0000-000000000001') $$,
   '42501',
   null,
   'logged out cannot call the block lookup'
