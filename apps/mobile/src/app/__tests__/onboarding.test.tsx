@@ -47,10 +47,7 @@ jest.mock('@/store/auth', () => ({
 
 jest.mock('@/features/profile/hooks', () => ({
   useProfile: () => ({ data: mockProfile }),
-  useMyCars: () => ({ data: mockCars }),
 }));
-
-let mockCars: { id: string }[] = [];
 
 let mockProfile = { id: 'user-1', display_name: 'Kim Testsson', username: 'kim_t' };
 const mockSetName = jest.fn<(userId: string, input: object) => Promise<void>>();
@@ -92,6 +89,13 @@ async function renderNameStep() {
 async function renderOnboarding() {
   const screen = await renderNameStep();
   await act(() => fireEvent.press(screen.getByText('Nästa')));
+  await screen.findByText('Synas på kartan?');
+  return screen;
+}
+
+async function renderFriendsStep() {
+  const screen = await renderOnboarding();
+  await act(() => fireEvent.press(screen.getByText('Hoppa över')));
   await screen.findByText('Välkommen, Kim. Vem kör du med?');
   return screen;
 }
@@ -100,7 +104,6 @@ beforeEach(() => {
   jest.clearAllMocks();
   useToastStore.setState({ toast: null });
   mockProfile = { id: 'user-1', display_name: 'Kim Testsson', username: 'kim_t' };
-  mockCars = [];
   mockSetName.mockResolvedValue();
   mockAvailable.mockResolvedValue(true);
   mockCompleteOnboarding.mockResolvedValue();
@@ -114,7 +117,7 @@ describe('OnboardingScreen', () => {
     await act(() => fireEvent.changeText(screen.getByLabelText('Användarnamn'), ' Kim_T2 '));
     await act(() => fireEvent.press(screen.getByText('Nästa')));
 
-    await screen.findByText('Välkommen, Kim. Vem kör du med?');
+    await screen.findByText('Synas på kartan?');
     expect(mockSetName).toHaveBeenCalledWith('user-1', {
       displayName: 'Kim Testsson',
       username: 'kim_t2',
@@ -143,26 +146,25 @@ describe('OnboardingScreen', () => {
     await act(() => fireEvent.press(screen.getByText('Nästa')));
 
     expect(await screen.findByText('Användarnamnet är upptaget. Testa ett annat.')).toBeTruthy();
-    expect(screen.queryByText('Välkommen, Kim. Vem kör du med?')).toBeNull();
+    expect(screen.queryByText('Synas på kartan?')).toBeNull();
   });
 
   it('greets by first name and shows the code with a way to scan', async () => {
-    const screen = await renderOnboarding();
+    const screen = await renderFriendsStep();
 
     expect(screen.getByText('QR')).toBeTruthy();
     await act(() => fireEvent.press(screen.getByText('Skanna kod')));
     expect(mockPush).toHaveBeenCalledWith('/friends/scan');
   });
 
-  it('shares the exact location and lands on the map', async () => {
+  it('shares the exact location, then asks for friends and lands on the map', async () => {
     const screen = await renderOnboarding();
-    await act(() => fireEvent.press(screen.getByText('Nästa')));
     await act(() => fireEvent.press(screen.getByText('Dela med polare')));
-    await screen.findByText('Din bil');
+    await screen.findByText('Välkommen, Kim. Vem kör du med?');
     expect(mockEnable).toHaveBeenCalledWith('user-1', { explained: true });
     expect(mockCompleteOnboarding).not.toHaveBeenCalled();
 
-    await act(() => fireEvent.press(screen.getByText('Hoppa över')));
+    await act(() => fireEvent.press(screen.getByText('Klar')));
 
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/karta'));
     expect(mockCompleteOnboarding).toHaveBeenCalledWith('user-1');
@@ -171,7 +173,6 @@ describe('OnboardingScreen', () => {
   it('stays on the step when the duration choice is cancelled', async () => {
     mockEnable.mockResolvedValue({ ok: false, cancelled: true });
     const screen = await renderOnboarding();
-    await act(() => fireEvent.press(screen.getByText('Nästa')));
     await act(() => fireEvent.press(screen.getByText('Dela med polare')));
 
     await waitFor(() => expect(mockEnable).toHaveBeenCalled());
@@ -183,7 +184,6 @@ describe('OnboardingScreen', () => {
     const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
     mockEnable.mockResolvedValue({ ok: false, cancelled: false });
     const screen = await renderOnboarding();
-    await act(() => fireEvent.press(screen.getByText('Nästa')));
     await act(() => fireEvent.press(screen.getByText('Dela med polare')));
 
     const toast = useToastStore.getState().toast;
@@ -191,66 +191,41 @@ describe('OnboardingScreen', () => {
     expect(toast?.action?.label).toBe('Öppna inställningar');
     toast?.action?.onPress();
     expect(openSettings).toHaveBeenCalled();
+    await screen.findByText('Välkommen, Kim. Vem kör du med?');
   });
 
-  it('skips sharing and the car and still finishes on the map', async () => {
-    const screen = await renderOnboarding();
-    await act(() => fireEvent.press(screen.getByText('Nästa')));
-    await act(() => fireEvent.press(screen.getByText('Hoppa över')));
-    await screen.findByText('Din bil');
-    await act(() => fireEvent.press(screen.getByText('Hoppa över')));
+  it('skips sharing and still finishes on the map without asking for a car', async () => {
+    const screen = await renderFriendsStep();
+    expect(screen.queryByText('Din bil')).toBeNull();
+    await act(() => fireEvent.press(screen.getByText('Klar')));
 
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/karta'));
     expect(mockEnable).not.toHaveBeenCalled();
     expect(mockPush).not.toHaveBeenCalled();
   });
 
-  it('opens the car form from the car step', async () => {
-    const screen = await renderOnboarding();
-    await act(() => fireEvent.press(screen.getByText('Nästa')));
-    await act(() => fireEvent.press(screen.getByText('Hoppa över')));
-    await act(() => fireEvent.press(screen.getByText('Lägg till bil')));
-
-    expect(mockPush).toHaveBeenCalledWith('/cars/new');
-    expect(mockCompleteOnboarding).not.toHaveBeenCalled();
-  });
-
-  it('offers Klar once a car is saved', async () => {
-    mockCars = [{ id: 'car-1' }];
-    const screen = await renderOnboarding();
-    await act(() => fireEvent.press(screen.getByText('Nästa')));
-    await act(() => fireEvent.press(screen.getByText('Hoppa över')));
-    expect(screen.queryByText('Lägg till bil')).toBeNull();
-    await act(() => fireEvent.press(screen.getByText('Klar')));
-
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/karta'));
-  });
-
   it('only retries finishing after sharing worked once', async () => {
     mockCompleteOnboarding.mockRejectedValueOnce(new Error('nät'));
     const screen = await renderOnboarding();
-    await act(() => fireEvent.press(screen.getByText('Nästa')));
     await act(() => fireEvent.press(screen.getByText('Dela med polare')));
-    await screen.findByText('Din bil');
-    await act(() => fireEvent.press(screen.getByText('Hoppa över')));
+    await screen.findByText('Välkommen, Kim. Vem kör du med?');
+    await act(() => fireEvent.press(screen.getByText('Klar')));
     await waitFor(() => expect(mockCompleteOnboarding).toHaveBeenCalledTimes(1));
     expect(mockReplace).not.toHaveBeenCalled();
 
-    await act(() => fireEvent.press(screen.getByText('Hoppa över')));
+    await act(() => fireEvent.press(screen.getByText('Klar')));
 
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/karta'));
     expect(mockEnable).toHaveBeenCalledTimes(1);
   });
 
-  it('goes back to the first step on the Android back button', async () => {
+  it('goes back step by step on the Android back button', async () => {
     const listeners: (() => boolean)[] = [];
     jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
       listeners.push(handler as () => boolean);
       return { remove: () => {} };
     });
-    const screen = await renderOnboarding();
-    await act(() => fireEvent.press(screen.getByText('Nästa')));
-    expect(screen.getByText('Synas på kartan?')).toBeTruthy();
+    const screen = await renderFriendsStep();
 
     let handled = false;
     await act(() => {
@@ -258,7 +233,6 @@ describe('OnboardingScreen', () => {
     });
 
     expect(handled).toBe(true);
-
-    expect(screen.getByText('Välkommen, Kim. Vem kör du med?')).toBeTruthy();
+    expect(screen.getByText('Synas på kartan?')).toBeTruthy();
   });
 });

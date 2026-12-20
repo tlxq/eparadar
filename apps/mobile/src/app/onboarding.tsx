@@ -19,7 +19,7 @@ import {
   setNameAndUsername,
   type Profile,
 } from '@/features/profile/api';
-import { useMyCars, useProfile } from '@/features/profile/hooks';
+import { useProfile } from '@/features/profile/hooks';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { t } from '@/i18n';
@@ -30,7 +30,7 @@ import { signedInHome } from '@/lib/web-return';
 import { showToast } from '@/store/toast';
 import { ON_WEB } from '@/lib/platform';
 
-type Step = 'name' | 'friends' | 'location' | 'car';
+type Step = 'name' | 'location' | 'friends';
 
 const CHECK_DELAY_MS = 400;
 const LOCATION_FACTS = t('onboarding.locationFacts', { returnObjects: true });
@@ -177,7 +177,6 @@ export default function OnboardingScreen() {
   const userId = useUserId();
   const queryClient = useQueryClient();
   const { data: profile } = useProfile();
-  const { data: cars } = useMyCars();
   const [step, setStep] = useState<Step>('name');
   const [sharing, setSharing] = useState(false);
   const [finishing, setFinishing] = useState(false);
@@ -187,9 +186,8 @@ export default function OnboardingScreen() {
   const busy = sharing || finishing;
 
   const previous: Partial<Record<Step, Step>> = {
-    friends: 'name',
-    location: 'friends',
-    car: 'location',
+    location: 'name',
+    friends: 'location',
   };
   const back = previous[step];
 
@@ -226,7 +224,7 @@ export default function OnboardingScreen() {
   async function shareLocation() {
     if (!userId || busy) return;
     if (shared) {
-      setStep('car');
+      setStep('friends');
       return;
     }
     setSharing(true);
@@ -246,7 +244,7 @@ export default function OnboardingScreen() {
       showMapOffToast();
     }
     setSharing(false);
-    setStep('car');
+    setStep('friends');
   }
 
   const top = (
@@ -257,24 +255,7 @@ export default function OnboardingScreen() {
   );
 
   if (step === 'name') {
-    return <NameStep top={top} onDone={ON_WEB ? finish : async () => setStep('friends')} />;
-  }
-
-  if (step === 'friends') {
-    return (
-      <AuthShell
-        top={top}
-        title={
-          firstName
-            ? t('onboarding.friendsTitleName', { name: firstName })
-            : t('onboarding.friendsTitle')
-        }
-        subtitle={t('onboarding.friendsText')}
-        footer={<Button label={t('common.next')} onPress={() => setStep('location')} />}
-      >
-        <FriendsStep />
-      </AuthShell>
-    );
+    return <NameStep top={top} onDone={ON_WEB ? finish : async () => setStep('location')} />;
   }
 
   if (step === 'location') {
@@ -295,7 +276,7 @@ export default function OnboardingScreen() {
               label={t('onboarding.skip')}
               variant="ghost"
               disabled={sharing}
-              onPress={() => setStep('car')}
+              onPress={() => setStep('friends')}
             />
           </>
         }
@@ -305,34 +286,18 @@ export default function OnboardingScreen() {
     );
   }
 
-  const hasCar = !!cars?.length;
-
   return (
     <AuthShell
       top={top}
-      title={t('onboarding.carTitle')}
-      subtitle={hasCar ? t('onboarding.carAdded') : t('onboarding.carText')}
-      footer={
-        hasCar ? (
-          <Button label={t('common.done')} loading={finishing} onPress={finish} />
-        ) : (
-          <>
-            <Button
-              label={t('words.addVehicle')}
-              disabled={finishing}
-              onPress={() => router.push('/cars/new')}
-            />
-            <Button
-              label={t('onboarding.skip')}
-              variant="ghost"
-              loading={finishing}
-              onPress={finish}
-            />
-          </>
-        )
+      title={
+        firstName
+          ? t('onboarding.friendsTitleName', { name: firstName })
+          : t('onboarding.friendsTitle')
       }
+      subtitle={t('onboarding.friendsText')}
+      footer={<Button label={t('common.done')} loading={finishing} onPress={finish} />}
     >
-      {null}
+      <FriendsStep />
     </AuthShell>
   );
 }
