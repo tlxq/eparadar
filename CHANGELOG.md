@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.1](https://github.com/tlxq/eparadar/compare/v0.7.0...v0.7.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **mobile:** editing a post starts with the caret after the text, and the red e2e flows wait right ([#672](https://github.com/tlxq/eparadar/issues/672)) ([ccb2efd](https://github.com/tlxq/eparadar/commit/ccb2efdc6646374eccb8c76fd61e258f14ac7ff8))
+* **mobile:** meetup pins get a screen reader name, and the red e2e flows check the map ([#675](https://github.com/tlxq/eparadar/issues/675)) ([8062b45](https://github.com/tlxq/eparadar/commit/8062b4591f7a1127ee53da293073931f2167c14d))
+* **mobile:** the last hand-set fonts and line height come from Typography ([#487](https://github.com/tlxq/eparadar/issues/487)) ([#674](https://github.com/tlxq/eparadar/issues/674)) ([5acbb02](https://github.com/tlxq/eparadar/commit/5acbb0242745b6697858d56fe4f5e554e7e5a3b7))
+
 ## [0.7.0](https://github.com/tlxq/eparadar/compare/v0.6.0...v0.7.0) (2026-12-21)
 
 
