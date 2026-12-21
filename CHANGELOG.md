@@ -1,5 +1,50 @@
 # Changelog
 
+## [0.7.0](https://github.com/tlxq/eparadar/compare/v0.6.0...v0.7.0) (2026-12-21)
+
+
+### Features
+
+* **db:** drop the radar and the 5-minute friend codes ([#638](https://github.com/tlxq/eparadar/issues/638)) ([135a06e](https://github.com/tlxq/eparadar/commit/135a06e616c7189a9449974464663116e0635a54))
+* **db:** remove a one-to-one chat for me ([#630](https://github.com/tlxq/eparadar/issues/630)) ([f087e09](https://github.com/tlxq/eparadar/commit/f087e09ef01138a9542a4ebb2312e51eb7539e03))
+* **db:** table listeners join private channels only signed-in users may join ([#645](https://github.com/tlxq/eparadar/issues/645)) ([e1b1474](https://github.com/tlxq/eparadar/commit/e1b1474d68638ebf5994757c1087212ae6763566))
+* **db:** the policy helpers move to a private schema the API does not serve ([#646](https://github.com/tlxq/eparadar/issues/646)) ([79dd786](https://github.com/tlxq/eparadar/commit/79dd786383bb19e3651e9983678d9e38529aff7c))
+* **mobile:** add a car photo first, the rest optional ([#615](https://github.com/tlxq/eparadar/issues/615)) ([e3ebb02](https://github.com/tlxq/eparadar/commit/e3ebb02fb858f4d463adef4ab701223725b432ce))
+* **mobile:** drop Lägg till i kalendern from the häng screen ([#644](https://github.com/tlxq/eparadar/issues/644)) ([dc94368](https://github.com/tlxq/eparadar/commit/dc94368603b73e7e7e2df12f3fd04a44b6030456))
+* **mobile:** edit the text of your own post ([#634](https://github.com/tlxq/eparadar/issues/634)) ([3472c89](https://github.com/tlxq/eparadar/commit/3472c89568446bb85a895c11856fdcf4b478399a))
+* **mobile:** hide a suggestion, and turn off being suggested under Integritet ([#649](https://github.com/tlxq/eparadar/issues/649)) ([2f27d0f](https://github.com/tlxq/eparadar/commit/2f27d0f86f8971aec01f794548a017fda370e799))
+* **mobile:** onboarding is Synlig, Lägg till polare, done ([#614](https://github.com/tlxq/eparadar/issues/614)) ([0ee8e6a](https://github.com/tlxq/eparadar/commit/0ee8e6a62367c782e9b6fcb380a1f0b8596033d1))
+* **mobile:** one invite link, your polare link, on Lägg till polare, Polare and Profil ([#641](https://github.com/tlxq/eparadar/issues/641)) ([7d0cca8](https://github.com/tlxq/eparadar/commit/7d0cca813b4ce0acb87fba33d3cb113717898381))
+* **mobile:** pin ring shows a fresh position, not a chosen car colour ([#633](https://github.com/tlxq/eparadar/issues/633)) ([19e434f](https://github.com/tlxq/eparadar/commit/19e434fc1bd5f48314c2e0c54d88330e0114366b))
+* **mobile:** sign-up typing help, e-mail typo hint, Logga in for old accounts, free username ([#657](https://github.com/tlxq/eparadar/issues/657)) ([8931c94](https://github.com/tlxq/eparadar/commit/8931c94c8b7125a78b677e748bef4608aec13f8b))
+* **mobile:** the Bekräfta button in the sign-up mail opens the app and goes on to Namn ([#658](https://github.com/tlxq/eparadar/issues/658)) ([8dac131](https://github.com/tlxq/eparadar/commit/8dac131e8226a7081c31150dc3be47aac4163d8d))
+* **mobile:** the code screen goes on by itself, opens the mail app and lets you fix the address ([#654](https://github.com/tlxq/eparadar/issues/654)) ([4974159](https://github.com/tlxq/eparadar/commit/4974159b3ff4399ed67511c60f7e02841f9005d3))
+* **mobile:** the sign-up steps are plain screens with a back arrow, a thin bar and the title ([#655](https://github.com/tlxq/eparadar/issues/655)) ([9fac17b](https://github.com/tlxq/eparadar/commit/9fac17bbd994ffbf716180a3456af6707988bafa))
+* **mobile:** updates over the air are code-signed ([#647](https://github.com/tlxq/eparadar/issues/647)) ([447bedf](https://github.com/tlxq/eparadar/commit/447bedf705e15ba9980f60cb5ac276fc4d41e472))
+
+
+### Bug Fixes
+
+* **db:** cap friend requests at 20 an hour and say polare in database errors ([#621](https://github.com/tlxq/eparadar/issues/621)) ([095ee22](https://github.com/tlxq/eparadar/commit/095ee2261d78287f90116df8991469ff8c4e813f))
+* **mobile:** a sent comment shows at once, with a retry when it fails ([#625](https://github.com/tlxq/eparadar/issues/625)) ([0ddd642](https://github.com/tlxq/eparadar/commit/0ddd642a9dc55226c8c60c5a7336503399069dfc))
+* **mobile:** birth date wheels start on today's date, not the age limit ([#618](https://github.com/tlxq/eparadar/issues/618)) ([02264a6](https://github.com/tlxq/eparadar/commit/02264a6d945a78c707d1ec062b514b621ab2dbb7))
+* **mobile:** block or report from a friend request, one main button when Polare is empty ([#626](https://github.com/tlxq/eparadar/issues/626)) ([b259ec3](https://github.com/tlxq/eparadar/commit/b259ec31821f6e7758c1cf9b1d5221accf03e92d))
+* **mobile:** dev builds load from Metro again, only the store build carries the update certificate ([#653](https://github.com/tlxq/eparadar/issues/653)) ([8312b0c](https://github.com/tlxq/eparadar/commit/8312b0ccd65c270ffd1ab940ed6c8a67305e893b))
+* **mobile:** let the router's inline script run on the web app again ([#637](https://github.com/tlxq/eparadar/issues/637)) ([89bdd03](https://github.com/tlxq/eparadar/commit/89bdd03131d9f99ded107e1b8a0cfc49dbe64242))
+* **mobile:** map names only on the tapped pin, pins dim after 30 min, 48 dp header controls ([#629](https://github.com/tlxq/eparadar/issues/629)) ([31cc7f1](https://github.com/tlxq/eparadar/commit/31cc7f1b58387ce2feb4cb7516eecedad6292579))
+* **mobile:** onboarding says who sees you, when it fades and what skipping means ([#639](https://github.com/tlxq/eparadar/issues/639)) ([2d2e78a](https://github.com/tlxq/eparadar/commit/2d2e78afc66fd74176d4003229d6cde204b448ed))
+* **mobile:** picture runs hold the clock, the map mood, image fades, the caret and the scroll bar ([#664](https://github.com/tlxq/eparadar/issues/664)) ([f46014a](https://github.com/tlxq/eparadar/commit/f46014a40e2088294582e740ea5249fb94de3426))
+* **mobile:** small gaps in delete account, settings and new post ([#622](https://github.com/tlxq/eparadar/issues/622)) ([#624](https://github.com/tlxq/eparadar/issues/624)) ([7046f53](https://github.com/tlxq/eparadar/commit/7046f53ca31297d83bc900d741b0d7c20b5ee6bb))
+* **mobile:** tell when phone notifications are off and grey the switches ([#623](https://github.com/tlxq/eparadar/issues/623)) ([6e2ffc6](https://github.com/tlxq/eparadar/commit/6e2ffc6fb9cf975cb72fd1507efb483b240bec72))
+* **mobile:** the birth date screen says in one line that no one else sees it ([#640](https://github.com/tlxq/eparadar/issues/640)) ([997eec0](https://github.com/tlxq/eparadar/commit/997eec0bccd320ee103b9106c51c290d4a516644))
+* **mobile:** the block question says their group messages go too ([#635](https://github.com/tlxq/eparadar/issues/635)) ([f7496e6](https://github.com/tlxq/eparadar/commit/f7496e617b18c1a59cab8a5e5bc7e6b2b1f58e2c))
+* **mobile:** the chat tab search uses the shared search field ([#650](https://github.com/tlxq/eparadar/issues/650)) ([ffbc0d1](https://github.com/tlxq/eparadar/commit/ffbc0d19b1222d4cbdce43cb0e0c43ac5b675ace))
+* **mobile:** the check-email screen asks for the code once ([#632](https://github.com/tlxq/eparadar/issues/632)) ([c39abbd](https://github.com/tlxq/eparadar/commit/c39abbde1e08d22a5875a60a81763e2c46a4f3da))
+* **mobile:** the map's dusk palette and glows come from the theme tokens ([#651](https://github.com/tlxq/eparadar/issues/651)) ([c1e36d2](https://github.com/tlxq/eparadar/commit/c1e36d292b24ee23daafe4f4d4d2ab544fcfc84d))
+* **mobile:** the me menu says Sätt status when no status is set ([#643](https://github.com/tlxq/eparadar/issues/643)) ([f1bb04c](https://github.com/tlxq/eparadar/commit/f1bb04cccb8ff41d65bc5359f4d47cb23bd6c937))
+* **mobile:** the web smoke test expects the birth year wheel on the current year ([#662](https://github.com/tlxq/eparadar/issues/662)) ([145bd4f](https://github.com/tlxq/eparadar/commit/145bd4fedb47273504631eb2827e9fc5486f9df4))
+* **web:** the delete text is written once in packages/legal, for the app and the site ([#642](https://github.com/tlxq/eparadar/issues/642)) ([7e9ca0c](https://github.com/tlxq/eparadar/commit/7e9ca0c37846c5454875952c3ad67c4956eed081))
+
 ## [0.6.0](https://github.com/tlxq/eparadar/compare/v0.5.0...v0.6.0) (2026-12-20)
 
 
