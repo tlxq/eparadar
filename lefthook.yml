@@ -20,7 +20,7 @@ pre-commit:
           - name: import rules
             root: apps/mobile/
             glob: '*.{js,jsx,ts,tsx}'
-            run: npx depcruise src --config .dependency-cruiser.cjs --ignore-known --output-type err
+            run: npx depcruise src --config .dependency-cruiser.cjs --output-type err
 
 commit-msg:
   jobs:

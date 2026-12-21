@@ -77,7 +77,7 @@
     "dev": "bash scripts/phone.sh --dev",
     "web": "expo start --web",
     "export:web": "expo export --platform web",
-    "lint": "eslint . && eslint -c eslint.words.config.js src/i18n/sv.json && depcruise src --config .dependency-cruiser.cjs --ignore-known --output-type err",
+    "lint": "eslint . && eslint -c eslint.words.config.js src/i18n/sv.json && depcruise src --config .dependency-cruiser.cjs --output-type err",
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:ci": "jest --runInBand"

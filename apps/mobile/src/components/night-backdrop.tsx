@@ -14,7 +14,7 @@ import {
 import { Animated, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
-import { coverPoint, headlightsAt, lampRadius, type Point } from '@/features/auth/night-drive';
+import { coverPoint, headlightsAt, lampRadius, type Point } from '@/lib/night-drive';
 import { useMotion } from '@/hooks/use-motion';
 
 const VIDEO = require('@/assets/video/night-drive.mp4');

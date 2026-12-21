@@ -10,9 +10,9 @@ import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { Wordmark } from '@/components/wordmark';
 import { Radius, Spacing, Typography } from '@/constants/theme';
-import { NightBackdrop, type NightBackdropHandle } from '@/features/auth/components/night-backdrop';
+import { NightBackdrop, type NightBackdropHandle } from '@/components/night-backdrop';
 import { DEMO_CODE } from '@/features/auth/demo-code';
-import { useWideAuth } from '@/features/auth/use-wide-auth';
+import { useWideAuth } from '@/hooks/use-wide-auth';
 import { ThemeScheme, useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 

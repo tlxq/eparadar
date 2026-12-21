@@ -1,12 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import {
-  clipTime,
-  coverPoint,
-  headlightsAt,
-  lampRadius,
-  NIGHT_DRIVE,
-} from '@/features/auth/night-drive';
+import { clipTime, coverPoint, headlightsAt, lampRadius, NIGHT_DRIVE } from '@/lib/night-drive';
 
 describe('headlightsAt', () => {
   it('keeps the right lamp one lamp gap from the left', () => {

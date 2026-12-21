@@ -279,10 +279,8 @@ flows don't need (Android SDK, eas-cli, release-please).
   text, and `Godkänn` as a verb in other senses ("godkänner du" for the terms).
 - dependency-cruiser (`apps/mobile/.dependency-cruiser.cjs`, part of the app's `lint`) stops shared code
   (`components`, `constants`, `hooks`, `i18n`, `lib`, `store`) from importing a feature or a screen, a
-  feature from importing a screen, import cycles, and app code from importing test helpers. The crossings
-  that were already there sit in `.dependency-cruiser-known-violations.json` (#493). A new one fails;
-  fixing one means running `npx depcruise-baseline src --config .dependency-cruiser.cjs` in `apps/mobile`
-  to shrink the file.
+  feature from importing a screen, import cycles, and app code from importing test helpers. There are no
+  exceptions: a new crossing fails.
 
 ### Package guards
 
