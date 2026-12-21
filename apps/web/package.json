@@ -20,7 +20,8 @@
     "@eparadar/icons": "^0.0.0",
     "@eparadar/legal": "*",
     "@eparadar/theme": "*",
-    "astro": "^7.4.1"
+    "astro": "^7.4.1",
+    "three": "0.160.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
