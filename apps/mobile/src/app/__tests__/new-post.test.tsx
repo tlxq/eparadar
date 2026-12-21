@@ -115,4 +115,14 @@ describe('NewPostScreen editing', () => {
     expect(mockUpdatePostBody).toHaveBeenCalledWith('post-9', 'Ny text');
     expect(mockCreatePost).not.toHaveBeenCalled();
   });
+
+  it('puts the caret after the text, so typing adds to the end', async () => {
+    const screen = await render(
+      <QueryWrapper>
+        <NewPostScreen />
+      </QueryWrapper>,
+    );
+    const input = screen.getByPlaceholderText('Vad händer med bilen?');
+    expect(input.props.selection).toEqual({ start: 11, end: 11 });
+  });
 });

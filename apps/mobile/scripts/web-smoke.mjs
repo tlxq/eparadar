@@ -499,7 +499,6 @@ try {
     await fresh.getByRole('button', { name: 'Skapa konto' }).click();
     await fresh.getByText('Kolla mejlen').first().waitFor();
     await fresh.getByTestId('sign-up-code').fill(await mailedCode(signUpEmail));
-    await fresh.getByRole('button', { name: 'Bekräfta' }).click();
     await fresh.getByLabel('Visningsnamn', { exact: true }).fill('Kim Webb');
     await fresh.getByLabel('Användarnamn', { exact: true }).fill(`webbny${Date.now() % 100000}`);
     await fresh.getByRole('button', { name: 'Nästa' }).click();

@@ -30,6 +30,7 @@ name: Skapa ett häng på kartan
 - tapOn:
     text: Radera
     index: -1
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Hänget är raderat\.
     timeout: 15000
