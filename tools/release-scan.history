@@ -1,0 +1,2 @@
+# One line per release, written by mise run release:scan; commit it with the release PR.
+# version	commit	late frames %	median FPS	peak RAM MB

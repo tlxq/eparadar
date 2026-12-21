@@ -72,7 +72,7 @@ flashlight="$(find "$(mise where "$flashlight_tool")" -type f -name 'flashlight*
 [ -n "$flashlight" ] || die "could not find the Flashlight binary."
 ANDROID_SERIAL="$serial" "$flashlight" test \
   --bundleId "$bundle_id" \
-  --testCommand "maestro --device $serial test $root/.maestro/perf/release-scan.yaml" \
+  --testCommand "maestro --device $serial test $root/.maestro/perf/release-scan.yaml && adb -s $serial shell dumpsys gfxinfo $bundle_id >>$out/gfxinfo.txt" \
   --iterationCount "$iterations" \
   --resultsFilePath "$out/flashlight.json" \
   --resultsTitle "release scan $(git -C "$root" rev-parse --short HEAD)"
@@ -91,4 +91,6 @@ curl -fs -X POST --data "hash=$hash" -H "$auth" http://127.0.0.1:8000/api/v1/sca
 curl -fs -X POST --data "hash=$hash" -H "$auth" http://127.0.0.1:8000/api/v1/scorecard -o "$out/mobsf-scorecard.json"
 
 echo "Reinstall the dev build before the next phone check (mise run phone does it)."
-"$root/tools/release-scan-report" "$out/flashlight.json" "$hz" "$out/mobsf-scorecard.json" "$root/tools/release-scan.known"
+"$root/tools/release-scan-report" "$out/flashlight.json" "$hz" "$out/gfxinfo.txt" "$out/mobsf-scorecard.json" \
+  "$root/tools/release-scan.known" "$root/tools/release-scan.history" \
+  "$(node -p 'require("./package.json").version')" "$(git -C "$root" rev-parse --short HEAD)"

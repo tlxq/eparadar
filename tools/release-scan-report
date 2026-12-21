@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 const fs = require('node:fs');
 
-const MIN_FPS_SHARE = 0.7;
+const MAX_LATE_SHARE = 0.05;
 const MAX_RAM_MB = 600;
 
 const median = (values) => {
@@ -11,8 +11,30 @@ const median = (values) => {
 };
 const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
 const round = (value) => Math.round(value);
+const percent = (share) => `${(share * 100).toFixed(1)} %`;
 
-function speed(results, refreshRate) {
+function lateShares(gfxinfoText) {
+  return gfxinfoText
+    .split(/^(?=\*\* Graphics info for pid)/m)
+    .map((block) => {
+      const total = Number(block.match(/^Total frames rendered: (\d+)/m)?.[1]);
+      const late = Number(block.match(/^Janky frames: (\d+)/m)?.[1]);
+      return total > 0 && Number.isFinite(late) ? late / total : null;
+    })
+    .filter((share) => share !== null);
+}
+
+function lastRelease(historyText) {
+  const rows = historyText
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'))
+    .map((line) => line.split('\t'));
+  const row = rows.at(-1);
+  return row ? { version: row[0], late: Number(row[2]) / 100 } : null;
+}
+
+function speed(results, refreshRate, gfxinfoText, historyText = '') {
   const problems = [];
   const failed = results.iterations.filter((it) => it.status !== 'SUCCESS').length;
   if (failed) problems.push(`${failed} of ${results.iterations.length} Flashlight runs failed`);
@@ -37,18 +59,27 @@ function speed(results, refreshRate) {
 
   const fps = median(runs.map((r) => r.fps));
   const peakRam = Math.max(...runs.map((r) => r.peakRam));
+  const shares = lateShares(gfxinfoText);
+  const late = shares.length ? median(shares) : null;
+  const before = lastRelease(historyText);
   const lines = [
-    `FPS: median ${round(fps)} of ${refreshRate} Hz, lowest ${round(Math.min(...runs.map((r) => r.lowestFps)))}`,
+    late === null
+      ? 'Late frames: no gfxinfo numbers'
+      : `Late frames: median ${percent(late)} of ${shares.length} runs, worst ${percent(Math.max(...shares))}${before ? ` (${before.version}: ${percent(before.late)})` : ''}`,
+    `FPS: median ${round(fps)} of ${refreshRate} Hz, lowest ${round(Math.min(...runs.map((r) => r.lowestFps)))} (Flashlight counts idle screens as slow; late frames decide)`,
     `CPU: median ${round(median(runs.map((r) => r.cpu)))} %`,
     `RAM: median ${round(median(runs.map((r) => r.ram)))} MB, peak ${round(peakRam)} MB`,
   ];
-  if (fps < refreshRate * MIN_FPS_SHARE) {
-    problems.push(
-      `median FPS ${round(fps)} is under ${round(refreshRate * MIN_FPS_SHARE)} (${MIN_FPS_SHARE * 100} % of ${refreshRate} Hz)`,
-    );
-  }
+  if (late === null) problems.push('dumpsys gfxinfo gave no frame counts');
+  else if (late > MAX_LATE_SHARE)
+    problems.push(`median late frames ${percent(late)} is over ${percent(MAX_LATE_SHARE)}`);
   if (peakRam > MAX_RAM_MB) problems.push(`peak RAM ${round(peakRam)} MB is over ${MAX_RAM_MB} MB`);
-  return { lines, problems };
+  const row = {
+    late,
+    fps: round(fps),
+    peakRam: round(peakRam),
+  };
+  return { lines, problems, row };
 }
 
 const findingKey = (section, title) => `${section}: ${title}`;
@@ -73,16 +104,36 @@ function security(scorecard, knownText) {
   return { lines, problems };
 }
 
+function historyLine(version, commit, row) {
+  return [version, commit, (row.late * 100).toFixed(1), row.fps, row.peakRam].join('\t');
+}
+
 function main(argv) {
-  const [flashlightFile, refreshRate, scorecardFile, knownFile] = argv;
-  if (!knownFile) {
+  const [
+    flashlightFile,
+    refreshRate,
+    gfxinfoFile,
+    scorecardFile,
+    knownFile,
+    historyFile,
+    version,
+    commit,
+  ] = argv;
+  if (!commit) {
     console.error(
-      'Usage: release-scan-report <flashlight results.json> <refresh Hz> <mobsf scorecard.json> <known file>',
+      'Usage: release-scan-report <flashlight results.json> <refresh Hz> <gfxinfo dumps> <mobsf scorecard.json> <known file> <history file> <version> <commit>',
     );
     return 2;
   }
+  const history = fs.existsSync(historyFile) ? fs.readFileSync(historyFile, 'utf8') : '';
+  const fast = speed(
+    JSON.parse(fs.readFileSync(flashlightFile, 'utf8')),
+    Number(refreshRate),
+    fs.readFileSync(gfxinfoFile, 'utf8'),
+    history,
+  );
   const parts = [
-    speed(JSON.parse(fs.readFileSync(flashlightFile, 'utf8')), Number(refreshRate)),
+    fast,
     security(
       JSON.parse(fs.readFileSync(scorecardFile, 'utf8')),
       fs.readFileSync(knownFile, 'utf8'),
@@ -91,9 +142,16 @@ function main(argv) {
   for (const line of parts.flatMap((p) => p.lines)) console.log(line);
   const problems = parts.flatMap((p) => p.problems);
   for (const problem of problems) console.error(`release-scan: ${problem}`);
-  return problems.length ? 1 : 0;
+  if (problems.length) return 1;
+  const kept = history.split('\n').filter((line) => line && !line.startsWith(`${version}\t`));
+  fs.writeFileSync(
+    historyFile,
+    [...kept, historyLine(version, commit, fast.row)].join('\n') + '\n',
+  );
+  console.log(`Kept ${version} in ${historyFile}; commit it with the release PR.`);
+  return 0;
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
 
-module.exports = { speed, security };
+module.exports = { speed, security, lateShares };
