@@ -324,6 +324,11 @@ fallback when Actions is down or a step must be redone by hand.
   rerun the failed job), tags `vX.Y.Z` with the GitHub release
   (`release:tag`), runs the EAS production build (`release:build-eas`) and submits it to the Play alpha track
   (`release:submit`). A person looks at the screens page and merges; nothing else is typed.
+- After merging the release PR, wait until the `release` run has made its tag (a minute or two) before merging a change
+  to `.github/workflows/`. GitHub refuses a release (403, or 404 from the desk) on a commit whose workflow files differ
+  from master. If it happened (0.7.1): push the tag with git over SSH (`git push origin <release commit>:refs/tags/vX.Y.Z`),
+  run `gh release create vX.Y.Z --verify-tag --notes-file <its changelog part>`, change the release PR's label from
+  `autorelease: pending` to `autorelease: tagged`, and rerun the failed job.
 - The over-the-air update is the `ota` workflow, started by hand from the Actions tab (**Run workflow**, pick the
   channel). It runs `release:update`, so it refuses when no green e2e covers the commit or no finished build on the
   channel has the same runtime, like the desk command.
