@@ -40,7 +40,7 @@ jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('expo-linear-gradient', () => ({
   LinearGradient: ({ children }: { children: unknown }) => children,
 }));
-jest.mock('@/features/auth/use-wide-auth', () => ({ useWideAuth: () => mockWide }));
+jest.mock('@/hooks/use-wide-auth', () => ({ useWideAuth: () => mockWide }));
 jest.mock('react-native-svg', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   return {

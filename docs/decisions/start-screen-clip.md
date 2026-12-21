@@ -15,7 +15,7 @@ clip as a panel beside the form. Pressing "Skapa konto" or "Logga in" flashes th
 - The Pexels licence allows use in an app with no credit and no cost.
 - The orange tint is baked into the clip and the still, so the app does no colour work on the device.
 - The flash is our own glow drawn over the two headlights, which follow the car from a table in
-  `features/auth/night-drive.ts`. `clipTime` there is the same forward-and-back timing the file was
+  `lib/night-drive.ts`. `clipTime` there is the same forward-and-back timing the file was
   built with (frames between two stock frames are blended). The flicker already in the clip is too small to notice
   (whole-frame brightness 95–104).
 - Reduced motion shows the still with no flash. The screen pictures use reduced motion, so they stay
