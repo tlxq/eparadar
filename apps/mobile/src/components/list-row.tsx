@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Fonts, Spacing, type ThemeColor } from '@/constants/theme';
+import { Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type ListRowProps = {
@@ -43,10 +43,9 @@ export function ListRow({
       {leading}
       <View style={styles.text}>
         <ThemedText
-          type="headline"
+          type={emphasized ? 'headlineBold' : 'headline'}
           themeColor={titleColor}
           numberOfLines={1}
-          style={emphasized && styles.strongTitle}
         >
           {title}
         </ThemedText>
@@ -115,5 +114,4 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   split: { flexDirection: 'row', alignItems: 'center' },
   action: { paddingRight: Spacing.three },
-  strongTitle: { fontFamily: Fonts.inter.extraBold },
 });
