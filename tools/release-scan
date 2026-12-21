@@ -18,9 +18,21 @@ die() {
   exit 1
 }
 
-serial="${ANDROID_SERIAL:-$(adb devices | awk 'NR > 1 && $2 == "device" && $1 !~ /^emulator-/ { print $1; exit }')}"
-[ -n "$serial" ] || die "connect the phone over USB or wireless adb; the emulator can't measure speed."
-case "$serial" in emulator-*) die "$serial is an emulator; the scan needs a real phone." ;; esac
+is_phone() {
+  case "$1" in emulator-*) return 1 ;; esac
+  case "$(adb -s "$1" shell getprop ro.build.characteristics 2>/dev/null)" in *tv* | *watch* | *automotive*) return 1 ;; esac
+}
+serial="${ANDROID_SERIAL:-}"
+if [ -z "$serial" ]; then
+  for candidate in $(adb devices | awk 'NR > 1 && $2 == "device" { print $1 }'); do
+    if is_phone "$candidate"; then
+      serial="$candidate"
+      break
+    fi
+  done
+fi
+[ -n "$serial" ] || die "connect the phone over USB or wireless adb; emulators, TVs and watches can't measure speed."
+is_phone "$serial" || die "$serial is not a phone (an emulator, TV or watch); the scan needs a real phone."
 docker info >/dev/null 2>&1 || die "start Docker first (MobSF runs in it)."
 supabase_up || die "start the local stack first (supabase start or mise run dev)."
 key="$(supabase_key)"
