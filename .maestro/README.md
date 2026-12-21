@@ -21,7 +21,8 @@ measure speed (see the release section of `docs/development.md`).
    and names that change. Tabs whose name is also on the map (Polare) are tapped by id
    (`id: tab-friends`, `tab-<route>`), since the app opens on Karta.
 4. Wait with the subflows instead of fixed sleeps:
-   - `settle.yaml` after a navigation or a list loading,
+   - `settle.yaml` after a navigation or a list loading, with `LOADED`: a text that only shows once the data is in, and
+     that was not on the screen before,
    - `settle-map.yaml` before anything on the map tab,
    - an element that only shows once the data is in, for the loaded screen: never a fixed sleep, and never only the screen title (it shows before the data).
 5. Add `- takeScreenshot: <screen>` once per screen. `mise run pictures` uses these names for the
@@ -30,4 +31,5 @@ measure speed (see the release section of `docs/development.md`).
    that run after it see different data. A flow that has to add data (a new account, meetup or
    group chat) adds something no other flow looks for; the db reset at the start of each
    `mise run e2e` removes it.
-7. Name the new flow in the README count and in the `eparadar-verify` skill.
+7. Check what stays on the screen, never only a short message (a toast): it can be gone before a slow runner looks.
+8. Give the flow a shard in `.maestro/shards` and a row in `docs/screens.md`.

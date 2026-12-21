@@ -19,13 +19,14 @@ Runs the Maestro flows in .maestro on the emulator eparadar_play against the loc
 Starts what is missing: Supabase, the emulator (without a window) and Metro, and stops it again when
 the run ends or is cancelled.
 A real phone is never touched. GitHub runs the same script in .github/workflows/e2e.yml (E2E_LOG_DIR sets the log folder).
+The text size is set to normal first; E2E_FONT_SCALE=2.0 runs the flows with large text.
 
   --no-reset   keep the database as it is (otherwise: supabase db reset)
   --setup      create the emulator eparadar_play if it is missing
   --pictures D save the flows' pictures in the folder D, with the device clock held at one hour
                (reads 12:00 in a fixed zone) and the demo data seeded relative to it (needs the reset), so two runs match
   --theme T    run the emulator in dark (default) or light mode
-  --shard N    run only the flows listed for shard N in .maestro/shards (the workflow runs shards 1 to 3 side by side)
+  --shard N    run only the flows listed for shard N in .maestro/shards (the workflow runs all shards side by side)
 EOF
 }
 
@@ -278,6 +279,7 @@ prepare_device() {
     device shell kill "${mobilecli[@]}"
     echo "Stopped the mobile-mcp server on the emulator: it holds the screen and Maestro's driver cannot start."
   fi
+  device shell settings put system font_scale "${E2E_FONT_SCALE:-1.0}"
   for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
     device shell settings put global "$scale" 0
   done

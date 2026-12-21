@@ -14,7 +14,7 @@ Builds the web app (app.eparadar.se) against the local demo data and runs apps/m
 on it in Chromium: sign in, Profil, Flöde, Häng with Jag vill med, a profile with block and report, Inställningar, a screen file gone after a deploy, Dela plats seen by a friend, export, a screen only in the app, a car page, and a
 throwaway account that opens the delete page signed out, signs in, comes back to it and deletes itself, and
 a new account that signs up with the mailed code.
-Starts Supabase if it is down. GitHub runs it every night in .github/workflows/e2e.yml. SMOKE_SHOTS=<dir> saves a picture of each page when a check fails.
+Starts Supabase if it is down. GitHub runs it with the Maestro flows in .github/workflows/e2e.yml. SMOKE_SHOTS=<dir> saves a picture of each page when a check fails.
 EOF
 }
 

@@ -4,7 +4,10 @@ name: Blockera finns på varje polare
 - runFlow: ../subflows/open-app.yaml
 - tapOn:
     id: tab-friends
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Fler val för Liam Berg'
 - takeScreenshot: kompisar
 - tapOn: Fler val för Liam Berg
 - assertVisible: Rapportera

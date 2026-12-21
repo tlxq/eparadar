@@ -4,15 +4,20 @@ name: Folk du kanske känner
 - runFlow: ../subflows/open-app.yaml
 - tapOn:
     id: tab-friends
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: '@elsa · 2 gemensamma polare'
 - assertVisible: Folk du kanske känner
-- assertVisible: '@elsa · 2 gemensamma polare'
 - takeScreenshot: folk-du-kanske-kanner
 - tapOn: Elsa Strand, 2 gemensamma polare. Visa profil
 - assertVisible: Elsa Strand
 - assertVisible: Lägg till polare
 - back
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Dölj Elsa Strand'
 - tapOn: Dölj Elsa Strand
 - assertVisible: Elsa Strand föreslås inte igen.
 - assertNotVisible: '@elsa · 2 gemensamma polare'

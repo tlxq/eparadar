@@ -20,6 +20,9 @@ const repo = () => {
 };
 
 const run = (dir, runs, withPictures, args = [], env = {}) => {
+  const pictures = Array.isArray(withPictures)
+    ? Object.fromEntries(withPictures.map((id) => [id, ['pictures-dark']]))
+    : withPictures;
   const bin = temp('pictures-baseline-bin-');
   const list = runs.map(([id, sha]) => `${id} ${sha}`).join('\n');
   fs.writeFileSync(
@@ -27,7 +30,12 @@ const run = (dir, runs, withPictures, args = [], env = {}) => {
     `#!/usr/bin/env bash
 case "$1" in
   run) printf '%s\\n' "${list}" ;;
-  api) case " ${withPictures.join(' ')} " in *" $(basename "$(dirname "$2")") "*) echo 2 ;; *) echo 1 ;; esac ;;
+  api) case "$(basename "$(dirname "$2")")" in
+${Object.entries(pictures)
+  .map(([id, names]) => `    ${id}) printf '%s\\n' ${names.join(' ')} ;;`)
+  .join('\n')}
+    *) echo picture-page ;;
+  esac ;;
 esac
 `,
     { mode: 0o755 },
@@ -55,7 +63,7 @@ test('picks the newest green run with pictures in the history of master', () => 
   assert.strictEqual(result.stdout.trim(), `30 ${newer}`);
 });
 
-test('skips a run without both picture sets', () => {
+test('skips a run without pictures', () => {
   const { dir, commit } = repo();
   const old = commit('a');
   const newer = commit('b');
@@ -68,6 +76,19 @@ test('skips a run without both picture sets', () => {
     ['20'],
   );
   assert.strictEqual(result.stdout.trim(), `20 ${old}`);
+});
+
+test('--light skips a run that has only the dark pictures', () => {
+  const { dir, commit } = repo();
+  const old = commit('a');
+  const newer = commit('b');
+  const runs = [
+    ['30', newer],
+    ['20', old],
+  ];
+  const pictures = { 30: ['pictures-dark'], 20: ['pictures-dark', 'pictures-light'] };
+  assert.strictEqual(run(dir, runs, pictures).stdout.trim(), `30 ${newer}`);
+  assert.strictEqual(run(dir, runs, pictures, ['--light']).stdout.trim(), `20 ${old}`);
 });
 
 test('a branch compares with where it left master, not with later master runs', () => {

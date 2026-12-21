@@ -3,18 +3,30 @@ name: Gruppinfo och lägg till medlemmar
 ---
 - runFlow: ../subflows/open-app.yaml
 - openLink: eparadar://group/00000000-0000-4000-f000-000000000002
-- runFlow: ../subflows/settle.yaml
-- assertVisible: Medlemmar
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Medlemmar'
 - takeScreenshot: gruppinfo
 - tapOn: Lägg till medlemmar
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: '.*Moa Dahl.*'
 - takeScreenshot: lagg-till-medlemmar
 - pressKey: back
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Medlemmar'
 - tapOn: Gruppnamn
-- runFlow: ../subflows/settle.yaml
-- assertVisible: Byt gruppnamn
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Byt gruppnamn'
 - takeScreenshot: gruppnamn
 - tapOn: Avbryt
-- runFlow: ../subflows/settle.yaml
-- assertVisible: Medlemmar
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Medlemmar'

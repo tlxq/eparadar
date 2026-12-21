@@ -3,9 +3,9 @@ name: Ett häng visar vem, när och vilka som kommer
 ---
 - runFlow: ../subflows/open-app.yaml
 - openLink: eparadar://meetups/00000000-0000-4000-b000-000000000002
-- extendedWaitUntil:
-    visible: Bilträff vid Tanto
-    timeout: 20000
-- runFlow: ../subflows/settle.yaml
-- assertVisible: Jag vill med
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Jag vill med'
+- assertVisible: Bilträff vid Tanto
 - takeScreenshot: traff

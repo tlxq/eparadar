@@ -3,8 +3,10 @@ name: Bilen, ny och redigera
 ---
 - runFlow: ../subflows/open-app.yaml
 - openLink: eparadar://cars/new
-- runFlow: ../subflows/settle.yaml
-- assertVisible: Lägg till bild
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Lägg till bild'
 - assertVisible: Märke (valfritt)
 - assertVisible: Modell (valfritt)
 - assertVisible: Välj årsmodell
@@ -12,11 +14,15 @@ name: Bilen, ny och redigera
 - assertVisible: Välj en bild på bilen.
 - takeScreenshot: ny-epa
 - openLink: eparadar://cars/00000000-0000-4000-c000-000000000001
-- runFlow: ../subflows/settle.yaml
-- assertVisible: Tegelstenen
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Tegelstenen'
 - takeScreenshot: epa
 - tapOn: Redigera bil
-- runFlow: ../subflows/settle.yaml
-- assertVisible: Märke (valfritt)
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Märke \(valfritt\)'
 - assertVisible: Årsmodell
 - takeScreenshot: redigera-epa

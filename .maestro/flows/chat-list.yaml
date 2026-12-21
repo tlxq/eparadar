@@ -3,7 +3,10 @@ name: Chattlistan
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn: Chatt.*
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Saga Lind.*'
 - takeScreenshot: chattlista
 - longPressOn: Saga Lind.*
 - tapOn: Radera chatten

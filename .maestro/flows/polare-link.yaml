@@ -4,7 +4,10 @@ name: Polarlänken
 - runFlow: ../subflows/open-app.yaml
 - tapOn:
     id: tab-friends
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Fler val för Liam Berg'
 - openLink: eparadar://u/elsa
 - assertVisible: Elsa Strand
 - back
