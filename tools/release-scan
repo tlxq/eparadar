@@ -54,7 +54,8 @@ cp "$android/app/src/debug/AndroidManifest.xml" "$android/app/src/release/Androi
 (
   cd "$android"
   EXPO_NO_DOTENV=1 EXPO_PUBLIC_APP_ENV=local EXPO_PUBLIC_SUPABASE_URL="$SUPABASE_URL" EXPO_PUBLIC_SUPABASE_KEY="$key" \
-    ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 -q
+    ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
+    :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 -q
 )
 apk="$out/release.apk"
 cp "$android/app/build/outputs/apk/release/app-release.apk" "$apk"
