@@ -12,9 +12,12 @@ type ThemedTextProps = TextProps & {
     | 'title'
     | 'subtitle'
     | 'headline'
+    | 'headlineBold'
+    | 'paragraph'
     | 'small'
     | 'smallBold'
     | 'caption'
+    | 'captionBold'
     | 'link'
     | 'linkPrimary'
     | 'error'
@@ -32,7 +35,8 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
   };
   const resolvedColor = themeColor ?? colorOverride[type] ?? 'text';
 
-  const heading = type === 'title' || type === 'subtitle' || type === 'headline';
+  const heading =
+    type === 'title' || type === 'subtitle' || type === 'headline' || type === 'headlineBold';
 
   return (
     <Text
@@ -61,9 +65,12 @@ const styles = StyleSheet.create({
   title: Typography.title,
   subtitle: Typography.subtitle,
   headline: Typography.headline,
+  headlineBold: Typography.headlineBold,
+  paragraph: Typography.paragraph,
   small: Typography.small,
   smallBold: Typography.smallBold,
   caption: Typography.caption,
+  captionBold: Typography.captionBold,
   link: Typography.link,
   linkPrimary: Typography.linkPrimary,
   error: Typography.error,

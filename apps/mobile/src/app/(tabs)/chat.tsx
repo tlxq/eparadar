@@ -19,7 +19,7 @@ import { SearchField } from '@/components/search-field';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { loadError, t } from '@/i18n';
-import { AvatarSize, Fonts, Radius, Spacing } from '@/constants/theme';
+import { AvatarSize, Radius, Spacing } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
 import { markConversationRead } from '@/features/chat/api';
@@ -77,9 +77,8 @@ function RowMeta({ conversation, myUserId }: { conversation: Conversation; myUse
           </View>
         ) : null}
         <ThemedText
-          type="caption"
+          type={unread ? 'captionBold' : 'caption'}
           themeColor={unread && !muted ? 'brandOnSurface' : 'textSecondary'}
-          style={unread && styles.metaStrong}
         >
           {formatChatTimestamp(lastMessage.created_at)}
         </ThemedText>
@@ -320,7 +319,6 @@ const styles = StyleSheet.create({
   },
   meta: { alignItems: 'flex-end', gap: Spacing.one, minWidth: 40 },
   metaTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
-  metaStrong: { fontFamily: Fonts.inter.bold },
   unreadDot: { width: 12, height: 12, borderRadius: Radius.pill },
   metaSpacer: { height: 16 },
   skeleton: { paddingHorizontal: Spacing.three, gap: Spacing.four, paddingTop: Spacing.two },

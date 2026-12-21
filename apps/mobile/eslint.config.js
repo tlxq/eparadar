@@ -50,9 +50,15 @@ const rawControlsPath = {
 };
 
 const tokenProps =
-  'Property[key.name=/^(fontSize|padding|paddingTop|paddingBottom|paddingLeft|paddingRight|paddingHorizontal|paddingVertical|paddingStart|paddingEnd|margin|marginTop|marginBottom|marginLeft|marginRight|marginHorizontal|marginVertical|marginStart|marginEnd|gap|rowGap|columnGap|borderRadius|borderTopLeftRadius|borderTopRightRadius|borderBottomLeftRadius|borderBottomRightRadius)$/]';
+  'Property[key.name=/^(fontSize|lineHeight|padding|paddingTop|paddingBottom|paddingLeft|paddingRight|paddingHorizontal|paddingVertical|paddingStart|paddingEnd|margin|marginTop|marginBottom|marginLeft|marginRight|marginHorizontal|marginVertical|marginStart|marginEnd|gap|rowGap|columnGap|borderRadius|borderTopLeftRadius|borderTopRightRadius|borderBottomLeftRadius|borderBottomRightRadius)$/]';
 
 const tokenRules = [
+  {
+    selector:
+      "Property[key.name='fontFamily'] > Literal, Property[key.name='fontFamily'] > MemberExpression[object.object.name='Fonts']",
+    message:
+      'No hand-set fonts. Use ThemedText with a type; a missing weight is added to Typography in packages/theme, not here.',
+  },
   {
     selector: `${tokenProps} > Literal[raw=/[1-9]/], ${tokenProps} > UnaryExpression > Literal[raw=/[1-9]/]`,
     message:

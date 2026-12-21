@@ -22,14 +22,16 @@ import { t } from '@/i18n';
 
 function Block({ block }: { block: LegalBlock }) {
   if (typeof block === 'string') {
-    return <ThemedText style={styles.paragraph}>{block}</ThemedText>;
+    return <ThemedText type="paragraph">{block}</ThemedText>;
   }
   return (
     <View style={styles.list}>
       {block.map((item) => (
         <View key={item} style={styles.item}>
-          <ThemedText style={styles.paragraph}>•</ThemedText>
-          <ThemedText style={[styles.paragraph, styles.itemText]}>{item}</ThemedText>
+          <ThemedText type="paragraph">•</ThemedText>
+          <ThemedText type="paragraph" style={styles.itemText}>
+            {item}
+          </ThemedText>
         </View>
       ))}
     </View>
@@ -116,7 +118,6 @@ const styles = StyleSheet.create({
   },
   contentsItem: { minHeight: 44, justifyContent: 'center' },
   section: { gap: Spacing.two, marginTop: Spacing.two },
-  paragraph: { lineHeight: 24 },
   list: { gap: Spacing.one },
   item: { flexDirection: 'row', gap: Spacing.two },
   itemText: { flex: 1 },
