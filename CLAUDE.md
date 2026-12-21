@@ -29,8 +29,7 @@ How screens behave and read: `docs/ux.md`. How-to rules per area (security, desi
   file size limit and allowed MIME types.
 - Any screen with user-generated content needs both block and report.
 - A new data type or third-party service means updating the privacy policy
-  in the same PR, in both `apps/web/src/pages/integritetspolicy.astro` and
-  `apps/mobile/src/app/privacy.tsx`.
+  in the same PR: `packages/legal/src/privacy.ts` (the website and the app both show it).
 - Secrets never go in the repo or the app. The service-role key is server-side only.
 - Safe to make public at any time: test and seed data are made up (names, emails, a neutral public
   place). Real accounts, family, home and device names never go in files, commit messages, issues or
@@ -47,9 +46,14 @@ How screens behave and read: `docs/ux.md`. How-to rules per area (security, desi
 ## Workflow
 
 - Run commands through `mise exec --`.
-- GitHub runs `mise run check` (lint, types, tests, pgTAP, tools tests, shellcheck, knip, the package guards; Turborepo skips unchanged parts) and `tools/public-guard range` on every PR and on master, and the Maestro e2e (`.github/workflows/e2e.yml`) after each merge to master (skipped when nothing in the app changed since the last green run; a red run is the next session's first fix; why: `docs/decisions/e2e-after-merge.md`). Nobody waits for it in a PR. `mise run release:build` and `release:update` only run from a commit a green e2e covers (`tools/e2e-green`; `gh workflow run e2e.yml --ref master` runs it now). A ruleset holds the merge until `check` is green; Claude opens each PR with auto-merge on (`gh pr merge --auto --squash`). The PR checklist (`.github/pull_request_template.md`) says what ran.
-- On the desk: only the tests of what the change touches, plus `npx knip` before each push. A PR that changes a screen's text or buttons updates that screen's flow and runs it (`mise run e2e -- .maestro/flows/<flow>.yaml`; which one: `docs/screens.md`). Otherwise `mise run e2e` only to chase a failure.
-- The e2e workflow also takes a picture of every screen in dark mode and compares them with the last green run (`workflow:picture-check`). Before a release it runs on master with light mode too, against the last release (`gh workflow run e2e.yml --ref master -f light=true -f against=<last release tag>`); Tom looks at that page and at the merged screens on the phone, all at once. A branch run (`--ref <branch>`) is only for a PR that changes a shared part used on many screens (`apps/mobile/src/components`, `packages/theme`). Machines check every PR; a person looks at releases and design changes.
+- Checks: GitHub runs `mise run check` and `tools/public-guard range` on every PR and on master; the merge waits for
+  `check`. Claude opens each PR with auto-merge on (`gh pr merge --auto --squash`). On the desk: only the tests of what
+  the change touches, plus `npx knip` before each push. What runs where: `docs/development.md` (Before a pull request).
+- E2e runs by itself after each merge to master; nobody waits for it in a PR, and a red run is the next session's first
+  fix. A PR that changes a screen's text or buttons updates that screen's flow and runs it
+  (`mise run e2e -- .maestro/flows/<flow>.yaml`; which one: `docs/screens.md`).
+- Pictures: machines check every PR, a person looks at releases and design changes (`workflow:picture-check`; the
+  release steps: `docs/development.md`).
 - Package guards, pins and `mise run deps` (no Dependabot): `docs/development.md`. Git hooks are lefthook: `lefthook install` once per clone. Inside Claude Code, long tasks log to `.cache/logs/<task>.log` (`tools/quiet`).
 - The reviewer fails a PR whose "Senior bar" section is empty, generic or says "n/a" without a reason, or whose gap is visible in the diff but not named.
 - Work on a branch (`feat/`, `fix/`, `chore/`) and open a PR. Conventional Commits.

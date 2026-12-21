@@ -13,5 +13,8 @@ log=$(git rev-parse --git-dir)/check.log
 # writes into this repo instead: a test that made a throwaway repo wrote core.bare = true into the real repo. The check
 # runs from the repo's own folder, so git needs none of them.
 while IFS= read -r v; do unset "$v"; done < <(compgen -e | grep '^GIT_')
+# The Claude files' size limits. A public repo's copy of this file has no size-check beside it, so nothing runs there.
+sizes=$(dirname "$0")/size-check
+[ ! -x "$sizes" ] || "$sizes" || exit 1
 set -o pipefail
 mise run check 2>&1 | tee "$log" || { echo "check failed; the whole output: $log"; exit 1; }

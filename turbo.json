@@ -35,7 +35,9 @@
         "apps/mobile/scripts/**",
         "supabase/templates/**",
         "packages/theme/src/**",
-        "apps/mobile/app.json"
+        "apps/mobile/app.json",
+        ".maestro/**",
+        ".github/workflows/**"
       ]
     },
     "//#lint:sh": {

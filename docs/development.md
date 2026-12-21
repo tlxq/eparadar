@@ -259,8 +259,18 @@ builds or installs)
 
 ## Before a pull request
 
-The checks a PR needs, and which of them run on GitHub, are listed under Workflow in
-[CLAUDE.md](../CLAUDE.md). Commit with `npm run commit` for a guided Conventional Commit message.
+GitHub runs `mise run check` (lint, types, tests, pgTAP, tools tests, shellcheck, knip, the package guards; Turborepo
+skips unchanged parts) and `tools/public-guard range` on every PR and on master. A ruleset holds the merge until `check`
+is green. The PR checklist (`.github/pull_request_template.md`) says what ran. On the desk run only the tests of what
+the change touches, plus `npx knip` before each push; `mise run e2e` only to chase a failure. Commit with
+`npm run commit` for a guided Conventional Commit message.
+
+The Maestro e2e (`.github/workflows/e2e.yml`) runs after each merge to master, skipped when nothing in the app changed
+since the last green run (why: `docs/decisions/e2e-after-merge.md`). `mise run release:build` and `release:update` only
+run from a commit a green e2e covers (`tools/e2e-green`; `gh workflow run e2e.yml --ref master` runs it now). A branch
+run (`--ref <branch>`) is only for a PR that changes a shared part used on many screens (`apps/mobile/src/components`,
+`packages/theme`). Before a release it runs on master in light mode too (the release steps below); Tom looks at that
+page and at the merged screens on the phone, all at once.
 
 On GitHub the check runs with `MISE_ENV=ci`, so `mise.ci.toml` leaves out the tools only the phone
 builds and flows need (Java, Android SDK, Maestro, eas-cli). A tool the check starts to need comes
@@ -339,17 +349,31 @@ fallback when Actions is down or a step must be redone by hand.
 - `release:pr` still runs on the desk: it opens the next release PR and signs its commit, which an Actions token
   can't do (a PR opened by it never starts `check`).
 
-A release starts with `mise run release:pr`. release-please reads the Conventional Commits since
-the last release (`apps/web` left out) and keeps one release PR open. It bumps the version in
-`package.json`, `apps/mobile/package.json`, `apps/mobile/app.json` and the lockfile, and writes
-`CHANGELOG.md`. release-please makes its commit through the GitHub API, unsigned, and the ruleset takes only signed
-commits, so `tools/release-pr` signs it again on the desk and force-pushes the release branch. Before the merge, run the e2e workflow on master in both modes against the last release (`gh workflow run e2e.yml --ref master -f light=true -f against=<last tag>`): the page shows every screen against the last release's pictures, and Tom looks at it. Run `mise run release:scan` on the desk with the phone on: it builds a release APK against the local stack, measures the `.maestro/perf/release-scan.yaml` flow with Flashlight five times and scans the APK with MobSF in Docker. It fails when the median share of late frames (Android's `dumpsys gfxinfo` "Janky frames", read after each run) is over 5 %, RAM peaks over 600 MB or MobSF reports a high or warning finding not in `tools/release-scan.known` (an accepted one goes there with the PR that accepts it). Flashlight's FPS is shown but does not decide: it counts a still screen as slow. A clean scan adds the release's numbers to `tools/release-scan.history`, shown next to the next scan; commit it with the release PR. The phone's dev app is replaced, so `mise run phone` reinstalls the dev build after. Merge it when `check` is green and Tom has looked. The next `release:pr` tags the merge `vX.Y.Z` and makes
-the GitHub release. Then run `release:build`. EAS counts the build numbers and builds only what is committed
-(`requireCommit` in `eas.json`), so commit first. A local Android build rewrites library manifests in
-`node_modules`, so `apps/mobile/.fingerprintignore` leaves them out of the fingerprint, or EAS stops
-the build on a fingerprint mismatch. It runs on the desk with
-`gh auth token`, not as a GitHub Action: a PR opened by the Actions token never starts `check`, so the
-ruleset would hold it for good.
+A release, in order:
+
+1. `mise run release:pr`. release-please reads the Conventional Commits since the last release (`apps/web` left out)
+   and keeps one release PR open. It bumps the version in `package.json`, `apps/mobile/package.json`,
+   `apps/mobile/app.json` and the lockfile, and writes `CHANGELOG.md`. release-please makes its commit through the
+   GitHub API, unsigned, and the ruleset takes only signed commits, so `tools/release-pr` signs it again on the desk
+   with `gh auth token` and force-pushes the release branch.
+2. The e2e workflow on master in both modes against the last release
+   (`gh workflow run e2e.yml --ref master -f light=true -f against=<last tag>`). The page shows every screen against
+   the last release's pictures. Not on the release branch: its commit is not in master's history, so its run never
+   opens the release gate.
+3. `mise run release:scan` on the desk with the phone on: it builds a release APK against the local stack, measures
+   the `.maestro/perf/release-scan.yaml` flow with Flashlight five times and scans the APK with MobSF in Docker. It
+   fails when the median share of late frames (Android's `dumpsys gfxinfo` "Janky frames", read after each run) is
+   over 5 %, RAM peaks over 600 MB or MobSF reports a high or warning finding not in `tools/release-scan.known` (an
+   accepted one goes there with the PR that accepts it). Flashlight's FPS is shown but does not decide: it counts a
+   still screen as slow. A clean scan adds the release's numbers to `tools/release-scan.history`, shown next to the
+   next scan; commit it with the release PR. The phone's dev app is replaced, so `mise run phone` reinstalls the dev
+   build after.
+4. Tom looks at the e2e page and at the merged screens on the phone, then merges when `check` is green. The release
+   workflow does the rest (above).
+
+`release:build`, by hand: EAS counts the build numbers and builds only what is committed (`requireCommit` in
+`eas.json`), so commit first. A local Android build rewrites library manifests in `node_modules`, so
+`apps/mobile/.fingerprintignore` leaves them out of the fingerprint, or EAS stops the build on a fingerprint mismatch.
 
 `release:submit` sets `APP_VARIANT=store`, or `app.config.ts` gives the dev package and EAS looks up
 the wrong app. It uploads with a Google service account key that EAS keeps for `com.tlxq.eparadar`
@@ -389,8 +413,8 @@ starting with `_` are shared code, not functions. When
 there are any, the second job uses the GitHub environment
 `production`, where Tom is the required reviewer, so it waits for his Approve (run page, Review
 deployments). After the Approve it links the project, prints `supabase db push --dry-run` (the exact
-migrations, also in the run summary), runs `supabase db push --include-all` (PRs merge out of
-timestamp order) and then `supabase functions deploy` for the changed functions. The environment holds the secret
+migrations, also in the run summary), runs `supabase db push --include-all` (`tools/migration-order` keeps a new migration newer than master's, but
+two open PRs can still merge out of timestamp order) and then `supabase functions deploy` for the changed functions. The environment holds the secret
 `SUPABASE_ACCESS_TOKEN` and the variable `SUPABASE_PROJECT_REF`, and only master may use it. No database
 password: the CLI logs in with a short-lived login role made from the access token, as on the desk. The last job starts the Vercel production deploy through the deploy hook in the
 secret `VERCEL_DEPLOY_HOOK` of the environment `website` (master only, no reviewer), and runs only

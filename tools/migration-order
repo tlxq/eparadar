@@ -29,7 +29,7 @@ if (late.length) {
       `migration-order: ${f} is not newer than ${newest}, the newest migration on ${base}`,
     );
   console.error(
-    'Live refuses a migration older than one it already has. Give it a later timestamp.',
+    'Live would run it after newer ones it already has, out of order. Give it a later timestamp.',
   );
   process.exit(1);
 }
