@@ -3,6 +3,7 @@ name: Sätt ut en varning
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn: Karta
+- runFlow: ../subflows/settle-map.yaml
 - tapOn: Sätt ut på kartan
 - tapOn: Varning
 - tapOn: Halka
@@ -14,6 +15,7 @@ name: Sätt ut en varning
 - extendedWaitUntil:
     visible: Tack för varningen.*
     timeout: 15000
+- runFlow: ../subflows/settle-map.yaml
 - takeScreenshot: varning
 - assertNotVisible: '.*Kunde inte.*'
 - waitForAnimationToEnd
