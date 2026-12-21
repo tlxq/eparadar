@@ -53,11 +53,14 @@ export default function NewPostScreen() {
   const [locating, setLocating] = useState(false);
   const published = useRef(false);
   const filled = useRef(false);
+  const [selection, setSelection] = useState<{ start: number; end: number }>();
 
   useEffect(() => {
     if (!editing || filled.current) return;
     filled.current = true;
-    setBody(editing.body ?? '');
+    const text = editing.body ?? '';
+    setBody(text);
+    setSelection({ start: text.length, end: text.length });
   }, [editing]);
 
   const dirty = isEdit ? body.trim() !== (editing?.body ?? '') : !!body.trim() || !!imageUri;
@@ -199,6 +202,9 @@ export default function NewPostScreen() {
           <TextInput
             value={body}
             onChangeText={setBody}
+            selection={selection}
+            onSelectionChange={() => setSelection(undefined)}
+            testID="post-body"
             placeholder={
               hasPhoto ? t('composer.captionPlaceholder') : t('composer.textPlaceholder')
             }

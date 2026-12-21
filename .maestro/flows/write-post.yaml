@@ -17,7 +17,11 @@ name: Skriv ett inlägg
     text: Fler val för inlägget
     index: 0
 - tapOn: Redigera
-- tapOn: Inlägg
+- extendedWaitUntil:
+    visible:
+      id: post-body
+      text: Maestro testar kärran
+    timeout: 15000
 - inputText: ' och redigerar den'
 - hideKeyboard
 - tapOn: Spara
