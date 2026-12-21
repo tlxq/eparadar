@@ -22,6 +22,15 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Inter', 'sans-serif'],
     },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Familjen Grotesk',
+      cssVariable: '--font-grotesk',
+      weights: [500, 600, 700],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['system-ui', 'sans-serif'],
+    },
   ],
   vite: {
     server: {

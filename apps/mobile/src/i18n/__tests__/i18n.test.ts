@@ -14,7 +14,7 @@ const OLD_WORDS_SOURCE =
 const OLD_WORDS = new RegExp(OLD_WORDS_SOURCE, 'i');
 const OLD_WORDS_ALL = new RegExp(OLD_WORDS_SOURCE, 'gi');
 
-const LANDING = 'apps/web/src/content/landing.ts';
+const LANDING = 'apps/web/src/content/home.ts';
 const STORE_DOCS = ['docs/store-listing-sv.md'];
 
 const ALLOWED: { file: string; word: string }[] = [];

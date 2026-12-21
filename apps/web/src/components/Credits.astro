@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import Icon from './Icon.astro';
+import { SITE } from '../config/site';
+import { CREDITS, MODELS, type Lang } from '../content/home';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = CREDITS[lang];
+const path = lang === 'en' ? SITE.routes.creditsEn : SITE.routes.credits;
+const home = lang === 'en' ? SITE.routes.homeEn : SITE.routes.home;
+---
+
+<BaseLayout
+  title={t.title}
+  description={t.description}
+  canonicalPath={path}
+  lang={lang}
+  alternates={[
+    { lang: 'sv', path: SITE.routes.credits },
+    { lang: 'en', path: SITE.routes.creditsEn },
+    { lang: 'x-default', path: SITE.routes.credits },
+  ]}
+  og={{ image: lang === 'en' ? SITE.ogImageEn : SITE.ogImage }}
+>
+  <Header>
+    <a class="back" href={home}><Icon name="arrow-left" size={16} />{t.back}</a>
+  </Header>
+  <main>
+    <h1>{t.h1}</h1>
+    <p>{t.intro}</p>
+    <ul>
+      {
+        MODELS.map((m) => (
+          <li>
+            <a href={m.href}>{m.name}</a>
+            {t.by} {m.author}
+            {m.licence && (
+              <>
+                , <a href={t.licence}>CC BY 4.0</a>
+              </>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+    <p>{t.map}</p>
+  </main>
+  <Footer narrow currentPath={path} />
+</BaseLayout>
+
+<style>
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding: 8px 0;
+  }
+  li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+</style>
