@@ -3,11 +3,16 @@ name: Inställningar
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn: Profil
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Inställningar'
 - tapOn: Inställningar
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Synlig eller gömd'
 - assertVisible: Plats
-- assertVisible: Synlig eller gömd
 - assertNotVisible: Skaka för att rapportera
 - takeScreenshot: installningar
 - scrollUntilVisible:
@@ -16,19 +21,25 @@ name: Inställningar
 - takeScreenshot: installningar-nederst
 - tapOn:
     id: change-password
-- runFlow: ../subflows/settle.yaml
-- assertVisible: Nuvarande lösenord
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Nuvarande lösenord'
 - takeScreenshot: byt-losenord
 - back
 - tapOn:
     id: change-email
-- runFlow: ../subflows/settle.yaml
-- assertVisible: Ny e-post
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Ny e-post'
 - takeScreenshot: byt-epost
 - back
 - tapOn: Radera konto
-- runFlow: ../subflows/settle.yaml
-- assertVisible: Radera kontot
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Radera kontot'
 - takeScreenshot: radera-konto
 - back
 - scrollUntilVisible:

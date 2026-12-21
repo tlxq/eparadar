@@ -113,7 +113,7 @@ checked against `supabase/seed.sql`.
 There is no staging project, a deliberate choice: every PR applies all migrations to a fresh
 database in `check` instead. `mise run e2e` and `mise run pictures` always run local.
 `mise run e2e:web` builds the web app against the local stack and runs the Playwright smoke test on it
-(sign in, Profil, Flöde, Häng and Jag vill med, a profile, Inställningar, export, an app-only route, delete a throwaway account); the nightly e2e
+(sign in, Profil, Flöde, Häng and Jag vill med, a profile, Inställningar, export, an app-only route, delete a throwaway account); the e2e
 workflow runs it too. Any console error or uncaught page error fails it, except the browser's "play() request was
 interrupted by a call to pause()": expo-video's web player drops the `play()` promise, so leaving the start screen
 before its clip starts throws that, which is harmless.
@@ -130,13 +130,15 @@ connection error (`maestro_driver_failed` in `tools/lib/stack.sh`), `e2e.sh` res
 (on CI too), sets it up again and runs that flow once more, once per flow, whatever the retry count. On an
 emulator it did not start (the desk) it restarts adb, force-stops the driver and the app instead.
 
-The e2e workflow runs the flows as picture runs, once per mode (dark and light) and in three shards per mode
-(six jobs side by side; `.maestro/shards` says which flow runs where, balanced by the flow times, and
+The e2e workflow runs after each merge to master that touches the app; while one run is going only the newest merge
+waits, and it covers the ones between. It runs the flows as picture runs in dark mode, and in light mode too with
+`-f light=true` (before a release), in five shards per mode side by side (`.maestro/shards` says which flow runs where, balanced by the flow times, and
 `tools/e2e-shards.test.js` fails when a flow is missing from it; `e2e.sh --shard N` runs one shard). Each job
-keeps its pictures for a day; the `pictures` job merges the three shards of a mode and keeps the result as
-the artifacts `pictures-dark` and `pictures-light` for 90 days. Its `compare` job finds the baseline with
+keeps its pictures for a week. When all shards are green the `pictures` job merges the shards of a mode and keeps the
+result as the artifact `pictures-dark` (and `pictures-light`) for 90 days; after a red run `gh run rerun <id> --failed`
+runs only the failed shards and then these jobs. Its `compare` job finds the baseline with
 `tools/pictures-baseline`: the newest green e2e with pictures whose commit is in the history of where the
-branch meets `against` (default `master`; the night's master run is the next one), and writes the
+branch meets `against` (default `master`; each green master run is the next one), and writes the
 before/after page as the artifact `picture-page`; the run's summary gives the count and the download
 command. `gh workflow run e2e.yml --ref <branch>` runs it for a design PR; `-f against=<tag>` compares with
 a release, `-f against=<branch>` with an earlier run of the same branch. `pictures.sh --compare BEFORE AFTER`
@@ -262,7 +264,7 @@ The checks a PR needs, and which of them run on GitHub, are listed under Workflo
 
 On GitHub the check runs with `MISE_ENV=ci`, so `mise.ci.toml` leaves out the tools only the phone
 builds and flows need (Java, Android SDK, Maestro, eas-cli). A tool the check starts to need comes
-out of that list. The nightly e2e runs with `MISE_ENV=e2e`: `mise.e2e.toml` leaves out what the
+out of that list. The e2e workflow runs with `MISE_ENV=e2e`: `mise.e2e.toml` leaves out what the
 flows don't need (Android SDK, eas-cli, release-please).
 
 ### Lint guards in the app
@@ -336,7 +338,7 @@ A release starts with `mise run release:pr`. release-please reads the Convention
 the last release (`apps/web` left out) and keeps one release PR open. It bumps the version in
 `package.json`, `apps/mobile/package.json`, `apps/mobile/app.json` and the lockfile, and writes
 `CHANGELOG.md`. release-please makes its commit through the GitHub API, unsigned, and the ruleset takes only signed
-commits, so `tools/release-pr` signs it again on the desk and force-pushes the release branch. Before the merge, run the e2e workflow on the release PR against the last release (`gh workflow run e2e.yml --ref <release branch> -f against=<last tag>`): the page shows every screen against the last release's pictures, and Tom looks at it. Run `mise run release:scan` on the desk with the phone on: it builds a release APK against the local stack, measures the `.maestro/perf/release-scan.yaml` flow with Flashlight five times and scans the APK with MobSF in Docker. It fails when the median share of late frames (Android's `dumpsys gfxinfo` "Janky frames", read after each run) is over 5 %, RAM peaks over 600 MB or MobSF reports a high or warning finding not in `tools/release-scan.known` (an accepted one goes there with the PR that accepts it). Flashlight's FPS is shown but does not decide: it counts a still screen as slow. A clean scan adds the release's numbers to `tools/release-scan.history`, shown next to the next scan; commit it with the release PR. The phone's dev app is replaced, so `mise run phone` reinstalls the dev build after. Merge it when `check` is green and Tom has looked. The next `release:pr` tags the merge `vX.Y.Z` and makes
+commits, so `tools/release-pr` signs it again on the desk and force-pushes the release branch. Before the merge, run the e2e workflow on master in both modes against the last release (`gh workflow run e2e.yml --ref master -f light=true -f against=<last tag>`): the page shows every screen against the last release's pictures, and Tom looks at it. Run `mise run release:scan` on the desk with the phone on: it builds a release APK against the local stack, measures the `.maestro/perf/release-scan.yaml` flow with Flashlight five times and scans the APK with MobSF in Docker. It fails when the median share of late frames (Android's `dumpsys gfxinfo` "Janky frames", read after each run) is over 5 %, RAM peaks over 600 MB or MobSF reports a high or warning finding not in `tools/release-scan.known` (an accepted one goes there with the PR that accepts it). Flashlight's FPS is shown but does not decide: it counts a still screen as slow. A clean scan adds the release's numbers to `tools/release-scan.history`, shown next to the next scan; commit it with the release PR. The phone's dev app is replaced, so `mise run phone` reinstalls the dev build after. Merge it when `check` is green and Tom has looked. The next `release:pr` tags the merge `vX.Y.Z` and makes
 the GitHub release. Then run `release:build`. EAS counts the build numbers and builds only what is committed
 (`requireCommit` in `eas.json`), so commit first. A local Android build rewrites library manifests in
 `node_modules`, so `apps/mobile/.fingerprintignore` leaves them out of the fingerprint, or EAS stops

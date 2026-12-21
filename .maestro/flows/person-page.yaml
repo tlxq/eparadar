@@ -4,9 +4,15 @@ name: Polarens profil visar bilen
 - runFlow: ../subflows/open-app.yaml
 - tapOn:
     id: tab-friends
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Fler val för Liam Berg'
 - tapOn: Liam Berg
 - scrollUntilVisible:
     element: Bilar
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: '.*BMW 318i.*'
 - takeScreenshot: kompis-profil

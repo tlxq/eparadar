@@ -3,7 +3,10 @@ name: Starta en gruppchatt
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn: 'Chatt.*'
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Saga Lind.*'
 - tapOn: Ny chatt
 - tapOn: Ny grupp
 - tapOn: Välj Ella Ek

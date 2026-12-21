@@ -3,7 +3,10 @@ name: Skriv ett inlägg
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn: Flöde
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: '.*Ny avgas på Saaben.*'
 - takeScreenshot: flode
 - tapOn: Nytt inlägg
 - tapOn: Inlägg

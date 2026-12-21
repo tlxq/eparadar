@@ -3,9 +3,14 @@ name: Person och saknad profil
 ---
 - runFlow: ../subflows/open-app.yaml
 - openLink: eparadar://person/00000000-0000-4000-a000-000000000003
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: '.*BMW 318i.*'
 - takeScreenshot: person
 - openLink: eparadar://person/00000000-0000-4000-a000-999999999999
-- runFlow: ../subflows/settle.yaml
-- assertVisible: Profilen finns inte
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Profilen finns inte'
 - takeScreenshot: person-saknas

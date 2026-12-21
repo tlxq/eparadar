@@ -1,20 +1,24 @@
 name: e2e
 
 on:
-  schedule:
-    - cron: '0 3 * * *'
+  push:
+    branches: [master]
   workflow_dispatch:
     inputs:
       against:
         description: Compare the pictures with the newest green run at or before this branch, tag or commit
         default: master
+      light:
+        description: Also run every flow in light mode (before a release)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: e2e-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -33,7 +37,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           E2E_REPO: ${{ github.repository }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && tools/e2e-green; then
+          if [ "$GITHUB_EVENT_NAME" = push ] && tools/e2e-green; then
             echo run=false >> "$GITHUB_OUTPUT"
           else
             echo run=true >> "$GITHUB_OUTPUT"
@@ -47,8 +51,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        theme: [dark, light]
-        shard: [1, 2, 3]
+        theme: ${{ fromJSON(inputs.light && '["dark", "light"]' || '["dark"]') }}
+        shard: [1, 2, 3, 4, 5]
     env:
       MISE_ENV: e2e
       E2E_LOG_DIR: /tmp/e2e-logs
@@ -117,6 +121,7 @@ jobs:
         with:
           name: e2e-logs-${{ matrix.theme }}-${{ matrix.shard }}
           path: /tmp/e2e-logs
+          overwrite: true
           if-no-files-found: ignore
       - name: pictures
         if: always()
@@ -124,17 +129,17 @@ jobs:
         with:
           name: shard-pictures-${{ matrix.theme }}-${{ matrix.shard }}
           path: /tmp/pictures
-          retention-days: 1
+          overwrite: true
+          retention-days: 7
           if-no-files-found: ignore
 
   pictures:
     needs: e2e
-    if: always() && needs.e2e.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       matrix:
-        theme: [dark, light]
+        theme: ${{ fromJSON(inputs.light && '["dark", "light"]' || '["dark"]') }}
     steps:
       - name: one folder of pictures per mode
         uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -171,8 +176,7 @@ jobs:
           if-no-files-found: ignore
 
   compare:
-    needs: [e2e, pictures]
-    if: always() && needs.e2e.result != 'skipped'
+    needs: pictures
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -190,14 +194,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           E2E_REPO: ${{ github.repository }}
           AGAINST: ${{ inputs.against || 'master' }}
+          LIGHT: ${{ inputs.light && '--light' || '' }}
           REF_NAME: ${{ github.ref_name }}
         run: |
           sudo apt-get install -y -qq imagemagick >/dev/null
           mkdir -p /tmp/before
           label="$REF_NAME ${GITHUB_SHA:0:7}"
-          if baseline=$(tools/pictures-baseline "$AGAINST"); then
+          if baseline=$(tools/pictures-baseline ${LIGHT:+"$LIGHT"} "$AGAINST"); then
             read -r id sha <<<"$baseline"
-            gh run download "$id" --repo "$E2E_REPO" -n pictures-dark -n pictures-light -D /tmp/before-runs
+            gh run download "$id" --repo "$E2E_REPO" -n pictures-dark ${LIGHT:+-n pictures-light} -D /tmp/before-runs
             find /tmp/before-runs -name '*.png' -exec cp {} /tmp/before/ \;
             against="$AGAINST ${sha:0:7}"
           else

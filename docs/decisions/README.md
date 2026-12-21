@@ -8,6 +8,7 @@ why, and what would change it.
 - [No Dependabot pull requests](no-dependabot.md)
 - [The avatars bucket is private](private-avatars.md)
 - [No staging database](no-staging.md)
+- [E2e runs after the merge, in dark mode](e2e-after-merge.md)
 - [Migrations reach the live project by GitHub Approve](migrations-by-approve.md)
 - [Crash reports go to Crashlytics, not Sentry](crashlytics.md)
 - [App text in sv.json through i18next](i18n.md)

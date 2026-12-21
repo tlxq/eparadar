@@ -3,5 +3,8 @@ name: Min profil
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn: Profil
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: '.*Tegelstenen.*'
 - takeScreenshot: profil

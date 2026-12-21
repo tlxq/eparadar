@@ -5,9 +5,11 @@ name: Synlig eller gömd från spöket på kartan
 - tapOn: Karta
 - runFlow: ../subflows/settle-map.yaml
 - takeScreenshot: karta
-- tapOn:
-    id: ghost-button
+- tapOn: Du, öppna din plats och status
+- assertVisible: '(Sätt status|Status)'
+- assertVisible: Göm dig
 - assertVisible: '.*polare ser dig här.*'
+- takeScreenshot: karta-me-meny
 - tapOn: Göm dig
 - tapOn: Tills jag visar mig
 - extendedWaitUntil:

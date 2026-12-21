@@ -35,8 +35,8 @@ taken apart, so the rules live in the database instead.
   starts. A `pg_cron` job clears them every 10 minutes.
 - pgTAP tests cover every table and function, each as four callers: logged out, a stranger, a
   friend and the owner. Jest tests cover the app's logic, and Maestro flows click
-  through the main tasks on an Android emulator. The tests run before every merge, the flows for
-  every change to the app's screens.
+  through the main tasks on an Android emulator. The tests run before every merge, the flows on
+  master after each merge that changes the app.
 - Other people's posts, photos and messages can be reported, and anyone can be blocked.
 
 ## How it fits together

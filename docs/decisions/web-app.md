@@ -52,7 +52,7 @@ The site at eparadar.se stays Astro, and its "Skapa konto" buttons lead to sign-
 made before the app is out gets one mail when it is.
 
 The Playwright smoke test (`mise run e2e:web`) builds the web app and needs Supabase's auth and
-Storage, so it runs in the nightly e2e workflow with the Maestro flows, not in `check`, which starts
+Storage, so it runs in the e2e workflow with the Maestro flows, not in `check`, which starts
 only the database.
 
 **The map runs in a sandboxed frame.** On the web the map page the phone loads into its WebView

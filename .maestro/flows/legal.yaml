@@ -3,11 +3,20 @@ name: Regler, villkor och integritet
 ---
 - runFlow: ../subflows/open-app.yaml
 - openLink: eparadar://community
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Var schysst'
 - takeScreenshot: communityregler
 - openLink: eparadar://terms
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Vem som får använda appen'
 - takeScreenshot: anvandarvillkor
 - openLink: eparadar://privacy
-- runFlow: ../subflows/settle.yaml
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Vem som ansvarar'
 - takeScreenshot: integritetspolicy

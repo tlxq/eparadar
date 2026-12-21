@@ -1,8 +1,7 @@
 appId: com.tlxq.eparadar.dev
 ---
 - extendedWaitUntil:
-    visible: Laddar aldrig
-    timeout: 8000
-    optional: true
+    visible: ${LOADED}
+    timeout: 20000
 - waitForAnimationToEnd:
     timeout: 5000
