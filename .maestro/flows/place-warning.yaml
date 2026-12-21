@@ -15,7 +15,7 @@ name: Sätt ut en varning
     text: Sätt ut här
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
-    visible: Tack för varningen.*
+    visible: 'Varning: Halka'
     timeout: 15000
 - runFlow: ../subflows/settle-map.yaml
 - takeScreenshot: varning

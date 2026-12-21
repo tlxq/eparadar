@@ -25,6 +25,11 @@ name: Skapa ett häng på kartan
 - assertNotVisible: Nytt häng
 - assertNotVisible: '.*Kunde inte.*'
 - tapOn: Avbryt
+- tapOn: Visa på kartan
+- extendedWaitUntil:
+    visible: 'Häng: Cruising'
+    timeout: 15000
+- tapOn: 'Häng: Cruising'
 - tapOn: Fler val för hänget
 - tapOn: Radera hänget
 - tapOn:
@@ -32,5 +37,5 @@ name: Skapa ett häng på kartan
     index: -1
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
-    visible: Hänget är raderat\.
+    notVisible: 'Häng: Cruising'
     timeout: 15000

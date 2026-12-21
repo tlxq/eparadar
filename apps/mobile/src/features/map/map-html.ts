@@ -717,6 +717,9 @@ export function buildMapHtml(scheme: MapScheme) {
         : '';
       return tileHtml('k-meet', m.icon || ${JSON.stringify(MEETUP_ICON)}, count, m.hereNowCount > 0) + chip;
     }
+    function meetupLabel(m) {
+      return ${JSON.stringify(t('mapLabels.meetup'))}.replace('{{title}}', m.title);
+    }
     let meetups = [];
     function renderMeetups() {
       const ids = meetups.map(function (m) { return m.id; });
@@ -726,10 +729,13 @@ export function buildMapHtml(scheme: MapScheme) {
       meetups.forEach(function (m) {
         if (meetupMarkers[m.id]) {
           meetupMarkers[m.id].getElement().innerHTML = meetupHtml(m);
+          meetupMarkers[m.id].getElement().setAttribute('aria-label', meetupLabel(m));
           meetupMarkers[m.id].setLngLat([m.lng, m.lat]);
           return;
         }
         const el = makeEl('mk meet', meetupHtml(m));
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', meetupLabel(m));
         el.addEventListener('click', function (e) {
           e.stopPropagation();
           sendToNative({ type: 'MEETUP_TAP', id: m.id });
