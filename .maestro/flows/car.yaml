@@ -23,6 +23,6 @@ name: Bilen, ny och redigera
 - runFlow:
     file: ../subflows/settle.yaml
     env:
-      LOADED: 'Årsmodell'
-- assertVisible: Märke (valfritt)
+      LOADED: 'Märke \(valfritt\)'
+- assertVisible: Årsmodell
 - takeScreenshot: redigera-epa
