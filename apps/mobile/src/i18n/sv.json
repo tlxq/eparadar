@@ -607,6 +607,7 @@
     "friendWithStatus": "{{name}}, status: {{status}}",
     "friendsHere": "{{count}} polare här",
     "warning": "Varning: {{title}}",
+    "meetup": "Häng: {{title}}",
     "ragga": "Ställe: {{title}}",
     "attribution": "Visa kartkällor",
     "feedback": "Ge synpunkter på kartan"
