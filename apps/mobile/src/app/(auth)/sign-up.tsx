@@ -55,7 +55,6 @@ export default function SignUpScreen() {
   const [loading, setLoading] = useState(false);
   const [birthParts, setBirthParts] = useState<DateParts>(() => todayParts());
   const [refusedBefore, setRefusedBefore] = useState(false);
-  const [existingEmail, setExistingEmail] = useState<string | null>(null);
   const emailSuggestion = suggestEmail(values.email);
 
   useEffect(() => {
@@ -91,7 +90,6 @@ export default function SignUpScreen() {
   );
 
   function setValue(field: Field, value: string) {
-    if (field === 'email') setExistingEmail(null);
     valuesRef.current = { ...valuesRef.current, [field]: value };
     setValues(valuesRef.current);
     if (errors[field]) setErrors((current) => ({ ...current, [field]: VALIDATORS[field](value) }));
@@ -143,10 +141,6 @@ export default function SignUpScreen() {
         password: entered.password,
         birthDate: entered.birthDate,
       });
-      if (result.existingAccount) {
-        setExistingEmail(email);
-        return;
-      }
       if (result.needsConfirmation) {
         router.replace({ pathname: '/(auth)/check-email', params: { email, signUp: '1' } });
       }
@@ -208,7 +202,7 @@ export default function SignUpScreen() {
             onChangeText={(value) => setValue('email', value)}
             error={errors.email}
           />
-          {emailSuggestion && !existingEmail ? (
+          {emailSuggestion ? (
             <Tappable
               accessibilityLabel={t('signUp.emailTypo', { email: emailSuggestion })}
               onPress={() => setValue('email', emailSuggestion)}
@@ -217,20 +211,6 @@ export default function SignUpScreen() {
                 {t('signUp.emailTypo', { email: emailSuggestion })}
               </ThemedText>
             </Tappable>
-          ) : null}
-          {existingEmail ? (
-            <>
-              <ThemedText accessibilityLiveRegion="polite">
-                {t('signUp.existingAccount')}
-              </ThemedText>
-              <Button
-                label={t('auth.logIn')}
-                variant="secondary"
-                onPress={() =>
-                  router.replace({ pathname: '/(auth)/login', params: { email: existingEmail } })
-                }
-              />
-            </>
           ) : null}
           <PasswordField
             ref={passwordRef}
