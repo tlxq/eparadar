@@ -1,0 +1,361 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../Icon.astro';
+import { SITE } from '../../config/site';
+import { HOME, PHONE, type Lang } from '../../content/home';
+import wordmark from '@eparadar/theme/assets/wordmark.svg?raw';
+import './film.css';
+
+import road from '../../assets/film/road.webp';
+import roadPhone from '../../assets/film/road-phone.webp';
+import hang from '../../assets/film/hang.webp';
+import hangPhone from '../../assets/film/hang-phone.webp';
+import mapPhone from '../../assets/film/map-phone.webp';
+import pin02 from '../../assets/film/pin-02.webp';
+import pin06 from '../../assets/film/pin-06.webp';
+import pin18 from '../../assets/film/pin-18.webp';
+import feedMacken from '../../assets/film/feed-macken.webp';
+import feedRoad from '../../assets/film/feed-road.webp';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = HOME[lang];
+const other = lang === 'en' ? SITE.routes.home : SITE.routes.homeEn;
+const creditsPath = lang === 'en' ? SITE.routes.creditsEn : SITE.routes.credits;
+const path = lang === 'en' ? SITE.routes.homeEn : SITE.routes.home;
+
+const [letters, tri] = [...wordmark.matchAll(/\sd=(\W)(.+?)\1/g)].map((m) => m[2]);
+
+const pics: Record<string, { src: string; width: number; height: number }> = {
+  'pin-02': pin02,
+  'pin-06': pin06,
+  'pin-18': pin18,
+  'feed-macken': feedMacken,
+  'feed-road': feedRoad,
+};
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: t.faq.map(([name, text]) => ({
+    '@type': 'Question',
+    name,
+    acceptedAnswer: { '@type': 'Answer', text },
+  })),
+};
+
+const tabs = (now: string) =>
+  PHONE.tabs.map(([icon, label]) => ({ icon, label, now: icon === now }));
+---
+
+<BaseLayout
+  title={t.title}
+  description={t.description}
+  canonicalPath={path}
+  lang={lang}
+  alternates={[
+    { lang: 'sv', path: SITE.routes.home },
+    { lang: 'en', path: SITE.routes.homeEn },
+    { lang: 'x-default', path: SITE.routes.home },
+  ]}
+  og={{ imageAlt: t.ogImageAlt, image: lang === 'en' ? SITE.ogImageEn : SITE.ogImage }}
+  bodyClass="film"
+  film
+>
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(ld)} />
+  <script slot="head" is:inline>
+    {
+      const d = document.documentElement;
+      d.classList.add('js');
+      setTimeout(() => d.classList.contains('run') || d.classList.remove('js'), 3000);
+    }
+  </script>
+
+  <a class="skip" href="#innehall">{t.skip}</a>
+  <div class="intro" aria-hidden="true">
+    <div class="lamp">
+      <svg viewBox="1476 0 882 780"><path d={tri}></path></svg>
+      <svg class="lit" viewBox="1476 0 882 780"><path d={tri}></path></svg>
+    </div>
+    <p>{t.start}</p>
+  </div>
+
+  <main id="film">
+    <div class="hold">
+      <div class="stage">
+        <picture>
+          <source media="(max-width:799px)" srcset={roadPhone.src} />
+          <img
+            class="still on"
+            src={road.src}
+            width={road.width}
+            height={road.height}
+            alt=""
+            fetchpriority="high"
+          />
+        </picture>
+        <img class="still map" data-src={mapPhone.src} alt="" />
+        <picture>
+          <source media="(max-width:799px)" data-srcset={hangPhone.src} />
+          <img class="still" data-src={hang.src} alt="" />
+        </picture>
+        <canvas aria-hidden="true"></canvas>
+        <div class="shade"></div>
+        <div class="night"></div>
+        <div
+          class="load"
+          role="progressbar"
+          aria-label={t.loading}
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <span>{t.start}</span><i></i>
+        </div>
+        <div class="pins" aria-hidden="true" lang="sv">
+          <div class="pin me">
+            <b data-on={PHONE.you} data-off={PHONE.youHidden}>{PHONE.you}</b>
+          </div>
+          <div class="pin"><img src={pin02.src} alt="" /><b>Ella</b></div>
+          <div class="pin"><img src={pin06.src} alt="" /><b>Noah</b></div>
+          <div class="pin"><img src={pin18.src} alt="" /><b>Saga</b></div>
+          <div class="pin meet"><b>{PHONE.meet}</b></div>
+        </div>
+        <div class="phone" aria-hidden="true">
+          <div class="ctl ghost">
+            <Icon name="ghost" /><Icon name="ghost" filled />
+          </div>
+          <div class="ctl cal"><Icon name="calendar-blank" /><b>1</b></div>
+          <div class="ctl lay"><Icon name="stack" /></div>
+          <div class="ctl aim"><Icon name="crosshair" /></div>
+          <div class="ctl plus"><Icon name="plus" /></div>
+          <div class="tabs" lang="sv">
+            {
+              tabs('map-trifold').map((x) => (
+                <span class={x.now ? 'now' : undefined}>
+                  <Icon name={x.icon as 'user'} filled={x.now} />
+                  {x.label}
+                </span>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <header>
+      <a class="home" href="#film" aria-label={t.homeAria} set:html={wordmark} />
+      <nav aria-label={t.accountNav}>
+        <a class="small" href={SITE.app.start}>{t.login}</a>
+      </nav>
+    </header>
+
+    <section class="a sec" id="innehall" tabindex="-1" aria-labelledby="h-top">
+      <h1 id="h-top">{t.h1}</h1>
+      <p>{t.lead}</p>
+      <a class="cta" href={SITE.app.signUp}>{t.signUp}</a>
+    </section>
+    <section class="b sec" aria-labelledby="h-low"><h2 id="h-low">{t.low}</h2></section>
+    <section class="c sec" aria-labelledby="h-road"><h2 id="h-road">{t.road}</h2></section>
+    <div class="d sec">
+      <div class="panel">
+        <div class="vis" role="group" aria-label={t.visLabel}>
+          <button aria-pressed="true">{t.visible}</button>
+          <button aria-pressed="false">{t.hidden}</button>
+        </div>
+        <p role="status" data-on={t.visibleText} data-off={t.hiddenText}>{t.visibleText}</p>
+      </div>
+    </div>
+    <section class="e sec" aria-labelledby="h-meet">
+      <div class="sky">
+        <div class="say">
+          <h2 id="h-meet">{t.meetH}</h2>
+          <p class="lead">{t.meetLead}</p>
+        </div>
+      </div>
+      <div class="meetup" lang="sv">
+        <div class="who" aria-hidden="true">
+          <img src={pin02.src} alt="" /><img src={pin06.src} alt="" /><img src={pin18.src} alt="" />
+        </div>
+        <div>
+          <h3>{PHONE.meet}</h3>
+          <p>
+            {PHONE.meetNow} ·{' '}
+            <span class="count" role="status" data-off={PHONE.wantsIn(3)} data-on={PHONE.wantsIn(4)}>
+              {PHONE.wantsIn(3)}
+            </span>
+          </p>
+        </div>
+        <button class="join" data-off={PHONE.join} data-on={PHONE.joined}>{PHONE.join}</button>
+      </div>
+    </section>
+
+    <section class="g sec" aria-labelledby="h-feed">
+      <div class="feedwrap">
+        <div class="say2">
+          <h2 id="h-feed">{t.feedH}</h2>
+          <p class="lead">{t.feedLead}</p>
+        </div>
+        <div class="feedphone" role="group" aria-label={PHONE.feedLabel} lang="sv">
+          <div class="ftop" aria-hidden="true">{PHONE.feedTop}</div>
+          <div class="view">
+            <div class="list">
+              {
+                PHONE.feedItems.map((p) => (
+                  <article class="entry">
+                    <div class="ph">
+                      <img src={pics[p.pin].src} alt="" width="64" height="64" />
+                      <div>
+                        <b>{p.name}</b>
+                        <span>
+                          <em>
+                            <Icon name="car" size={16} filled />
+                            {p.car}
+                          </em>{' '}
+                          · {p.when}
+                        </span>
+                      </div>
+                      <Icon name="dots-three" />
+                    </div>
+                    <p>{p.text}</p>
+                    {p.pic && (
+                      <img
+                        class="pic"
+                        src={pics[p.pic].src}
+                        alt=""
+                        loading="lazy"
+                        width="640"
+                        height="800"
+                      />
+                    )}
+                    <div class="rxs">
+                      {p.rx.map(([e, n]) => (
+                        <button
+                          class="rx"
+                          aria-pressed="false"
+                          data-n={n}
+                          data-say={PHONE.reactWith(e)}
+                          aria-label={`${PHONE.reactWith(e)}, ${n}`}
+                        >
+                          <span aria-hidden="true">{e}</span>
+                          <b>{n}</b>
+                        </button>
+                      ))}
+                      <span class="add" aria-hidden="true">
+                        <Icon name="smiley" />
+                      </span>
+                    </div>
+                  </article>
+                ))
+              }
+            </div>
+          </div>
+          <div class="tabs" aria-hidden="true">
+            {
+              tabs('newspaper').map((x) => (
+                <span class={x.now ? 'now' : undefined}>
+                  <Icon name={x.icon as 'user'} filled={x.now} />
+                  {x.label}
+                </span>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="h sec" aria-labelledby="h-chat">
+      <div class="feedwrap">
+        <div class="say2">
+          <h2 id="h-chat">{t.chatH}</h2>
+          <p class="lead">{t.chatLead}</p>
+        </div>
+        <div class="feedphone chat" role="group" aria-label={PHONE.chatLabel} lang="sv">
+          <div class="ctop" aria-hidden="true">
+            <Icon name="caret-left" /><img src={pin18.src} alt="" /><b>{PHONE.chatName}</b><Icon
+              name="dots-three"
+            />
+          </div>
+          <ol class="msgs">
+            {
+              PHONE.chatRows.map(([k, x]) =>
+                k === 't' ? (
+                  <li class="when">{x}</li>
+                ) : k === 'me' ? (
+                  <li class="me">{x}</li>
+                ) : (
+                  <li class="them">
+                    <img src={pin18.src} alt="" />
+                    {x}
+                  </li>
+                ),
+              )
+            }
+          </ol>
+          <div class="compose" aria-hidden="true">
+            <span><Icon name="camera" /></span><span><Icon name="image" /></span><i
+              >{PHONE.compose}</i
+            ><span><Icon name="arrow-up" /></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="q sec" aria-labelledby="h-faq">
+      <h2 id="h-faq">{t.faqH}</h2>
+      <div class="qs">
+        {
+          t.faq.map(([q, a]) => (
+            <details>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <div class="f sec">
+      <div class="end">
+        <p class="slogan">{t.slogan}</p>
+        <div class="big" aria-hidden="true">
+          <svg viewBox="0 0 2420 780">
+            <path fill="currentColor" class="abc" d={letters}></path>
+            <path class="tri" d={tri}></path>
+          </svg>
+          <svg viewBox="2420 0 3802 780">
+            <path fill="currentColor" class="abc" d={letters}></path>
+          </svg>
+        </div>
+        <p class="crew">{t.crew}</p>
+        <a class="cta" href={SITE.app.signUp}>{t.signUp}</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="base">
+      <nav aria-label={t.moreNav}>
+        {
+          SITE.legal.map((l) => (
+            <a href={l.href} lang="sv">
+              {l.label}
+            </a>
+          ))
+        }
+      </nav>
+      <nav aria-label={t.contactNav}>
+        <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
+        <a href={other} lang={t.otherLang.lang} hreflang={t.otherLang.lang}>{t.otherLang.label}</a>
+        <a href={creditsPath} lang={t.credits.lang}>{t.credits.label}</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    import './page.js';
+  </script>
+</BaseLayout>

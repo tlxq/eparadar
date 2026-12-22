@@ -26,6 +26,7 @@ interface Props {
   lang?: string;
   alternates?: Alternate[];
   bodyClass?: string;
+  film?: boolean;
 }
 
 const {
@@ -37,6 +38,7 @@ const {
   lang = 'sv',
   alternates = [],
   bodyClass,
+  film = false,
 } = Astro.props;
 const canonicalUrl = urlFor(canonicalPath);
 const card = { title, description, imageAlt: SITE.ogImageAlt, image: SITE.ogImage, ...og };
@@ -76,8 +78,16 @@ const cssVars = Object.fromEntries([
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href={SITE.favicon} />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <Font cssVariable="--font-barlow" preload={[{ weight: 700 }]} />
-    <Font cssVariable="--font-inter" preload={[{ weight: 400 }, { weight: 700 }]} />
+    {
+      film ? (
+        <Font cssVariable="--font-grotesk" preload={[{ weight: 500 }, { weight: 700 }]} />
+      ) : (
+        <>
+          <Font cssVariable="--font-barlow" preload={[{ weight: 700 }]} />
+          <Font cssVariable="--font-inter" preload={[{ weight: 400 }, { weight: 700 }]} />
+        </>
+      )
+    }
     <slot name="head" />
 
     <style is:global define:vars={cssVars}>

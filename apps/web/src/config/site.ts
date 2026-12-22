@@ -14,6 +14,8 @@ const routes = {
   confirmEmail: '/bekrafta',
   test: '/testa',
   invite: '/u',
+  credits: '/credits',
+  creditsEn: '/en/credits',
 } as const;
 
 export const SITE = {
@@ -22,6 +24,7 @@ export const SITE = {
     signUp: 'https://app.eparadar.se/sign-up',
     deleteAccount: 'https://app.eparadar.se/delete-account',
     web: 'https://app.eparadar.se',
+    start: 'https://app.eparadar.se/start',
   },
   playTest: {
     group: 'https://groups.google.com/g/eparadar-testare',

@@ -187,10 +187,14 @@ manually** with `http://<vpn address>:8081`.
 
 ## Website photos
 
-The night photos in `apps/web/src/assets/look` start as day pictures from an image model (SDXL
-RealVisXL V5.0, run on the desk), because the model can't draw night or the LGF sign.
-`tools/photo-night <in> <out>` grades one to night, and `tools/photo-sign <in> <out> <centre x>
-<bottom y> <width>` paints a soft, lit LGF sign over the car's plate. Both need ImageMagick (`magick`).
+The home page pictures in `apps/web/src/assets/film` are stills of its 3D scene, shown while the 3D is off or
+loading, and `cars.glb.gz` holds the car models the scene draws (gzip, unpacked in the browser). Their sources are
+Sketchfab models, credited on `/credits`. Their licences: the Volvo 240 by realwallon is Sketchfab Free Standard
+(commercial use allowed, no credit needed) and ships only inside the page's `cars.glb.gz`; the two Volvo 740s are
+CC BY 4.0, credited with a link to the licence and marked as changed. `look/hero.webp` is only the base of the share picture
+(`npm run generate-og-image`). It started as a day picture from an image model (SDXL RealVisXL V5.0, run on
+the desk): `tools/photo-night <in> <out>` grades one to night and `tools/photo-sign <in> <out> <centre x> <bottom y>
+<width>` paints a soft, lit LGF sign over the car's plate. Both need ImageMagick (`magick`).
 
 ## Gotchas
 
@@ -286,7 +290,7 @@ flows don't need (Android SDK, eas-cli, release-please).
 - The words docs/ux.md says not to use are one list, `tools/word-rules.cjs`, run as `no-restricted-syntax`
   selectors on text only: `apps/mobile/src/i18n/sv.json` (`@eslint/json`, `eslint.words.config.js`), the website's
   `.astro` text and `src/content` (`eslint-plugin-astro`), and `packages/legal`. A new banned word is one line in the
-  list, with a case in `tools/word-rules.test.js`. English text (`en` in `landing.ts`, `pages/en`) and `<script>` code are
+  list, with a case in `tools/word-rules.test.js`. English text (`en` in `home.ts`, `pages/en`) and `<script>` code are
   skipped. Rules left out for false hits: `ställe` (it is also the name of the 24-hour pin), `OK`/`Ja`/`Nej` inside longer
   text, and `Godkänn` as a verb in other senses ("godkänner du" for the terms).
 - dependency-cruiser (`apps/mobile/.dependency-cruiser.cjs`, part of the app's `lint`) stops shared code

@@ -9,6 +9,8 @@ const PATHS = [
   SITE.routes.community,
   SITE.routes.safety,
   SITE.routes.deleteAccount,
+  SITE.routes.credits,
+  SITE.routes.creditsEn,
   SITE.routes.test,
 ];
 

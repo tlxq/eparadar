@@ -40,6 +40,8 @@ test('the build has every page, the 404 page among them', () => {
   for (const name of [
     'index.html',
     'en/index.html',
+    'credits/index.html',
+    'en/credits/index.html',
     '404.html',
     'bekrafta/index.html',
     'testa/index.html',
@@ -110,3 +112,120 @@ for (const page of pages) {
     for (const path of LEGAL) assert.ok(page.html.includes(`href="${path}"`), `no link to ${path}`);
   });
 }
+
+const page = (name) => pages.find((p) => p.name === name).html;
+const FAQ_COUNT = 6;
+
+for (const [name, lang] of [
+  ['index.html', 'sv'],
+  ['en/index.html', 'en'],
+]) {
+  test(`${name} has FAQPage data that matches the questions on the page`, () => {
+    const html = page(name);
+    const ld = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1];
+    assert.ok(ld, 'no JSON-LD');
+    const data = JSON.parse(ld);
+    assert.equal(data['@type'], 'FAQPage');
+    assert.equal(data.mainEntity.length, FAQ_COUNT);
+    const summaries = [...html.matchAll(/<summary>(.*?)<\/summary>/g)].map((m) => m[1]);
+    assert.deepEqual(
+      data.mainEntity.map((q) => q.name),
+      summaries,
+    );
+    for (const q of data.mainEntity) {
+      assert.ok(q.acceptedAnswer.text.length > 0);
+      assert.ok(
+        html.includes(`<p>${q.acceptedAnswer.text}</p>`),
+        `${q.name}: answer not in the DOM`,
+      );
+    }
+    assert.match(html, new RegExp(`<html lang="${lang}"`));
+  });
+
+  test(`${name} points at both languages and x-default, and is its own canonical`, () => {
+    const html = page(name);
+    assert.ok(html.includes('hreflang="sv" href="https://www.eparadar.se"'));
+    assert.ok(html.includes('hreflang="en" href="https://www.eparadar.se/en"'));
+    assert.ok(html.includes('hreflang="x-default" href="https://www.eparadar.se"'));
+    const canonical = lang === 'en' ? 'https://www.eparadar.se/en' : 'https://www.eparadar.se';
+    assert.ok(html.includes(`<link rel="canonical" href="${canonical}"`));
+  });
+
+  test(`${name} keeps three out of the page, has one login link and no link to /testa`, () => {
+    const html = page(name);
+    assert.ok(
+      !/three|scene\./.test(
+        html.replace(/<script type="application\/ld\+json">.*?<\/script>/s, ''),
+      ),
+    );
+    assert.ok(html.includes('href="https://app.eparadar.se/start"'));
+    assert.equal(html.match(/class="cta" href="https:\/\/app\.eparadar\.se\/sign-up"/g)?.length, 2);
+    assert.ok(!html.includes('href="/testa"'));
+    assert.match(html, /<canvas aria-hidden="true">/);
+    assert.ok(html.includes(lang === 'en' ? 'href="/en/credits"' : 'href="/credits"'));
+  });
+
+  test(`${name} loads nothing from other hosts`, () => {
+    const html = page(name).replace(/<script type="application\/ld\+json">.*?<\/script>/s, '');
+    const external = [...html.matchAll(/\b(?:src|srcset|href)="(https?:\/\/[^"]+)"/g)]
+      .map((m) => m[1])
+      .filter((url) => !/^https:\/\/(www\.eparadar\.se|app\.eparadar\.se)/.test(url));
+    const loaders = [...html.matchAll(/<(?:link|script|img|source)\b[^>]*>/g)]
+      .map((m) => m[0])
+      .filter((tag) => external.some((url) => tag.includes(url)) && !/<a\b/.test(tag));
+    assert.deepEqual(loaders, []);
+  });
+}
+
+test('the credits pages hold the exact credits text and the licence links', () => {
+  const sv = page('credits/index.html');
+  assert.ok(sv.includes('Bilarna är 3D-modeller från Sketchfab som vi har ändrat.'));
+  assert.ok(sv.includes('Bilderna på kartan kommer från Unsplash.'));
+  for (const href of [
+    'https://sketchfab.com/3d-models/volvo-240-d90d42c494104fcdb174c4f28a523562',
+    'https://sketchfab.com/3d-models/volvo-740-pickup-7f14689fede4412fb715ae3df0c380ca',
+    'https://sketchfab.com/3d-models/low-poly-volvo-740-kombi-19ceff9e81af47c09e2efc8120341f58',
+    'https://creativecommons.org/licenses/by/4.0/deed.sv',
+  ]) {
+    assert.ok(sv.includes(`href="${href}"`), `no link to ${href}`);
+  }
+  for (const author of ['realwallon', 'axelwickm', 'sebbelon']) assert.ok(sv.includes(author));
+  const en = page('en/credits/index.html');
+  assert.ok(en.includes('The cars are 3D models from Sketchfab'));
+  assert.ok(en.includes('href="https://creativecommons.org/licenses/by/4.0/deed.en"'));
+});
+
+test('the home page shows its text without JS: only the js class on <html> hides it', () => {
+  const dir = join(dist, '_astro');
+  const css = readdirSync(dir)
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => readFileSync(join(dir, f), 'utf8'))
+    .join('');
+  const rules = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].flatMap(([, sels, body]) =>
+    sels.split(',').map((sel) => ({ sel: sel.trim(), body })),
+  );
+  const shown = ['.say', '.d', '.feedwrap', '.msgs li', '.crew', '.slogan', '.abc', '.tri', '.cta'];
+  for (const { sel, body } of rules) {
+    if (!/(^|;)(opacity:0|display:none|visibility:hidden)(;|$)/.test(body)) continue;
+    const bare = sel.replace(/:not\([^)]*\)/g, '');
+    if (shown.some((s) => bare.endsWith(s)))
+      assert.ok(sel.startsWith('.js '), `${sel} is hidden without JS`);
+  }
+  const intro = rules.filter((r) => r.sel === '.intro').map((r) => r.body);
+  assert.ok(
+    intro.some((b) => /(^|;)display:none/.test(b)),
+    'the intro shows without JS',
+  );
+  assert.ok(rules.some((r) => r.sel === '.js .intro' && /display:block/.test(r.body)));
+  for (const name of ['index.html', 'en/index.html']) {
+    const html = page(name);
+    assert.ok(html.includes("classList.add('js')"), `${name} never adds the js class`);
+    assert.ok(html.includes("contains('run')"), `${name} keeps the js class if page.js fails`);
+  }
+});
+
+test('the sitemap lists both credits pages', () => {
+  const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
+  for (const path of ['/credits', '/en/credits'])
+    assert.ok(sitemap.includes(`<loc>https://www.eparadar.se${path}</loc>`), `${path} missing`);
+});
