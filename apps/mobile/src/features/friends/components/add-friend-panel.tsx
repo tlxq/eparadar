@@ -54,7 +54,6 @@ export function AddFriendPanel({ qrSize }: { qrSize?: number }) {
         disabled={!normalizeUsername(query)}
         onPress={submit}
       />
-      <PolareLinkCard qrSize={qrSize} />
       <Button
         label={t('addFriend.shareLink')}
         icon="share-network"
@@ -68,6 +67,7 @@ export function AddFriendPanel({ qrSize }: { qrSize?: number }) {
         variant="secondary"
         onPress={() => router.push('/friends/scan')}
       />
+      <PolareLinkCard qrSize={qrSize} />
     </>
   );
 }
