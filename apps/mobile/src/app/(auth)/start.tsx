@@ -1,6 +1,6 @@
 import { NightColors } from '@eparadar/theme/colors';
 import { LinearGradient } from 'expo-linear-gradient';
-import { type Href, Redirect, router, useFocusEffect, useIsFocused } from 'expo-router';
+import { type Href, router, useFocusEffect, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { type RefObject, useCallback, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -11,7 +11,6 @@ import { ThemedText } from '@/components/themed-text';
 import { Wordmark } from '@/components/wordmark';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { NightBackdrop, type NightBackdropHandle } from '@/components/night-backdrop';
-import { DEMO_CODE } from '@/features/auth/demo-code';
 import { useWideAuth } from '@/hooks/use-wide-auth';
 import { ThemeScheme, useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
@@ -73,8 +72,6 @@ export default function StartScreen() {
     backdrop.current?.flash();
     router.push(href);
   };
-
-  if (DEMO_CODE) return <Redirect href="/(auth)/demo" />;
 
   if (wide) {
     return (

@@ -12,7 +12,6 @@ const routes = {
   safety: '/sakerhet',
   deleteAccount: '/radera-konto',
   confirmEmail: '/bekrafta',
-  test: '/testa',
   invite: '/u',
   credits: '/credits',
   creditsEn: '/en/credits',
@@ -25,10 +24,6 @@ export const SITE = {
     deleteAccount: 'https://app.eparadar.se/delete-account',
     web: 'https://app.eparadar.se',
     start: 'https://app.eparadar.se/start',
-  },
-  playTest: {
-    group: 'https://groups.google.com/g/eparadar-testare',
-    optIn: 'https://play.google.com/apps/testing/com.tlxq.eparadar',
   },
   contactEmail: CONTACT_EMAIL,
   routes,

@@ -33,7 +33,7 @@ const ROOT = [
 
 const TABS = ['feed', 'chat', 'karta', 'friends', 'profile'];
 
-const AUTH = ['start', 'login', 'sign-up', 'forgot-password', 'check-email', 'demo'];
+const AUTH = ['start', 'login', 'sign-up', 'forgot-password', 'check-email'];
 
 const SETUP = ['onboarding', 'age', 'age-refused'];
 

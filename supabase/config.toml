@@ -477,13 +477,6 @@ verify_jwt = true
 import_map = "./functions/delete-account/deno.json"
 entrypoint = "./functions/delete-account/index.ts"
 
-[functions.demo-account]
-enabled = true
-verify_jwt = false
-import_map = "./functions/demo-account/deno.json"
-entrypoint = "./functions/demo-account/index.ts"
-static_files = [ "./functions/demo-account/assets/*.jpg" ]
-
 [remotes.production]
 project_id = "irdwhxbruxdbjfsmwcnp"
 

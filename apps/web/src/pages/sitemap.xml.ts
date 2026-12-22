@@ -11,7 +11,6 @@ const PATHS = [
   SITE.routes.deleteAccount,
   SITE.routes.credits,
   SITE.routes.creditsEn,
-  SITE.routes.test,
 ];
 
 export const GET: APIRoute = () => {
