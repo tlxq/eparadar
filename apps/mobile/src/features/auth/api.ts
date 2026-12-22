@@ -45,47 +45,6 @@ export async function checkSignUpAge(email: string, birthDate: string): Promise<
   return (data as { allowed?: boolean } | null)?.allowed === true;
 }
 
-const DEMO_CODES = ['closed', 'full', 'rate_limited'] as const;
-const DEMO_LOGIN_KEY = 'eparadar.demo-login';
-
-type DemoCode = (typeof DEMO_CODES)[number];
-export type DemoLogin = { email: string; password: string };
-
-class DemoError extends Error {
-  constructor(readonly reason: DemoCode) {
-    super(t(`demo.${reason}`));
-  }
-}
-
-function savedDemoLogin(): DemoLogin | null {
-  try {
-    const saved = JSON.parse(globalThis.localStorage?.getItem(DEMO_LOGIN_KEY) ?? 'null');
-    return typeof saved?.email === 'string' && typeof saved?.password === 'string' ? saved : null;
-  } catch {
-    return null;
-  }
-}
-
-export function forgetDemoLogin(): void {
-  globalThis.localStorage?.removeItem(DEMO_LOGIN_KEY);
-}
-
-export async function reserveDemoAccount(code: string): Promise<DemoLogin> {
-  const saved = savedDemoLogin();
-  if (saved) return saved;
-  const { data, error } = await supabase.functions.invoke('demo-account', { body: { code } });
-  if (error) {
-    const body = await (error.context as Response | undefined)?.json?.().catch(() => null);
-    const reason = (body as { error?: unknown } | null)?.error;
-    const known = DEMO_CODES.find((candidate) => candidate === reason);
-    if (known) throw new DemoError(known);
-    throw error;
-  }
-  const login = data as DemoLogin;
-  globalThis.localStorage?.setItem(DEMO_LOGIN_KEY, JSON.stringify(login));
-  return login;
-}
-
 export async function signUpWithBirthDate(input: {
   email: string;
   password: string;

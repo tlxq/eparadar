@@ -14,8 +14,6 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
 
-import '@/features/auth/demo-code';
-
 import { webScreenLayout } from '@/components/app-only';
 import { ChooseHost } from '@/components/choose-host';
 import { ConfirmSheetHost } from '@/components/confirm-sheet';

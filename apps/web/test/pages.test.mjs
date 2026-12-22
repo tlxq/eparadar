@@ -44,7 +44,6 @@ test('the build has every page, the 404 page among them', () => {
     'en/credits/index.html',
     '404.html',
     'bekrafta/index.html',
-    'testa/index.html',
     'u/index.html',
   ]) {
     assert.ok(names.includes(name), `${name} is missing`);
@@ -64,20 +63,10 @@ test('/bekrafta moves focus to the heading of the section it switches to', () =>
   assert.match(html, /\.focus\(\)/, 'the script never calls focus()');
 });
 
-test('/testa links to the tester group, the Play opt-in and the web app', () => {
-  const html = pages.find((page) => page.name === 'testa/index.html').html;
-  for (const href of [
-    'https://groups.google.com/g/eparadar-testare',
-    'https://play.google.com/apps/testing/com.tlxq.eparadar',
-    'https://app.eparadar.se',
-  ])
-    assert.ok(html.includes(`href="${href}"`), `no link to ${href}`);
-});
-
-test('/u is noindex, out of the sitemap, and links to the app and /testa', () => {
+test('/u is noindex, out of the sitemap, and links to the app and the web app', () => {
   const html = pages.find((page) => page.name === 'u/index.html').html;
   assert.match(html, /<meta name="robots" content="noindex"/);
-  assert.ok(html.includes('href="/testa"'));
+  assert.ok(html.includes('class="btn alt" href="https://app.eparadar.se"'));
   assert.ok(!readFileSync(join(dist, 'sitemap.xml'), 'utf8').includes('/u<'));
 });
 

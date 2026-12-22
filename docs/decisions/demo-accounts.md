@@ -1,5 +1,12 @@
 # A demo link gives each visitor their own ready test account
 
+**Paused until the January class talk.** After the 12-17 talk the demo and the tester page
+`/testa` were taken out together, and the `demo-account` function was deleted from the live project:
+the class gets both in one go, the demo in the talk and `/testa` to join the closed test after it.
+To bring them back, revert the PR "chore: pause the class demo and /testa until January" (it holds
+every file, test and setting), set a new `DEMO_CODE` and `DEMO_UNTIL` on the function, deploy it, and
+run `mise run demo:end` the same day.
+
 **Chosen:** for a talk, one QR code opens app.eparadar.se with `?demo=<code>`. The page looks like
 the normal "Logga in", but the e-mail and password of a new test account are already filled in and
 can't be changed. Pressing Logga in signs in to that account. The next visitor gets a different one.
