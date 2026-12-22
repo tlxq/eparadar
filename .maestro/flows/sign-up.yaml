@@ -58,6 +58,7 @@ name: Skapa ett konto och kom igång
 - tapOn: Hoppa över
 - assertVisible: Välkommen, Kim\. Vem kör du med\?
 - assertVisible: Sök
+- assertVisible: Dela min länk
 - takeScreenshot: onboarding-kompisar
 - tapOn: Klar
 - extendedWaitUntil:
