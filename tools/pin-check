@@ -56,6 +56,10 @@ for (const pkg of mobileDeps) {
     problems.push(
       `${pkg} is installed ${copies.length} times (${copies.map((k) => lock[k].version).join(', ')}): the app must ship one copy, add a root override to the app's version`,
     );
+  else if (copies.length === 1 && copies[0] !== `node_modules/${pkg}`)
+    problems.push(
+      `${pkg} is installed only in ${copies[0]}: the Expo CLI at the root cannot load it, so delete that entry from package-lock.json and run npm install from the root`,
+    );
 }
 
 if (problems.length) {

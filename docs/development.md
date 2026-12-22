@@ -314,8 +314,10 @@ flows don't need (Android SDK, eas-cli, release-please).
   exact, `eas.json` `cli.version` equals mise's eas-cli, the web's `engines.node` is mise's Node major
   (`22.x`, what Vercel builds with), and the functions' `deno.json` pin the app's supabase-js version, and every app dependency has one copy in
   the lockfile (a second copy of a native module, like reanimated pulled in by expo-router, gets a root
-  `overrides` entry with the app's version).
-- No Dependabot: `mise run deps` lists outdated packages.
+  `overrides` entry with the app's version), and at the root, where the Expo CLI loads it.
+- No Dependabot: `mise run deps` lists outdated packages. Bump them in `apps/mobile/package.json` and run
+  `npm install` from the root, not `npx expo install --fix` (it installs inside `apps/mobile` and leaves copies
+  there that the Expo CLI cannot load).
 
 ## Store builds and live deploys
 
