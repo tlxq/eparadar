@@ -1,5 +1,13 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
+import { loadEnv } from 'vite';
+import { LIVE_SUPABASE_URL } from './src/config/supabase.mjs';
+
+const { PUBLIC_SUPABASE_URL } = loadEnv(
+  process.env.NODE_ENV ?? 'production',
+  process.cwd(),
+  'PUBLIC_',
+);
 
 // https://astro.build/config
 export default defineConfig({
@@ -32,6 +40,20 @@ export default defineConfig({
       fallbacks: ['system-ui', 'sans-serif'],
     },
   ],
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data: blob:",
+        "font-src 'self'",
+        `connect-src 'self' ${PUBLIC_SUPABASE_URL || LIVE_SUPABASE_URL}`,
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ],
+      styleDirective: { resources: ["'self'", { resource: "'unsafe-inline'", kind: 'attribute' }] },
+    },
+  },
   vite: {
     server: {
       allowedHosts: true,

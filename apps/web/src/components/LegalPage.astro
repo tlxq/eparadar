@@ -135,4 +135,35 @@ const isList = (block: LegalBlock): block is string[] => Array.isArray(block);
   main :global(li) {
     margin: 6px 0;
   }
+  @media print {
+    :global(html body) {
+      background: none;
+      color: black;
+    }
+    :global(header.bar),
+    :global(.site-footer),
+    .contents {
+      display: none;
+    }
+    main {
+      max-width: none;
+      padding: 0;
+      line-height: 1.5;
+    }
+    main :global(p),
+    main :global(li),
+    .updated {
+      color: inherit;
+    }
+    main :global(a:not(.btn)) {
+      color: inherit;
+    }
+    main :global(a[href^='http'])::after,
+    main :global(a[href^='mailto'])::after {
+      content: ' (' attr(href) ')';
+    }
+    main :global(h2) {
+      break-after: avoid;
+    }
+  }
 </style>

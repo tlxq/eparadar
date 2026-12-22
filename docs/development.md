@@ -196,6 +196,9 @@ CC BY 4.0, credited with a link to the licence and marked as changed. `look/hero
 the desk): `tools/photo-night <in> <out>` grades one to night and `tools/photo-sign <in> <out> <centre x> <bottom y>
 <width>` paints a soft, lit LGF sign over the car's plate. Both need ImageMagick (`magick`).
 
+`/.well-known/security.txt` expires a year after the website's last deploy, and the website deploys only when
+`apps/web` changes: a year with no website change needs one redeploy.
+
 ## Gotchas
 
 **Build and phone**

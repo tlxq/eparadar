@@ -1,9 +1,10 @@
 ---
+import { createHash } from 'node:crypto';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
 import { SITE } from '../../config/site';
 import { HOME, PHONE, type Lang } from '../../content/home';
-import wordmark from '@eparadar/theme/assets/wordmark.svg?raw';
+import { wordmark, letters, tri, TRI_VIEWBOX } from './wordmark';
 import './film.css';
 
 import road from '../../assets/film/road.webp';
@@ -27,8 +28,6 @@ const other = lang === 'en' ? SITE.routes.home : SITE.routes.homeEn;
 const creditsPath = lang === 'en' ? SITE.routes.creditsEn : SITE.routes.credits;
 const path = lang === 'en' ? SITE.routes.homeEn : SITE.routes.home;
 
-const [letters, tri] = [...wordmark.matchAll(/\sd=(\W)(.+?)\1/g)].map((m) => m[2]);
-
 const pics: Record<string, { src: string; width: number; height: number }> = {
   'pin-02': pin02,
   'pin-06': pin06,
@@ -46,6 +45,10 @@ const ld = {
     acceptedAnswer: { '@type': 'Answer', text },
   })),
 };
+
+const JS_FLAG =
+  "{const d=document.documentElement;d.classList.add('js');setTimeout(()=>d.classList.contains('run')||d.classList.remove('js'),3000)}";
+Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(JS_FLAG).digest('base64')}`);
 
 const tabs = (now: string) =>
   PHONE.tabs.map(([icon, label]) => ({ icon, label, now: icon === now }));
@@ -66,19 +69,13 @@ const tabs = (now: string) =>
   film
 >
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(ld)} />
-  <script slot="head" is:inline>
-    {
-      const d = document.documentElement;
-      d.classList.add('js');
-      setTimeout(() => d.classList.contains('run') || d.classList.remove('js'), 3000);
-    }
-  </script>
+  <script slot="head" is:inline set:html={JS_FLAG} />
 
   <a class="skip" href="#innehall">{t.skip}</a>
   <div class="intro" aria-hidden="true">
     <div class="lamp">
-      <svg viewBox="1476 0 882 780"><path d={tri}></path></svg>
-      <svg class="lit" viewBox="1476 0 882 780"><path d={tri}></path></svg>
+      <svg viewBox={TRI_VIEWBOX}><path d={tri}></path></svg>
+      <svg class="lit" viewBox={TRI_VIEWBOX}><path d={tri}></path></svg>
     </div>
     <p>{t.start}</p>
   </div>

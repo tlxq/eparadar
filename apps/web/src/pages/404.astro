@@ -1,9 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../components/Header.astro';
-import BackLink from '../components/BackLink.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../config/site';
+import { wordmark, tri, TRI_VIEWBOX } from '../components/film/wordmark';
 ---
 
 <BaseLayout
@@ -11,32 +10,113 @@ import { SITE } from '../config/site';
   description="Sidan du letar efter finns inte på epaRadar."
   canonicalPath="/404"
   robotsNoindex
+  bodyClass="lost"
+  film
 >
-  <Header>
-    <BackLink />
-  </Header>
+  <header>
+    <a class="home" href={SITE.routes.home} aria-label="epaRadar, till startsidan" set:html={wordmark} />
+  </header>
   <main>
+    <svg class="tri" viewBox={TRI_VIEWBOX} aria-hidden="true"><path d={tri}></path></svg>
     <h1>Sidan finns inte</h1>
     <p>Länken kan vara fel, eller så har sidan flyttats.</p>
-    <a class="btn" href={SITE.routes.home}>Till startsidan</a>
+    <a class="cta" href={SITE.routes.home}>Till startsidan</a>
+    <p class="en" lang="en">Page not found. <a href={SITE.routes.homeEn}>Go to the English page</a></p>
   </main>
   <Footer narrow />
 </BaseLayout>
 
+<style is:global>
+  body.lost {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    background: var(--background);
+    color: var(--text);
+    font: 500 18px/1.45 var(--font-grotesk);
+  }
+</style>
+
 <style>
+  header {
+    display: flex;
+    align-items: center;
+    height: 84px;
+    padding-inline: max(5vw, 20px);
+  }
+  .home {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+  }
+  .home :global(svg) {
+    width: 156px;
+    height: auto;
+  }
   main {
-    max-width: 600px;
+    flex: 1;
+    width: 100%;
+    max-width: 720px;
     margin: 0 auto;
-    padding: 48px 24px 64px;
-    line-height: 1.6;
+    padding: 48px max(5vw, 20px) 64px;
+  }
+  .tri {
+    display: block;
+    width: 72px;
+    height: auto;
+    margin-bottom: 28px;
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 174.6;
+    stroke-linecap: round;
+    overflow: visible;
   }
   h1 {
-    font-size: var(--h-l);
-    line-height: 1.05;
-    margin: 0 0 12px;
+    font-weight: 700;
+    font-size: clamp(44px, 9vw, 88px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin: 0 0 16px;
   }
   p {
-    color: var(--text);
-    margin: 0 0 24px;
+    margin: 0 0 32px;
+    color: var(--text-secondary);
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 26px;
+    border-radius: var(--radius-pill);
+    background: var(--brand);
+    color: var(--brand-text);
+    font-weight: 700;
+    font-size: 17px;
+    text-decoration: none;
+    transition:
+      transform 0.12s,
+      opacity 0.2s;
+  }
+  .cta:hover {
+    opacity: 0.9;
+  }
+  .cta:active {
+    transform: scale(0.97);
+  }
+  .cta:focus-visible,
+  .home:focus-visible,
+  .en a:focus-visible {
+    outline: 3px solid var(--text);
+    outline-offset: 4px;
+  }
+  .en {
+    margin: 48px 0 0;
+    font-size: 16px;
+  }
+  .en a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 </style>

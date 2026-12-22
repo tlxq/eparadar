@@ -10,7 +10,11 @@
           "value": "frame-ancestors 'self' https://ttdevs.com https://www.ttdevs.com https://ttshowcase.vercel.app"
         },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=()"
+        }
       ]
     },
     {
