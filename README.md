@@ -43,9 +43,9 @@ taken apart, so the rules live in the database instead.
 - Location is off until you turn it on, and then only accepted friends see it. A row-level security
   policy in Postgres checks the friendship on every read, so a changed app or the public anon key
   gets nothing more. Someone who is not a friend sees nothing until they find you by your exact username, and then only a name and a picture.
-- Everything that shows where someone is or was runs out on the server: a position after 8 hours,
-  a status after 1 hour, a warning after 2 hours, other spots after 24 hours, a meetup a day after it
-  starts. A `pg_cron` job clears them every 10 minutes.
+- Everything that shows where someone is or was runs out on the server: a position after 8 hours
+  and at the latest 05:00, a status and other spots at 05:00, a warning after 2 hours, a meetup a day
+  after it starts. A `pg_cron` job clears them every 10 minutes.
 - pgTAP tests cover every table and function, each as four callers: logged out, a stranger, a
   friend and the owner. Jest tests cover the app's logic, and Maestro flows click
   through the main tasks on an Android emulator. The tests run before every merge, the flows on
