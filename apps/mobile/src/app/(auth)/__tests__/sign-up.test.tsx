@@ -2,10 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 
 const mockReplace = jest.fn();
-const mockSignUp = jest.fn(async (..._args: unknown[]) => ({
-  needsConfirmation: true,
-  existingAccount: false,
-}));
+const mockSignUp = jest.fn(async (..._args: unknown[]) => ({ needsConfirmation: true }));
 
 jest.mock('expo-router', () => ({
   Link: ({ children }: { children: unknown }) => children,
@@ -86,24 +83,6 @@ describe('sign-up', () => {
     const screen = await toAccountStep();
     await fireEvent.changeText(screen.getByLabelText('E-post'), 'kim@gmail.com');
     expect(screen.queryByText(/Menade du/)).toBeNull();
-  });
-
-  it('offers Logga in with the address when the e-mail already has an account', async () => {
-    mockSignUp.mockResolvedValueOnce({ needsConfirmation: true, existingAccount: true });
-    const screen = await toAccountStep();
-    await fireEvent.changeText(screen.getByLabelText('E-post'), 'kim@example.com');
-    await fireEvent.changeText(screen.getByLabelText('Lösenord'), 'ett-langt-losenord-1');
-    await fireEvent.press(screen.getByText('Skapa konto'));
-
-    expect(await screen.findByText(/Det finns redan ett konto/)).toBeTruthy();
-    expect(mockReplace).not.toHaveBeenCalledWith(
-      expect.objectContaining({ pathname: '/(auth)/check-email' }),
-    );
-    await fireEvent.press(screen.getByText('Logga in'));
-    expect(mockReplace).toHaveBeenCalledWith({
-      pathname: '/(auth)/login',
-      params: { email: 'kim@example.com' },
-    });
   });
 
   it('goes to the code screen for a new address', async () => {

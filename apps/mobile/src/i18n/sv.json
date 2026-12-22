@@ -391,7 +391,6 @@
   "signUp": {
     "accountTitle": "Skapa ditt konto",
     "emailTypo": "Menade du {{email}}?",
-    "existingAccount": "Det finns redan ett konto med den e-posten. Logga in i stället.",
     "accountSubtitle": "Du får en kod i ett mejl för att bekräfta att det är du.",
     "displayName": "Visningsnamn",
     "username": "Användarnamn",

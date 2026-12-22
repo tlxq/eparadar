@@ -14,7 +14,7 @@ function authRedirectUrl() {
   return Linking.createURL('/');
 }
 
-type SignUpResult = { needsConfirmation: boolean; existingAccount: boolean };
+type SignUpResult = { needsConfirmation: boolean };
 
 const AGE_CHECK_CODES = [
   'invalid_email',
@@ -100,10 +100,7 @@ export async function signUpWithBirthDate(input: {
     },
   });
   if (error) throw error;
-  return {
-    needsConfirmation: !data.session,
-    existingAccount: data.user?.identities?.length === 0,
-  };
+  return { needsConfirmation: !data.session };
 }
 
 export async function resendConfirmation(email: string): Promise<void> {
