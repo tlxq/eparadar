@@ -52,6 +52,12 @@ taken apart, so the rules live in the database instead.
   master after each merge that changes the app.
 - Other people's posts, photos and messages can be reported, and anyone can be blocked.
 
+## How it was built
+
+I designed it, decided every rule and checked every change. Claude Code wrote much of the code under
+rules I set ([CLAUDE.md](CLAUDE.md), [.claude/rules](.claude/rules)): no change to the live database without
+my OK, a test for four kinds of user on every table, and checks that must pass before every merge.
+
 ## How it fits together
 
 <p align="center"><img src="docs/assets/architecture.svg" alt="The app, on the phone and the web, talks to Supabase. Postgres checks every read and pg_cron clears old places. Edge Functions send push notifications and report emails and delete accounts. Supabase Auth sends sign-up codes through Resend. The website is static and links to the app." width="100%"></p>
