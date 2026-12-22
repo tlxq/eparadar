@@ -132,7 +132,7 @@ emulator it did not start (the desk) it restarts adb, force-stops the driver and
 
 The e2e workflow runs after each merge to master that touches the app; while one run is going only the newest merge
 waits, and it covers the ones between. It runs the flows as picture runs in dark mode, and in light mode too with
-`-f light=true` (before a release), in five shards per mode side by side (`.maestro/shards` says which flow runs where, balanced by the flow times, and
+`-f light=true` (before a release), in seven shards per mode side by side (`.maestro/shards` says which flow runs where, balanced by the flow times, and
 `tools/e2e-shards.test.js` fails when a flow is missing from it; `e2e.sh --shard N` runs one shard). Each job
 keeps its pictures for a week. When all shards are green the `pictures` job merges the shards of a mode and keeps the
 result as the artifact `pictures-dark` (and `pictures-light`) for 90 days; after a red run `gh run rerun <id> --failed`
