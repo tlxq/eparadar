@@ -13,7 +13,6 @@ expo-env.d.ts
 *.p12
 *.key
 *.pem
-!apps/mobile/certs/certificate.pem
 *.mobileprovision
 
 .metro-health-check*

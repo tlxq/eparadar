@@ -93,7 +93,7 @@ run = "APP_VARIANT=store eas submit --profile production --platform android --la
 description = "Send the JS of this commit over the air to the Android builds on a channel (preview or production), with the production EAS environment's values, only from a commit a green e2e covers and only when a build on that channel has the same native runtime"
 dir = "apps/mobile"
 usage = 'arg "<channel>" help="preview or production" { choices "preview" "production" }'
-run = "../../tools/e2e-green && ../../tools/ota-target ${usage_channel} && { [ -r ~/.config/eparadar/ota-signing/private-key.pem ] || { echo 'release:update: the update signing key ~/.config/eparadar/ota-signing/private-key.pem is missing (it lives on the desk)' >&2; exit 1; }; } && APP_VARIANT=store EXPO_PUBLIC_APP_ENV=production eas update --channel ${usage_channel} --environment production --platform android --auto --private-key-path ~/.config/eparadar/ota-signing/private-key.pem"
+run = "../../tools/e2e-green && ../../tools/ota-target ${usage_channel} && APP_VARIANT=store EXPO_PUBLIC_APP_ENV=production eas update --channel ${usage_channel} --environment production --platform android --auto"
 
 [tasks."release:pictures"]
 description = "Frames the dark e2e pictures of a release (default the newest tag) with a headline into docs/assets/store/, the Play listing's phone pictures"
