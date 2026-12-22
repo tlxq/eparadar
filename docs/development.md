@@ -358,6 +358,9 @@ fallback when Actions is down or a step must be redone by hand.
 
 A release, in order:
 
+0. Is a store build worth it? `git log <last tag>..master --oneline -- apps/mobile packages` lists what reaches the
+   phone (the website goes live on merge). A JS-only fix goes over the air instead (the `ota` workflow); a store build
+   is for native changes or a set of changes worth a Play review. Nothing in the list: no release.
 1. `mise run release:pr`. release-please reads the Conventional Commits since the last release (`apps/web` left out)
    and keeps one release PR open. It bumps the version in `package.json`, `apps/mobile/package.json`,
    `apps/mobile/app.json` and the lockfile, and writes `CHANGELOG.md`. release-please makes its commit through the
