@@ -5,7 +5,7 @@
 the class gets both in one go, the demo in the talk and `/testa` to join the closed test after it.
 To bring them back, revert the PR "chore: pause the class demo and /testa until January" (it holds
 every file, test and setting), set a new `DEMO_CODE` and `DEMO_UNTIL` on the function, deploy it, and
-run `mise run demo:end` the same day.
+run the demo:end task the same day.
 
 **Chosen:** for a talk, one QR code opens app.eparadar.se with `?demo=<code>`. The page looks like
 the normal "Logga in", but the e-mail and password of a new test account are already filled in and
@@ -23,7 +23,7 @@ data. They are gated by:
 
 - the code and the time window (`DEMO_CODE`, `DEMO_UNTIL`), set on the function only for the talk;
 - a cap of 60 accounts, and at most 60 tries per IP;
-- addresses on `demo.eparadar.se`, which `tools/demo-cleanup` deletes the same day.
+- addresses on `demo.eparadar.se`, which tools/demo-cleanup deletes the same day.
 
 The login is kept only in the tab's session storage. Once the window has closed, the link says the
 test is closed and points to a normal account.
@@ -32,7 +32,7 @@ test is closed and points to a normal account.
 `http://localhost:3030` only (`frame-ancestors` in `apps/mobile/vercel.json`). No website can frame
 the app. The same PR that removes the demo puts `frame-ancestors 'none'` back.
 
-**The presenter's own account:** `tools/demo-presenter` makes the speaker's account and four
+**The presenter's own account:** tools/demo-presenter makes the speaker's account and four
 made-up polare on the same `demo.eparadar.se` addresses before the talk, with a group chat, two
 posts, a meetup and fresh pins. Every visitor then lands as polare with them and as a member of
-that group chat, so the room fills each other's maps and the chat at once, and `tools/demo-cleanup` removes it all with the rest.
+that group chat, so the room fills each other's maps and the chat at once, and tools/demo-cleanup removes it all with the rest.
