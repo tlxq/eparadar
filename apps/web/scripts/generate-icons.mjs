@@ -36,4 +36,5 @@ const out = (file) => fileURLToPath(new URL(`../public/${file}`, import.meta.url
 
 writeFileSync(out('apple-touch-icon.png'), await png(180, false));
 writeFileSync(out('favicon.ico'), ico(await png(32, true)));
-console.log('Wrote public/apple-touch-icon.png and public/favicon.ico');
+for (const size of [192, 512]) writeFileSync(out(`icon-${size}.png`), await png(size, false));
+console.log('Wrote public/apple-touch-icon.png, public/favicon.ico and public/icon-{192,512}.png');

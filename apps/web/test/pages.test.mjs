@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -228,4 +229,71 @@ test('the sitemap lists both credits pages', () => {
   const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
   for (const path of ['/credits', '/en/credits'])
     assert.ok(sitemap.includes(`<loc>https://www.eparadar.se${path}</loc>`), `${path} missing`);
+});
+
+const served = (path) => {
+  const file = join(dist, decodeURIComponent(path));
+  return [file, join(file, 'index.html'), `${file}.html`].some(
+    (f) => existsSync(f) && !f.endsWith('/'),
+  );
+};
+
+for (const p of pages) {
+  test(`${p.name} links and loads only what the build has`, () => {
+    for (const [, url] of p.html.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
+      if (url.startsWith('#')) {
+        assert.ok(p.html.includes(`id="${url.slice(1)}"`), `no element for ${url}`);
+      } else if (url.startsWith('/') && !url.startsWith('//')) {
+        assert.ok(served(url.split(/[?#]/)[0]), `${url} is not in the build`);
+      }
+    }
+  });
+}
+
+test('security.txt names the contact and expires within a year', () => {
+  const txt = readFileSync(join(dist, '.well-known/security.txt'), 'utf8');
+  assert.match(txt, /^Contact: mailto:contact@eparadar\.se$/m);
+  const expires = Date.parse(txt.match(/^Expires: (.+)$/m)[1]);
+  assert.ok(expires > Date.now() && expires <= Date.now() + 366 * 24 * 3600 * 1000);
+});
+
+test('the web manifest parses and its icons exist', () => {
+  const manifest = JSON.parse(readFileSync(join(dist, 'manifest.webmanifest'), 'utf8'));
+  assert.equal(manifest.name, 'epaRadar');
+  for (const icon of manifest.icons) assert.ok(served(icon.src), `${icon.src} is missing`);
+});
+
+test('every page carries a content security policy that blocks plugins and other hosts', () => {
+  for (const p of pages) {
+    const csp = p.html.match(/<meta http-equiv="content-security-policy" content="([^"]+)"/)?.[1];
+    assert.ok(csp, `${p.name} has no CSP`);
+    assert.match(csp, /default-src 'self'/);
+    assert.match(csp, /object-src 'none'/);
+    assert.doesNotMatch(csp, /script-src[^;]*'unsafe-inline'/);
+  }
+});
+
+test('/u shares its own picture', () => {
+  assert.ok(page('u/index.html').includes('content="https://www.eparadar.se/og-image-u.jpg"'));
+});
+
+test('vercel.json sends Permissions-Policy and frame-ancestors on every page', () => {
+  const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const all = Object.fromEntries(
+    config.headers.find((h) => h.source === '/(.*)').headers.map((h) => [h.key, h.value]),
+  );
+  assert.match(all['Permissions-Policy'], /geolocation=\(\)/);
+  assert.match(all['Permissions-Policy'], /camera=\(\)/);
+  assert.match(all['Content-Security-Policy'], /^frame-ancestors /);
+});
+
+test('every inline script that runs has its hash in the page CSP', () => {
+  for (const p of pages) {
+    const csp = p.html.match(/<meta http-equiv="content-security-policy" content="([^"]+)"/)[1];
+    for (const [, attrs, body] of p.html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+      if (/\bsrc=|type="application\/ld\+json"/.test(attrs) || !body.trim()) continue;
+      const hash = createHash('sha256').update(body).digest('base64');
+      assert.ok(csp.includes(`'sha256-${hash}'`), `${p.name}: an inline script is not in the CSP`);
+    }
+  }
 });

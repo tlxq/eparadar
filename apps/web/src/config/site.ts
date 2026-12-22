@@ -1,7 +1,7 @@
 import { CONTACT_EMAIL } from '@eparadar/legal';
+import { LIVE_SUPABASE_URL } from './supabase.mjs';
 
-const SUPABASE_URL =
-  import.meta.env.PUBLIC_SUPABASE_URL || 'https://irdwhxbruxdbjfsmwcnp.supabase.co';
+const SUPABASE_URL = import.meta.env.PUBLIC_SUPABASE_URL || LIVE_SUPABASE_URL;
 
 const routes = {
   home: '/',
@@ -46,9 +46,12 @@ export const SITE = {
       'sb_publishable_6s5T-aUW-0fp5jWT5890Hw_CPDx13De',
   },
   favicon: '/favicon.svg',
+  icons: { small: '/icon-192.png', large: '/icon-512.png' },
+  manifest: '/manifest.webmanifest',
   wordmark: '/wordmark.svg',
   ogImage: '/og-image.jpg',
   ogImageEn: '/og-image-en.jpg',
+  ogImageInvite: '/og-image-u.jpg',
   ogImageAlt: 'epaRadar – livekarta för EPA och A-traktor',
 } as const;
 
