@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.8.0](https://github.com/tlxq/eparadar/compare/v0.7.1...v0.8.0) (2026-12-22)
+
+
+### Features
+
+* **web:** security headers, a new share picture, manifest and a new 404 ([#686](https://github.com/tlxq/eparadar/issues/686)) ([648457c](https://github.com/tlxq/eparadar/commit/648457cbcbee130c1c1cdd3315d63ce5d97ad577))
+* **web:** the 3D landing page, in Swedish and English ([#685](https://github.com/tlxq/eparadar/issues/685)) ([cf5b807](https://github.com/tlxq/eparadar/commit/cf5b8073204112fb629c43d5b66a2eae85aec6d0))
+
+
+### Bug Fixes
+
+* **ci:** read the future-token 401 from its header in the web smoke ([#694](https://github.com/tlxq/eparadar/issues/694)) ([bdfb9b7](https://github.com/tlxq/eparadar/commit/bdfb9b706a6bd49c8e284cefcd0f6e35e9b63301))
+* **deps:** accept the plist advisory until Expo drops simple-plist ([#683](https://github.com/tlxq/eparadar/issues/683)) ([f52237f](https://github.com/tlxq/eparadar/commit/f52237f13795308f7e08f8487a468b3387d99554))
+* **deps:** install expo-router, expo-updates and expo-notifications at the root ([#701](https://github.com/tlxq/eparadar/issues/701)) ([cf20083](https://github.com/tlxq/eparadar/commit/cf2008388cff442af12796c76799ebc8154c83d7))
+* **mobile:** send updates over the air unsigned ([#697](https://github.com/tlxq/eparadar/issues/697)) ([e71b065](https://github.com/tlxq/eparadar/commit/e71b065e37dca9877d102b2d5af8259b1e60257c))
+* **mobile:** show Dela min länk without scrolling when adding polare ([#704](https://github.com/tlxq/eparadar/issues/704)) ([75f96b4](https://github.com/tlxq/eparadar/commit/75f96b43ef045f62fc3a3635be66f85bcc9b698d))
+* **mobile:** sign-up no longer tells whether an address has an account ([#692](https://github.com/tlxq/eparadar/issues/692)) ([b94d935](https://github.com/tlxq/eparadar/commit/b94d935c55370727a19be44b1f34eed460177c21))
+
 ## [0.7.1](https://github.com/tlxq/eparadar/compare/v0.7.0...v0.7.1) (2026-12-21)
 
 
