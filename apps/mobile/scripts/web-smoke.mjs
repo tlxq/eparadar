@@ -146,10 +146,8 @@ const landsOnProfil = (page) =>
 
 const PLAY_INTERRUPTED = 'The play() request was interrupted by a call to pause()';
 
-const retriedByApp = async (res) => {
-  const body = await res.json().catch(() => null);
-  return body?.code === 'PGRST303' && body?.message === 'JWT issued at future';
-};
+const retriedByApp = (res) =>
+  res.headers()['www-authenticate']?.includes('error_description="JWT issued at future"');
 
 const STALE_CHUNK = 'a screen file gone after a deploy reloads the page once';
 
@@ -160,9 +158,9 @@ const watch = async (page, gone = () => false) => {
     if (step === STALE_CHUNK && msg.text().startsWith('AsyncRequireError')) return;
     note(`console: ${msg.text()}`);
   });
-  page.on('response', async (res) => {
+  page.on('response', (res) => {
     if (res.status() < 400 || (gone() && [401, 403].includes(res.status()))) return;
-    if (res.status() === 401 && (await retriedByApp(res))) return;
+    if (res.status() === 401 && retriedByApp(res)) return;
     note(`${res.status()} ${res.request().method()} ${res.url().split('?')[0]}`);
   });
   page.on('pageerror', (err) => {
