@@ -1,26 +1,39 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-  <img alt="epaRadar: Map app for the EPA community." src="docs/assets/banner-light.svg" width="100%">
-</picture>
+<p align="center">
+  <img src="apps/web/public/og-image-en.jpg" alt="epaRadar: more than just a triangle." width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/tlxq/eparadar/actions/workflows/check.yml?query=branch%3Amaster"><img alt="check" src="https://img.shields.io/github/actions/workflow/status/tlxq/eparadar/check.yml?branch=master&label=check"></a>
+  <a href="https://github.com/tlxq/eparadar/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/tlxq/eparadar"></a>
+  <a href="LICENSE"><img alt="License: all rights reserved" src="https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey"></a>
+  <br>
+  <img alt="Expo" src="https://img.shields.io/badge/Expo-000020?logo=expo&logoColor=white">
+  <img alt="React Native" src="https://img.shields.io/badge/React%20Native-20232a?logo=react&logoColor=61dafb">
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-3ecf8e?logo=supabase&logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white">
+</p>
+
+<p align="center">
+  <a href="https://app.eparadar.se"><b>Open the web app</b></a> · <a href="https://eparadar.se">eparadar.se</a> · on the Google Play closed test, on its way to the stores
+</p>
 
 Friends on a live map. Only friends see where you are. A Swedish app for young drivers of EPA and
-A-traktor cars: add friends, share where you are with them only, and plan meetups. It runs on the
-phone and in the browser at [app.eparadar.se](https://app.eparadar.se).
+A-traktor cars: add friends, share where you are with them only, and plan meetups, on the phone and
+in the browser. Designed, built and run by one developer, from the database rules to the store
+release.
 
-[eparadar.se](https://eparadar.se) · in development, on its way to Google Play and the App Store
-
-<!-- Screenshots: from the demo data (made-up people around Södermalm), made by `mise run pictures`. -->
+<!-- Screenshots: from the demo data (made-up people around Södermalm), dark mode, from the e2e run's pictures. -->
 <p align="center">
   <img src="docs/assets/screenshots/karta.png" alt="Kartan med polare, platser och ett häng" width="30%">
-  <img src="docs/assets/screenshots/flode.png" alt="Flödet med kompisar ute just nu" width="30%">
-  <img src="docs/assets/screenshots/chatt.png" alt="En chatt mellan två kompisar" width="30%">
+  <img src="docs/assets/screenshots/flode.png" alt="Flödet med polare ute just nu" width="30%">
+  <img src="docs/assets/screenshots/traff.png" alt="En träff med vilka som vill med" width="30%">
 </p>
 
 ## Why it exists
 
 Young drivers of EPA and A-traktor cars meet up in parking lots and drive together. They plan it in
 group chats and on maps made for everyone. epaRadar does one thing: shows which friends are out,
-where the meetup is and who is coming. It is my degree project, built on my own.
+where the meetup is and who is coming. It started as my degree project.
 
 ## What was hard
 
@@ -45,8 +58,8 @@ taken apart, so the rules live in the database instead.
 
 ## Stack
 
-React Native with Expo (also on the web) · Supabase (Postgres, row-level security, Realtime, Edge Functions, pgTAP) ·
-Astro on Vercel · TypeScript · Maestro
+Beyond the badges: the app also runs on the web through Expo, Supabase brings Postgres with row-level security,
+Realtime and Edge Functions, the website is Astro on Vercel, and the tests are pgTAP, Jest and Maestro.
 
 ## Run it
 
