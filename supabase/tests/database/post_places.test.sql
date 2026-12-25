@@ -112,10 +112,6 @@ select ok(
   'Expired places are purged on a schedule'
 );
 
-insert into public.locations (user_id, sharing_enabled, approximate_enabled)
-values ('68f10002-0000-0000-0000-000000000001', false, true)
-on conflict (user_id) do update set approximate_enabled = true;
-
 insert into public.posts (id, author_id, body) values
   ('68f100a4-0000-0000-0000-000000000001', '68f10002-0000-0000-0000-000000000001', 'Ungefär här');
 
@@ -123,9 +119,9 @@ insert into public.post_places (post_id, author_id, lat, lng)
 values ('68f100a4-0000-0000-0000-000000000001', '68f10002-0000-0000-0000-000000000001', 59.30123, 18.10456);
 
 select ok(
-  (select abs(lat - 59.301) < 0.0001 and abs(lng - 18.105) < 0.0001 from public.post_places
+  (select lat = 59.30123 and lng = 18.10456 from public.post_places
    where post_id = '68f100a4-0000-0000-0000-000000000001'),
-  'People with approximate position get a rounded place'
+  'A place keeps its exact position'
 );
 
 select * from finish();

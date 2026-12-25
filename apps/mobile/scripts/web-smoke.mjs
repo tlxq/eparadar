@@ -268,7 +268,7 @@ try {
             authorization: `Bearer ${serviceKey}`,
             'content-type': 'application/json',
           },
-          body: JSON.stringify({ sharing_enabled: false, sharing_until: null }),
+          body: JSON.stringify({ sharing_enabled: false }),
         },
       ).then((r) => {
         if (!r.ok) throw new Error(`could not hide test@test.se: ${r.status}`);

@@ -29,7 +29,7 @@ select is(
 select is(
   (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public'
-      and p.proname in ('fuzz_location_before_write', 'set_status_expiry', 'set_spot_photo_expiry')
+      and p.proname in ('set_post_place_expiry', 'set_status_expiry', 'set_spot_photo_expiry')
       and not exists (select 1 from unnest(p.proconfig) c where c like 'search_path=%')),
   0,
   'trigger functions have a fixed search_path'
