@@ -114,6 +114,7 @@ What a senior on a small team holds an app for 15-year-olds to. Each line links 
 
 - Tokens in `packages/theme/src/motion.ts`, read through `useMotion` (never a reduced-motion check of its own): 150, 200
   or 250 ms eases; sheets use one gentle spring without overshoot and follow the finger when dragged down by the handle; under reduced motion every change is a plain 150 ms fade (a sheet still closes by swipe).
+- Photos: one `Photo` component fades a picture in over 150 ms and keeps it on the phone; one full-screen viewer (`useImageViewer`) opens from the photo's own place, closes by swipe down, pinches, double-taps to zoom and pages with "N av M"; under reduced motion it is a plain fade.
 - Press, through `Pressed` in `constants/theme`: a control dims and shrinks a little, content dims, a list row
   or sheet item fills its background.
 - Scrolling: a tap on the tab you are already on scrolls its screen to the top (never when it switches tab). On the four
