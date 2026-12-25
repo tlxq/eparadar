@@ -13,7 +13,7 @@ export function ChooseHost() {
       title={request?.title}
       actions={(request?.options ?? []).map((option, index) => ({
         ...option,
-        onPress: () => answer(index),
+        onPress: () => answer(index, request ?? undefined),
       }))}
       onClose={hide}
       onCancel={() => answer(null)}

@@ -80,15 +80,15 @@ values
   ('00000000-0000-4000-c000-000000000007', '00000000-0000-4000-a000-000000000007', 'Volvo', '240', 1988, 'Vita damen'),
   ('00000000-0000-4000-c000-000000000008', '00000000-0000-4000-a000-000000000008', 'Volvo', '242', 1982, null);
 
-insert into locations (user_id, lat, lng, sharing_enabled, approximate_enabled, heading, moving, status_text, updated_at)
+insert into locations (user_id, lat, lng, sharing_enabled, heading, moving, status_text, updated_at)
 values
-  ('00000000-0000-4000-a000-000000000001', 59.3152, 18.0332, true, false, null, false, null, pg_temp.seed_now()),
-  ('00000000-0000-4000-a000-000000000002', 59.3178, 18.0395, true, false, 80, true, 'På väg till macken', pg_temp.seed_now() - interval '1 minute'),
-  ('00000000-0000-4000-a000-000000000003', 59.3121, 18.0468, true, false, 250, true, null, pg_temp.seed_now() - interval '2 minutes'),
-  ('00000000-0000-4000-a000-000000000004', 59.3109, 18.0581, true, false, null, false, 'Står vid Tanto, kom!', pg_temp.seed_now() - interval '4 minutes'),
-  ('00000000-0000-4000-a000-000000000005', 59.3196, 18.0702, true, false, 170, true, null, pg_temp.seed_now()),
-  ('00000000-0000-4000-a000-000000000007', 59.3083, 18.0290, true, false, null, false, null, pg_temp.seed_now() - interval '9 minutes'),
-  ('00000000-0000-4000-a000-000000000008', 59.3140, 18.0225, true, false, null, false, 'Byter tändstift', pg_temp.seed_now() - interval '6 minutes');
+  ('00000000-0000-4000-a000-000000000001', 59.3152, 18.0332, true, null, false, null, pg_temp.seed_now()),
+  ('00000000-0000-4000-a000-000000000002', 59.3178, 18.0395, true, 80, true, 'På väg till macken', pg_temp.seed_now() - interval '1 minute'),
+  ('00000000-0000-4000-a000-000000000003', 59.3121, 18.0468, true, 250, true, null, pg_temp.seed_now() - interval '2 minutes'),
+  ('00000000-0000-4000-a000-000000000004', 59.3109, 18.0581, true, null, false, 'Står vid Tanto, kom!', pg_temp.seed_now() - interval '4 minutes'),
+  ('00000000-0000-4000-a000-000000000005', 59.3196, 18.0702, true, 170, true, null, pg_temp.seed_now()),
+  ('00000000-0000-4000-a000-000000000007', 59.3083, 18.0290, true, null, false, null, pg_temp.seed_now() - interval '9 minutes'),
+  ('00000000-0000-4000-a000-000000000008', 59.3140, 18.0225, true, null, false, 'Byter tändstift', pg_temp.seed_now() - interval '6 minutes');
 
 alter table locations disable trigger locations_status_expiry;
 update locations

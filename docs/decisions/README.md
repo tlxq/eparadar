@@ -11,6 +11,7 @@ why, and what would change it.
 - [E2e runs after the merge, in dark mode](e2e-after-merge.md)
 - [Migrations reach the live project by GitHub Approve](migrations-by-approve.md)
 - [Crash reports go to Crashlytics, not Sentry](crashlytics.md)
+- [Crashes and reports reach the developer by email, with what is built in](alerts.md)
 - [App text in sv.json through i18next](i18n.md)
 - [Old store builds are stopped by a file on the website](version-gate.md)
 - [The account screens on the web are the app, on app.eparadar.se](web-app.md)

@@ -117,7 +117,7 @@ What a senior on a small team holds an app for 15-year-olds to. Each line links 
 ## Motion
 
 - Tokens in `packages/theme/src/motion.ts`, read through `useMotion` (never a reduced-motion check of its own): 150, 200
-  or 250 ms eases; sheets use one gentle spring without overshoot; under reduced motion every change is a plain 150 ms fade.
+  or 250 ms eases; sheets use one gentle spring without overshoot and follow the finger when dragged down by the handle; under reduced motion every change is a plain 150 ms fade (a sheet still closes by swipe).
 - Press, through `Pressed` in `constants/theme`: a control dims and shrinks a little, content dims, a list row
   or sheet item fills its background.
 - Feel, all through `haptic(moment)` in `lib/haptics`, only at key moments: sharing on, ghost mode on, a sent post or

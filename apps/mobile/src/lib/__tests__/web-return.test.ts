@@ -18,6 +18,17 @@ describe('web return', () => {
     expect(webReturn.signedInHome()).toBe('/profile');
   });
 
+  it('returns once to the polare link opened before sign-in', () => {
+    const webReturn = load('/u/Alex.b');
+    expect(webReturn.signedInHome()).toBe('/u/Alex.b');
+    expect(webReturn.signedInHome()).toBe('/profile');
+  });
+
+  it('does not return to a link that is not a username', () => {
+    expect(load('/u/a').signedInHome()).toBe('/profile');
+    expect(load('/u/alex/..%2Fsettings').signedInHome()).toBe('/profile');
+  });
+
   it('ignores other pages', () => {
     expect(load('/settings').signedInHome()).toBe('/profile');
   });

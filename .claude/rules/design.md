@@ -34,7 +34,7 @@ the code does it.
 Use what exists in `apps/mobile/src/components` before building something new: `Button`,
 `ListRow`, `ActionSheet`, `DropdownButton` (instead of a row of several buttons), `TextField`,
 `Tappable` (a tappable card, tile or picture), `Skeleton`/`EmptyState`/`ErrorState`, `showToast` and the rest of that folder.
-A new bottom sheet is built on `Sheet` (dim background, handle, safe-area padding); a list of
+A new bottom sheet is built on `Sheet` (dim background, handle, safe-area padding; swipe down, tap outside or back closes it); a list of
 choices is an `ActionSheet`.
 A form shows the chosen value, not every option: one `ListRow` with the current value, and a tap opens an
 `ActionSheet` or a `Sheet` with the choices. When the app can pick a good default (the ring colour from the car

@@ -10,6 +10,7 @@ import { isUsername, normalizeUsername, sharePolareLink } from '@/features/frien
 import { useProfile } from '@/hooks/use-profile';
 import { t } from '@/i18n';
 import { getErrorMessage } from '@/lib/errors';
+import { ON_WEB } from '@/lib/platform';
 
 export function AddFriendPanel({ qrSize }: { qrSize?: number }) {
   const { data: profile } = useProfile();
@@ -61,12 +62,14 @@ export function AddFriendPanel({ qrSize }: { qrSize?: number }) {
         disabled={!profile?.username}
         onPress={() => profile?.username && void sharePolareLink(profile.username)}
       />
-      <Button
-        label={t('words.scanCode')}
-        icon="scan"
-        variant="secondary"
-        onPress={() => router.push('/friends/scan')}
-      />
+      {ON_WEB ? null : (
+        <Button
+          label={t('words.scanCode')}
+          icon="scan"
+          variant="secondary"
+          onPress={() => router.push('/friends/scan')}
+        />
+      )}
       <PolareLinkCard qrSize={qrSize} />
     </>
   );
