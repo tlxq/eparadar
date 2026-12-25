@@ -52,7 +52,7 @@ export function useMarkNotificationsSeen() {
   });
 }
 
-export function useNewSinceOpened() {
+export function useNewSinceOpened(listLoaded: boolean) {
   const userId = useUserId();
   const { mutate: markSeen } = useMarkNotificationsSeen();
   const seen = useQuery({
@@ -74,8 +74,8 @@ export function useNewSinceOpened() {
       : null;
 
   useEffect(() => {
-    if (openedAfter !== null) markSeen();
-  }, [openedAfter, markSeen]);
+    if (listLoaded && openedAfter !== null) markSeen();
+  }, [listLoaded, openedAfter, markSeen]);
 
   return (item: NotificationItem) =>
     openedAfter !== null && Date.parse(item.createdAt) > openedAfter;

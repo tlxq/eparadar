@@ -179,6 +179,7 @@ export default function FeedScreen() {
             actions={
               <IconButton
                 icon="bell"
+                testID="notifications-bell"
                 dot={hasNewNotifications}
                 accessibilityLabel={
                   hasNewNotifications ? t('notifications.bellNew') : t('notifications.bell')

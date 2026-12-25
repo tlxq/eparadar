@@ -20,6 +20,7 @@ export default function NotificationsScreen() {
   const {
     data,
     isPending,
+    isSuccess,
     isError,
     fetchStatus,
     refetch,
@@ -27,7 +28,7 @@ export default function NotificationsScreen() {
     hasNextPage,
     isFetchingNextPage,
   } = useNotificationPages();
-  const isNew = useNewSinceOpened();
+  const isNew = useNewSinceOpened(isSuccess);
   const pull = usePullRefresh(refetch);
   const items = useMemo(() => data?.pages.flat() ?? [], [data]);
   useQueryErrorToast(isError && items.length > 0, t('notificationSettings.loadError'), refetch);
@@ -38,6 +39,7 @@ export default function NotificationsScreen() {
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <FlatList
+          testID="notifications-list"
           data={items}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <NotificationRow item={item} isNew={isNew(item)} />}

@@ -16,6 +16,7 @@ type IconButtonProps = {
   disabled?: boolean;
   iconFilled?: boolean;
   dot?: boolean;
+  testID?: string;
 };
 
 export function IconButton({
@@ -27,6 +28,7 @@ export function IconButton({
   disabled,
   iconFilled,
   dot,
+  testID,
 }: IconButtonProps) {
   const theme = useTheme();
   const backgroundColor =
@@ -42,6 +44,7 @@ export function IconButton({
 
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}

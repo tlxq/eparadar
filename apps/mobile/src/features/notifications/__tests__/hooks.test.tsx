@@ -83,22 +83,34 @@ describe('useNotificationPages', () => {
 describe('useNewSinceOpened', () => {
   it('marks what came after the last time as new, and tells the server it was seen', async () => {
     mockSeenUntil.mockResolvedValue('2026-12-25T09:30:00+00:00');
-    const { result } = await renderHook(() => useNewSinceOpened(), { wrapper: QueryWrapper });
+    const { result } = await renderHook(() => useNewSinceOpened(true), { wrapper: QueryWrapper });
     await waitFor(() => expect(mockMark).toHaveBeenCalledTimes(1));
     expect(result.current(item('n1', '2026-12-25T10:00:00+00:00'))).toBe(true);
     expect(result.current(item('n2', '2026-12-25T09:00:00+00:00'))).toBe(false);
   });
 
+  it('does not tell the server before the list has loaded', async () => {
+    mockSeenUntil.mockResolvedValue(null);
+    const { rerender } = await renderHook(
+      ({ loaded }: { loaded: boolean }) => useNewSinceOpened(loaded),
+      { wrapper: QueryWrapper, initialProps: { loaded: false } },
+    );
+    await waitFor(() => expect(mockSeenUntil).toHaveBeenCalled());
+    expect(mockMark).not.toHaveBeenCalled();
+    await rerender({ loaded: true });
+    await waitFor(() => expect(mockMark).toHaveBeenCalledTimes(1));
+  });
+
   it('marks everything as new the first time', async () => {
     mockSeenUntil.mockResolvedValue(null);
-    const { result } = await renderHook(() => useNewSinceOpened(), { wrapper: QueryWrapper });
+    const { result } = await renderHook(() => useNewSinceOpened(true), { wrapper: QueryWrapper });
     await waitFor(() => expect(mockMark).toHaveBeenCalled());
     expect(result.current(item('n1', '2020-01-01T00:00:00Z'))).toBe(true);
   });
 
   it('marks nothing as new when the seen time cannot be read', async () => {
     mockSeenUntil.mockRejectedValue(new Error('offline'));
-    const { result } = await renderHook(() => useNewSinceOpened(), { wrapper: QueryWrapper });
+    const { result } = await renderHook(() => useNewSinceOpened(true), { wrapper: QueryWrapper });
     await waitFor(() => expect(mockMark).toHaveBeenCalled());
     expect(result.current(item('n1', '2026-01-01T00:00:00Z'))).toBe(false);
   });
