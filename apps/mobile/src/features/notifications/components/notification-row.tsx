@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
@@ -7,7 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import type { NotificationItem } from '@/features/notifications/api';
 import { t } from '@/i18n';
-import { notificationTarget } from '@/lib/notification-route';
+import { openNotificationTarget } from '@/lib/notification-route';
 import { formatPostAge } from '@/lib/time';
 
 type NotificationRowProps = {
@@ -21,15 +20,12 @@ function notificationText(item: NotificationItem): string {
 }
 
 function openNotification(item: NotificationItem) {
-  const target = notificationTarget({
+  openNotificationTarget({
     type: item.kind,
     postId: item.postId,
     meetupId: item.meetupId,
     actorId: item.actor ? item.actorId : null,
   });
-  if (!target) return;
-  if (target.base) router.navigate(target.base);
-  router.push(target.path);
 }
 
 export function NotificationRow({ item, isNew }: NotificationRowProps) {

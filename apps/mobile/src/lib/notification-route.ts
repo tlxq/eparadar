@@ -1,4 +1,6 @@
-type NotificationTarget = { base?: string; path: string };
+import { type Href, router } from 'expo-router';
+
+type NotificationTarget = { base?: Href; path: Href };
 
 function text(value: unknown): string | null {
   return typeof value === 'string' && value ? value : null;
@@ -28,4 +30,11 @@ export function notificationTarget(
     default:
       return null;
   }
+}
+
+export function openNotificationTarget(data: Record<string, unknown> | undefined): void {
+  const target = notificationTarget(data);
+  if (!target) return;
+  if (target.base) router.navigate(target.base);
+  router.push(target.path);
 }
