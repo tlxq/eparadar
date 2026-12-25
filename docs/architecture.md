@@ -19,6 +19,7 @@
   friend requests and meetups, database triggers that call `send-push`, private storage buckets ([avatars too](decisions/private-avatars.md)), and
   Edge Functions. Migrations reach the live project only through an Approve on GitHub ([why](decisions/migrations-by-approve.md)).
 - Comments on posts live in `post_comments`: readable by whoever can see the post, not blocked either way, and not in the realtime publication; the post page refetches them.
+- The notification list lives in `notifications`: filled only by database triggers (friend request and accept, comment, reaction, häng interest and invite), read only by the person it is for, gone after 30 days. `notification_seen` holds when they last opened the list; the dot on the bell is "something newer than that".
 - **Shared packages**: `packages/theme` (colours, type, spacing, logo) and `packages/legal` (age
   limit, contact details, the legal texts) are used by both the app and the website.
 
@@ -55,6 +56,8 @@ erDiagram
     posts ||--o{ post_reactions : "gets"
     posts ||--o{ post_comments : "gets"
     profiles ||--o{ post_comments : "writes"
+    profiles ||--o{ notifications : "gets"
+    profiles ||--o| notification_seen : "has"
     conversations ||--o{ conversation_members : "has"
     profiles ||--o{ conversation_members : "is in"
     conversation_members ||--o| conversation_mutes : "mutes"
@@ -157,6 +160,21 @@ erDiagram
         uuid post_id FK
         uuid author_id FK
         text body
+    }
+    notifications {
+        uuid id PK
+        uuid recipient_id FK
+        uuid actor_id FK
+        text kind
+        uuid friendship_id FK
+        uuid post_id FK
+        uuid comment_id FK
+        uuid meetup_id FK
+        timestamptz expires_at "expires"
+    }
+    notification_seen {
+        uuid user_id PK, FK
+        timestamptz seen_until
     }
     conversations {
         uuid id PK
