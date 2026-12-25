@@ -903,7 +903,7 @@
   },
   "links": {
     "open": "Öppna {{url}}",
-    "openFailed": "Det gick inte att öppna länken"
+    "openFailed": "Kunde inte öppna länken"
   },
   "messageBubble": {
     "photo": "Bild, tryck för att förstora",
