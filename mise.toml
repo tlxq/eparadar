@@ -1,5 +1,5 @@
 [tools]
-"aqua:supabase/cli" = "2.117.0"
+"aqua:supabase/cli" = "3.7.0"
 node = "22.23.5"
 "npm:eas-cli" = "24.3.0"
 java = "temurin-17.0.20+8"
@@ -111,7 +111,7 @@ npm run build-store-pictures --workspace packages/theme -- "$dir"
 
 [tasks."db:diff"]
 description = "Migrations the live project is missing (read-only dry run against the linked project)"
-run = "supabase db push --dry-run"
+run = "supabase db push --remote --dry-run"
 
 [tasks."db:approve"]
 description = "Approve the deploy run waiting in GitHub environment production (Claude Code asks Tom first)"

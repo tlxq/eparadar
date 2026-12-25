@@ -422,8 +422,8 @@ folder or a file it imports (`supabase/functions/_shared`, `packages/legal`, `pa
 starting with `_` are shared code, not functions. When
 there are any, the second job uses the GitHub environment
 `production`, where Tom is the required reviewer, so it waits for his Approve (run page, Review
-deployments). After the Approve it links the project, prints `supabase db push --dry-run` (the exact
-migrations, also in the run summary), runs `supabase db push --include-all` (`tools/migration-order` keeps a new migration newer than master's, but
+deployments). After the Approve it links the project, prints `supabase db push --remote --dry-run` (the exact
+migrations, also in the run summary), runs `supabase db push --remote --yes --include-all` (`tools/migration-order` keeps a new migration newer than master's, but
 two open PRs can still merge out of timestamp order) and then `supabase functions deploy` for the changed functions. The environment holds the secret
 `SUPABASE_ACCESS_TOKEN` and the variable `SUPABASE_PROJECT_REF`, and only master may use it. No database
 password: the CLI logs in with a short-lived login role made from the access token, as on the desk. The last job starts the Vercel production deploy through the deploy hook in the
@@ -440,7 +440,7 @@ without migrations or functions deploys the website at once. A newer run already
 last good deploy, so when one waits behind the Approve, GitHub drops the older queued one. Why Approve: [decisions/migrations-by-approve.md](decisions/migrations-by-approve.md).
 
 The Approve can also come from the chat: `mise run db:approve` (`tools/db-approve`) finds the one
-deploy run waiting on master, prints its commit, the migrations live lacks and the live ones the commit lacks (renamed or removed; from `supabase migration list --linked`) and the Edge Functions it deploys, and approves it
+deploy run waiting on master, prints its commit, the migrations live lacks and the live ones the commit lacks (renamed or removed; from `supabase migration list --remote`) and the Edge Functions it deploys, and approves it
 with Tom's `gh` login, so GitHub records him as the approver. Claude's project settings make Claude
 Code ask Tom before each `db:approve`, and deny a direct `gh api` call to `pending_deployments`. Claude
 runs it only after Tom says yes to those migrations and functions.
