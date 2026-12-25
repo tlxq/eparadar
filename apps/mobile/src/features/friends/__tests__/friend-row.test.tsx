@@ -27,7 +27,7 @@ jest.mock('@/features/friends/hooks', () => ({
   useDeclineFriendRequest: () => jest.fn(),
 }));
 
-import { FriendRow } from '@/features/friends/components/friend-rows';
+import { FriendRow, OutgoingRequestRow } from '@/features/friends/components/friend-rows';
 
 const friendship = {
   id: 'f1',
@@ -66,5 +66,15 @@ describe('FriendRow', () => {
     const screen = await render(<FriendRow friendship={friendship} myUserId="me" />);
     expect(screen.queryByText('På kartan')).toBeNull();
     expect(screen.getByLabelText('Kim Test')).toBeTruthy();
+  });
+
+  it('opens the profile of someone you have asked', async () => {
+    const outgoing = {
+      id: 'o1',
+      addressee: { id: 'kim', display_name: 'Kim Test', username: 'kim', avatar_url: null },
+    } as unknown as Friendship;
+    const screen = await render(<OutgoingRequestRow request={outgoing} myUserId="me" />);
+    fireEvent.press(screen.getByLabelText('Kim Test'));
+    expect(mockOpenProfile).toHaveBeenCalledWith('kim');
   });
 });

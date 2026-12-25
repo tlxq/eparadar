@@ -66,7 +66,7 @@ export function FriendStatusCard({
               {ago}
             </ThemedText>
           }
-          accessibilityLabel={`${friend.label}, ${friend.status}, ${ago}`}
+          accessibilityLabel={[friend.label, friend.status, ago].filter(Boolean).join(', ')}
           accessibilityHint={t('friendCard.hint')}
           onPress={() => {
             onClose();

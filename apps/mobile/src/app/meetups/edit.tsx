@@ -35,7 +35,7 @@ export default function EditMeetupScreen() {
   });
   const [saving, setSaving] = useState(false);
 
-  if (isError) {
+  if (isError && !meetup) {
     return (
       <ScreenBackground style={styles.container}>
         <SafeAreaView style={styles.container}>

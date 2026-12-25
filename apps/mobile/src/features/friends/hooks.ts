@@ -24,6 +24,7 @@ import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useUserId } from '@/hooks/use-user-id';
 import { getErrorMessage } from '@/lib/errors';
 import { haptic } from '@/lib/haptics';
+import { clearImageCaches } from '@/lib/image-cache';
 import { maybeRequestNotificationPermission } from '@/lib/push-notifications';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
@@ -131,6 +132,7 @@ export function useBlockUser() {
   return useMutation({
     mutationFn: (targetUserId: string) => blockUser(targetUserId),
     onSuccess: (_data, targetUserId) => {
+      void clearImageCaches();
       forgetPerson(queryClient, userId, targetUserId);
       return queryClient.invalidateQueries();
     },

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
-import { Image, StyleSheet, View, type TextInputInstance } from 'react-native';
+import { StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Button } from '@/components/button';
@@ -23,6 +23,7 @@ import { useUserId } from '@/hooks/use-user-id';
 import { createCar, removeCarPhoto, updateCar, type Car } from '@/features/cars/api';
 import { getErrorMessage } from '@/lib/errors';
 import { uploadCarPhoto } from '@/lib/image-upload';
+import { Photo } from '@/components/photo';
 import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
@@ -125,7 +126,7 @@ export function CarForm({ car }: { car?: Car }) {
       >
         {shownPhoto ? (
           <>
-            <Image source={{ uri: shownPhoto }} style={StyleSheet.absoluteFill} />
+            <Photo url={shownPhoto} style={StyleSheet.absoluteFill} />
             <View style={[styles.photoBadge, { backgroundColor: theme.scrimSurface }]}>
               <Icon name="camera" size={16} color={theme.onScrim} />
               <ThemedText type="caption" style={{ color: theme.onScrim }}>

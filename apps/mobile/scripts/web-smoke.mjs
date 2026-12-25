@@ -381,7 +381,7 @@ try {
     await page.getByRole('button', { name: sv.words.newPost }).first().click();
     await page.getByRole('textbox', { name: sv.composer.textLabel }).fill(text);
     await pickPng(page, page.getByLabel(sv.composer.addPhoto).first());
-    await page.getByLabel(sv.composer.chosenPhoto).waitFor();
+    await page.getByAltText(sv.composer.chosenPhoto).waitFor();
     await page.getByRole('button', { name: sv.words.publishPost, exact: true }).click();
     await page.getByText(sv.composer.posted).first().waitFor();
     const [post] = await rest(`posts?body=eq.${encodeURIComponent(text)}&select=image_url`);

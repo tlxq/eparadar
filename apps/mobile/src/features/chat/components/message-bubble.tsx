@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { useState, type RefObject } from 'react';
+import { StyleSheet, View, type HostInstance } from 'react-native';
+import { Photo } from '@/components/photo';
 import { Avatar } from '@/components/avatar';
 import { Tappable } from '@/components/tappable';
 import { ChatImage, chatImageStyle } from '@/features/chat/components/chat-image';
@@ -69,7 +70,7 @@ type BubbleProps = {
   onReply: (message: Message) => void;
   onQuotePress: (originalId: string, loaded: boolean) => void;
   onLongPress: (message: Message) => void;
-  onOpenImage: (url: string) => void;
+  onOpenImage: (url: string, from: RefObject<HostInstance | null>) => void;
   onDoubleTap: (message: Message) => void;
   onToggleReaction: (message: Message, emoji: string) => void;
   onShowReactors: (message: Message) => void;
@@ -168,8 +169,8 @@ export function MessageBubble({
             ) : null}
             {message.localImageUri && !message.image_path ? (
               <View>
-                <Image
-                  source={{ uri: message.localImageUri }}
+                <Photo
+                  url={message.localImageUri}
                   style={[chatImageStyle, corners]}
                   accessibilityLabel={
                     message.failed

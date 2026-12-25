@@ -55,7 +55,7 @@ describe('addPostReaction', () => {
 });
 
 describe('fetchPosts', () => {
-  it('signs the pictures in one call and leaves posts without one alone', async () => {
+  it('returns the posts as they are and asks for no signed links', async () => {
     mockFrom.mockReturnValueOnce(
       query({
         data: [
@@ -66,14 +66,8 @@ describe('fetchPosts', () => {
       }),
     );
     const posts = await fetchPosts();
-    expect(mockSign).toHaveBeenCalledTimes(1);
-    expect(mockSign.mock.calls[0]?.[0]).toEqual(['me/a.jpg']);
-    expect(posts.map((post) => post.image_signed_url)).toEqual(['https://signed/me/a.jpg', null]);
-  });
-
-  it('asks for no signed links when no post has a picture', async () => {
-    mockFrom.mockReturnValueOnce(query({ data: [{ id: 'b', image_url: null }], error: null }));
-    await fetchPosts();
+    expect(posts.map((post) => post.id)).toEqual(['a', 'b']);
+    expect(posts[0]).not.toHaveProperty('image_signed_url');
     expect(mockSign).not.toHaveBeenCalled();
   });
 });

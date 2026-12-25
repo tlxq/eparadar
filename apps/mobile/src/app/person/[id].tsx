@@ -73,7 +73,7 @@ function PersonProfile({ personId }: { personId: string }) {
 
   const profileQuery = usePersonProfile(personId);
   const profile = profileQuery.data;
-  const { isFriend } = useIsFriend(personId);
+  const { isFriend, isKnown, isFailed, refetch: refetchFriends } = useIsFriend(personId);
   const carsQuery = usePersonCars(personId, isFriend);
   const cars = carsQuery.data;
   const mutualQuery = useMutualFriends(personId, isFriend);
@@ -85,6 +85,7 @@ function PersonProfile({ personId }: { personId: string }) {
   const pull = usePullRefresh(() =>
     Promise.all([
       profileQuery.refetch(),
+      ...(isKnown ? [] : [refetchFriends()]),
       ...(isFriend
         ? [
             carsQuery.refetch(),
@@ -227,7 +228,7 @@ function PersonProfile({ personId }: { personId: string }) {
             <Button
               label={requested ? t('words.requestSent') : t('words.addFriend')}
               icon="user-plus"
-              disabled={requested || !profile}
+              disabled={requested || !profile || !isKnown}
               onPress={requestFriend}
             />
           )}
@@ -303,7 +304,9 @@ function PersonProfile({ personId }: { personId: string }) {
                 style={styles.section}
               >
                 <SectionLabel style={styles.label}>{t('words.mutualFriends')}</SectionLabel>
-                {mutualQuery.data && mutualQuery.data.length > 0 ? (
+                {mutualQuery.isError && !mutualQuery.data ? (
+                  <ErrorState message={loadError('mutualFriends')} onRetry={mutualQuery.refetch} />
+                ) : mutualQuery.data && mutualQuery.data.length > 0 ? (
                   <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
@@ -361,7 +364,7 @@ function PersonProfile({ personId }: { personId: string }) {
               </View>
             ) : null}
           </>
-        ) : profile ? (
+        ) : profile && isKnown ? (
           <View
             style={[styles.locked, { backgroundColor: theme.backgroundElement }]}
             accessibilityRole="text"
@@ -374,6 +377,8 @@ function PersonProfile({ personId }: { personId: string }) {
               </ThemedText>
             </View>
           </View>
+        ) : profile && isFailed ? (
+          <ErrorState message={loadError('friends')} onRetry={refetchFriends} />
         ) : null}
       </ScrollView>
     </Shell>

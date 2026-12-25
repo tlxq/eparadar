@@ -16,7 +16,11 @@ const METRICS = {
 
 const HOUR = 60 * 60 * 1000;
 
-async function renderCard(setAgoMs: number, expiresInMs = HOUR - setAgoMs) {
+async function renderCard(
+  setAgoMs: number,
+  expiresInMs = HOUR - setAgoMs,
+  statusSetAt: number | null = Date.now() - setAgoMs,
+) {
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
   const onClose = jest.fn();
   const onOpenProfile = jest.fn();
@@ -25,7 +29,7 @@ async function renderCard(setAgoMs: number, expiresInMs = HOUR - setAgoMs) {
     label: 'Ella Ek',
     status: 'Vid macken',
     statusExpiresAt: Date.now() + expiresInMs,
-    statusSetAt: Date.now() - setAgoMs,
+    statusSetAt,
   };
   const utils = await render(
     <SafeAreaProvider initialMetrics={METRICS}>
@@ -51,6 +55,11 @@ describe('FriendStatusCard', () => {
   it('takes the time from when the status was set, not from the expiry', async () => {
     const { getByText } = await renderCard(12 * 60 * 1000, 5 * HOUR);
     expect(getByText('för 12 min sedan')).toBeTruthy();
+  });
+
+  it('reads out the name and status without a dangling comma when the time is unknown', async () => {
+    const { getByLabelText } = await renderCard(0, HOUR, null);
+    expect(getByLabelText('Ella Ek, Vid macken')).toBeTruthy();
   });
 
   it('opens the profile and closes on a tap', async () => {
