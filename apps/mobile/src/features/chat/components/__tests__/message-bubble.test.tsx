@@ -126,6 +126,21 @@ describe('Links in a message', () => {
     expect(onLongPress).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }));
   });
 
+  it('lets a screen reader open each address from the bubble', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await show({ ...base, body: 'www.a.se https://b.se www.a.se' });
+    const bubble = screen.getByRole('button', { name: /www\.a\.se/ });
+    expect(bubble.props.accessibilityActions).toEqual([
+      { name: 'reply', label: 'Svara' },
+      { name: 'https://www.a.se', label: 'Öppna https://www.a.se' },
+      { name: 'https://b.se', label: 'Öppna https://b.se' },
+    ]);
+    await fireEvent(bubble, 'accessibilityAction', {
+      nativeEvent: { actionName: 'https://b.se' },
+    });
+    expect(open).toHaveBeenCalledWith('https://b.se');
+  });
+
   it('leaves a message without a link as one plain text', async () => {
     await show({ ...base, body: 'Hej' });
     expect(screen.queryByRole('link')).toBeNull();

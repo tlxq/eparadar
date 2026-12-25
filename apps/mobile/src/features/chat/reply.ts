@@ -1,6 +1,7 @@
 import type { AccessibilityActionEvent } from 'react-native';
 
 import { t } from '@/i18n';
+import { openLink } from '@/lib/open-link';
 
 export type ReplyQuote = {
   id: string;
@@ -95,12 +96,17 @@ export function canReplyTo(message: Message): boolean {
 
 const REPLY_ACTION = 'reply';
 
-export function replyAccessibility(onReply: (() => void) | undefined) {
-  if (!onReply) return {};
+export function replyAccessibility(onReply: (() => void) | undefined, links: string[] = []) {
+  if (!onReply && links.length === 0) return {};
   return {
-    accessibilityActions: [{ name: REPLY_ACTION, label: t('chat.reply') }],
+    accessibilityActions: [
+      ...(onReply ? [{ name: REPLY_ACTION, label: t('chat.reply') }] : []),
+      ...links.map((url) => ({ name: url, label: t('links.open', { url }) })),
+    ],
     onAccessibilityAction: (event: AccessibilityActionEvent) => {
-      if (event.nativeEvent.actionName === REPLY_ACTION) onReply();
+      const { actionName } = event.nativeEvent;
+      if (actionName === REPLY_ACTION) onReply?.();
+      else if (links.includes(actionName)) openLink(actionName);
     },
   };
 }

@@ -70,4 +70,11 @@ describe('map page FOCUS_FRIEND', () => {
     expect(html).toContain("msg.type === 'FOCUS_FRIEND'");
     expect(html).toContain("sendToNative({ type: 'FRIEND_TAP', id: msg.id");
   });
+
+  it('lands the friend above the sheet that opens', () => {
+    const focus = buildMapHtml('dark').split("msg.type === 'FOCUS_FRIEND'")[1].slice(0, 1600);
+    expect(focus).toMatch(
+      /offset: \[0, -Math\.round\(map\.getContainer\(\)\.clientHeight \* 0\.26\)\]/,
+    );
+  });
 });

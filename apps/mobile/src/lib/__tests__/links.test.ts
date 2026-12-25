@@ -31,10 +31,6 @@ describe('splitLinks', () => {
         ['https://example.com', 'https://example.com'],
       ],
     ],
-    [
-      'https://xn--rksmrgs-5wao1o.se',
-      [['https://xn--rksmrgs-5wao1o.se', 'https://xn--rksmrgs-5wao1o.se']],
-    ],
   ])('links %j', (text, expected) => {
     expect(links(text)).toEqual(expected);
   });
@@ -63,6 +59,8 @@ describe('splitLinks', () => {
     'https://exempel.se:abc/x',
     'https://exämpel.se',
     'https://exаmple.com',
+    'https://xn--80ak6aa92e.com',
+    'www.XN--80ak6aa92e.com',
     'https://-exempel.se',
     'https://exempel..se',
     'https://exempel.se/a\u200Bb',

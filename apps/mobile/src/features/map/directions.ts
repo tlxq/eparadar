@@ -26,30 +26,22 @@ export function hasPlace(place: Place | null | undefined): boolean {
   return validPlace(place);
 }
 
-function googleLink(coords: string) {
+export function directionsUrl(place: Place, os: string = Platform.OS): string | null {
+  if (!validPlace(place)) return null;
+  const coords = `${place.lat.toFixed(6)},${place.lng.toFixed(6)}`;
+  if (os === 'ios') return `https://maps.apple.com/?daddr=${coords}&dirflg=d`;
   return `https://www.google.com/maps/dir/?api=1&destination=${coords}`;
 }
 
-export function directionsUrls(place: Place, os: string = Platform.OS): string[] | null {
-  if (!validPlace(place)) return null;
-  const coords = `${place.lat.toFixed(6)},${place.lng.toFixed(6)}`;
-  if (os === 'android') return [`geo:${coords}?q=${coords}`, googleLink(coords)];
-  if (os === 'ios') return [`https://maps.apple.com/?daddr=${coords}&dirflg=d`];
-  return [googleLink(coords)];
-}
-
 export async function openDirections(place: Place): Promise<boolean> {
-  const urls = directionsUrls(place);
-  if (!urls) return false;
-  for (const url of urls) {
-    try {
-      await Linking.openURL(url);
-      return true;
-    } catch {
-      continue;
-    }
+  const url = directionsUrl(place);
+  if (!url) return false;
+  try {
+    await Linking.openURL(url);
+    return true;
+  } catch {
+    return false;
   }
-  return false;
 }
 
 export async function showWay(readNewest: () => Promise<Place | null>): Promise<void> {

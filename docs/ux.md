@@ -54,7 +54,7 @@ What a senior on a small team holds an app for 15-year-olds to. Each line links 
 
 ## Links in people's texts
 
-- Chat messages, inlägg and comments make `http://`, `https://` and `www.` addresses tappable through `LinkifiedText` (`src/lib/links.ts` decides what is a link). The text shown is exactly what was written. An address with a user part, hidden or direction-changing characters, lookalike letters in the host, an IP number or a very long address stays plain text, and so does every other scheme. A link that cannot open gives a toast. The quoted text in a reply and the chat list preview stay plain.
+- Chat messages, inlägg and comments make `http://`, `https://` and `www.` addresses tappable through `LinkifiedText` (`src/lib/links.ts` decides what is a link). The text shown is exactly what was written. An address with a user part, hidden or direction-changing characters, lookalike letters in the host (also written as `xn--`), an IP number or a very long address stays plain text, and so does every other scheme. A link that cannot open gives a toast. A screen reader opens the addresses in a message from the bubble's own actions. The quoted text in a reply and the chat list preview stay plain.
 
 ## Showing that something worked
 

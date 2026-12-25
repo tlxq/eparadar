@@ -11,6 +11,7 @@ import { QUICK_REACTION } from '@/constants/reactions';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { type Message } from '@/features/chat/api';
+import { linksIn } from '@/lib/links';
 import { clockText, formatDayDivider, MINUTE_MS } from '@/lib/time';
 import { ReactionChips } from '@/features/chat/components/reaction-chips';
 import { useTaps } from '@/features/chat/components/use-taps';
@@ -203,7 +204,7 @@ export function MessageBubble({
             {message.body.trim() && !message.meetup_id ? (
               <Tappable
                 accessibilityLabel={undefined}
-                {...replyAccessibility(onReplyAction)}
+                {...replyAccessibility(onReplyAction, linksIn(message.body))}
                 onPress={
                   message.failed ? () => onRetry(message) : interactive ? handleTap : undefined
                 }

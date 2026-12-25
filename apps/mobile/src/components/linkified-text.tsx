@@ -1,22 +1,17 @@
-import { Linking, Text } from 'react-native';
+import { Text } from 'react-native';
 import { useMemo, type ComponentProps } from 'react';
 
 import { ThemedText } from '@/components/themed-text';
 import { type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/i18n';
 import { splitLinks } from '@/lib/links';
-import { showToast } from '@/store/toast';
+import { openLink } from '@/lib/open-link';
 
 type LinkifiedTextProps = Omit<ComponentProps<typeof ThemedText>, 'children'> & {
   text: string;
   linkColor?: ThemeColor;
   onLongPress?: () => void;
 };
-
-function openLink(url: string) {
-  Linking.openURL(url).catch(() => showToast({ message: t('links.openFailed'), tone: 'error' }));
-}
 
 export function LinkifiedText({
   text,

@@ -95,6 +95,7 @@ function validHost(host: string, minLabels: number): boolean {
   for (const label of labels) {
     if (label.length === 0 || label.length > MAX_LABEL_LENGTH) return false;
     if (label[0] === '-' || label[label.length - 1] === '-') return false;
+    if (label.slice(0, 4).toLowerCase() === 'xn--') return false;
     for (let i = 0; i < label.length; i++) {
       const code = label.charCodeAt(i);
       if (!isAlnum(code) && code !== 45) return false;
@@ -139,6 +140,10 @@ function findStart(text: string, from: number, to: number): number {
     if (schemeLength(text, p) > 0 || startsWww(text, p)) return p;
   }
   return -1;
+}
+
+export function linksIn(text: string): string[] {
+  return [...new Set(splitLinks(text).flatMap((part) => (part.url ? [part.url] : [])))];
 }
 
 export function splitLinks(text: string): TextPart[] {

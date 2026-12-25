@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { Linking, Platform } from 'react-native';
 
-import { directionsUrls, openDirections, showWay } from '@/features/map/directions';
+import { directionsUrl, openDirections, showWay } from '@/features/map/directions';
 import { useToastStore } from '@/store/toast';
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
@@ -14,24 +14,17 @@ afterEach(() => {
   useToastStore.setState({ toast: null });
 });
 
-describe('directionsUrls', () => {
-  it('builds a geo link with a web fallback on Android', () => {
-    expect(directionsUrls(place, 'android')).toEqual([
-      'geo:59.329300,18.068600?q=59.329300,18.068600',
+describe('directionsUrl', () => {
+  it.each(['android', 'web'])('opens the route in Google Maps on %s', (os) => {
+    expect(directionsUrl(place, os)).toBe(
       'https://www.google.com/maps/dir/?api=1&destination=59.329300,18.068600',
-    ]);
+    );
   });
 
-  it('builds an Apple Maps link on iOS', () => {
-    expect(directionsUrls(place, 'ios')).toEqual([
+  it('opens the route in Apple Maps on iOS', () => {
+    expect(directionsUrl(place, 'ios')).toBe(
       'https://maps.apple.com/?daddr=59.329300,18.068600&dirflg=d',
-    ]);
-  });
-
-  it('builds the https link on the web', () => {
-    expect(directionsUrls(place, 'web')).toEqual([
-      'https://www.google.com/maps/dir/?api=1&destination=59.329300,18.068600',
-    ]);
+    );
   });
 
   it.each([
@@ -42,27 +35,17 @@ describe('directionsUrls', () => {
     [59, 181],
     [59, -181],
   ])('refuses %p, %p', (lat, lng) => {
-    expect(directionsUrls({ lat, lng }, 'android')).toBeNull();
+    expect(directionsUrl({ lat, lng }, 'android')).toBeNull();
   });
 });
 
 describe('openDirections', () => {
-  it('opens the first link on Android', async () => {
+  it('opens the route', async () => {
     jest.replaceProperty(Platform, 'OS', 'android');
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     expect(await openDirections(place)).toBe(true);
     expect(open).toHaveBeenCalledTimes(1);
-    expect(open).toHaveBeenCalledWith('geo:59.329300,18.068600?q=59.329300,18.068600');
-  });
-
-  it('falls back to the web link when geo cannot be opened', async () => {
-    jest.replaceProperty(Platform, 'OS', 'android');
-    const open = jest
-      .spyOn(Linking, 'openURL')
-      .mockRejectedValueOnce(new Error('no app'))
-      .mockResolvedValue(undefined);
-    expect(await openDirections(place)).toBe(true);
-    expect(open).toHaveBeenLastCalledWith(
+    expect(open).toHaveBeenCalledWith(
       'https://www.google.com/maps/dir/?api=1&destination=59.329300,18.068600',
     );
   });
@@ -75,7 +58,7 @@ describe('openDirections', () => {
 });
 
 describe('showWay', () => {
-  it('shows a toast and logs nothing when every link fails', async () => {
+  it('shows a toast and logs nothing when the maps app cannot open', async () => {
     jest.replaceProperty(Platform, 'OS', 'android');
     jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('59.3293,18.0686'));
     const logs = [

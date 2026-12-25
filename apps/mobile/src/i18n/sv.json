@@ -902,6 +902,7 @@
     "goneMessage": "Den kan ha tagits bort, eller så syns den bara för skaparens polare."
   },
   "links": {
+    "open": "Öppna {{url}}",
     "openFailed": "Det gick inte att öppna länken"
   },
   "messageBubble": {

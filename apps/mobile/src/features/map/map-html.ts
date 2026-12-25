@@ -1038,7 +1038,12 @@ export function buildMapHtml(scheme: MapScheme) {
           selectPin('friend:' + msg.id);
         };
         map.once('moveend', function () { requestAnimationFrame(announce); });
-        map.flyTo({ center: [target.lng, target.lat], zoom: Math.max(map.getZoom(), 15), speed: 1.4 });
+        map.flyTo({
+          center: [target.lng, target.lat],
+          offset: [0, -Math.round(map.getContainer().clientHeight * 0.26)],
+          zoom: Math.max(map.getZoom(), 15),
+          speed: 1.4,
+        });
         setTimeout(announce, 4000);
       }
       if (msg.type === 'START_PLACING') {
