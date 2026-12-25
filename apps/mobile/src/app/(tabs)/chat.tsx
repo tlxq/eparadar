@@ -48,6 +48,7 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 function previewText(conversation: Conversation, myUserId: string) {
   const lastMessage = conversation.messages?.[0];
   if (!lastMessage) return conversation.is_group ? t('chatList.groupCreated') : t('chatList.sayHi');
+  if (lastMessage.body === null) return null;
   const text =
     lastMessage.body.trim() || (lastMessage.post_id ? t('words.sharedPost') : t('words.photo'));
   if (lastMessage.sender_id === myUserId) return t('chatList.fromYou', { text });

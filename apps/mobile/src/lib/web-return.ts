@@ -2,11 +2,12 @@ import type { Href } from 'expo-router';
 import { ON_WEB } from '@/lib/platform';
 
 const RETURN_PATHS = new Set(['/delete-account']);
+const POLARE_PATH = /^\/u\/[a-z0-9._]{3,20}$/i;
 
 function initialPath(): Href | null {
   if (!ON_WEB || typeof window === 'undefined') return null;
   const path = window.location.pathname.replace(/\.html$/, '');
-  return RETURN_PATHS.has(path) ? (path as Href) : null;
+  return RETURN_PATHS.has(path) || POLARE_PATH.test(path) ? (path as Href) : null;
 }
 
 let pending = initialPath();

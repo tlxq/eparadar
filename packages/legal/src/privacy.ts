@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
 export const privacyPolicy: LegalDocument = {
   title: 'Integritetspolicy',
-  updated: '20 december 2026',
+  updated: '25 december 2026',
   intro: [
     'Den här policyn beskriver hur epaRadar hanterar personuppgifter i mobilappen och på eparadar.se. epaRadar är en app för dig med EPA-traktor: du kan skapa en profil, visa upp din EPA, hitta polare, chatta, ordna häng och dela din plats med polare.',
   ],
@@ -32,6 +32,7 @@ export const privacyPolicy: LegalDocument = {
           'Sök: när du söker på ett användarnamn räknar vi hur många gånger du har sökt, som ett kodat värde av ditt konto, för att bromsa den som provar många namn. Hittar du någon sparar vi vem du hittade i 24 timmar, så att du kan öppna profilen och skicka en förfrågan. Sökningar som inte hittar någon sparas inte.',
           'Rapporter: när du rapporterar något sparar vi en kopia av innehållet, din anledning och det du skriver till oss. Rapporterna läses av epaRadars admin i appen, som kan ta bort innehåll som bryter mot reglerna. Den du rapporterar får aldrig veta vem som rapporterade.',
           'Problemrapporter: när du rapporterar ett problem i appen sparar vi det du skriver, appversion, telefonmodell, vilken skärm du var på och, om du väljer det, en bild. Efter att du skakat telefonen är bilden en skärmbild av skärmen du var på, och den visar det som fanns på skärmen, till exempel kartan med dina polares platser eller meddelanden. Du ser bilden innan du skickar. Rapporten mejlas till oss.',
+          'Kopia på telefonen: för att appen ska öppna snabbt sparar den på telefonen en kopia av de senaste inläggen i flödet, chattlistan (namn och tider, inte texterna), dina polare och din egen profil. Kopian innehåller aldrig plats, status, pins, häng eller meddelanden. På app.eparadar.se sparas ingen kopia.',
           'Teknik: en token för aviseringar, vilka sorters aviseringar du har stängt av, när du öppnar appen och felrapporter när appen kraschar. För att stoppa missbruk räknar vi hur många gånger samma IP-adress skapar konto: vi sparar bara ett oåterkalleligt kodat värde av adressen, inte adressen själv.',
         ],
       ],
@@ -71,6 +72,7 @@ export const privacyPolicy: LegalDocument = {
           'Häng raderas ett dygn efter att de började, tillsammans med intresse, incheckningar och inbjudningar.',
           'Räknaren mot missbruk (kodad IP-adress eller kodat konto): 10 minuter.',
           'Vem du hittade med ett användarnamn eller en länk: 24 timmar.',
+          'Kopian på telefonen: innehåll som är äldre än 24 timmar visas aldrig och raderas nästa gång du öppnar appen. Kopian raderas när du loggar ut, byter konto eller raderar kontot.',
           'Konto, profil, inlägg, reaktioner, kommentarer och meddelanden: tills du tar bort dem eller raderar kontot.',
           'Konto där e-postadressen inte bekräftas inom 7 dagar: raderas automatiskt.',
           'Testkonton vid en visning skapas utan e-post och raderas samma dag.',

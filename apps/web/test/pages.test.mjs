@@ -286,3 +286,26 @@ test('every inline script that runs has its hash in the page CSP', () => {
     }
   }
 });
+
+test('/u sends an iPhone user on to the same polare in the web app', () => {
+  const html = pages.find((page) => page.name === 'u/index.html').html;
+  assert.match(html, /id="web"/);
+  assert.ok(html.includes('/u/${'));
+});
+
+test('the ghost button in the phone is a real button and the old switcher is gone', () => {
+  for (const [name, label] of [
+    ['index.html', 'Göm dig'],
+    ['en/index.html', 'Hide yourself'],
+  ]) {
+    const html = pages.find((page) => page.name === name).html;
+    assert.match(html, new RegExp(`<button[^>]*class="ctl ghost"[^>]*aria-pressed="false"`));
+    assert.ok(html.includes(`aria-label="${label}"`), `${name}: no "${label}" on the ghost button`);
+    assert.doesNotMatch(html, /class="vis"/, `${name}: the switcher is still there`);
+    assert.doesNotMatch(
+      html,
+      /<div class="phone" aria-hidden/,
+      `${name}: the phone hides its button`,
+    );
+  }
+});

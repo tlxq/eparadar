@@ -11,8 +11,7 @@ vaguer one, so a new user's friends saw a blurred pin by accident.
 `sharing_enabled = false` for them. They are switched off, not switched to exact: friends never
 see more than the person chose. They turn sharing on again and it is exact.
 
-**Old builds:** the column `locations.approximate_enabled` and its two server roundings stay for
-now, because store builds that still show the picker keep sending it and get what they picked.
-They are dropped once no supported build sends it (tracked in #456).
+**Old builds:** the column `locations.approximate_enabled` and its two server roundings were dropped
+once the update screen stopped every build that sent it (#456).
 
 **What would change it:** a need for a coarse mode again, for example a younger age group.

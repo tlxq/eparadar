@@ -96,8 +96,8 @@ function RootLayout() {
   });
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      applySession(data.session);
+    supabase.auth.getSession().then(async ({ data }) => {
+      await applySession(data.session);
       if (data.session) clearWebReturn();
       useAuthStore.getState().setInitializing(false);
       trackEvent('app_opened');

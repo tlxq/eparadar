@@ -9,7 +9,10 @@ each screen keeps the same privacy rules there. Open today:
   picture. The switch that puts a post on the map stays in the app.
 - Häng, a list of current meetups built from the same row as the app, and the meetup screen with
   "Jag vill med". A häng is put out from Karta, and its maker can edit it and invite polare.
-- Polare: the list and accepting friend requests. Adding a friend (search, link, QR) stays in the app
+- Polare: the list, accepting friend requests and adding one by exact username or a shared link
+  (`www.eparadar.se/u/<name>` points an iPhone user to `app.eparadar.se/u/<name>`, which opens the
+  profile with "Lägg till"; signed out, the visitor logs in and comes back to it). Skanna kod needs
+  the camera and stays in the app: the web hides the button and `friends/scan` sends you to adding by name
   (`add-polare-by-request.md`).
 - The profiles of other people (the page and the sheet), and the cars, with adding and editing your own.
 - The account: Profil, Inställningar, blocked people, change password and e-mail, export, delete
@@ -23,7 +26,7 @@ each screen keeps the same privacy rules there. Open today:
 - Location sharing, from the same "Dela plats" switch in Inställningar, but only while the tab is
   open and showing (see below).
 
-Every other route says "Finns i appen": check-ins and adding a friend. The
+Every other route says "Finns i appen": check-ins. The
 allowlist is `apps/mobile/src/lib/web-routes.ts`. The screens are the app's own, so the data calls,
 the row level security and block and report on every screen with other people's content are the
 same as on the phone; nothing new is public.
@@ -47,6 +50,9 @@ tab, and a page that stops sharing when you leave it is the safer rule for an ap
 are minors. Expo web reuses the screens, the data calls and the tests the phone already has, so a
 change lands in both at once; new Astro pages would copy every list and form. A subdomain, not
 eparadar.se/konto, keeps the session in local storage apart from the site's own scripts.
+
+Every page of the web app is `noindex` (a meta tag in `+html.tsx` and an `X-Robots-Tag` header in
+`vercel.json`) and the page is `lang="sv"`, so the app stays out of Google while the site is found.
 
 The site at eparadar.se stays Astro, and its "Skapa konto" buttons lead to sign-up here. An account
 made before the app is out gets one mail when it is.
