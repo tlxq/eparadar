@@ -14,7 +14,7 @@ export type ConversationMember = {
 export type Conversation = DbRow<'conversations'> & {
   conversation_members: ConversationMember[];
   messages?: {
-    body: string;
+    body: string | null;
     created_at: string;
     sender_id: string;
     image_path: string | null;
