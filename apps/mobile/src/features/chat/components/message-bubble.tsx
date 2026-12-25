@@ -15,7 +15,7 @@ import { ReactionChips } from '@/features/chat/components/reaction-chips';
 import { useTaps } from '@/features/chat/components/use-taps';
 import { ReplyQuote } from '@/features/chat/components/reply-quote';
 import { SwipeToReply } from '@/features/chat/components/swipe-to-reply';
-import { canReplyTo, quoteState } from '@/features/chat/reply';
+import { canReplyTo, quoteState, replyAccessibility } from '@/features/chat/reply';
 import { SharedPostCard } from '@/features/feed/components/shared-post-card';
 
 const GROUP_WINDOW_MS = 5 * MINUTE_MS;
@@ -23,8 +23,6 @@ const GROUP_WINDOW_MS = 5 * MINUTE_MS;
 const DIVIDER_GAP_MS = 30 * MINUTE_MS;
 
 const AVATAR_SIZE = 28;
-
-const REPLY_ACTION = 'reply';
 
 const TIGHT = 6;
 
@@ -99,6 +97,7 @@ export function MessageBubble({
   const interactive = !message.pending && !message.failed;
   const replyable = canReplyTo(message);
   const quote = quoteState(message, loadedIds);
+  const onReplyAction = replyable ? () => onReply(message) : undefined;
   const handleTap = useTaps(
     () => setShowTime((current) => !current),
     () => onDoubleTap(message),
@@ -158,7 +157,11 @@ export function MessageBubble({
           >
             <ReplyQuote state={quote} myUserId={myUserId} onPress={onQuotePress} />
             {message.post_id ? (
-              <SharedPostCard postId={message.post_id} onLongPress={() => onLongPress(message)} />
+              <SharedPostCard
+                postId={message.post_id}
+                onLongPress={() => onLongPress(message)}
+                onReply={onReplyAction}
+              />
             ) : null}
             {message.localImageUri && !message.image_path ? (
               <View>
@@ -185,20 +188,20 @@ export function MessageBubble({
                 onOpen={onOpenImage}
                 onDoubleTap={interactive ? () => onDoubleTap(message) : undefined}
                 onLongPress={() => onLongPress(message)}
+                onReply={onReplyAction}
               />
             ) : null}
             {message.meetup_id ? (
-              <MeetupCard meetupId={message.meetup_id} onLongPress={() => onLongPress(message)} />
+              <MeetupCard
+                meetupId={message.meetup_id}
+                onLongPress={() => onLongPress(message)}
+                onReply={onReplyAction}
+              />
             ) : null}
             {message.body.trim() && !message.meetup_id ? (
               <Tappable
                 accessibilityLabel={undefined}
-                accessibilityActions={
-                  replyable ? [{ name: REPLY_ACTION, label: t('chat.reply') }] : undefined
-                }
-                onAccessibilityAction={(event) => {
-                  if (event.nativeEvent.actionName === REPLY_ACTION) onReply(message);
-                }}
+                {...replyAccessibility(onReplyAction)}
                 onPress={
                   message.failed ? () => onRetry(message) : interactive ? handleTap : undefined
                 }

@@ -102,6 +102,10 @@ What a senior on a small team holds an app for 15-year-olds to. Each line links 
   text. No cap on font scaling.
 - Every control and picture has a Swedish label that says what it does; decorative pictures are hidden from
   TalkBack and VoiceOver. The reading order follows the screen. Each new screen gets a TalkBack pass.
+- A chat message can be answered three ways, each leading to the same reply bar above the message box: swipe it left,
+  hold it and pick Svara, or the Svara action in the screen reader's action menu (on text, pictures, posts and
+  Häng alike). The quote sits above the reply, a tap on it jumps to the original; if the original is further up than
+  what is loaded, a toast says so, and if it is unsent the reply stays without a quote.
 - Every toast is read aloud (a live region on Android, an announcement on iOS), so a result like "Du är gömd" is
   never only seen.
 
@@ -117,8 +121,8 @@ What a senior on a small team holds an app for 15-year-olds to. Each line links 
 - Press, through `Pressed` in `constants/theme`: a control dims and shrinks a little, content dims, a list row
   or sheet item fills its background.
 - Feel, all through `haptic(moment)` in `lib/haptics`, only at key moments: sharing on, ghost mode on, a sent post or
-  message, joining a Häng, a friend accepted, a pull-to-refresh catching, an error toast. Ordinary taps, switches,
-  tabs, scrolling and navigation never vibrate.
+  message, a swipe far enough to reply, joining a Häng, a friend accepted, a pull-to-refresh catching, an error toast.
+  Ordinary taps, switches, tabs, scrolling and navigation never vibrate.
 
 ## Times
 

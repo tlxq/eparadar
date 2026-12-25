@@ -13,6 +13,17 @@ name: Chatta med en polare
 - assertVisible: Ses vid macken
 - hideKeyboard
 - takeScreenshot: chatt
+- longPressOn: Ses vid macken
+- tapOn: Svara
+- tapOn: 'Skriv ett meddelande.*'
+- inputText: Klockan fem
+- tapOn: Skicka
+- extendedWaitUntil:
+    visible: Klockan fem
+    timeout: 15000
+- assertVisible: 'Svar till Du: Ses vid macken'
+- hideKeyboard
+- takeScreenshot: chatt-svar
 - back
 - extendedWaitUntil:
     visible: Sök i chattar

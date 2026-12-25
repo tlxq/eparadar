@@ -138,7 +138,10 @@ export default function ConversationScreen() {
     onChange: (payload) => {
       const deletedId = (payload.old as { id?: string }).id;
       const cached = queryClient.getQueryData<Message[]>(queryKeys.messages(id));
-      if (deletedId && cached?.some((message) => message.id === deletedId)) {
+      if (
+        deletedId &&
+        cached?.some((message) => message.id === deletedId || message.reply_to_id === deletedId)
+      ) {
         queryClient.invalidateQueries({ queryKey: queryKeys.messages(id) });
       }
     },
@@ -345,10 +348,11 @@ export default function ConversationScreen() {
     await queryClient.cancelQueries({ queryKey: key });
     queryClient.setQueryData<Message[]>(key, (current) => [...(current ?? []), draft]);
     try {
-      await deliverDraft(draft, {
+      const { replyDropped } = await deliverDraft(draft, {
         upload: (uri) => uploadChatImage(id, uri),
         send: (input) => sendMessage(input),
       });
+      if (replyDropped) showToast({ message: t('chat.replyGone') });
       queryClient.setQueryData<Message[]>(key, (current) =>
         current?.map((message) =>
           message.id === draft.id ? { ...message, pending: false } : message,

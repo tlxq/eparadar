@@ -257,6 +257,26 @@ describe('fetchMessages with replies', () => {
     expect(rows.map((message) => message.reply?.id)).toEqual(['old', 'old']);
   });
 
+  it('asks for at most 100 originals at a time and quotes every one of them', async () => {
+    const replies = Array.from({ length: 250 }, (_, index) => row(`r${index}`, `old${index}`));
+    mockFrom.mockReturnValueOnce(query({ data: replies, error: null }));
+    const sizes: number[] = [];
+    for (let start = 0; start < 250; start += 100) {
+      const chunk = Array.from({ length: Math.min(100, 250 - start) }, (_, index) =>
+        row(`old${start + index}`, null),
+      );
+      const far = query({ data: chunk, error: null });
+      far.in = (_column: string, ids: string[]) => {
+        sizes.push(ids.length);
+        return far;
+      };
+      mockFrom.mockReturnValueOnce(far);
+    }
+    const rows = await fetchMessages('c1');
+    expect(sizes).toEqual([100, 100, 50]);
+    expect(rows.every((message) => message.reply?.id === message.reply_to_id)).toBe(true);
+  });
+
   it('leaves the quote empty when the reader cannot see the original', async () => {
     mockFrom.mockReturnValueOnce(query({ data: [row('m2', 'hidden')], error: null }));
     mockFrom.mockReturnValueOnce(query({ data: [], error: null }));

@@ -1,3 +1,5 @@
+import type { AccessibilityActionEvent } from 'react-native';
+
 import { t } from '@/i18n';
 
 export type ReplyQuote = {
@@ -76,6 +78,18 @@ export function quoteState(
 
 export function canReplyTo(message: Message): boolean {
   return !message.pending && !message.failed;
+}
+
+const REPLY_ACTION = 'reply';
+
+export function replyAccessibility(onReply: (() => void) | undefined) {
+  if (!onReply) return {};
+  return {
+    accessibilityActions: [{ name: REPLY_ACTION, label: t('chat.reply') }],
+    onAccessibilityAction: (event: AccessibilityActionEvent) => {
+      if (event.nativeEvent.actionName === REPLY_ACTION) onReply();
+    },
+  };
 }
 
 export const REPLY_THRESHOLD = 64;

@@ -162,13 +162,21 @@ const MESSAGES_LIMIT = 1000;
 const FAR_QUOTES_LIMIT = 100;
 
 async function fetchQuotes(ids: string[]): Promise<Map<string, ReplyQuote>> {
-  if (ids.length === 0) return new Map();
-  const { data, error } = await supabase
-    .from('messages')
-    .select(REPLY_QUOTE_SELECT)
-    .in('id', ids.slice(0, FAR_QUOTES_LIMIT));
-  if (error) throw error;
-  return new Map(((data ?? []) as unknown as ReplyQuote[]).map((quote) => [quote.id, quote]));
+  const chunks: string[][] = [];
+  for (let start = 0; start < ids.length; start += FAR_QUOTES_LIMIT) {
+    chunks.push(ids.slice(start, start + FAR_QUOTES_LIMIT));
+  }
+  const found = await Promise.all(
+    chunks.map(async (chunk) => {
+      const { data, error } = await supabase
+        .from('messages')
+        .select(REPLY_QUOTE_SELECT)
+        .in('id', chunk);
+      if (error) throw error;
+      return (data ?? []) as unknown as ReplyQuote[];
+    }),
+  );
+  return new Map(found.flat().map((quote) => [quote.id, quote]));
 }
 
 export async function fetchMessages(conversationId: string): Promise<Message[]> {

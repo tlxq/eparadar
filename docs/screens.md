@@ -30,7 +30,7 @@ The web pages in `apps/web/src/pages` are covered by the web pictures of #72 (th
 | `cars/new`               | ny-epa                                                                 | car.yaml                                                 | error                                     |
 | `cars/[id]/index`        | epa                                                                    | car.yaml                                                 | not found                                 |
 | `cars/[id]/edit`         | redigera-epa                                                           | car.yaml                                                 | error                                     |
-| `chat/[id]`              | chatt; gruppchatt                                                      | chat.yaml, group-chat.yaml                               | empty, blocked                            |
+| `chat/[id]`              | chatt, chatt-svar; gruppchatt                                          | chat.yaml, group-chat.yaml                               | empty, blocked                            |
 | `chat/new`               | ny-gruppchatt                                                          | group-chat.yaml                                          | none                                      |
 | `friends/add`            | lagg-till-kompis                                                       | add-friend.yaml                                          | not found, too many searches              |
 | `friends/scan`           | none                                                                   | none                                                     | all (camera permission)                   |
