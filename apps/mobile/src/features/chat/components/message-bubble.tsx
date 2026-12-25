@@ -131,6 +131,7 @@ export function MessageBubble({
       ) : null}
       <SwipeToReply enabled={replyable} onReply={() => onReply(message)}>
         <View
+          collapsable={false}
           style={[
             styles.bubbleRow,
             isMine && styles.bubbleRowMine,
