@@ -37,7 +37,7 @@ import { createSpot, setMapStatus } from '@/features/map/api';
 import type { SpotKind, WarningType } from '@/features/map/spots';
 import { StatusSheet } from '@/features/map/status-sheet';
 import { PICTURE_RUN } from '@/lib/app-env';
-import { isVisibleNow } from '@/lib/hide-timer';
+import { visibilityOf } from '@/lib/hide-timer';
 import { fixLocationAccess, locationGranted } from '@/features/map/use-device-position';
 import { useOnceHint } from '@/features/map/use-once-hint';
 import { useMapLoadTimeout } from '@/features/map/use-map-load-timeout';
@@ -81,6 +81,8 @@ export default function MapScreen() {
     recheckLocation,
     friendLocations,
     myLocation,
+    loadFailed,
+    retryFailed,
     spots,
     heat,
     layers,
@@ -95,7 +97,7 @@ export default function MapScreen() {
   const [noFriendsClosed, setNoFriendsClosed] = useState(false);
   const [locationBannerClosed, setLocationBannerClosed] = useState(false);
   const noFriends = useHasNoPolare();
-  const ghost = !myLocation || !isVisibleNow(myLocation);
+  const visibility = visibilityOf(myLocation);
   const nearbyWarning = useNearbyWarning({
     position: devicePosition,
     heading: deviceMotion.heading,
@@ -507,7 +509,7 @@ export default function MapScreen() {
         {placing ? null : (
           <MapTopBar
             top={barTop}
-            ghost={ghost}
+            visibility={visibility}
             meOpen={meFromBar}
             onMe={() => setMeFromBar(true)}
           />
@@ -551,6 +553,16 @@ export default function MapScreen() {
             }
             onAction={fixLocation}
             onClose={() => setLocationBannerClosed(true)}
+          />
+        ) : loadFailed && !placing ? (
+          <MapBanner
+            top={belowTop}
+            icon="cloud-slash"
+            iconColor={theme.textSecondary}
+            title={t('map.loadFailedTitle')}
+            message={t('map.loadFailedMessage')}
+            actionLabel={t('common.retry')}
+            onAction={retryFailed}
           />
         ) : nearbyWarning.warning && !placing ? (
           <WarningNearbyBanner
@@ -684,7 +696,7 @@ export default function MapScreen() {
           <StatusSheet
             userId={userId}
             current={myLocation?.status_text ?? null}
-            ghost={ghost}
+            ghost={visibility !== 'visible'}
             onClose={() => setStatusOpen(false)}
             onSaved={(text) => {
               const previous = myLocation?.status_text ?? null;

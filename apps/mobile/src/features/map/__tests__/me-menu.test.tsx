@@ -62,7 +62,7 @@ const sharing = {
   updated_at: new Date().toISOString(),
 } as DbRow<'locations'>;
 
-async function renderMenu(location: DbRow<'locations'> | null) {
+async function renderMenu(location: DbRow<'locations'> | null | undefined) {
   const client = createTestQueryClient();
   const screen = await render(
     <SafeAreaProvider initialMetrics={metrics}>
@@ -90,6 +90,19 @@ beforeEach(() => {
   mockUpsertLocation.mockResolvedValue(undefined as never);
   mockSetHiddenUntil.mockResolvedValue(undefined as never);
   mockFetchFriends.mockResolvedValue([] as never);
+});
+
+describe('MeMenu while the location is not known', () => {
+  it('offers to hide but never to show, and claims nothing about who sees you', async () => {
+    const { client, screen } = await renderMenu(undefined);
+    expect(screen.getByLabelText('Göm dig')).toBeTruthy();
+    expect(screen.queryByLabelText('Visa dig')).toBeNull();
+    expect(screen.queryByText('Gömd · ingen ser var du är')).toBeNull();
+    expect(screen.queryByText(/polare ser dig här/)).toBeNull();
+    expect(screen.getByTestId('me-menu-who-sees')).toHaveTextContent(/Vi vet inte än/);
+    await screen.unmount();
+    client.clear();
+  });
 });
 
 describe('MeMenu ghost mode', () => {

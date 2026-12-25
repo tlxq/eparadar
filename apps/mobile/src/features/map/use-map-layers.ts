@@ -27,9 +27,12 @@ export function useMapLayers() {
   const queryClient = useQueryClient();
   const device = useDevicePosition();
 
-  const { data: friendLocations } = useFriendLocations();
-  const { data: meetups } = useMeetups();
-  const { data: myLocation } = useMyLocation();
+  const friendsQuery = useFriendLocations();
+  const meetupsQuery = useMeetups();
+  const myLocationQuery = useMyLocation();
+  const { data: friendLocations } = friendsQuery;
+  const { data: meetups } = meetupsQuery;
+  const { data: myLocation } = myLocationQuery;
   const { data: myProfile } = useProfile();
   const { data: heatCells } = useQuery({
     queryKey: queryKeys.eveningHeat(userId),
@@ -37,13 +40,15 @@ export function useMapLayers() {
     enabled: !!userId,
     refetchInterval: 120000,
   });
-  const { data: spots } = useQuery({
+  const spotsQuery = useQuery({
     queryKey: queryKeys.spots(),
     queryFn: fetchSpots,
     enabled: !!userId,
     refetchInterval: 60000,
   });
-  const { data: mapPosts } = useMapPosts();
+  const { data: spots } = spotsQuery;
+  const postsQuery = useMapPosts();
+  const { data: mapPosts } = postsQuery;
   const { data: photoCounts } = useQuery({
     queryKey: queryKeys.spotPhotoCounts(),
     queryFn: fetchSpotPhotoCounts,
@@ -105,7 +110,16 @@ export function useMapLayers() {
     [spots, friends, me, photoCounts, userId],
   );
 
+  const failed = [friendsQuery, meetupsQuery, myLocationQuery, spotsQuery, postsQuery].filter(
+    (query) => query.isError,
+  );
+  const retryFailed = () => {
+    failed.forEach((query) => void query.refetch());
+  };
+
   return {
+    loadFailed: failed.length > 0,
+    retryFailed,
     devicePosition: device.position,
     deviceMotion: device.motion,
     locationAccess: device.access,
