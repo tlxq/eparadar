@@ -8,6 +8,16 @@ name: Skriv ett inlägg
     env:
       LOADED: '.*Ny avgas på Saaben.*'
 - takeScreenshot: flode
+- scrollUntilVisible:
+    element: 'Tvättad och klar inför helgen\.'
+    direction: DOWN
+- assertNotVisible: '.*Ny avgas på Saaben.*'
+- takeScreenshot: flode-nere
+- tapOn:
+    id: tab-feed
+- extendedWaitUntil:
+    visible: '.*Ny avgas på Saaben.*'
+    timeout: 5000
 - tapOn: Nytt inlägg
 - tapOn: Inlägg
 - inputText: Maestro testar kärran

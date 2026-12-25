@@ -5,6 +5,8 @@ import { Pressable, StyleSheet } from 'react-native';
 import { Pressed } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
+export const ICON_BUTTON_SIZE = 40;
+
 type IconButtonProps = {
   icon: IconName;
   accessibilityLabel: string;
@@ -20,7 +22,7 @@ export function IconButton({
   accessibilityLabel,
   onPress,
   variant = 'surface',
-  size = 40,
+  size = ICON_BUTTON_SIZE,
   disabled,
   iconFilled,
 }: IconButtonProps) {

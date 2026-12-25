@@ -7,7 +7,11 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ router: { push: (href: string) => mockPush(href) } }));
+const mockScrollToTop = jest.fn();
+jest.mock('expo-router', () => ({
+  router: { push: (href: string) => mockPush(href) },
+  useScrollToTop: (ref: unknown) => mockScrollToTop(ref),
+}));
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
 jest.mock('@/hooks/use-tab-bar-inset', () => ({
   useTabContentStyle: () => ({}),
@@ -63,6 +67,13 @@ describe('FriendsScreen', () => {
   beforeEach(() => {
     mockRequests = { data: undefined, isError: true };
     mockOutgoing = [];
+  });
+
+  it('hands its own list ref to useScrollToTop', async () => {
+    mockScrollToTop.mockClear();
+    await render(<FriendsScreen />);
+    const ref = mockScrollToTop.mock.calls[0]![0] as { current: { scrollToOffset: unknown } };
+    expect(typeof ref.current.scrollToOffset).toBe('function');
   });
 
   it('says the requests could not load and retries', async () => {
