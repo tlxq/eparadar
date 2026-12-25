@@ -74,32 +74,14 @@ export async function fetchMeetupDetail(
       supabase.from('meetup_invites').select('invitee_id, status').eq('meetup_id', meetupId),
     ]);
 
-  if (meetupRes.error) {
-    console.error('[fetchMeetupDetail] meetup', meetupRes.error);
-    throw meetupRes.error;
-  }
+  if (meetupRes.error) throw meetupRes.error;
   if (!meetupRes.data) return null;
-  if (creatorRes.error) {
-    console.error('[fetchMeetupDetail] creator', creatorRes.error);
-    throw creatorRes.error;
-  }
-  if (interestedRes.error) {
-    console.error('[fetchMeetupDetail] interested', interestedRes.error);
-    throw interestedRes.error;
-  }
-  if (hereNowRes.error) {
-    console.error('[fetchMeetupDetail] hereNow', hereNowRes.error);
-    throw hereNowRes.error;
-  }
-  if (myInterestRes.error) {
-    console.error('[fetchMeetupDetail] myInterest', myInterestRes.error);
-    throw myInterestRes.error;
-  }
+  if (creatorRes.error) throw creatorRes.error;
+  if (interestedRes.error) throw interestedRes.error;
+  if (hereNowRes.error) throw hereNowRes.error;
+  if (myInterestRes.error) throw myInterestRes.error;
 
-  if (invitesRes.error) {
-    console.error('[fetchMeetupDetail] invites', invitesRes.error);
-    throw invitesRes.error;
-  }
+  if (invitesRes.error) throw invitesRes.error;
   const invites = invitesRes.data ?? [];
   const mine = invites.find((row) => row.invitee_id === myUserId);
 

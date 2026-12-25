@@ -1,6 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+import { Linking } from 'react-native';
 
 import { QueryWrapper } from '@/test-utils/query-client';
 
@@ -46,7 +47,7 @@ const base = {
   reactions: [],
 } as Message;
 
-async function show(message: Message) {
+async function show(message: Message, onLongPress = jest.fn()) {
   const onReply = jest.fn();
   await render(
     <QueryWrapper>
@@ -58,7 +59,7 @@ async function show(message: Message) {
         loadedIds={new Set()}
         onReply={onReply}
         onQuotePress={jest.fn()}
-        onLongPress={jest.fn()}
+        onLongPress={onLongPress}
         onOpenImage={jest.fn()}
         onDoubleTap={jest.fn()}
         onToggleReaction={jest.fn()}
@@ -110,5 +111,38 @@ describe('Svara as a screen reader action', () => {
     for (const button of screen.getAllByRole('button')) {
       expect(button.props.accessibilityActions).toBeUndefined();
     }
+  });
+});
+
+describe('Links in a message', () => {
+  it('opens the address and keeps long press on the link', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const onLongPress = jest.fn();
+    await show({ ...base, body: 'Titta www.exempel.se nu' }, onLongPress);
+    const link = screen.getByRole('link');
+    await fireEvent.press(link);
+    expect(open).toHaveBeenCalledWith('https://www.exempel.se');
+    await fireEvent(link, 'longPress');
+    expect(onLongPress).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }));
+  });
+
+  it('lets a screen reader open each address from the bubble', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await show({ ...base, body: 'www.a.se https://b.se www.a.se' });
+    const bubble = screen.getByRole('button', { name: /www\.a\.se/ });
+    expect(bubble.props.accessibilityActions).toEqual([
+      { name: 'reply', label: 'Svara' },
+      { name: 'https://www.a.se', label: 'Öppna https://www.a.se' },
+      { name: 'https://b.se', label: 'Öppna https://b.se' },
+    ]);
+    await fireEvent(bubble, 'accessibilityAction', {
+      nativeEvent: { actionName: 'https://b.se' },
+    });
+    expect(open).toHaveBeenCalledWith('https://b.se');
+  });
+
+  it('leaves a message without a link as one plain text', async () => {
+    await show({ ...base, body: 'Hej' });
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });

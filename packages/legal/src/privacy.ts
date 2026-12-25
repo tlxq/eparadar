@@ -59,6 +59,7 @@ export const privacyPolicy: LegalDocument = {
           'Appen skickar din plats bara medan den är öppen och syns på skärmen. Stänger du appen eller lägger den i bakgrunden slutar den skicka. Appen använder aldrig bakgrundsplats.',
           'På app.eparadar.se gäller samma sak: webbläsaren delar din plats bara medan fliken är öppen och syns.',
           'Pins och häng du sätter ut på kartan syns bara för dina polare.',
+          'När du trycker på Visa vägen lämnas platsen över till Google Maps, eller till Kartor på iPhone. Där gäller deras egna villkor.',
           'En inbjudan till ett häng ser bara den som bjöds in. Den som skapade hänget ser vilka som vill med, men aldrig vilka som svarade att de inte kan.',
           'Väljer du att sätta ut ett inlägg på kartan sparas platsen där du var när du delade det. Bara dina polare ser det, och platsen raderas klockan 05:00. Inlägget finns kvar i flödet utan plats.',
         ],

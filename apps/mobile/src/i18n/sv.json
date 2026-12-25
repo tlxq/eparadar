@@ -152,15 +152,6 @@
     "warningPlaced": "Tack för varningen. Den syns i 2 timmar.",
     "noFriendsMessage": "Lägg till en polare så ser ni varandra på kartan."
   },
-  "evening": {
-    "friendsOut": "{{count}} polare ute",
-    "spots_one": "{{count}} pin",
-    "spots_other": "{{count}} pins",
-    "meetups": "{{count}} häng",
-    "title": "Kvällen",
-    "calm": "Lugnt än så länge. Bli först ut.",
-    "label": "Kvällen: {{parts}}. Öppna hängen."
-  },
   "time": {
     "weekdays": ["sön", "mån", "tis", "ons", "tors", "fre", "lör"],
     "months": [
@@ -513,6 +504,11 @@
     "allMeetups": "Alla häng",
     "noMeetups": "Inga kommande häng"
   },
+  "mapRow": {
+    "label": "Polare på kartan",
+    "show": "Visa {{name}} på kartan",
+    "showWithStatus": "Visa {{name}} på kartan. Status: {{status}}"
+  },
   "mapList": {
     "open": "Visa som lista",
     "title": "Kartan som lista",
@@ -620,11 +616,7 @@
     "noFriendsTitle": "Flödet är tomt utan polare",
     "noFriendsMessage": "Här ser du inlägg från dina polare. Lägg till några så fylls det på.",
     "emptyTitle": "Inga inlägg än",
-    "emptyMessage": "Dina polare har inte delat något än. Visa upp bilen eller dela en bild från helgens tur.",
-    "onMapNow": "På kartan nu",
-    "openMap": "På kartan nu. Öppna kartan.",
-    "onMapWithStatus": "{{name}} är på kartan: {{status}}",
-    "onMap": "{{name}} är på kartan"
+    "emptyMessage": "Dina polare har inte delat något än. Visa upp bilen eller dela en bild från helgens tur."
   },
   "postDetail": {
     "title": "Inlägg",
@@ -777,6 +769,12 @@
     "notFriendsTitle": "Ni är inte polare än",
     "notFriendsMessage": "Bilar, inlägg, bio och polare syns när du och {{name}} är polare."
   },
+  "directions": {
+    "button": "Visa vägen",
+    "hint": "Öppnar din kartapp",
+    "failed": "Kunde inte öppna kartappen.",
+    "gone": "Platsen syns inte längre."
+  },
   "personSheet": {
     "reportStatus": "Rapportera statusen",
     "notSharing": "Delar inte sin plats",
@@ -903,6 +901,10 @@
     "cantOpen": "Kunde inte öppna hänget",
     "goneTitle": "Hänget finns inte längre",
     "goneMessage": "Det kan ha tagits bort, eller så syns det bara för skaparens polare."
+  },
+  "links": {
+    "open": "Öppna {{url}}",
+    "openFailed": "Det gick inte att öppna länken"
   },
   "messageBubble": {
     "photo": "Bild, tryck för att förstora",

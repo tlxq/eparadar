@@ -987,6 +987,7 @@ export function buildMapHtml(scheme: MapScheme) {
       });
     }
 
+    var focusToken = 0;
     function handleMessage(event) {
       let msg;
       try { msg = JSON.parse(event.data); } catch (e) { return; }
@@ -1020,6 +1021,30 @@ export function buildMapHtml(scheme: MapScheme) {
       if (msg.type === 'CENTER_ON') {
         if (!msg.keepFollow) setFollowing(false);
         map.flyTo({ center: [msg.lng, msg.lat], zoom: msg.zoom || 15, pitch: msg.pitch == null ? map.getPitch() : msg.pitch, speed: 1.4 });
+      }
+      if (msg.type === 'FOCUS_FRIEND') {
+        const target = friends.find(function (x) { return x.id === msg.id; });
+        if (!target) return;
+        const token = ++focusToken;
+        setFollowing(false);
+        overview = null;
+        const announce = function () {
+          if (token !== focusToken) return;
+          focusToken += 1;
+          const marker = friendMarkers[msg.id];
+          if (!marker) return;
+          const r = marker.getElement().getBoundingClientRect();
+          sendToNative({ type: 'FRIEND_TAP', id: msg.id, x: r.left + r.width / 2, y: r.top });
+          selectPin('friend:' + msg.id);
+        };
+        map.once('moveend', function () { requestAnimationFrame(announce); });
+        map.flyTo({
+          center: [target.lng, target.lat],
+          offset: [0, -Math.round(map.getContainer().clientHeight * 0.26)],
+          zoom: Math.max(map.getZoom(), 15),
+          speed: 1.4,
+        });
+        setTimeout(announce, 4000);
       }
       if (msg.type === 'START_PLACING') {
         setFollowing(false);

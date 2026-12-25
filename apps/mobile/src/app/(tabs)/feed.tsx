@@ -17,14 +17,12 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { fetchPosts, type Post } from '@/features/feed/api';
 import { queryKeys } from '@/lib/query-keys';
-import { useFriendLocations } from '@/features/map/hooks';
 import { ErrorState } from '@/components/error-state';
 import { useQueryErrorToast } from '@/hooks/use-query-error-toast';
 import { useHasNewNotifications } from '@/features/notifications/hooks';
 import { useNewPostsPill } from '@/features/feed/hooks';
 import { PostItem } from '@/features/feed/components/post-item';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
-import { OnMapRow } from '@/features/feed/components/on-map-row';
 import { useFriends } from '@/features/friends/hooks';
 import { usePostPages } from '@/features/feed/use-post-pages';
 import { useCollapsingHeader } from '@/hooks/use-collapsing-header';
@@ -65,7 +63,6 @@ export default function FeedScreen() {
   } = usePostPages(queryKeys.posts(), (page) => fetchPosts(page));
   const posts = useMemo(() => data?.pages.flat() ?? [], [data]);
 
-  const { data: friendLocations } = useFriendLocations();
   const { data: friends, isLoading: friendsLoading } = useFriends();
   const hasFriends = (friends?.length ?? 0) > 0;
 
@@ -99,8 +96,6 @@ export default function FeedScreen() {
 
   useQueryErrorToast(isError && posts.length > 0, t('feed.loadFailed'), refetch);
 
-  const onMap = friendLocations ?? [];
-
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -130,12 +125,7 @@ export default function FeedScreen() {
               />
             }
             ListHeaderComponent={
-              <>
-                <ScreenHeaderSpacer title={t('feed.title')} height={header.height} />
-                <View style={styles.headerBlock}>
-                  <OnMapRow friends={onMap} evening={hasFriends && !ON_WEB} />
-                </View>
-              </>
+              <ScreenHeaderSpacer title={t('feed.title')} height={header.height} />
             }
             ListEmptyComponent={
               isLoading || friendsLoading ? (
@@ -210,7 +200,6 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   listArea: { flex: 1 },
   pill: { position: 'absolute', top: Spacing.two, left: 0, right: 0, alignItems: 'center' },
-  headerBlock: { paddingHorizontal: Spacing.three },
   postHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   skeleton: { paddingHorizontal: Spacing.three, gap: Spacing.five, paddingTop: Spacing.two },
   skeletonPost: { gap: Spacing.three },

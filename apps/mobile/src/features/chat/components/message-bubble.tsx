@@ -4,12 +4,14 @@ import { Avatar } from '@/components/avatar';
 import { Tappable } from '@/components/tappable';
 import { ChatImage, chatImageStyle } from '@/features/chat/components/chat-image';
 import { MeetupCard } from '@/features/chat/components/meetup-card';
+import { LinkifiedText } from '@/components/linkified-text';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { QUICK_REACTION } from '@/constants/reactions';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { type Message } from '@/features/chat/api';
+import { linksIn } from '@/lib/links';
 import { clockText, formatDayDivider, MINUTE_MS } from '@/lib/time';
 import { ReactionChips } from '@/features/chat/components/reaction-chips';
 import { useTaps } from '@/features/chat/components/use-taps';
@@ -131,6 +133,7 @@ export function MessageBubble({
       ) : null}
       <SwipeToReply enabled={replyable} onReply={() => onReply(message)}>
         <View
+          collapsable={false}
           style={[
             styles.bubbleRow,
             isMine && styles.bubbleRowMine,
@@ -201,7 +204,7 @@ export function MessageBubble({
             {message.body.trim() && !message.meetup_id ? (
               <Tappable
                 accessibilityLabel={undefined}
-                {...replyAccessibility(onReplyAction)}
+                {...replyAccessibility(onReplyAction, linksIn(message.body))}
                 onPress={
                   message.failed ? () => onRetry(message) : interactive ? handleTap : undefined
                 }
@@ -218,9 +221,12 @@ export function MessageBubble({
                   message.failed && styles.pending,
                 ]}
               >
-                <ThemedText style={isMine ? { color: theme.brandText } : undefined}>
-                  {message.body}
-                </ThemedText>
+                <LinkifiedText
+                  text={message.body}
+                  linkColor={isMine ? 'brandText' : 'info'}
+                  onLongPress={() => onLongPress(message)}
+                  style={isMine ? { color: theme.brandText } : undefined}
+                />
               </Tappable>
             ) : null}
             <ReactionChips

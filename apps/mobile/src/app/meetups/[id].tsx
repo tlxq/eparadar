@@ -19,6 +19,7 @@ import { ScreenBackground } from '@/components/screen-background';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { AvatarSize, Radius, Spacing } from '@/constants/theme';
+import { hasPlace, useShowWay } from '@/features/map/directions';
 import { distanceMeters, formatDistance } from '@/features/map/spots';
 import { useLastKnownPosition } from '@/features/map/use-last-known-position';
 import { meetupVibe } from '@/features/map/map-icons';
@@ -102,6 +103,7 @@ export default function MeetupDetailScreen() {
   const autoInviteDone = useRef(false);
   useAutoCheckIn(id);
   const myPosition = useLastKnownPosition();
+  const showWay = useShowWay();
 
   const openInviteNow = invite === '1' && !!meetup && meetup.creator_id === userId;
   useEffect(() => {
@@ -294,6 +296,15 @@ export default function MeetupDetailScreen() {
                 variant={meetup.isInterested ? 'secondary' : 'primary'}
                 onPress={() => toggleInterest.mutate(!meetup.isInterested)}
                 disabled={toggleInterest.isPending}
+              />
+            ) : null}
+            {!over && hasPlace(meetup) ? (
+              <Button
+                label={t('directions.button')}
+                accessibilityHint={t('directions.hint')}
+                icon="navigation-arrow"
+                variant="secondary"
+                onPress={() => showWay.toMeetup(meetup.id)}
               />
             ) : null}
             {ON_WEB ? null : (
