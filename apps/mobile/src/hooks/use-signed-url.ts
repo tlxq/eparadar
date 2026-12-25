@@ -5,7 +5,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
 import { signedUrlBatched } from '@/lib/storage';
 
-type PrivateBucket = 'avatars' | 'car-photos' | 'chat-images' | 'group-avatars';
+type PrivateBucket = 'avatars' | 'car-photos' | 'chat-images' | 'group-avatars' | 'post-images';
 
 function signedUrlQuery(bucket: PrivateBucket, path: string | null | undefined) {
   return {
@@ -19,6 +19,22 @@ function signedUrlQuery(bucket: PrivateBucket, path: string | null | undefined) 
 
 export function useSignedUrl(bucket: PrivateBucket, path: string | null | undefined) {
   return useQuery(signedUrlQuery(bucket, path));
+}
+
+export type SignedPhoto =
+  | { state: 'none'; url: null }
+  | { state: 'pending'; url: null }
+  | { state: 'failed'; url: null }
+  | { state: 'ready'; url: string };
+
+export function useSignedPhoto(
+  bucket: PrivateBucket,
+  path: string | null | undefined,
+): SignedPhoto {
+  const { data, isError } = useQuery(signedUrlQuery(bucket, path));
+  if (!path) return { state: 'none', url: null };
+  if (data) return { state: 'ready', url: data };
+  return { state: isError ? 'failed' : 'pending', url: null };
 }
 
 export function useSignedUrls(

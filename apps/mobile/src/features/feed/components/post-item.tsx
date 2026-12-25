@@ -1,12 +1,14 @@
 import { t } from '@/i18n';
-import { useState } from 'react';
+import { useRef } from 'react';
 import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type HostInstance } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { IconButton } from '@/components/icon-button';
-import { ImageViewer } from '@/components/image-viewer';
+import { ImageViewer, useImageViewer } from '@/components/image-viewer';
+import { Photo } from '@/components/photo';
+import { Skeleton } from '@/components/skeleton';
 import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
@@ -17,7 +19,7 @@ import { formatPostAge } from '@/lib/time';
 import { openCar, openPerson } from '@/store/person-sheet';
 import { ON_WEB } from '@/lib/platform';
 import { carName } from '@/features/cars/car-name';
-import { IMAGE_FADE_MS } from '@/lib/app-env';
+import { useSignedPhoto } from '@/hooks/use-signed-url';
 
 export function carLabel(car: Post['car']) {
   return car ? carName(car) : null;
@@ -40,7 +42,9 @@ export function PostItem({
   inDetail?: boolean;
 }) {
   const theme = useTheme();
-  const [viewerOpen, setViewerOpen] = useState(false);
+  const viewer = useImageViewer();
+  const imageRef = useRef<HostInstance>(null);
+  const image = useSignedPhoto('post-images', post.image_url);
   const authorName = post.author?.display_name ?? t('words.unknownUser');
   const car = carLabel(post.car);
   const age = formatPostAge(post.created_at);
@@ -106,21 +110,39 @@ export function PostItem({
           />
         ) : null}
       </View>
-      {post.image_signed_url ? (
+      {image.state === 'pending' ? (
+        <Skeleton height="auto" radius={Radius.lg} style={styles.image} />
+      ) : null}
+      {image.state === 'ready' ? (
         <Tappable
+          ref={imageRef}
           accessibilityRole="imagebutton"
           accessibilityLabel={t('postItem.photoLabel', { name: authorName })}
-          onPress={() => setViewerOpen(true)}
+          onPress={() =>
+            viewer.show(
+              [
+                {
+                  id: post.id,
+                  url: image.url,
+                  cacheKey: post.image_url,
+                  label: t('postItem.photo', { name: authorName }),
+                },
+              ],
+              0,
+              imageRef,
+              Radius.lg,
+            )
+          }
         >
-          <Image
-            fadeDuration={IMAGE_FADE_MS}
-            source={{ uri: post.image_signed_url }}
+          <Photo
+            url={image.url}
+            cacheKey={post.image_url}
             style={[styles.image, { backgroundColor: theme.backgroundElement }]}
           />
         </Tappable>
       ) : null}
       {post.body ? (
-        <ThemedText type={post.image_signed_url ? 'small' : 'default'}>{post.body}</ThemedText>
+        <ThemedText type={post.image_url ? 'small' : 'default'}>{post.body}</ThemedText>
       ) : null}
       {post.place && !ON_WEB ? (
         <Tappable
@@ -137,11 +159,7 @@ export function PostItem({
         post={post}
         onComment={inDetail ? undefined : () => router.push(`/post/${post.id}`)}
       />
-      <ImageViewer
-        uri={viewerOpen ? (post.image_signed_url ?? null) : null}
-        label={t('postItem.photo', { name: authorName })}
-        onClose={() => setViewerOpen(false)}
-      />
+      <ImageViewer state={viewer.state} onClose={viewer.close} />
     </View>
   );
 }

@@ -14,7 +14,7 @@ import { Composer } from '@/components/composer';
 import { EmojiPicker } from '@/components/emoji-picker';
 import { ConversationAvatar } from '@/components/conversation-avatar';
 import { IconButton } from '@/components/icon-button';
-import { ImageViewer } from '@/components/image-viewer';
+import { ImageViewer, useImageViewer } from '@/components/image-viewer';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { ScreenBackground } from '@/components/screen-background';
 import { ErrorState } from '@/components/error-state';
@@ -84,7 +84,8 @@ export default function ConversationScreen() {
   const listRef = useRef<FlatList<Message>>(null);
   const [body, setBody] = useState('');
   const [selected, setSelected] = useState<Message | null>(null);
-  const [viewer, setViewer] = useState<{ url: string; message: Message } | null>(null);
+  const viewer = useImageViewer();
+  const [viewerMessage, setViewerMessage] = useState<Message | null>(null);
   const [reactorsOf, setReactorsOf] = useState<Message | null>(null);
   const { failed, add: addFailed, remove: removeFailed } = useFailedDrafts(id);
   const [previewUri, setPreviewUri] = useState<string | null>(null);
@@ -341,7 +342,7 @@ export default function ConversationScreen() {
   }
 
   function reportImage(message: Message) {
-    setViewer(null);
+    viewer.close();
     setTimeout(() => openReport(messageReportTarget(message)), VIEWER_CLOSE_MS);
   }
 
@@ -513,7 +514,22 @@ export default function ConversationScreen() {
                   if (message.pending) return;
                   setSelected(message);
                 }}
-                onOpenImage={(url) => setViewer({ url, message: item })}
+                onOpenImage={(url, from) => {
+                  setViewerMessage(item);
+                  viewer.show(
+                    [
+                      {
+                        id: item.id,
+                        url,
+                        cacheKey: item.image_path,
+                        label: t('chat.photoInChat'),
+                      },
+                    ],
+                    0,
+                    from,
+                    Radius.xl,
+                  );
+                }}
                 onDoubleTap={handleDoubleTap}
                 onToggleReaction={handleReact}
                 onShowReactors={(message) => {
@@ -642,18 +658,17 @@ export default function ConversationScreen() {
           onSend={handleSendImage}
         />
         <ImageViewer
-          uri={viewer?.url ?? null}
-          label={t('chat.photoInChat')}
-          onClose={() => setViewer(null)}
-          actions={
-            viewer && viewer.message.sender_id !== userId ? (
+          state={viewer.state}
+          onClose={viewer.close}
+          actions={() =>
+            viewerMessage && viewerMessage.sender_id !== userId ? (
               <DropdownButton
                 accessibilityLabel={t('spotPhotos.more')}
                 items={moderationItems({
-                  report: messageReportTarget(viewer.message),
-                  blockLabel: `${t('common.block')} ${viewer.message.sender?.display_name ?? t('postActions.thePerson')}`,
-                  onReport: () => reportImage(viewer.message),
-                  onBlocked: () => setViewer(null),
+                  report: messageReportTarget(viewerMessage),
+                  blockLabel: `${t('common.block')} ${viewerMessage.sender?.display_name ?? t('postActions.thePerson')}`,
+                  onReport: () => reportImage(viewerMessage),
+                  onBlocked: viewer.close,
                 })}
               />
             ) : null

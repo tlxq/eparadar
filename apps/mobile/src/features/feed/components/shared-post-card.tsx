@@ -1,8 +1,9 @@
 import { Icon } from '@/components/icon';
 import { router } from 'expo-router';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
+import { Photo } from '@/components/photo';
 import { Skeleton } from '@/components/skeleton';
 import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
@@ -12,7 +13,7 @@ import { carLabel } from '@/features/feed/components/post-item';
 import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
 import { usePost } from '@/features/feed/hooks';
 import { useTheme } from '@/hooks/use-theme';
-import { IMAGE_FADE_MS } from '@/lib/app-env';
+import { useSignedPhoto } from '@/hooks/use-signed-url';
 
 const CARD_WIDTH = 230;
 
@@ -25,6 +26,7 @@ export function SharedPostCard({
 }) {
   const theme = useTheme();
   const { data: post, isLoading } = usePost(postId, SIGNED_URL_REFRESH_MS);
+  const image = useSignedPhoto('post-images', post?.image_url);
 
   if (isLoading) {
     return <Skeleton width={CARD_WIDTH} height={190} radius={Radius.lg} />;
@@ -55,12 +57,11 @@ export function SharedPostCard({
       onLongPress={onLongPress}
       style={[styles.card, { backgroundColor: theme.backgroundElement }]}
     >
-      {post.image_signed_url ? (
-        <Image
-          fadeDuration={IMAGE_FADE_MS}
-          source={{ uri: post.image_signed_url }}
-          style={styles.image}
-        />
+      {image.state === 'pending' ? (
+        <Skeleton height="auto" radius={0} style={styles.image} />
+      ) : null}
+      {image.state === 'ready' ? (
+        <Photo url={image.url} cacheKey={post.image_url} style={styles.image} />
       ) : null}
       <View style={styles.body}>
         <View style={styles.author}>

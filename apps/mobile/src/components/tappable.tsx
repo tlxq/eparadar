@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type Ref } from 'react';
 import {
   Pressable,
   type LayoutChangeEvent,
@@ -6,6 +6,7 @@ import {
   type AccessibilityState,
   type Insets,
   type StyleProp,
+  type HostInstance,
   type ViewStyle,
 } from 'react-native';
 
@@ -19,6 +20,7 @@ function slopFor(size: number) {
 }
 
 type TappableProps = {
+  ref?: Ref<HostInstance>;
   children: ReactNode;
   onPress?: () => void;
   onLongPress?: () => void;
@@ -36,6 +38,7 @@ type TappableProps = {
 };
 
 export function Tappable({
+  ref,
   children,
   onPress,
   onLongPress,
@@ -66,6 +69,7 @@ export function Tappable({
   };
   return (
     <Pressable
+      ref={ref}
       testID={testID}
       accessible={accessible}
       importantForAccessibility={importantForAccessibility}

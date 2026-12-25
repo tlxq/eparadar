@@ -49,7 +49,6 @@ export function usePost(postId: string | undefined, staleTime = 0) {
     queryFn: () => fetchPost(postId!),
     enabled: !!postId,
     staleTime,
-    refetchInterval: SIGNED_URL_REFRESH_MS,
   });
 }
 

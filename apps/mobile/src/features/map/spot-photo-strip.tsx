@@ -1,9 +1,11 @@
-import { useState } from 'react';
-import { Image } from 'expo-image';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useRef, type ReactNode, type RefObject } from 'react';
+import { ScrollView, StyleSheet, View, type HostInstance } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { DropdownButton } from '@/components/dropdown-menu';
+import { IconButton } from '@/components/icon-button';
+import { ImageViewer, useImageViewer, type ViewerPhoto } from '@/components/image-viewer';
+import { Photo } from '@/components/photo';
 import { Skeleton } from '@/components/skeleton';
 import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
@@ -11,7 +13,6 @@ import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { deleteSpotPhoto, fetchSpotPhotos } from '@/features/map/api';
 import type { SpotPhoto } from '@/features/map/spots';
-import { SpotPhotoViewer } from '@/features/map/spot-photo-viewer';
 import {
   spotPhotoReportTarget,
   useModerationItems,
@@ -40,10 +41,9 @@ export function SpotPhotoStrip({
   spotCreatorId,
   onReport,
 }: SpotPhotoStripProps) {
-  const theme = useTheme();
   const queryClient = useQueryClient();
   const moderationItems = useModerationItems();
-  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const viewer = useImageViewer();
   const { data: photos, isLoading } = useQuery({
     queryKey: queryKeys.spotPhotos(spotId),
     queryFn: () => fetchSpotPhotos(spotId),
@@ -56,7 +56,7 @@ export function SpotPhotoStrip({
   }
 
   function handleRemove(photo: SpotPhoto) {
-    if ((photos?.length ?? 0) <= 1) setViewerIndex(null);
+    viewer.close();
     queryClient.setQueryData<SpotPhoto[]>(queryKeys.spotPhotos(spotId), (current) =>
       current?.filter((item) => item.id !== photo.id),
     );
@@ -91,6 +91,15 @@ export function SpotPhotoStrip({
     );
   }
 
+  const viewable: ViewerPhoto[] = photos
+    .filter((photo) => !!photo.url)
+    .map((photo) => ({
+      id: photo.id,
+      url: photo.url!,
+      cacheKey: photo.path,
+      label: t('spotPhotos.label', { name: spotName }),
+    }));
+
   return (
     <>
       <ScrollView
@@ -98,23 +107,21 @@ export function SpotPhotoStrip({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.row}
       >
-        {photos.map((photo, index) => (
-          <Tappable
+        {photos.map((photo) => (
+          <Thumb
             key={photo.id}
-            accessibilityRole="imagebutton"
-            accessibilityLabel={t('spotPhotos.openLabel', { name: spotName })}
-            onPress={() => setViewerIndex(index)}
-            style={[styles.thumb, { backgroundColor: theme.backgroundElement }]}
-          >
-            {photo.url ? (
-              <Image
-                source={{ uri: photo.url }}
-                style={StyleSheet.absoluteFill}
-                contentFit="cover"
-              />
-            ) : null}
-            {photo.author_id !== userId ? (
-              <View style={styles.more}>
+            photo={photo}
+            spotName={spotName}
+            onOpen={(from) =>
+              viewer.show(
+                viewable,
+                viewable.findIndex((item) => item.id === photo.id),
+                from,
+                Radius.md,
+              )
+            }
+            more={
+              photo.author_id !== userId ? (
                 <DropdownButton
                   size={28}
                   accessibilityLabel={t('spotPhotos.more')}
@@ -123,30 +130,84 @@ export function SpotPhotoStrip({
                     onReport: () => onReport(photo),
                   })}
                 />
-              </View>
-            ) : null}
-          </Tappable>
+              ) : null
+            }
+          />
         ))}
       </ScrollView>
-      {viewerIndex !== null ? (
-        <SpotPhotoViewer
-          spotName={spotName}
-          photos={photos}
-          startIndex={viewerIndex}
-          userId={userId}
-          spotCreatorId={spotCreatorId}
-          onClose={() => setViewerIndex(null)}
-          onRemove={handleRemove}
-          onReport={(photo) => {
-            setViewerIndex(null);
-            onReport(photo);
-          }}
-          onBlock={(photo) =>
-            moderationItems({ report: spotPhotoReportTarget(photo), blockOnly: true })[0]?.onPress()
-          }
-        />
-      ) : null}
+      <ImageViewer
+        state={viewer.state}
+        onClose={viewer.close}
+        actions={(item) => {
+          const current = photos.find((photo) => photo.id === item.id);
+          if (!current) return null;
+          const canRemove = current.author_id === userId || spotCreatorId === userId;
+          const canReport = current.author_id !== userId;
+          return (
+            <>
+              {canReport ? (
+                <IconButton
+                  icon="flag"
+                  accessibilityLabel={`${t('common.report')} bilden`}
+                  onPress={() => {
+                    viewer.close();
+                    onReport(current);
+                  }}
+                />
+              ) : null}
+              {canReport ? (
+                <IconButton
+                  icon="prohibit"
+                  accessibilityLabel={`${t('common.block')} ${current.author?.display_name ?? 'personen'}`}
+                  onPress={() =>
+                    moderationItems({
+                      report: spotPhotoReportTarget(current),
+                      blockOnly: true,
+                    })[0]?.onPress()
+                  }
+                />
+              ) : null}
+              {canRemove ? (
+                <IconButton
+                  icon="trash"
+                  accessibilityLabel={`${t('common.remove')} bilden`}
+                  onPress={() => handleRemove(current)}
+                />
+              ) : null}
+            </>
+          );
+        }}
+      />
     </>
+  );
+}
+
+function Thumb({
+  photo,
+  spotName,
+  onOpen,
+  more,
+}: {
+  photo: SpotPhoto;
+  spotName: string;
+  onOpen: (from: RefObject<HostInstance | null>) => void;
+  more: ReactNode;
+}) {
+  const theme = useTheme();
+  const ref = useRef<HostInstance>(null);
+  return (
+    <Tappable
+      ref={ref}
+      accessibilityRole="imagebutton"
+      accessibilityLabel={t('spotPhotos.openLabel', { name: spotName })}
+      onPress={() => photo.url && onOpen(ref)}
+      style={[styles.thumb, { backgroundColor: theme.backgroundElement }]}
+    >
+      {photo.url ? (
+        <Photo url={photo.url} cacheKey={photo.path} style={StyleSheet.absoluteFill} />
+      ) : null}
+      {more ? <View style={styles.more}>{more}</View> : null}
+    </Tappable>
   );
 }
 
