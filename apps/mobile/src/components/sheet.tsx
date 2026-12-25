@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import {
   Modal,
   Pressable,
@@ -32,15 +32,12 @@ const FLICK_VELOCITY = 800;
 type SheetProps = {
   visible: boolean;
   onClose: () => void;
+  onClosed?: () => void;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 };
 
-type SheetBodyProps = SheetProps & {
-  onClosed: () => void;
-};
-
-function SheetBody({ visible, onClose, onClosed, style, children }: SheetBodyProps) {
+function SheetBody({ visible, onClose, onClosed, style, children }: SheetProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const motion = useMotion();
@@ -48,9 +45,21 @@ function SheetBody({ visible, onClose, onClosed, style, children }: SheetBodyPro
   const offset = useSharedValue(windowHeight);
   const panelHeight = useSharedValue(windowHeight);
   const fade = useSharedValue(motion.reduced ? 0 : 1);
+  const open = useSharedValue(visible ? 1 : 0);
+  const visibleRef = useRef(visible);
+  const [released, setReleased] = useState(0);
 
-  useEffect(() => {
-    if (visible) {
+  function closed() {
+    if (!visibleRef.current) onClosed?.();
+  }
+
+  function swipeClose() {
+    onClose();
+    setReleased((count) => count + 1);
+  }
+
+  const animate = useEffectEvent((show: boolean) => {
+    if (show) {
       if (motion.reduced) {
         offset.set(0);
         fade.set(withTiming(1, motion.timing('fast')));
@@ -62,26 +71,46 @@ function SheetBody({ visible, onClose, onClosed, style, children }: SheetBodyPro
     }
     const finish = (finished?: boolean) => {
       'worklet';
-      if (finished) scheduleOnRN(onClosed);
+      if (finished) scheduleOnRN(closed);
     };
     if (motion.reduced) {
       fade.set(withTiming(0, motion.timing('fast'), finish));
     } else {
       offset.set(withTiming(panelHeight.get(), motion.exit('base'), finish));
     }
-  }, [visible, motion, offset, fade, panelHeight, onClosed]);
+  });
+
+  const settle = useEffectEvent(() => {
+    if (visible) offset.set(withSpring(0, motion.spring));
+  });
+
+  useEffect(() => {
+    visibleRef.current = visible;
+    open.set(visible ? 1 : 0);
+    animate(visible);
+  }, [visible, open]);
+
+  useEffect(() => {
+    if (released > 0) settle();
+  }, [released]);
 
   const drag = Gesture.Pan()
+    .enabled(visible)
     .onUpdate((event) => {
+      if (open.get() === 0) return;
       offset.set(Math.max(0, event.translationY));
     })
-    .onEnd((event) => {
+    .onEnd((event, success) => {
+      if (open.get() === 0 || !success) return;
       const far = event.translationY > panelHeight.get() * CLOSE_DRAG_RATIO;
       if (far || event.velocityY > FLICK_VELOCITY) {
-        scheduleOnRN(onClose);
+        scheduleOnRN(swipeClose);
       } else {
         offset.set(withSpring(0, motion.spring));
       }
+    })
+    .onFinalize((_event, success) => {
+      if (open.get() === 1 && !success) offset.set(withSpring(0, motion.spring));
     });
 
   const backdropStyle = useAnimatedStyle(() => ({
@@ -97,12 +126,15 @@ function SheetBody({ visible, onClose, onClosed, style, children }: SheetBodyPro
     panelHeight.set(event.nativeEvent.layout.height);
   }
 
+  const touch = visible ? 'auto' : 'none';
+
   return (
     <GestureHandlerRootView style={styles.root}>
       <Pressable
         accessible={false}
         importantForAccessibility="no"
         testID="sheet-backdrop"
+        pointerEvents={touch}
         style={styles.backdrop}
         onPress={onClose}
       >
@@ -110,6 +142,8 @@ function SheetBody({ visible, onClose, onClosed, style, children }: SheetBodyPro
       </Pressable>
       <Animated.View
         accessibilityViewIsModal
+        testID="sheet-panel"
+        pointerEvents={touch}
         onLayout={onPanelLayout}
         style={[
           styles.panel,
@@ -138,18 +172,20 @@ function SheetBody({ visible, onClose, onClosed, style, children }: SheetBodyPro
   );
 }
 
-export function Sheet({ visible, onClose, style, children }: SheetProps) {
+export function Sheet({ visible, onClose, onClosed, style, children }: SheetProps) {
   const [mounted, setMounted] = useState(visible);
   const [lastChildren, setLastChildren] = useState(children);
 
-  const handleClosed = useCallback(() => setMounted(false), []);
-
   if (visible && !mounted) setMounted(true);
-
   if (visible && children !== lastChildren) setLastChildren(children);
 
   function requestClose() {
     if (visible) onClose();
+  }
+
+  function handleClosed() {
+    setMounted(false);
+    onClosed?.();
   }
 
   return (
@@ -175,8 +211,9 @@ const styles = StyleSheet.create({
   dragZone: {
     alignSelf: 'stretch',
     alignItems: 'center',
+    minHeight: Spacing.fiveHalf,
     paddingTop: Spacing.two,
-    paddingBottom: Spacing.two,
+    marginBottom: -Spacing.one,
   },
   handle: {
     width: 36,

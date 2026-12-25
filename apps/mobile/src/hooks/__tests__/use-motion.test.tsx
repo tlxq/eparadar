@@ -31,4 +31,17 @@ describe('useMotion', () => {
     const { easing } = result.current.timing('fast');
     expect(isWorkletFunction(easing)).toBe(true);
   });
+
+  it('hands a later component the current value on its first render', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+    const first = await renderHook(() => useMotion());
+    await waitFor(() => expect(first.result.current.reduced).toBe(false));
+    const seen: boolean[] = [];
+    await renderHook(() => {
+      const motion = useMotion();
+      seen.push(motion.reduced);
+      return motion;
+    });
+    expect(seen[0]).toBe(false);
+  });
 });

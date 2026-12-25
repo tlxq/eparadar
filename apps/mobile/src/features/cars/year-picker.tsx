@@ -17,10 +17,16 @@ type YearPickerProps = {
 };
 
 export function YearPicker({ visible, ...props }: YearPickerProps) {
-  return visible ? <YearSheet {...props} /> : null;
+  const [opening, setOpening] = useState(visible);
+  const [session, setSession] = useState(0);
+  if (visible !== opening) {
+    setOpening(visible);
+    if (visible) setSession((count) => count + 1);
+  }
+  return <YearSheet key={session} visible={visible} {...props} />;
 }
 
-function YearSheet({ value, onClose, onChange }: Omit<YearPickerProps, 'visible'>) {
+function YearSheet({ visible, value, onClose, onChange }: YearPickerProps) {
   const years = carYears();
   const [draft, setDraft] = useState(value ?? DEFAULT_PICKER_YEAR);
   const index = Math.max(0, years.indexOf(draft));
@@ -36,7 +42,7 @@ function YearSheet({ value, onClose, onChange }: Omit<YearPickerProps, 'visible'
   }
 
   return (
-    <Sheet visible onClose={onClose}>
+    <Sheet visible={visible} onClose={onClose}>
       <ThemedText type="subtitle">{t('car.year')}</ThemedText>
       <WheelPicker
         label={t('car.year')}

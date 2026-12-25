@@ -7,8 +7,85 @@ jest.mock('@/lib/haptics');
 
 jest.mock('react-native-reanimated', () => {
   const { Image, View } = jest.requireActual<typeof import('react-native')>('react-native');
+
+  type MockAnimation = {
+    target: number;
+    kind: 'timing' | 'spring';
+    done?: (finished: boolean) => void;
+  };
+  type MockRunning = { animation: MockAnimation; finish: (finished: boolean) => void };
+
+  const animations = {
+    hold: false,
+    running: [] as MockRunning[],
+    finishAll() {
+      [...animations.running].forEach((entry) => entry.finish(true));
+    },
+    cancelAll() {
+      [...animations.running].forEach((entry) => entry.finish(false));
+    },
+    reset() {
+      animations.hold = false;
+      animations.running = [];
+    },
+  };
+
+  const isAnimation = (value: unknown): value is MockAnimation =>
+    typeof value === 'object' && value !== null && 'kind' in value && 'target' in value;
+
+  function sharedValue(initial: number) {
+    let current = initial;
+    let running: MockRunning | null = null;
+    const stop = () => {
+      if (running) running.finish(false);
+    };
+    const assign = (next: number | MockAnimation) => {
+      stop();
+      if (!isAnimation(next)) {
+        current = next;
+        return;
+      }
+      if (!animations.hold) {
+        current = next.target;
+        next.done?.(true);
+        return;
+      }
+      const entry: MockRunning = {
+        animation: next,
+        finish: (finished) => {
+          if (running !== entry) return;
+          running = null;
+          animations.running = animations.running.filter((other) => other !== entry);
+          if (finished) current = next.target;
+          next.done?.(finished);
+        },
+      };
+      running = entry;
+      animations.running.push(entry);
+    };
+    return {
+      get value() {
+        return current;
+      },
+      set value(next: number | MockAnimation) {
+        assign(next);
+      },
+      get: () => current,
+      set: assign,
+    };
+  }
+
+  const animation =
+    (kind: 'timing' | 'spring') =>
+    (target: number, _config?: unknown, done?: (finished: boolean) => void) => ({
+      kind,
+      target,
+      done,
+    });
+
   return {
     __esModule: true,
+    __animations: animations,
     default: { Image, View, createAnimatedComponent: <T>(component: T) => component },
     Easing: {
       linear: (value: number) => value,
@@ -18,26 +95,17 @@ jest.mock('react-native-reanimated', () => {
     Extrapolation: { CLAMP: 'clamp' },
     interpolate: (value: number, input: number[], output: number[]) =>
       value <= input[0] ? output[0] : output[output.length - 1],
-    useSharedValue: (value: number) => ({
-      value,
-      get() {
-        return this.value;
-      },
-      set(next: number) {
-        this.value = next;
-      },
-    }),
+    useSharedValue: (value: number) => {
+      const { useRef } = jest.requireActual<typeof import('react')>('react');
+      const ref = useRef<ReturnType<typeof sharedValue> | null>(null);
+      if (ref.current === null) ref.current = sharedValue(value);
+      return ref.current;
+    },
     useAnimatedStyle: () => ({}),
     useAnimatedProps: () => ({}),
     withRepeat: (value: number) => value,
-    withTiming: (value: number, _config?: unknown, done?: (finished: boolean) => void) => {
-      done?.(true);
-      return value;
-    },
-    withSpring: (value: number, _config?: unknown, done?: (finished: boolean) => void) => {
-      done?.(true);
-      return value;
-    },
+    withTiming: animation('timing'),
+    withSpring: animation('spring'),
     cancelAnimation: () => {},
   };
 });
@@ -48,10 +116,36 @@ jest.mock('react-native-worklets', () => ({
 
 jest.mock('react-native-gesture-handler', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  const pan = {
+    enabled: true,
+    onUpdate: undefined as jest.Mock | undefined,
+    onEnd: undefined as jest.Mock | undefined,
+    onFinalize: undefined as jest.Mock | undefined,
+  };
+  const recorded = ['enabled', 'onUpdate', 'onEnd', 'onFinalize'];
+  const builder: unknown = new Proxy(
+    {},
+    {
+      get: (_target, key: string) => (value: unknown) => {
+        if (recorded.includes(key)) Object.assign(pan, { [key]: value });
+        return builder;
+      },
+    },
+  );
   const chain = (): unknown =>
     new Proxy(() => undefined, { get: () => chain, apply: () => chain() });
   return {
-    Gesture: new Proxy({}, { get: () => chain }),
+    __pan: pan,
+    Gesture: new Proxy(
+      {},
+      {
+        get: (_target, key: string) => () => {
+          if (key !== 'Pan') return chain();
+          pan.enabled = true;
+          return builder;
+        },
+      },
+    ),
     GestureDetector: ({ children }: { children: React.ReactNode }) => children,
     GestureHandlerRootView: View,
   };
