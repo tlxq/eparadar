@@ -9,6 +9,7 @@ create table public.notifications (
   post_id uuid references public.posts (id) on delete cascade,
   comment_id uuid references public.post_comments (id) on delete cascade,
   meetup_id uuid references public.meetups (id) on delete cascade,
+  withdrawn boolean not null default false,
   created_at timestamptz not null default now(),
   expires_at timestamptz not null default now() + interval '30 days',
   check (recipient_id <> actor_id),
@@ -46,6 +47,7 @@ create policy "people read their own notifications, except from someone they blo
   using (
     recipient_id = (select auth.uid())
     and expires_at > now()
+    and not withdrawn
     and not private.is_blocked_between((select auth.uid()), actor_id)
   );
 
@@ -129,7 +131,10 @@ begin
   end if;
   insert into public.notifications (recipient_id, actor_id, kind, friendship_id, post_id, comment_id, meetup_id)
   values (p_recipient, p_actor, p_kind, p_friendship, p_post, p_comment, p_meetup)
-  on conflict do nothing;
+  on conflict (recipient_id, kind, actor_id, (coalesce(comment_id, post_id, meetup_id, friendship_id)))
+  do update set withdrawn = false;
+exception when others then
+  raise warning 'notification % not saved: %', p_kind, sqlerrm;
 end;
 $$;
 
@@ -202,7 +207,7 @@ begin
   if not exists (
     select 1 from public.post_reactions r where r.post_id = old.post_id and r.user_id = old.user_id
   ) then
-    delete from public.notifications
+    update public.notifications set withdrawn = true
     where kind = 'post_reaction' and post_id = old.post_id and actor_id = old.user_id;
   end if;
   return null;
@@ -229,7 +234,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  delete from public.notifications
+  update public.notifications set withdrawn = true
   where kind = 'meetup_interest' and meetup_id = old.meetup_id and actor_id = old.user_id;
   return null;
 end;
@@ -377,8 +382,8 @@ begin
     ), '[]'::jsonb),
     'privacy_settings', (select jsonb_build_object('suggest_me', s.suggest_me) from privacy_settings s where s.user_id = me),
     'notifications', coalesce((
-      select jsonb_agg(jsonb_build_object('kind', n.kind, 'recipient_id', n.recipient_id, 'actor_id', n.actor_id, 'friendship_id', n.friendship_id, 'post_id', n.post_id, 'comment_id', n.comment_id, 'meetup_id', n.meetup_id, 'created_at', n.created_at, 'expires_at', n.expires_at))
-      from notifications n where me in (n.recipient_id, n.actor_id)
+      select jsonb_agg(jsonb_build_object('kind', n.kind, 'recipient_id', n.recipient_id, 'actor_id', n.actor_id, 'friendship_id', n.friendship_id, 'post_id', n.post_id, 'comment_id', n.comment_id, 'meetup_id', n.meetup_id, 'withdrawn', n.withdrawn, 'created_at', n.created_at, 'expires_at', n.expires_at))
+      from notifications n where n.actor_id = me or (n.recipient_id = me and not n.withdrawn)
     ), '[]'::jsonb),
     'notifications_seen_until', (select s.seen_until from notification_seen s where s.user_id = me),
     'app_events', coalesce((

@@ -1,6 +1,6 @@
 begin;
 
-select plan(35);
+select plan(40);
 
 select tests.create_user('a7000001-0000-0000-0000-000000000001', 'test_nt_alice', 'Alice');
 select tests.create_user('b7000002-0000-0000-0000-000000000002', 'test_nt_bob', 'Bob');
@@ -208,11 +208,25 @@ select is(
 
 delete from public.post_reactions where user_id = 'b7000002-0000-0000-0000-000000000002';
 
+select tests.login_as('a7000001-0000-0000-0000-000000000001');
+
 select is(
   (select count(*) from public.notifications where kind = 'post_reaction'),
   0::bigint,
-  'removing the last reaction removes the notification'
+  'removing the last reaction takes the row out of the list'
 );
+
+select is(
+  jsonb_path_exists(public.export_my_data(), '$.notifications[*] ? (@.kind == "post_reaction")'),
+  false,
+  'and out of the recipient''s export'
+);
+
+select tests.logout();
+
+update public.notifications set created_at = now() - interval '1 hour' where kind = 'post_reaction';
+update public.notifications set created_at = now() - interval '2 hours' where kind <> 'post_reaction';
+update public.notification_seen set seen_until = now() - interval '1 minute';
 
 insert into public.post_reactions (post_id, user_id, emoji) values
   ('a7100000-0000-0000-0000-000000000001', 'b7000002-0000-0000-0000-000000000002', '🔥');
@@ -227,6 +241,18 @@ select is(
   'add, remove, add leaves one notification'
 );
 
+select tests.login_as('a7000001-0000-0000-0000-000000000001');
+
+select is(
+  (select created_at from public.notifications where kind = 'post_reaction'),
+  now() - interval '1 hour',
+  'the row is back in the list with its first time'
+);
+
+select is(public.has_new_notifications(), false, 'add, remove, add does not bring the dot back');
+
+select tests.logout();
+
 delete from public.post_comments where id = 'a7300000-0000-0000-0000-000000000001';
 
 select is(
@@ -237,11 +263,15 @@ select is(
 
 delete from public.meetup_interests where user_id = 'b7000002-0000-0000-0000-000000000002';
 
+select tests.login_as('a7000001-0000-0000-0000-000000000001');
+
 select is(
   (select count(*) from public.notifications where kind = 'meetup_interest'),
   0::bigint,
-  'a withdrawn interest takes its notification with it'
+  'a withdrawn interest leaves the list'
 );
+
+select tests.logout();
 
 delete from public.meetups where id = 'a7400000-0000-0000-0000-000000000002';
 
@@ -262,7 +292,7 @@ select is(
 delete from public.posts where id = 'a7100000-0000-0000-0000-000000000001';
 
 select is(
-  (select count(*) from public.notifications where recipient_id = 'a7000001-0000-0000-0000-000000000001'),
+  (select count(*) from public.notifications where post_id = 'a7100000-0000-0000-0000-000000000001'),
   0::bigint,
   'a deleted post takes its comment and reaction notifications with it'
 );
@@ -294,9 +324,25 @@ select lives_ok($$select public.purge_expired_map_data()$$, 'the existing cleanu
 
 select results_eq(
   'select count(*) filter (where expires_at <= now()), count(*) filter (where expires_at > now()) from public.notifications',
-  'values (0::bigint, 1::bigint)',
-  'the cleanup job deletes notifications older than 30 days and leaves the new one'
+  'values (0::bigint, 2::bigint)',
+  'the cleanup job deletes notifications older than 30 days and leaves the newer ones'
 );
+
+alter table public.notifications add constraint nothing_fits check (false) not valid;
+
+select lives_ok(
+  $$insert into public.post_comments (id, post_id, author_id, body) values
+    ('a7300000-0000-0000-0000-000000000007', 'b7100000-0000-0000-0000-000000000002', 'c7000003-0000-0000-0000-000000000003', 'x')$$,
+  'a notification that cannot be saved does not stop the comment'
+);
+
+select is(
+  (select count(*) from public.post_comments where id = 'a7300000-0000-0000-0000-000000000007'),
+  1::bigint,
+  'and the comment is there'
+);
+
+alter table public.notifications drop constraint nothing_fits;
 
 insert into public.post_comments (post_id, author_id, body) values
   ('b7100000-0000-0000-0000-000000000002', 'c7000003-0000-0000-0000-000000000003', 'x');

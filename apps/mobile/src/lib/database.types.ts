@@ -785,6 +785,7 @@ export type Database = {
           meetup_id: string | null;
           post_id: string | null;
           recipient_id: string;
+          withdrawn: boolean;
         };
         Insert: {
           actor_id: string;
@@ -797,6 +798,7 @@ export type Database = {
           meetup_id?: string | null;
           post_id?: string | null;
           recipient_id: string;
+          withdrawn?: boolean;
         };
         Update: {
           actor_id?: string;
@@ -809,6 +811,7 @@ export type Database = {
           meetup_id?: string | null;
           post_id?: string | null;
           recipient_id?: string;
+          withdrawn?: boolean;
         };
         Relationships: [
           {
