@@ -79,7 +79,7 @@ beforeEach(() => {
   mockShown = visible;
   mockNewest = [visible];
   useToastStore.setState({ toast: null });
-  jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
 });
 
 describe('Visa vägen in the person sheet', () => {
@@ -118,6 +118,14 @@ describe('Visa vägen in the person sheet', () => {
     await waitFor(() =>
       expect(useToastStore.getState().toast?.message).toBe('Platsen syns inte längre.'),
     );
+    expect(Linking.openURL).not.toHaveBeenCalled();
+  });
+
+  it('opens nothing when the newest row says sharing is off', async () => {
+    await open();
+    mockNewest = [{ ...visible, sharing_enabled: false }];
+    await fireEvent.press(screen.getByLabelText('Visa vägen'));
+    await waitFor(() => expect(useToastStore.getState().toast).not.toBeNull());
     expect(Linking.openURL).not.toHaveBeenCalled();
   });
 

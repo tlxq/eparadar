@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { useState } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 
@@ -15,6 +16,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   SafeAreaView: ({ children }: { children: unknown }) => children,
 }));
+jest.mock('@/components/sheet');
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
 jest.mock('@/lib/profile', () => ({
   fetchProfile: () => Promise.resolve({ id: 'c1', display_name: 'Ella', avatar_url: null }),
@@ -50,15 +52,20 @@ function spot(expiresInMs: number): Spot {
   };
 }
 
-function renderSheet(current: Spot | null) {
-  return render(<SpotSheet spot={current} hereNow={0} myPosition={null} onClose={jest.fn()} />, {
-    wrapper: QueryWrapper,
-  });
+function Host({ initial }: { initial: Spot | null }) {
+  const [current, setCurrent] = useState(initial);
+  return (
+    <SpotSheet spot={current} hereNow={0} myPosition={null} onClose={() => setCurrent(null)} />
+  );
+}
+
+function renderSheet(initial: Spot | null) {
+  return render(<Host initial={initial} />, { wrapper: QueryWrapper });
 }
 
 beforeEach(() => {
   useToastStore.setState({ toast: null });
-  jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
 });
 
 afterEach(() => {

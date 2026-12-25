@@ -115,14 +115,14 @@ describe('meetup detail Visa vägen', () => {
   });
 
   it('opens the maps app while the häng is on', async () => {
-    jest.mocked(Linking.openURL).mockResolvedValue(true);
+    jest.mocked(Linking.openURL).mockResolvedValue(undefined);
     const screen = await render(<MeetupScreen />, { wrapper: QueryWrapper });
     await fireEvent.press(screen.getByLabelText('Visa vägen'));
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledTimes(1));
   });
 
   it('opens nothing when the häng ended after the screen opened', async () => {
-    jest.mocked(Linking.openURL).mockResolvedValue(true);
+    jest.mocked(Linking.openURL).mockResolvedValue(undefined);
     const screen = await render(<MeetupScreen />, { wrapper: QueryWrapper });
     mockNewest = { ...mockNewest, starts_at: '2020-01-01T18:00:00Z' };
     await fireEvent.press(screen.getByLabelText('Visa vägen'));

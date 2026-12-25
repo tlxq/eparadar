@@ -49,7 +49,7 @@ describe('directionsUrls', () => {
 describe('openDirections', () => {
   it('opens the first link on Android', async () => {
     jest.replaceProperty(Platform, 'OS', 'android');
-    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     expect(await openDirections(place)).toBe(true);
     expect(open).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledWith('geo:59.329300,18.068600?q=59.329300,18.068600');
@@ -60,7 +60,7 @@ describe('openDirections', () => {
     const open = jest
       .spyOn(Linking, 'openURL')
       .mockRejectedValueOnce(new Error('no app'))
-      .mockResolvedValue(true);
+      .mockResolvedValue(undefined);
     expect(await openDirections(place)).toBe(true);
     expect(open).toHaveBeenLastCalledWith(
       'https://www.google.com/maps/dir/?api=1&destination=59.329300,18.068600',
@@ -68,7 +68,7 @@ describe('openDirections', () => {
   });
 
   it('opens nothing for bad numbers', async () => {
-    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     expect(await openDirections({ lat: NaN, lng: 1 })).toBe(false);
     expect(open).not.toHaveBeenCalled();
   });
@@ -89,14 +89,14 @@ describe('showWay', () => {
   });
 
   it('says the place is gone and opens nothing', async () => {
-    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await showWay(async () => null);
     expect(open).not.toHaveBeenCalled();
     expect(useToastStore.getState().toast?.message).toBe('Platsen syns inte längre.');
   });
 
   it('opens nothing when the newest data cannot be read', async () => {
-    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await showWay(async () => {
       throw new Error('offline');
     });
