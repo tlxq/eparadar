@@ -52,6 +52,10 @@ What a senior on a small team holds an app for 15-year-olds to. Each line links 
 
 - Everything you can tap is at least 48 × 48 dp. A small icon keeps its look; its tap area grows (`hitSlop`). Two exceptions, as in WCAG 2.5.8: a link inside a sentence, and a name beside an avatar that opens the same thing (screen readers skip the name and read the avatar).
 
+## Links in people's texts
+
+- Chat messages, inlägg and comments make `http://`, `https://` and `www.` addresses tappable through `LinkifiedText` (`src/lib/links.ts` decides what is a link). The text shown is exactly what was written. An address with a user part, hidden or direction-changing characters, lookalike letters in the host, an IP number or a very long address stays plain text, and so does every other scheme. A link that cannot open gives a toast. The quoted text in a reply and the chat list preview stay plain.
+
 ## Showing that something worked
 
 - Show it where it changed: the switch moves, the row says "Sparad".
