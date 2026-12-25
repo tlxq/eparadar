@@ -35,9 +35,9 @@ describe('i18n', () => {
   });
 
   it('picks the plural form from the count', () => {
-    expect(t('evening.spots', { count: 1 })).toBe('1 pin');
-    expect(t('evening.spots', { count: 2 })).toBe('2 pins');
-    expect(t('evening.spots', { count: 0 })).toBe('0 pins');
+    expect(t('tabs.chatBadge', { count: 1 })).toBe('Chatt, 1 oläst');
+    expect(t('tabs.chatBadge', { count: 2 })).toBe('Chatt, 2 olästa');
+    expect(t('tabs.chatBadge', { count: 0 })).toBe('Chatt, 0 olästa');
   });
 
   it('picks the plural form without Intl.PluralRules, as on Hermes', () => {
@@ -45,8 +45,8 @@ describe('i18n', () => {
     Object.defineProperty(Intl, 'PluralRules', { value: undefined, configurable: true });
     i18next.services.pluralResolver.clearCache();
     try {
-      expect(t('evening.spots', { count: 1 })).toBe('1 pin');
-      expect(t('evening.spots', { count: 3 })).toBe('3 pins');
+      expect(t('tabs.chatBadge', { count: 1 })).toBe('Chatt, 1 oläst');
+      expect(t('tabs.chatBadge', { count: 3 })).toBe('Chatt, 3 olästa');
     } finally {
       Object.defineProperty(Intl, 'PluralRules', { value: real, configurable: true });
       i18next.services.pluralResolver.clearCache();
