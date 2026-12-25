@@ -1,4 +1,5 @@
 import type { Message } from '@/features/chat/api';
+import { toQuote } from '@/features/chat/reply';
 
 type DraftInput = {
   id: string;
@@ -7,6 +8,7 @@ type DraftInput = {
   caption: string;
   uri: string;
   sender: Message['sender'];
+  replyTo?: Message | null;
   now?: Date;
 };
 
@@ -19,6 +21,8 @@ export function buildImageDraft(input: DraftInput): Message {
     image_path: null,
     post_id: null,
     meetup_id: null,
+    reply_to_id: input.replyTo?.id ?? null,
+    reply: input.replyTo ? toQuote(input.replyTo) : null,
     created_at: (input.now ?? new Date()).toISOString(),
     sender: input.sender,
     reactions: [],
@@ -37,6 +41,7 @@ export async function deliverDraft(
       senderId: string;
       body: string;
       imagePath: string | null;
+      replyToId: string | null;
     }) => Promise<void>;
   },
 ) {
@@ -47,5 +52,6 @@ export async function deliverDraft(
     senderId: draft.sender_id,
     body: draft.body,
     imagePath,
+    replyToId: draft.reply_to_id,
   });
 }

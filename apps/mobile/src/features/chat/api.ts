@@ -2,6 +2,7 @@ import { type ProfileSummary, PROFILE_CARD } from '@/lib/profile';
 import { type Conversation, lastActivity } from '@/lib/chat-state';
 import type { DbRow } from '@/lib/db-types';
 import { uploadFile } from '@/lib/image-upload';
+import { REPLY_QUOTE_SELECT, type ReplyQuote } from '@/features/chat/reply';
 import { supabase } from '@/lib/supabase';
 
 export const MAX_MESSAGE_LENGTH = 2000;
@@ -9,6 +10,7 @@ export const MAX_MESSAGE_LENGTH = 2000;
 export type Message = DbRow<'messages'> & {
   sender: ProfileSummary | null;
   reactions: { user_id: string; emoji: string }[];
+  reply?: ReplyQuote | null;
   pending?: boolean;
   failed?: boolean;
   localImageUri?: string;
@@ -162,7 +164,7 @@ export async function fetchMessages(conversationId: string): Promise<Message[]> 
   const { data, error } = await supabase
     .from('messages')
     .select(
-      `*, sender:profiles!messages_sender_id_fkey(${PROFILE_CARD}), reactions:message_reactions(user_id, emoji)`,
+      `*, sender:profiles!messages_sender_id_fkey(${PROFILE_CARD}), reactions:message_reactions(user_id, emoji), reply:reply_to_id(${REPLY_QUOTE_SELECT})`,
     )
     .eq('conversation_id', conversationId)
     .order('created_at', { ascending: false })
@@ -179,6 +181,7 @@ export async function sendMessage(input: {
   imagePath?: string | null;
   postId?: string | null;
   meetupId?: string | null;
+  replyToId?: string | null;
 }) {
   const { error } = await supabase.from('messages').insert({
     id: input.id,
@@ -188,6 +191,7 @@ export async function sendMessage(input: {
     image_path: input.imagePath ?? null,
     post_id: input.postId ?? null,
     meetup_id: input.meetupId ?? null,
+    ...(input.replyToId ? { reply_to_id: input.replyToId } : {}),
   });
   if (error && !(input.id && error.code === '23505')) throw error;
 }

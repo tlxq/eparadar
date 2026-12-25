@@ -824,7 +824,20 @@
     "photoInChat": "Bild i chatten",
     "group": "Grupp",
     "toChats": "Till chattar",
-    "wave": "👋"
+    "wave": "👋",
+    "reply": "Svara",
+    "replyingTo": "Svarar {{name}}",
+    "replyingToSelf": "Svarar dig själv",
+    "cancelReply": "Avbryt svar",
+    "you": "Du",
+    "quoteGone": "Meddelandet finns inte längre",
+    "quoteFar": "Meddelandet ligger längre upp i chatten än vad som är laddat.",
+    "quotePost": "Inlägg",
+    "quoteMeetup": "Häng",
+    "quoteLabel": "Svar till {{name}}: {{text}}",
+    "quoteHint": "Tryck för att visa meddelandet",
+    "quoteGoneLabel": "Svar till ett meddelande som inte finns längre",
+    "replyGone": "Meddelandet du svarade på har tagits bort."
   },
   "newChat": {
     "removeName": "Ta bort {{name}}",

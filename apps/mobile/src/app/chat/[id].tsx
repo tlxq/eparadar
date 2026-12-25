@@ -322,6 +322,8 @@ export default function ConversationScreen() {
       image_path: null,
       post_id: null,
       meetup_id: null,
+      reply_to_id: null,
+      reply: null,
       created_at: new Date().toISOString(),
       sender: myProfile
         ? {
