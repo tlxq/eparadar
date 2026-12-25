@@ -11,6 +11,7 @@ name: Skriv ett inlägg
 - scrollUntilVisible:
     element: 'Tvättad och klar inför helgen\.'
     direction: DOWN
+    centerElement: true
 - assertNotVisible: '.*Ny avgas på Saaben.*'
 - waitForAnimationToEnd:
     timeout: 5000

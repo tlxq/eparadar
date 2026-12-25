@@ -17,6 +17,7 @@ name: Inställningar
 - takeScreenshot: installningar
 - scrollUntilVisible:
     element: Radera konto
+- scroll
 - assertVisible: 'Version .*'
 - waitForAnimationToEnd:
     timeout: 5000
