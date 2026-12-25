@@ -246,7 +246,9 @@ the desk): `tools/photo-night <in> <out>` grades one to night and `tools/photo-s
   uploads through the Storage API.
 - Supabase's ports (54320–54329) sit inside Linux's range for outgoing ports, so on a GitHub runner
   a random connection can take one first ("failed to bind host port ... address already in use").
-  `start_supabase` (`tools/lib/stack.sh`) reserves them on GitHub Actions before it starts the stack.
+  `reserve_supabase_ports` (`tools/lib/stack.sh`) keeps new connections off them: first in the shared
+  `setup` action, before any download, and again when the stack starts. It can't free a port already taken; a failed
+  start prints who holds it.
 - Writing database tests: [supabase/tests/README.md](../supabase/tests/README.md).
 
 **Driving the app with mobile-mcp** (`.mcp.json`; it drives whatever `adb devices` lists and never

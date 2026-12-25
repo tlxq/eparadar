@@ -50,11 +50,14 @@ functions_up() {
   [ "$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "$SUPABASE_URL/functions/v1/check-sign-up-age")" -lt 500 ]
 }
 
+reserve_supabase_ports() {
+  [ -n "${GITHUB_ACTIONS:-}" ] || return 0
+  sudo -n sysctl -qw net.ipv4.ip_local_reserved_ports=54320-54329
+}
+
 start_supabase() {
   local skip=()
-  if [ -n "${GITHUB_ACTIONS:-}" ]; then
-    sudo -n sysctl -qw net.ipv4.ip_local_reserved_ports=54320-54329
-  fi
+  reserve_supabase_ports
   if [ -n "${CI:-}" ]; then
     case "${1:-app}" in
       db) skip=(-x "studio,imgproxy,logflare,vector,edge-runtime,mailpit,realtime,postgres-meta,supavisor") ;;
@@ -62,7 +65,12 @@ start_supabase() {
     esac
   fi
   supabase --workdir "$STACK_ROOT" stop >/dev/null 2>&1 || true
-  supabase --workdir "$STACK_ROOT" start "${skip[@]}"
+  supabase --workdir "$STACK_ROOT" start "${skip[@]}" && return
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then
+    echo "Who holds Supabase's ports:"
+    sudo -n ss -Htanp '( sport >= :54320 and sport <= :54329 )' || true
+  fi
+  return 1
 }
 
 stop_supabase() {
