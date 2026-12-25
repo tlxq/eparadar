@@ -139,32 +139,12 @@ h2 {
   gap: 18px;
   background: #0b0e14;
   border-radius: 22px;
-  padding: 8px 22px 8px 8px;
+  padding: 16px 22px;
   font-size: 16px;
   font-weight: 600;
 }
 .panel p {
   min-width: 11.5em;
-}
-.vis {
-  display: flex;
-  background: #1d2330;
-  border-radius: 16px;
-  padding: 4px;
-}
-.vis button {
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 12px;
-  cursor: pointer;
-}
-.vis button[aria-pressed='true'] {
-  background: var(--paper);
-  color: var(--ink);
 }
 .pins {
   position: absolute;
@@ -278,11 +258,8 @@ header nav .small {
 @media (max-width: 480px) {
   .panel {
     gap: 12px;
-    padding-right: 14px;
+    padding: 14px;
     font-size: 15px;
-  }
-  .vis button {
-    padding: 0 12px;
   }
   .panel p {
     min-width: 0;
@@ -332,20 +309,15 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 .small:active,
-.cta:active,
-.vis button:active {
+.cta:active {
   transform: scale(0.97);
 }
 .small,
-.cta,
-.vis button {
+.cta {
   transition:
     gap 0.25s cubic-bezier(0.2, 0.9, 0.2, 1),
     transform 0.12s,
     background-color 0.2s;
-}
-.vis button[aria-pressed='false']:hover {
-  background: #2b3345;
 }
 .home:hover {
   opacity: 0.8;
@@ -376,8 +348,7 @@ button {
 }
 @media (prefers-reduced-motion: reduce) {
   .small,
-  .cta,
-  .vis button {
+  .cta {
     transition: none;
   }
 }
@@ -920,6 +891,29 @@ footer {
 .ghost {
   left: 11px;
   top: 32px;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color 0.2s,
+    scale 0.12s;
+}
+.ghost::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--s) - 48px) / 2);
+}
+.ghost:active {
+  scale: 0.92;
+}
+.ghost.tap {
+  animation: ghost-pop 0.45s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+@keyframes ghost-pop {
+  40% {
+    scale: 1.22;
+  }
 }
 .ghost svg {
   transition: opacity 0.16s;
@@ -928,7 +922,8 @@ footer {
   opacity: 0;
 }
 .hidden-me .ghost {
-  background: #232833;
+  background: var(--paper);
+  color: var(--ink);
 }
 .hidden-me .ghost svg {
   opacity: 0;
@@ -1031,20 +1026,23 @@ footer {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
-    padding: 10px 20px 18px 10px;
+    padding: 16px 20px;
     bottom: calc(50svh - 100px);
     left: auto;
     translate: calc(var(--pw, 360px) / 2 + 40px + 50%) 0;
   }
   .panel p {
-    padding-left: 10px;
     min-width: 11.5em;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .crew,
+  .ghost,
   .ghost svg {
     transition: none;
+  }
+  .ghost.tap {
+    animation: none;
   }
 }
 @media (max-width: 799px) {

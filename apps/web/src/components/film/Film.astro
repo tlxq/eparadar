@@ -121,15 +121,15 @@ const tabs = (now: string) =>
           <div class="pin"><img src={pin18.src} alt="" /><b>Saga</b></div>
           <div class="pin meet"><b>{PHONE.meet}</b></div>
         </div>
-        <div class="phone" aria-hidden="true">
-          <div class="ctl ghost">
+        <div class="phone">
+          <button class="ctl ghost" type="button" aria-pressed="false" aria-label={t.ghostLabel}>
             <Icon name="ghost" /><Icon name="ghost" filled />
-          </div>
-          <div class="ctl cal"><Icon name="calendar-blank" /><b>1</b></div>
-          <div class="ctl lay"><Icon name="stack" /></div>
-          <div class="ctl aim"><Icon name="crosshair" /></div>
-          <div class="ctl plus"><Icon name="plus" /></div>
-          <div class="tabs" lang="sv">
+          </button>
+          <div class="ctl cal" aria-hidden="true"><Icon name="calendar-blank" /><b>1</b></div>
+          <div class="ctl lay" aria-hidden="true"><Icon name="stack" /></div>
+          <div class="ctl aim" aria-hidden="true"><Icon name="crosshair" /></div>
+          <div class="ctl plus" aria-hidden="true"><Icon name="plus" /></div>
+          <div class="tabs" lang="sv" aria-hidden="true">
             {
               tabs('map-trifold').map((x) => (
                 <span class={x.now ? 'now' : undefined}>
@@ -159,10 +159,6 @@ const tabs = (now: string) =>
     <section class="c sec" aria-labelledby="h-road"><h2 id="h-road">{t.road}</h2></section>
     <div class="d sec">
       <div class="panel">
-        <div class="vis" role="group" aria-label={t.visLabel}>
-          <button aria-pressed="true">{t.visible}</button>
-          <button aria-pressed="false">{t.hidden}</button>
-        </div>
         <p role="status" data-on={t.visibleText} data-off={t.hiddenText}>{t.visibleText}</p>
       </div>
     </div>
