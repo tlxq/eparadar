@@ -10,7 +10,14 @@ name: Kartan säger när polare är dolda
     timeout: 10000
 - takeScreenshot: kartlager
 - tapOn: Visa polare på kartan
-- back
+- swipe:
+    from:
+      id: sheet-handle
+    direction: DOWN
+    duration: 600
+- extendedWaitUntil:
+    notVisible: Visa polare på kartan
+    timeout: 5000
 - assertVisible: Polare är dolda
 - takeScreenshot: karta-kompisar-dolda
 - tapOn: 'Välj vad kartan visar, något är dolt'
