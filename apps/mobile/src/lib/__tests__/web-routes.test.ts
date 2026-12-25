@@ -24,7 +24,11 @@ describe('onWeb', () => {
 
   it('opens Polare so a class mate can accept a request on the web', () => {
     expect(onWeb('tabs', 'friends')).toBe(true);
-    expect(onWeb('root', 'friends/add')).toBe(false);
+  });
+
+  it('opens adding a polare, a shared polare link and the scan route, so an iPhone user can add from a link', () => {
+    for (const name of ['friends/add', 'friends/scan', 'u/[username]'])
+      expect(onWeb('root', name)).toBe(true);
   });
 
   it('opens the map on the web', () => {

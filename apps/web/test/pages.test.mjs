@@ -286,3 +286,9 @@ test('every inline script that runs has its hash in the page CSP', () => {
     }
   }
 });
+
+test('/u sends an iPhone user on to the same polare in the web app', () => {
+  const html = pages.find((page) => page.name === 'u/index.html').html;
+  assert.match(html, /id="web"/);
+  assert.ok(html.includes('/u/${'));
+});

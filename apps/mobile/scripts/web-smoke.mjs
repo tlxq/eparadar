@@ -307,10 +307,37 @@ try {
       throw new Error(`downloaded ${file.suggestedFilename()}`);
   });
 
-  await check('a screen only in the app says Finns i appen', async () => {
+  await check('Lägg till polare works on the web, without Skanna kod', async () => {
     await page.goto(`${base}/friends/add`);
-    await page.getByText('Finns i appen').waitFor();
-    await page.getByText('Hämta appen').waitFor();
+    await page.getByLabel('Användarnamn').waitFor();
+    if (await page.getByText('Skanna kod').count()) throw new Error('Skanna kod is showing');
+    await page.goto(`${base}/friends/scan`);
+    await page.getByLabel('Användarnamn').waitFor();
+    await page.waitForURL(`${base}/friends/add`);
+  });
+
+  await check('a shared polare link opens that person for a signed-in visitor', async () => {
+    await page.goto(`${base}/u/saga`);
+    await page.getByText('Saga Lind').first().waitFor();
+  });
+
+  await check('a signed-out visitor to a polare link signs in and comes back to it', async () => {
+    const out = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    try {
+      const visitor = await out.newPage();
+      await signIn(visitor, base, 'ella@test.se', '/u/saga');
+      await visitor.getByText('Saga Lind').first().waitFor();
+      await visitor.waitForURL(/\/person\//);
+    } finally {
+      await out.close();
+    }
+  });
+
+  await check('the web page is Swedish, titled and noindex', async () => {
+    const lang = await page.locator('html').getAttribute('lang');
+    const robots = await page.locator('meta[name="robots"]').getAttribute('content');
+    if (lang !== 'sv' || robots !== 'noindex' || (await page.title()) !== 'epaRadar')
+      throw new Error(`${lang} ${robots} ${await page.title()}`);
   });
 
   await check('Karta draws the map inside the web frame', async () => {
