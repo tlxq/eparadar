@@ -21,7 +21,7 @@ name: Chatta med en polare
 - extendedWaitUntil:
     visible: Klockan fem
     timeout: 15000
-- assertVisible: 'Svar till Du: Ses vid macken'
+- assertVisible: 'Svar till dig: Ses vid macken'
 - hideKeyboard
 - takeScreenshot: chatt-svar
 - back

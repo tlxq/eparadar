@@ -94,8 +94,8 @@ describe('deliverDraft', () => {
     expect(result.replyDropped).toBe(false);
   });
 
-  it.each(['23503', '42501'])(
-    'sends a reply as an ordinary message when the original is gone (%s)',
+  it.each(['23503', '42501', 'PGRST204', '42703'])(
+    'sends a reply as an ordinary message when it cannot be linked (%s)',
     async (code) => {
       const send = jest.fn<Send>().mockRejectedValueOnce({ code }).mockResolvedValueOnce(undefined);
       const failed = { ...draft, localImageUri: undefined, reply_to_id: 'o1' };

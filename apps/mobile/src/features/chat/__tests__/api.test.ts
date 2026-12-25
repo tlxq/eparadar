@@ -28,6 +28,7 @@ import {
   setGroupAvatar,
   unsendMessage,
 } from '@/features/chat/api';
+import { quoteState } from '@/features/chat/reply';
 import { type Conversation } from '@/lib/chat-state';
 
 const failure = { code: '42501', message: 'denied' };
@@ -285,9 +286,20 @@ describe('fetchMessages with replies', () => {
     expect(rows[0].reply).toBeNull();
   });
 
-  it('fails when the originals cannot be read', async () => {
-    mockFrom.mockReturnValueOnce(query({ data: [row('m2', 'old')], error: null }));
+  it('still returns the messages when the originals cannot be read, with the quote unknown', async () => {
+    mockFrom.mockReturnValueOnce(
+      query({ data: [row('m2', 'old'), row('m3', 'm1'), row('m1', null)], error: null }),
+    );
     mockFrom.mockReturnValueOnce(query({ data: null, error: failure }));
-    await expect(fetchMessages('c1')).rejects.toEqual(failure);
+    const rows = await fetchMessages('c1');
+    expect(rows.map((message) => message.id)).toEqual(['m1', 'm3', 'm2']);
+    expect(rows[2].reply).toBeUndefined();
+    expect(rows[1].reply?.id).toBe('m1');
+    expect(quoteState(rows[2], new Set())).toEqual({ kind: 'unknown' });
+
+    mockFrom.mockReturnValueOnce(query({ data: [row('m2', 'old')], error: null }));
+    mockFrom.mockReturnValueOnce(query({ data: [row('old', null)], error: null }));
+    const healed = await fetchMessages('c1');
+    expect(healed[0].reply?.id).toBe('old');
   });
 });

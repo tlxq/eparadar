@@ -198,12 +198,13 @@ export async function fetchMessages(conversationId: string): Promise<Message[]> 
       ),
     ),
   ];
-  const far = await fetchQuotes(missing);
+  const far = await fetchQuotes(missing).catch(() => null);
   return messages.map((message) => {
     if (!message.reply_to_id) return message;
     const original = loaded.get(message.reply_to_id);
-    const reply = original ? toQuote(original) : (far.get(message.reply_to_id) ?? null);
-    return { ...message, reply };
+    if (original) return { ...message, reply: toQuote(original) };
+    if (!far) return message;
+    return { ...message, reply: far.get(message.reply_to_id) ?? null };
   });
 }
 

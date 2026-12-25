@@ -6,9 +6,10 @@ import { View as MockView } from 'react-native';
 import { QueryWrapper } from '@/test-utils/query-client';
 
 jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'light' }));
+const mockRoute = { id: 'c1' };
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), dismissTo: jest.fn() },
-  useLocalSearchParams: () => ({ id: 'c1' }),
+  useLocalSearchParams: () => ({ id: mockRoute.id }),
 }));
 jest.mock('expo-router/react-navigation', () => ({
   useIsFocused: () => false,
@@ -96,6 +97,7 @@ jest.mock('@/features/chat/api', () => ({
 
 import ConversationScreen from '@/app/chat/[id]';
 import { fetchConversation, fetchMessages, sendMessage, type Message } from '@/features/chat/api';
+import { haptic } from '@/lib/haptics';
 import { useToastStore } from '@/store/toast';
 
 const mockFetchMessages = jest.mocked(fetchMessages);
@@ -146,6 +148,7 @@ async function replyToOriginal() {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockRoute.id = 'c1';
   useToastStore.getState().dismiss();
   jest.mocked(fetchConversation).mockResolvedValue({
     id: 'c1',
@@ -229,7 +232,87 @@ describe('replying in a chat', () => {
     await fireEvent.press(screen.getByLabelText('Skicka'));
     await waitFor(() => expect(mockSend).toHaveBeenCalledTimes(2));
     expect(mockSend).toHaveBeenLastCalledWith(expect.objectContaining({ replyToId: null }));
-    expect(useToastStore.getState().toast?.message).toContain('har tagits bort');
+    const toast = useToastStore.getState().toast?.message;
+    expect(toast).toContain('skickades som ett vanligt meddelande');
+    expect(toast).not.toContain('borttaget');
+    expect(toast).not.toContain('har tagits bort');
+  });
+
+  it('sends a reply without the link when the database has no reply column yet', async () => {
+    await openChat([original]);
+    await replyToOriginal();
+    mockSend.mockRejectedValueOnce({ code: 'PGRST204' });
+    await fireEvent.changeText(screen.getByLabelText('Meddelande'), 'Ja');
+    await fireEvent.press(screen.getByLabelText('Skicka'));
+    await waitFor(() => expect(mockSend).toHaveBeenCalledTimes(2));
+    expect(mockSend).toHaveBeenLastCalledWith(expect.objectContaining({ replyToId: null }));
+    expect(screen.queryByText(/Skickades inte/)).toBeNull();
+  });
+
+  it('keeps a failed reply retry from failing forever once the original is gone', async () => {
+    await openChat([original]);
+    await replyToOriginal();
+    mockSend.mockRejectedValueOnce({ code: '08006' });
+    await fireEvent.changeText(screen.getByLabelText('Meddelande'), 'Ja');
+    await fireEvent.press(screen.getByLabelText('Skicka'));
+    const retry = await screen.findByLabelText(/Skickades inte/);
+    mockSend.mockRejectedValueOnce({ code: '23503' });
+    await fireEvent.press(retry);
+
+    await waitFor(() => expect(mockSend).toHaveBeenCalledTimes(3));
+    expect(mockSend).toHaveBeenLastCalledWith(expect.objectContaining({ replyToId: null }));
+    expect(screen.queryByLabelText(/Skickades inte/)).toBeNull();
+    expect(useToastStore.getState().toast?.message).toContain('skickades som ett vanligt');
+  });
+
+  it('drops a reply being written when the screen moves to another conversation', async () => {
+    const ui = await openChat([original]);
+    await replyToOriginal();
+    expect(screen.getByText('Svarar Ella')).toBeTruthy();
+
+    mockRoute.id = 'c2';
+    await ui.rerender(
+      <QueryWrapper>
+        <ConversationScreen />
+      </QueryWrapper>,
+    );
+
+    expect(screen.queryByText('Svarar Ella')).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Meddelande'), 'Hej');
+    await fireEvent.press(screen.getByLabelText('Skicka'));
+    expect(mockSend).toHaveBeenCalledWith(
+      expect.objectContaining({ conversationId: 'c2', replyToId: null }),
+    );
+  });
+
+  it('gives one tick for starting a reply from the menu, none from the screen itself', async () => {
+    await openChat([original]);
+    await replyToOriginal();
+    expect(haptic).not.toHaveBeenCalledWith('replyReady');
+  });
+
+  it('shows a quote with no claim that it is gone when the originals could not be read', async () => {
+    await openChat([message('m2', 'Fem passar', { reply_to_id: 'old' })]);
+    expect(screen.getByLabelText('Svar på ett meddelande')).toBeTruthy();
+    expect(screen.queryByLabelText('Svar till ett meddelande som inte finns längre')).toBeNull();
+  });
+
+  it('says dig, not Du, in the label of a quote of my own message', async () => {
+    const mine = message('m1', 'Ses vid macken', { sender_id: 'me' });
+    const quoted = message('m2', 'Fem passar', {
+      reply_to_id: 'm1',
+      reply: {
+        id: 'm1',
+        body: 'Ses vid macken',
+        sender_id: 'me',
+        image_path: null,
+        post_id: null,
+        meetup_id: null,
+        sender: { display_name: 'Mio' },
+      },
+    });
+    await openChat([message('m0', 'Hej'), mine, quoted]);
+    expect(screen.getByLabelText('Svar till dig: Ses vid macken')).toBeTruthy();
   });
 
   it('takes quotes off the screen when their original is unsent, even one that was not loaded', async () => {

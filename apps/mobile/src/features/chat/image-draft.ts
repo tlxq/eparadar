@@ -1,5 +1,5 @@
 import type { Message } from '@/features/chat/api';
-import { isReplyTargetGone, toQuote } from '@/features/chat/reply';
+import { isReplyNotSendable, toQuote } from '@/features/chat/reply';
 
 type DraftInput = {
   id: string;
@@ -58,7 +58,7 @@ export async function deliverDraft(
     await deps.send(input);
     return { replyDropped: false };
   } catch (error) {
-    if (!input.replyToId || !isReplyTargetGone(error)) throw error;
+    if (!input.replyToId || !isReplyNotSendable(error)) throw error;
     await deps.send({ ...input, replyToId: null });
     return { replyDropped: true };
   }

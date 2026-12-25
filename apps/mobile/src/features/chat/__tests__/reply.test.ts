@@ -2,7 +2,8 @@ import { describe, expect, it } from '@jest/globals';
 
 import {
   canReplyTo,
-  isReplyTargetGone,
+  isReplyNotSendable,
+  quoteLabel,
   quoteName,
   quoteState,
   quoteText,
@@ -47,6 +48,12 @@ describe('quoteName and replyBarName', () => {
     expect(quoteName('u2', null, 'me')).not.toBe('');
   });
 
+  it('says dig, not Du, inside the spoken label of a quote of my own message', () => {
+    const own = toQuote({ ...base, sender_id: 'me' });
+    expect(quoteLabel(own, 'me')).toBe('Svar till dig: Hej där');
+    expect(quoteLabel(toQuote(base), 'me')).toBe('Svar till Ella: Hej där');
+  });
+
   it('says who the bar answers', () => {
     expect(replyBarName(base, 'me')).toBe('Svarar Ella');
     expect(replyBarName({ ...base, sender_id: 'me' }, 'me')).toBe('Svarar dig själv');
@@ -62,6 +69,10 @@ describe('quoteState', () => {
 
   it('is gone when the pointer is set but the original is not readable', () => {
     expect(quoteState({ reply_to_id: 'm1', reply: null }, new Set())).toEqual({ kind: 'gone' });
+  });
+
+  it('is unknown, not gone, when the quote was never fetched', () => {
+    expect(quoteState({ reply_to_id: 'm1' }, new Set())).toEqual({ kind: 'unknown' });
   });
 
   it('knows whether the original is loaded', () => {
@@ -93,11 +104,13 @@ describe('swipePull', () => {
   });
 });
 
-describe('isReplyTargetGone', () => {
-  it('recognises a missing original and a refused pointer', () => {
-    expect(isReplyTargetGone({ code: '23503' })).toBe(true);
-    expect(isReplyTargetGone({ code: '42501' })).toBe(true);
-    expect(isReplyTargetGone({ code: '08006' })).toBe(false);
-    expect(isReplyTargetGone(null)).toBe(false);
+describe('isReplyNotSendable', () => {
+  it('recognises a missing original, a refused pointer and a database without the column', () => {
+    expect(isReplyNotSendable({ code: '23503' })).toBe(true);
+    expect(isReplyNotSendable({ code: '42501' })).toBe(true);
+    expect(isReplyNotSendable({ code: 'PGRST204' })).toBe(true);
+    expect(isReplyNotSendable({ code: '42703' })).toBe(true);
+    expect(isReplyNotSendable({ code: '08006' })).toBe(false);
+    expect(isReplyNotSendable(null)).toBe(false);
   });
 });

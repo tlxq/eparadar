@@ -835,9 +835,12 @@
     "quotePost": "Inlägg",
     "quoteMeetup": "Häng",
     "quoteLabel": "Svar till {{name}}: {{text}}",
+    "quoteLabelSelf": "Svar till dig: {{text}}",
+    "quoteUnknown": "Svar på ett meddelande",
     "quoteHint": "Tryck för att visa meddelandet",
     "quoteGoneLabel": "Svar till ett meddelande som inte finns längre",
-    "replyGone": "Meddelandet du svarade på har tagits bort."
+    "replyGone": "Meddelandet du svarade på har tagits bort.",
+    "replyDropped": "Svaret kunde inte kopplas till meddelandet. Det skickades som ett vanligt meddelande."
   },
   "newChat": {
     "removeName": "Ta bort {{name}}",

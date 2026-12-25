@@ -57,6 +57,15 @@ export function toQuote(message: Message): ReplyQuote {
   };
 }
 
+export function quoteLabel(quote: ReplyQuote, myUserId: string | undefined): string {
+  const text = quoteText(quote);
+  if (quote.sender_id === myUserId) return t('chat.quoteLabelSelf', { text });
+  return t('chat.quoteLabel', {
+    name: quoteName(quote.sender_id, quote.sender?.display_name, myUserId),
+    text,
+  });
+}
+
 export function replyBarName(message: Message, myUserId: string | undefined): string {
   if (message.sender_id === myUserId) return t('chat.replyingToSelf');
   return t('chat.replyingTo', {
@@ -65,13 +74,17 @@ export function replyBarName(message: Message, myUserId: string | undefined): st
 }
 
 export type QuoteState =
-  { kind: 'none' } | { kind: 'gone' } | { kind: 'quote'; quote: ReplyQuote; loaded: boolean };
+  | { kind: 'none' }
+  | { kind: 'gone' }
+  | { kind: 'unknown' }
+  | { kind: 'quote'; quote: ReplyQuote; loaded: boolean };
 
 export function quoteState(
   message: Pick<Message, 'reply_to_id' | 'reply'>,
   loadedIds: ReadonlySet<string>,
 ): QuoteState {
   if (!message.reply_to_id) return { kind: 'none' };
+  if (message.reply === undefined) return { kind: 'unknown' };
   if (!message.reply) return { kind: 'gone' };
   return { kind: 'quote', quote: message.reply, loaded: loadedIds.has(message.reply_to_id) };
 }
@@ -103,8 +116,15 @@ export function swipePull(translationX: number) {
 
 const FOREIGN_KEY_VIOLATION = '23503';
 const POLICY_VIOLATION = '42501';
+const COLUMN_NOT_IN_CACHE = 'PGRST204';
+const UNDEFINED_COLUMN = '42703';
 
-export function isReplyTargetGone(error: unknown): boolean {
+export function isReplyNotSendable(error: unknown): boolean {
   const code = (error as { code?: unknown } | null)?.code;
-  return code === FOREIGN_KEY_VIOLATION || code === POLICY_VIOLATION;
+  return (
+    code === FOREIGN_KEY_VIOLATION ||
+    code === POLICY_VIOLATION ||
+    code === COLUMN_NOT_IN_CACHE ||
+    code === UNDEFINED_COLUMN
+  );
 }

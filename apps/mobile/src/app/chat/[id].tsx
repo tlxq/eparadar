@@ -94,7 +94,8 @@ export default function ConversationScreen() {
   const jumpingRef = useRef(false);
   const highlightTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const { reduced } = useMotion();
-  const [replyingTo, setReplyingTo] = useState<Message | null>(null);
+  const [reply, setReply] = useState<{ conversationId: string; message: Message } | null>(null);
+  const replyingTo = reply && reply.conversationId === id ? reply.message : null;
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const [body, setBody] = useState('');
   const [selected, setSelected] = useState<Message | null>(null);
@@ -267,8 +268,7 @@ export default function ConversationScreen() {
 
   function startReply(message: Message) {
     if (!canReplyTo(message)) return;
-    haptic('replyReady');
-    setReplyingTo(message);
+    if (id) setReply({ conversationId: id, message });
     inputRef.current?.focus();
   }
 
@@ -337,7 +337,7 @@ export default function ConversationScreen() {
         : null,
     });
     setPreviewUri(null);
-    setReplyingTo(null);
+    setReply(null);
     haptic('sent');
     deliver(draft);
   }
@@ -352,7 +352,7 @@ export default function ConversationScreen() {
         upload: (uri) => uploadChatImage(id, uri),
         send: (input) => sendMessage(input),
       });
-      if (replyDropped) showToast({ message: t('chat.replyGone') });
+      if (replyDropped) showToast({ message: t('chat.replyDropped') });
       queryClient.setQueryData<Message[]>(key, (current) =>
         current?.map((message) =>
           message.id === draft.id ? { ...message, pending: false } : message,
@@ -407,7 +407,7 @@ export default function ConversationScreen() {
       pending: true,
     };
     setBody('');
-    setReplyingTo(null);
+    setReply(null);
     haptic('sent');
     sendStoppedTyping(id, userId, myName);
     await deliver(draft);
@@ -688,7 +688,7 @@ export default function ConversationScreen() {
                   <ReplyBar
                     message={replyTarget}
                     myUserId={userId}
-                    onClose={() => setReplyingTo(null)}
+                    onClose={() => setReply(null)}
                   />
                 ) : null
               }

@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { quoteName, quoteText, type QuoteState } from '@/features/chat/reply';
+import { quoteLabel, quoteName, quoteText, type QuoteState } from '@/features/chat/reply';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 
@@ -21,16 +21,17 @@ export function ReplyQuote({
   const theme = useTheme();
   if (state.kind === 'none') return null;
 
-  if (state.kind === 'gone') {
+  if (state.kind === 'gone' || state.kind === 'unknown') {
+    const gone = state.kind === 'gone';
     return (
       <View
         style={[styles.quote, { backgroundColor: theme.backgroundSelected }]}
         accessible
-        accessibilityLabel={t('chat.quoteGoneLabel')}
+        accessibilityLabel={t(gone ? 'chat.quoteGoneLabel' : 'chat.quoteUnknown')}
       >
         <View style={[styles.accent, { backgroundColor: theme.textSecondary }]} />
         <ThemedText type="caption" themeColor="textSecondary" style={styles.text}>
-          {t('chat.quoteGone')}
+          {t(gone ? 'chat.quoteGone' : 'chat.quoteUnknown')}
         </ThemedText>
       </View>
     );
@@ -41,7 +42,7 @@ export function ReplyQuote({
   const text = quoteText(quote);
   return (
     <Tappable
-      accessibilityLabel={t('chat.quoteLabel', { name, text })}
+      accessibilityLabel={quoteLabel(quote, myUserId)}
       accessibilityHint={t('chat.quoteHint')}
       onPress={() => onPress(quote.id, loaded)}
       style={[styles.quote, { backgroundColor: theme.backgroundSelected }]}

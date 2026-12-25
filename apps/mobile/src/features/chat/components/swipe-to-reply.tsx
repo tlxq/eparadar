@@ -20,6 +20,7 @@ import { haptic } from '@/lib/haptics';
 const ACTIVATE_X = 12;
 const FAIL_Y = 10;
 const HINT_SIZE = 24;
+const EDGE_GUARD = 28;
 
 export function SwipeToReply({
   children,
@@ -32,17 +33,18 @@ export function SwipeToReply({
 }) {
   const theme = useTheme();
   const { reduced, spring } = useMotion();
-  const offset = useSharedValue(0);
+  const pulled = useSharedValue(0);
   const armed = useSharedValue(false);
 
   const pan = Gesture.Pan()
     .enabled(enabled)
+    .hitSlop({ right: -EDGE_GUARD })
     .activeOffsetX(-ACTIVATE_X)
     .failOffsetX(ACTIVATE_X)
     .failOffsetY([-FAIL_Y, FAIL_Y])
     .onUpdate((event) => {
       const pull = swipePull(event.translationX);
-      if (!reduced) offset.value = pull.offset;
+      pulled.value = pull.offset;
       if (pull.armed !== armed.value) {
         armed.value = pull.armed;
         if (pull.armed) scheduleOnRN(haptic, 'replyReady');
@@ -53,24 +55,32 @@ export function SwipeToReply({
     })
     .onFinalize(() => {
       armed.value = false;
-      if (!reduced) offset.value = withSpring(0, spring);
+      pulled.value = reduced ? 0 : withSpring(0, spring);
     });
 
-  const rowStyle = useAnimatedStyle(() => ({ transform: [{ translateX: offset.value }] }));
+  const rowStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: reduced ? 0 : pulled.value }],
+  }));
   const hintStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(-offset.value, [0, REPLY_THRESHOLD], [0, 1], Extrapolation.CLAMP),
+    opacity: interpolate(-pulled.value, [0, REPLY_THRESHOLD], [0, 1], Extrapolation.CLAMP),
     transform: [
-      { scale: interpolate(-offset.value, [0, REPLY_THRESHOLD], [0.6, 1], Extrapolation.CLAMP) },
+      {
+        scale: reduced
+          ? 1
+          : interpolate(-pulled.value, [0, REPLY_THRESHOLD], [0.6, 1], Extrapolation.CLAMP),
+      },
     ],
   }));
 
   return (
     <GestureDetector gesture={pan}>
       <View>
-        <Animated.View style={[styles.hint, hintStyle]} pointerEvents="none">
+        <Animated.View testID="swipe-hint" style={[styles.hint, hintStyle]} pointerEvents="none">
           <Icon name="arrow-left" size={HINT_SIZE} color={theme.textSecondary} />
         </Animated.View>
-        <Animated.View style={rowStyle}>{children}</Animated.View>
+        <Animated.View testID="swipe-row" style={rowStyle}>
+          {children}
+        </Animated.View>
       </View>
     </GestureDetector>
   );
