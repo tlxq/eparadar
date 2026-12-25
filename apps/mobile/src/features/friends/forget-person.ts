@@ -5,6 +5,7 @@ import type { Friendship } from '@/features/friends/api';
 import type { Conversation } from '@/lib/chat-state';
 import type { ProfileSummary } from '@/lib/profile';
 import { queryKeys } from '@/lib/query-keys';
+import { flushSavedQueries } from '@/lib/query-persist';
 
 export function forgetPerson(
   queryClient: QueryClient,
@@ -46,4 +47,5 @@ export function forgetPerson(
     queryKeys.suggestedPolare(myUserId),
     (data) => data?.filter((person) => person.id !== personId),
   );
+  void flushSavedQueries();
 }

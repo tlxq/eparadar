@@ -2,12 +2,15 @@ import type { InfiniteData } from '@tanstack/react-query';
 
 import type { Conversation, ConversationMember } from '@/lib/chat-state';
 import type { ProfileSummary } from '@/lib/profile';
+import { DAY_MS } from '@/lib/time';
+
+export const SAVED_MAX_AGE_MS = DAY_MS;
 
 type Json = Record<string, unknown>;
 type SavedQuery = {
   queryKey: readonly unknown[];
   queryHash: string;
-  state: { data?: unknown; status?: string };
+  state: Json;
 };
 
 export type SavedClient = {
@@ -195,10 +198,6 @@ const savers: Record<string, Saver | undefined> = {
   profile: { whole: true, clean: ownProfile },
 };
 
-export function savedKeyRoots(): string[] {
-  return Object.keys(savers);
-}
-
 function saverFor(queryKey: readonly unknown[], userId: string): Saver | null {
   const root = queryKey[0];
   if (typeof root !== 'string' || !Object.hasOwn(savers, root)) return null;
@@ -207,16 +206,36 @@ function saverFor(queryKey: readonly unknown[], userId: string): Saver | null {
   return queryKey.length === 1 ? saver : null;
 }
 
+function savedState(data: unknown, dataUpdatedAt: number): Json {
+  return {
+    data,
+    dataUpdatedAt,
+    dataUpdateCount: 1,
+    error: null,
+    errorUpdateCount: 0,
+    errorUpdatedAt: 0,
+    fetchFailureCount: 0,
+    fetchFailureReason: null,
+    fetchMeta: null,
+    isInvalidated: false,
+    status: 'success',
+    fetchStatus: 'idle',
+  };
+}
+
 function cleanSavedQueries(queries: unknown, userId: string): SavedQuery[] {
+  const now = Date.now();
   return list(queries).flatMap((item) => {
     const query = record(item) as SavedQuery | null;
     if (!query || !Array.isArray(query.queryKey)) return [];
     const saver = saverFor(query.queryKey, userId);
+    const updatedAt = query.state?.dataUpdatedAt;
     if (!saver || query.state?.status !== 'success') return [];
-    const data = saver.clean(query.state?.data);
+    if (typeof updatedAt !== 'number' || now - updatedAt > SAVED_MAX_AGE_MS) return [];
+    const data = saver.clean(query.state.data);
     if (data === null) return [];
     return [
-      { queryKey: query.queryKey, queryHash: query.queryHash, state: { ...query.state, data } },
+      { queryKey: query.queryKey, queryHash: query.queryHash, state: savedState(data, updatedAt) },
     ];
   });
 }

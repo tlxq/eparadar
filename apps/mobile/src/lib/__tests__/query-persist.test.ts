@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
+import { AppState } from 'react-native';
+
+const mockReportError = jest.fn();
+
+jest.mock('@/lib/crash-reports', () => ({
+  reportError: (error: Error) => mockReportError(error),
+}));
 
 let mockVersion = '1.0.0';
 
@@ -14,13 +21,14 @@ jest.mock('expo-application', () => ({
 import { forgetPerson } from '@/features/friends/forget-person';
 import { queryKeys } from '@/lib/query-keys';
 import {
-  SAVED_KEY_PREFIX,
-  SAVED_MAX_AGE_MS,
+  RESTORE_WAIT_MS,
+  SAVED_KEY,
   startQueryPersistence,
   stopQueryPersistence,
   wipeSavedQueries,
 } from '@/lib/query-persist';
-import { savedKeyRoots } from '@/lib/saved-queries';
+import { SAVED_MAX_AGE_MS } from '@/lib/saved-queries';
+import { HOUR_MS } from '@/lib/time';
 import { applySession } from '@/lib/session-change';
 import { queryClient } from '@/lib/queryClient';
 import { useAuthStore } from '@/store/auth';
@@ -28,7 +36,7 @@ import { createTestQueryClient } from '@/test-utils/query-client';
 
 const ME = 'user-me';
 const OTHER = 'user-other';
-const KEY = SAVED_KEY_PREFIX + ME;
+const KEY = SAVED_KEY;
 
 const card = (id: string, name: string) => ({
   id,
@@ -163,6 +171,8 @@ async function start(client: ReturnType<typeof createTestQueryClient>, userId = 
 describe('saved queries', () => {
   beforeEach(async () => {
     jest.useFakeTimers();
+    jest.restoreAllMocks();
+    mockReportError.mockClear();
     mockVersion = '1.0.0';
     stopQueryPersistence();
     await wipeSavedQueries();
@@ -285,17 +295,6 @@ describe('saved queries', () => {
     for (const key of samples) client.setQueryData(key, { x: 1 });
     await tick();
     expect((await saved())?.clientState.queries ?? []).toEqual([]);
-    expect(savedKeyRoots().sort()).toEqual(
-      [
-        'conversations',
-        'friendRequests',
-        'friends',
-        'outgoingRequests',
-        'posts',
-        'profile',
-        'suggestedPolare',
-      ].sort(),
-    );
   });
 
   it('brings the saved content back at once in a new start', async () => {
@@ -411,7 +410,7 @@ describe('saved queries', () => {
       KEY,
       JSON.stringify({
         timestamp: Date.now(),
-        buster: `1:${mockVersion}:7`,
+        buster: `1:${ME}:${mockVersion}:7`,
         clientState: {
           mutations: [],
           queries: [
@@ -427,6 +426,213 @@ describe('saved queries', () => {
     const client = createTestQueryClient();
     await start(client);
     expect(client.getQueryData(queryKeys.friendLocations(ME))).toBeUndefined();
+  });
+
+  it('does not renew the 24 hour limit at every save', async () => {
+    const first = createTestQueryClient();
+    await start(first);
+    fill(first);
+    await tick();
+    stopQueryPersistence();
+
+    jest.setSystemTime(Date.now() + 20 * HOUR_MS);
+    const second = createTestQueryClient();
+    await start(second);
+    expect(second.getQueryCache().getAll()).toHaveLength(7);
+    jest.setSystemTime(Date.now() + 5 * HOUR_MS);
+    second.setQueryData(queryKeys.profile(ME), { ...card(ME, 'Mia'), bio: 'ny bio' });
+    await tick();
+    const blob = await saved();
+    expect(blob!.clientState.queries.map((query) => query.queryKey[0])).toEqual(['profile']);
+    stopQueryPersistence();
+
+    jest.setSystemTime(Date.now() + HOUR_MS);
+    const third = createTestQueryClient();
+    await start(third);
+    expect(third.getQueryCache().getAll()).toHaveLength(1);
+    expect(third.getQueryData(queryKeys.profile(ME))).toBeDefined();
+  });
+
+  it('drops a query older than 24 hours when it is restored, even in a new blob', async () => {
+    await AsyncStorage.setItem(
+      KEY,
+      JSON.stringify({
+        timestamp: Date.now(),
+        buster: `1:${ME}:${mockVersion}:7`,
+        clientState: {
+          mutations: [],
+          queries: [
+            {
+              queryKey: queryKeys.friends(ME),
+              queryHash: JSON.stringify(queryKeys.friends(ME)),
+              state: {
+                status: 'success',
+                data: [friendship],
+                dataUpdatedAt: Date.now() - SAVED_MAX_AGE_MS - 1000,
+              },
+            },
+          ],
+        },
+      }),
+    );
+    const client = createTestQueryClient();
+    await start(client);
+    expect(client.getQueryData(queryKeys.friends(ME))).toBeUndefined();
+  });
+
+  it('saves a fixed set of state fields and no error details', async () => {
+    const client = createTestQueryClient();
+    await start(client);
+    fill(client);
+    client
+      .getQueryCache()
+      .find({ queryKey: queryKeys.friends(ME) })!
+      .setState({
+        fetchFailureReason: new Error('SERVERDETAIL jwt secret'),
+        fetchMeta: { note: 'SERVERDETAIL' } as never,
+        error: new Error('SERVERDETAIL'),
+      });
+    client.setQueryData(queryKeys.friends(ME), [friendship]);
+    await tick();
+    const text = (await AsyncStorage.getItem(KEY))!;
+    expect(text).not.toContain('SERVERDETAIL');
+    const state = (await saved())!.clientState.queries[0].state;
+    expect(Object.keys(state).sort()).toEqual(
+      [
+        'data',
+        'dataUpdateCount',
+        'dataUpdatedAt',
+        'error',
+        'errorUpdateCount',
+        'errorUpdatedAt',
+        'fetchFailureCount',
+        'fetchFailureReason',
+        'fetchMeta',
+        'fetchStatus',
+        'isInvalidated',
+        'status',
+      ].sort(),
+    );
+  });
+
+  it('lets the start go on when the storage never answers', async () => {
+    jest.spyOn(AsyncStorage, 'getItem').mockImplementation(() => new Promise(() => {}));
+    let done = false;
+    void startQueryPersistence(createTestQueryClient(), ME).then(() => {
+      done = true;
+    });
+    await tick(RESTORE_WAIT_MS - 100);
+    expect(done).toBe(false);
+    await tick(200);
+    expect(done).toBe(true);
+  });
+
+  it('does not let a late restore overwrite fresher data', async () => {
+    const first = createTestQueryClient();
+    await start(first);
+    fill(first);
+    await tick();
+    stopQueryPersistence();
+
+    const real = AsyncStorage.getItem.bind(AsyncStorage);
+    jest.spyOn(AsyncStorage, 'getItem').mockImplementation(async (key) => {
+      const value = await real(key);
+      await new Promise((resolve) => setTimeout(resolve, RESTORE_WAIT_MS + 1000));
+      return value;
+    });
+    const second = createTestQueryClient();
+    const ready = startQueryPersistence(second, ME);
+    await tick(RESTORE_WAIT_MS + 100);
+    await ready;
+    jest.setSystemTime(Date.now() + 1000);
+    second.setQueryData(queryKeys.profile(ME), { ...card(ME, 'Mia'), bio: 'fräsch' });
+    await tick(2000);
+    expect(second.getQueryData<{ bio: string }>(queryKeys.profile(ME))!.bio).toBe('fräsch');
+    expect(second.getQueryData(queryKeys.friends(ME))).toBeDefined();
+  });
+
+  it('does not let a late restore land after a sign-out', async () => {
+    const first = createTestQueryClient();
+    await start(first);
+    fill(first);
+    await tick();
+    stopQueryPersistence();
+
+    const real = AsyncStorage.getItem.bind(AsyncStorage);
+    jest.spyOn(AsyncStorage, 'getItem').mockImplementation(async (key) => {
+      const value = await real(key);
+      await new Promise((resolve) => setTimeout(resolve, RESTORE_WAIT_MS + 1000));
+      return value;
+    });
+    const second = createTestQueryClient();
+    const ready = startQueryPersistence(second, ME);
+    await tick(RESTORE_WAIT_MS + 100);
+    await ready;
+    await wipeSavedQueries();
+    await tick(3000);
+    expect(second.getQueryCache().getAll()).toHaveLength(0);
+    jest.restoreAllMocks();
+    expect(await AsyncStorage.getItem(KEY)).toBeNull();
+  });
+
+  it('saves at once after a person is forgotten, not two seconds later', async () => {
+    const client = createTestQueryClient();
+    await start(client);
+    client.setQueryData(queryKeys.friends(ME), [friendship]);
+    await tick(10);
+    client.setQueryData(queryKeys.conversations(ME), [conversation()]);
+    expect(await AsyncStorage.getItem(KEY)).not.toContain('Olle');
+    forgetPerson(client, ME, OTHER);
+    await tick(10);
+    const text = (await AsyncStorage.getItem(KEY))!;
+    expect(text).not.toContain('Olle');
+    expect(text).toContain('"queryKey":["conversations"');
+  });
+
+  it('saves at once when the app goes to the background', async () => {
+    const listeners: ((state: string) => void)[] = [];
+    jest.spyOn(AppState, 'addEventListener').mockImplementation(((
+      _type: string,
+      listener: (state: string) => void,
+    ) => {
+      listeners.push(listener);
+      return { remove: () => {} };
+    }) as never);
+    const client = createTestQueryClient();
+    await start(client);
+    client.setQueryData(queryKeys.friends(ME), [friendship]);
+    await tick(10);
+    client.setQueryData(queryKeys.profile(ME), { ...card(ME, 'Mia'), bio: 'sist' });
+    expect(await AsyncStorage.getItem(KEY)).not.toContain('sist');
+    listeners.forEach((listener) => listener('background'));
+    await tick(10);
+    expect(await AsyncStorage.getItem(KEY)).toContain('sist');
+  });
+
+  it('tries a failed wipe once more and reports it without user data', async () => {
+    const client = createTestQueryClient();
+    await start(client);
+    fill(client);
+    await tick();
+    const remove = jest
+      .spyOn(AsyncStorage, 'removeItem')
+      .mockRejectedValueOnce(new Error('disk'))
+      .mockRejectedValueOnce(new Error('disk'));
+    await wipeSavedQueries();
+    expect(remove).toHaveBeenCalledTimes(2);
+    expect(mockReportError).toHaveBeenCalledTimes(1);
+    const reported = mockReportError.mock.calls[0][0] as Error;
+    expect(reported.message).not.toContain(ME);
+    remove.mockRestore();
+    await wipeSavedQueries();
+    expect(await AsyncStorage.getItem(KEY)).toBeNull();
+  });
+
+  it('does not report a wipe that worked on the second try', async () => {
+    const remove = jest.spyOn(AsyncStorage, 'removeItem').mockRejectedValueOnce(new Error('disk'));
+    await wipeSavedQueries();
+    expect(remove).toHaveBeenCalledTimes(2);
+    expect(mockReportError).not.toHaveBeenCalled();
   });
 });
 
