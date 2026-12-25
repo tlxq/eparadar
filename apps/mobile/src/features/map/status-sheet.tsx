@@ -12,16 +12,18 @@ import { FormSheet } from '@/components/form-sheet';
 import { Chip } from '@/components/chip';
 import { ListRow } from '@/components/list-row';
 import { t } from '@/i18n';
+import type { Visibility } from '@/lib/hide-timer';
 
 type StatusSheetProps = {
   userId: string;
   current: string | null;
-  ghost: boolean;
+  visibility: Visibility;
   onClose: () => void;
   onSaved: (text: string | null) => void;
 };
 
-export function StatusSheet({ userId, current, ghost, onClose, onSaved }: StatusSheetProps) {
+export function StatusSheet({ userId, current, visibility, onClose, onSaved }: StatusSheetProps) {
+  const ghost = visibility !== 'visible';
   const [text, setText] = useState(current ?? '');
   const [custom, setCustom] = useState(() => !!current && !STATUS_PRESETS.includes(current));
   const [saving, setSaving] = useState(false);
@@ -57,7 +59,7 @@ export function StatusSheet({ userId, current, ghost, onClose, onSaved }: Status
     >
       {ghost ? (
         <ThemedText type="smallBold" themeColor="textSecondary">
-          {t('mapStatus.ghost')}
+          {visibility === 'unknown' ? t('meMenu.youAreUnknown') : t('mapStatus.ghost')}
         </ThemedText>
       ) : null}
       <View
@@ -88,7 +90,7 @@ export function StatusSheet({ userId, current, ghost, onClose, onSaved }: Status
           editable={!ghost}
           autoFocus
           style={ghost ? styles.off : undefined}
-          hint={ghost ? t('meMenu.ghostFirst') : undefined}
+          hint={visibility === 'hidden' ? t('meMenu.ghostFirst') : undefined}
           error={error}
           onSubmitEditing={() => text.trim() && !saving && save(text)}
         />

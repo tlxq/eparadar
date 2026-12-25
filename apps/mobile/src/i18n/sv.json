@@ -125,7 +125,7 @@
   "map": {
     "noPosition": "Kunde inte hitta din plats. Testa igen.",
     "loadFailedTitle": "Allt kom inte med på kartan",
-    "loadFailedMessage": "Kolla nätet så försöker vi igen.",
+    "loadFailedMessage": "Vi försöker igen om en stund.",
     "hiddenFriends": "{{count}} polare delar sin plats men syns inte. Du har dolt Polare på kartan.",
     "ghostOff": "Du syns för dina polare igen.",
     "ghostOn": "Du är gömd. Ingen ser dig.",

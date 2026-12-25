@@ -111,7 +111,7 @@ export function useMapLayers() {
   );
 
   const failed = [friendsQuery, meetupsQuery, myLocationQuery, spotsQuery, postsQuery].filter(
-    (query) => query.isError,
+    (query) => query.isError && query.data === undefined,
   );
   const retryFailed = () => {
     failed.forEach((query) => void query.refetch());

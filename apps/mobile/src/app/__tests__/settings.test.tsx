@@ -261,6 +261,18 @@ describe('SettingsScreen visibility row', () => {
   });
 });
 
+describe('SettingsScreen visibility row while the location is not known', () => {
+  it('says Vet inte än when the location could not be loaded', async () => {
+    mockFetchMyLocation.mockRejectedValue(new Error('offline') as never);
+    const { client, screen } = await renderSettings();
+    expect(await screen.findByText('Vet inte än')).toBeTruthy();
+    expect(screen.queryByText('Gömd')).toBeNull();
+    expect(screen.queryByText('Synlig')).toBeNull();
+    await screen.unmount();
+    client.clear();
+  });
+});
+
 describe('SettingsScreen help section', () => {
   it('opens the problem report, has no shake switch and ends with the version', async () => {
     mockFetchMyLocation.mockResolvedValue(null as never);
