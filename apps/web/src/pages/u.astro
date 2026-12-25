@@ -33,7 +33,7 @@ import { SITE } from '../config/site';
       </p>
     </section>
     <p class="note">
-      Har du iPhone? Använd epaRadar i webbläsaren på <a href={SITE.app.web}>app.eparadar.se</a>.
+      Har du iPhone? Använd epaRadar i webbläsaren på <a id="web" href={SITE.app.web}>app.eparadar.se</a>.
     </p>
   </main>
   <Footer narrow />
@@ -45,6 +45,8 @@ import { SITE } from '../config/site';
     const username = match[1];
     document.getElementById('name')!.textContent = `@${username}`;
     document.getElementById('open')!.setAttribute('href', `eparadar://u/${username}`);
+    const web = document.getElementById('web') as HTMLAnchorElement;
+    web.href = `${web.href.replace(/\/$/, '')}/u/${username}`;
     document.getElementById('valid')!.hidden = false;
     document.getElementById('invalid')!.hidden = true;
   }

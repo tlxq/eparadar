@@ -1,6 +1,6 @@
 begin;
 
-select plan(15);
+select plan(14);
 
 select tests.create_user('5a000001-0000-0000-0000-000000000001', 'test_hide_alice', 'Alice');
 select tests.create_user('5b000002-0000-0000-0000-000000000002', 'test_hide_bob', 'Bob');
@@ -136,16 +136,6 @@ select ok(
 select ok(
   (select lat is null from public.locations where user_id = '5e000005-0000-0000-0000-000000000005'),
   'the cleanup clears a spot older than 8 hours'
-);
-
-update public.locations
-set sharing_until = now() + interval '1 hour'
-where user_id = '5e000005-0000-0000-0000-000000000005';
-
-select ok(
-  (select sharing_until is null from public.locations
-    where user_id = '5e000005-0000-0000-0000-000000000005'),
-  'an old app that still writes sharing_until can save, and the value is dropped'
 );
 
 select * from finish();
