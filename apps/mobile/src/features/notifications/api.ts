@@ -3,7 +3,7 @@ import { supabase } from '@/lib/supabase';
 
 export const NOTIFICATIONS_PAGE_SIZE = 20;
 
-export const NOTIFICATION_KINDS = [
+const NOTIFICATION_KINDS = [
   'friend_request',
   'friend_accepted',
   'post_comment',
@@ -26,13 +26,13 @@ export type NotificationItem = {
   meetupId: string | null;
 };
 
-export type NotificationCursor = { createdAt: string; id: string };
+type NotificationCursor = { createdAt: string; id: string };
 
 const SELECT = `id, kind, created_at, actor_id, post_id, meetup_id, actor:profiles!notifications_actor_id_fkey(${PROFILE_CARD_NO_USERNAME})`;
 
 const MISSING_CODES = ['42P01', '42883', 'PGRST202', 'PGRST205'];
 
-export function isMissingOnServer(error: { code?: string } | null | undefined): boolean {
+function isMissingOnServer(error: { code?: string } | null | undefined): boolean {
   return !!error?.code && MISSING_CODES.includes(error.code);
 }
 

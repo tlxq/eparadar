@@ -15,12 +15,12 @@ type NotificationRowProps = {
   isNew: boolean;
 };
 
-export function notificationText(item: NotificationItem): string {
+function notificationText(item: NotificationItem): string {
   const name = item.actor?.display_name || t('notifications.someone');
   return t(`notifications.${item.kind}`, { name });
 }
 
-export function openNotification(item: NotificationItem) {
+function openNotification(item: NotificationItem) {
   const target = notificationTarget({
     type: item.kind,
     postId: item.postId,

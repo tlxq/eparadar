@@ -1,4 +1,4 @@
-export type NotificationTarget = { base?: string; path: string };
+type NotificationTarget = { base?: string; path: string };
 
 function text(value: unknown): string | null {
   return typeof value === 'string' && value ? value : null;

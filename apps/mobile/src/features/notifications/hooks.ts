@@ -43,7 +43,7 @@ export function useNotificationPages() {
   });
 }
 
-export function useMarkNotificationsSeen() {
+function useMarkNotificationsSeen() {
   const userId = useUserId();
   const queryClient = useQueryClient();
   return useMutation({
