@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { router, useNavigation, useScrollToTop } from 'expo-router';
 import { FlatList, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -51,8 +51,16 @@ function FeedSkeleton() {
 export default function FeedScreen() {
   const contentStyle = useTabContentStyle({ fab: true });
   const [selected, setSelected] = useState<Post | null>(null);
-  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    usePostPages(queryKeys.posts(), (page) => fetchPosts(page));
+  const {
+    data,
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = usePostPages(queryKeys.posts(), (page) => fetchPosts(page));
   const posts = useMemo(() => data?.pages.flat() ?? [], [data]);
 
   const { data: friendLocations } = useFriendLocations();
@@ -60,6 +68,7 @@ export default function FeedScreen() {
   const hasFriends = (friends?.length ?? 0) > 0;
 
   const pull = usePullRefresh(refetch);
+  const { refreshing } = pull;
   const listRef = useRef<FlatList<Post>>(null);
   const newPosts = useNewPostsPill(posts);
   const header = useCollapsingHeader();
@@ -67,21 +76,22 @@ export default function FeedScreen() {
   const { count: newPostCount, clear: clearNewPosts } = newPosts;
   useScrollToTop(listRef);
 
+  const loadNewPosts = useCallback(() => {
+    clearNewPosts();
+    if (!refreshing && !isFetching) refetch();
+  }, [clearNewPosts, refreshing, isFetching, refetch]);
+
   useEffect(
     () =>
       navigation.addListener('tabPress' as never, () => {
-        if (newPostCount > 0 && navigation.isFocused()) {
-          clearNewPosts();
-          refetch();
-        }
+        if (newPostCount > 0 && navigation.isFocused()) loadNewPosts();
       }),
-    [navigation, newPostCount, clearNewPosts, refetch],
+    [navigation, newPostCount, loadNewPosts],
   );
 
   function showNewPosts() {
-    newPosts.clear();
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
-    refetch();
+    loadNewPosts();
   }
 
   useQueryErrorToast(isError && posts.length > 0, t('feed.loadFailed'), refetch);
@@ -110,11 +120,15 @@ export default function FeedScreen() {
             renderItem={({ item }) => <PostItem post={item} onMore={() => setSelected(item)} />}
             contentContainerStyle={contentStyle}
             refreshControl={
-              <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
+              <BrandRefreshControl
+                headerHeight={header.height}
+                refreshing={pull.refreshing}
+                onRefresh={pull.onRefresh}
+              />
             }
             ListHeaderComponent={
               <>
-                <ScreenHeaderSpacer title={t('feed.title')} />
+                <ScreenHeaderSpacer title={t('feed.title')} height={header.height} />
                 <View style={styles.headerBlock}>
                   <OnMapRow friends={onMap} evening={hasFriends && !ON_WEB} />
                 </View>
@@ -154,7 +168,12 @@ export default function FeedScreen() {
               )
             }
           />
-          <ScreenHeader root title={t('feed.title')} scrollY={header.scrollY} />
+          <ScreenHeader
+            root
+            title={t('feed.title')}
+            scrollY={header.scrollY}
+            onHeight={header.setHeight}
+          />
         </View>
         {newPosts.count > 0 ? (
           <View style={styles.pill} pointerEvents="box-none">

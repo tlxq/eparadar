@@ -68,11 +68,19 @@ export default function FriendsScreen() {
             renderItem={({ item }) => <FriendRow friendship={item} myUserId={userId!} />}
             contentContainerStyle={contentStyle}
             refreshControl={
-              <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
+              <BrandRefreshControl
+                headerHeight={header.height}
+                refreshing={pull.refreshing}
+                onRefresh={pull.onRefresh}
+              />
             }
             ListHeaderComponent={
               <>
-                <ScreenHeaderSpacer title={t('words.friends')} hasActions={!ON_WEB} />
+                <ScreenHeaderSpacer
+                  title={t('words.friends')}
+                  hasActions={!ON_WEB}
+                  height={header.height}
+                />
                 {requestsQuery.isError && !requests ? (
                   <ErrorState
                     message={loadError('friendRequests')}
@@ -140,6 +148,7 @@ export default function FriendsScreen() {
             root
             title={t('words.friends')}
             scrollY={header.scrollY}
+            onHeight={header.setHeight}
             actions={
               !ON_WEB ? (
                 <IconButton

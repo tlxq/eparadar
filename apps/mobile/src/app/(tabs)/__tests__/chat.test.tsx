@@ -10,7 +10,11 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: unknown }) => children,
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn() }, useScrollToTop: () => {} }));
+const mockScrollToTop = jest.fn();
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn() },
+  useScrollToTop: (ref: unknown) => mockScrollToTop(ref),
+}));
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
 jest.mock('@/hooks/use-tab-bar-inset', () => ({
   useTabContentStyle: () => ({}),
@@ -43,6 +47,19 @@ jest.mock('@/lib/chat-state', () => ({
 jest.mock('@/components/conversation-avatar', () => ({ ConversationAvatar: () => null }));
 
 import ChatListScreen from '@/app/(tabs)/chat';
+
+describe('ChatListScreen scroll to top', () => {
+  it('hands its own list ref to useScrollToTop', async () => {
+    mockScrollToTop.mockClear();
+    await render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <ChatListScreen />
+      </QueryClientProvider>,
+    );
+    const ref = mockScrollToTop.mock.calls[0]![0] as { current: { scrollToOffset: unknown } };
+    expect(typeof ref.current.scrollToOffset).toBe('function');
+  });
+});
 
 describe('ChatListScreen search', () => {
   it('clears the search from the no-match state and brings the list back', async () => {

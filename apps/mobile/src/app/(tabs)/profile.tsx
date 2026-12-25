@@ -152,10 +152,14 @@ export default function ProfileScreen() {
             scrollEventThrottle={16}
             contentContainerStyle={contentStyle}
             refreshControl={
-              <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
+              <BrandRefreshControl
+                headerHeight={header.height}
+                refreshing={pull.refreshing}
+                onRefresh={pull.onRefresh}
+              />
             }
           >
-            <ScreenHeaderSpacer title={t('profile.title')} hasActions />
+            <ScreenHeaderSpacer title={t('profile.title')} hasActions height={header.height} />
             <View style={styles.padded}>
               <View style={styles.hero}>
                 <Tappable
@@ -334,6 +338,7 @@ export default function ProfileScreen() {
             root
             title={t('profile.title')}
             scrollY={header.scrollY}
+            onHeight={header.setHeight}
             actions={
               <>
                 {profile?.username ? (

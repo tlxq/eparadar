@@ -259,11 +259,15 @@ export default function ChatListScreen() {
             }}
             contentContainerStyle={contentStyle}
             refreshControl={
-              <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
+              <BrandRefreshControl
+                headerHeight={header.height}
+                refreshing={pull.refreshing}
+                onRefresh={pull.onRefresh}
+              />
             }
             ListHeaderComponent={
               <>
-                <ScreenHeaderSpacer title={t('chatList.title')} />
+                <ScreenHeaderSpacer title={t('chatList.title')} height={header.height} />
                 <View style={styles.headerBlock}>
                   {hasAny ? (
                     <SearchField
@@ -302,7 +306,12 @@ export default function ChatListScreen() {
               )
             }
           />
-          <ScreenHeader root title={t('chatList.title')} scrollY={header.scrollY} />
+          <ScreenHeader
+            root
+            title={t('chatList.title')}
+            scrollY={header.scrollY}
+            onHeight={header.setHeight}
+          />
         </View>
       </SafeAreaView>
       <Fab

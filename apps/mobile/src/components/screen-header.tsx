@@ -15,7 +15,7 @@ import { ICON_BUTTON_SIZE, IconButton } from '@/components/icon-button';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Spacing, Typography } from '@/constants/theme';
-import { useHeaderMeasure } from '@/hooks/use-collapsing-header';
+import { collapseProgress, useHeaderMeasure } from '@/hooks/use-collapsing-header';
 import { useMotion } from '@/hooks/use-motion';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -29,19 +29,23 @@ type ScreenHeaderProps = {
   onTitlePress?: () => void;
   titleHint?: string;
   scrollY?: SharedValue<number>;
+  onHeight?: (height: number) => void;
 };
 
 const COMPACT_SCALE = Typography.subtitle.fontSize / Typography.title.fontSize;
-const MIN_RANGE = Spacing.six;
 
-export function ScreenHeaderSpacer({ title, hasActions }: { title: string; hasActions?: boolean }) {
+export function ScreenHeaderSpacer({
+  title,
+  hasActions,
+  height = 0,
+}: {
+  title: string;
+  hasActions?: boolean;
+  height?: number;
+}) {
+  if (height > 0) return <View style={{ height }} pointerEvents="none" aria-hidden />;
   return (
-    <View
-      style={styles.tabHeader}
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
+    <View style={styles.tabHeader} pointerEvents="none" aria-hidden>
       <ThemedText type="title" numberOfLines={1} style={[styles.tabTitle, styles.hidden]}>
         {title}
       </ThemedText>
@@ -54,47 +58,54 @@ function CollapsingTabHeader({
   title,
   actions,
   scrollY,
+  onHeight,
 }: {
   title: string;
   actions?: ReactNode;
   scrollY: SharedValue<number>;
+  onHeight?: (height: number) => void;
 }) {
   const theme = useTheme();
   const { reduced, timing } = useMotion();
   const fade = timing('fast');
-  const { rowHeight, titleHeight, actionsHeight, measure } = useHeaderMeasure();
+  const { overlayHeight, rowHeight, titleHeight, actionsHeight, measure } = useHeaderMeasure();
 
   const compactRow = useDerivedValue(() =>
     Math.max(titleHeight.value * COMPACT_SCALE, actionsHeight.value),
   );
-  const target = useDerivedValue(() => {
-    const y = Math.max(scrollY.value, 0);
-    if (reduced) return y > MIN_RANGE ? 1 : 0;
-    const distance = rowHeight.value - compactRow.value + Spacing.three - Spacing.one;
-    return Math.min(y / Math.max(distance, MIN_RANGE), 1);
-  }, [reduced]);
+  const distance = useDerivedValue(() =>
+    Math.max(overlayHeight.value - (Spacing.two + compactRow.value + Spacing.one), 0),
+  );
+  const target = useDerivedValue(
+    () => collapseProgress(scrollY.value, distance.value, reduced),
+    [reduced],
+  );
   const progress = useDerivedValue(
     () => (reduced ? withTiming(target.value, fade) : target.value),
     [reduced],
   );
 
-  const containerStyle = useAnimatedStyle(() => ({
-    paddingBottom: interpolate(progress.value, [0, 1], [Spacing.three, Spacing.one]),
-  }));
-  const rowStyle = useAnimatedStyle(() =>
-    rowHeight.value === 0
-      ? {}
-      : { height: interpolate(progress.value, [0, 1], [rowHeight.value, compactRow.value]) },
-  );
-  const titleStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: interpolate(progress.value, [0, 1], [1, COMPACT_SCALE]) }],
+  const overlayStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: Math.max(-scrollY.value, 0) }],
   }));
   const fillStyle = useAnimatedStyle(() => ({
     opacity: interpolate(scrollY.value, [0, 1], [0, 1], 'clamp'),
+    transform: [{ translateY: -progress.value * distance.value }],
+  }));
+  const rowStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: (progress.value * (compactRow.value - rowHeight.value)) / 2 }],
+  }));
+  const titleStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: interpolate(progress.value, [0, 1], [1, COMPACT_SCALE]) }],
   }));
 
   return (
-    <Animated.View style={[styles.overlay, containerStyle]}>
+    <Animated.View
+      testID="screen-header"
+      pointerEvents="box-none"
+      style={[styles.overlay, overlayStyle]}
+      onLayout={measure(overlayHeight, onHeight)}
+    >
       <Animated.View
         pointerEvents="none"
         style={[
@@ -104,32 +115,45 @@ function CollapsingTabHeader({
           fillStyle,
         ]}
       />
-      <Animated.View style={[styles.collapsingRow, rowStyle]}>
-        <View style={styles.rowContent} onLayout={measure(rowHeight)}>
-          <Animated.View style={[styles.tabTitle, styles.titleBox, titleStyle]}>
-            <ThemedText
-              type="title"
-              accessibilityRole="header"
-              numberOfLines={1}
-              onLayout={measure(titleHeight)}
-            >
-              {title}
-            </ThemedText>
-          </Animated.View>
-          {actions ? (
-            <View style={styles.tabActions} onLayout={measure(actionsHeight)}>
-              {actions}
-            </View>
-          ) : null}
-        </View>
+      <Animated.View
+        pointerEvents="box-none"
+        style={[styles.rowContent, rowStyle]}
+        onLayout={measure(rowHeight)}
+      >
+        <Animated.View pointerEvents="none" style={[styles.tabTitle, styles.titleBox, titleStyle]}>
+          <ThemedText
+            type="title"
+            accessibilityRole="header"
+            numberOfLines={1}
+            onLayout={measure(titleHeight)}
+          >
+            {title}
+          </ThemedText>
+        </Animated.View>
+        {actions ? (
+          <View
+            pointerEvents="box-none"
+            style={styles.tabActions}
+            onLayout={measure(actionsHeight)}
+          >
+            {actions}
+          </View>
+        ) : null}
       </Animated.View>
     </Animated.View>
   );
 }
 
-export function ScreenHeader({ root, actions, scrollY, ...bar }: ScreenHeaderProps) {
+export function ScreenHeader({ root, actions, scrollY, onHeight, ...bar }: ScreenHeaderProps) {
   if (root && bar.title && scrollY) {
-    return <CollapsingTabHeader title={bar.title} actions={actions} scrollY={scrollY} />;
+    return (
+      <CollapsingTabHeader
+        title={bar.title}
+        actions={actions}
+        scrollY={scrollY}
+        onHeight={onHeight}
+      />
+    );
   }
   if (root && bar.title) {
     return (
@@ -186,9 +210,10 @@ const styles = StyleSheet.create({
     zIndex: 1,
     paddingHorizontal: Spacing.three,
     paddingTop: Spacing.two,
+    paddingBottom: Spacing.three,
+    overflow: 'hidden',
   },
   fill: { borderBottomWidth: StyleSheet.hairlineWidth },
-  collapsingRow: { justifyContent: 'center' },
   rowContent: {
     flexDirection: 'row',
     alignItems: 'center',
