@@ -1,7 +1,6 @@
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 
@@ -10,6 +9,7 @@ import { Colors } from '@/constants/theme';
 import { confirm } from '@/lib/confirm';
 import { supabase } from '@/lib/supabase';
 import { ON_WEB } from '@/lib/platform';
+import { openNotificationTarget } from '@/lib/notification-route';
 
 export type NotificationKind = 'messages' | 'friend_requests' | 'meets' | 'comments';
 
@@ -111,23 +111,6 @@ export async function unregisterPushToken(): Promise<void> {
   }
 }
 
-function navigateForNotificationData(data: Record<string, unknown> | undefined): void {
-  if (!data) return;
-  if (data.type === 'message' && typeof data.conversationId === 'string') {
-    router.navigate('/chat');
-    router.push(`/chat/${data.conversationId}`);
-  } else if (data.type === 'friend_request' || data.type === 'friend_accepted') {
-    router.push('/friends');
-  } else if (
-    (data.type === 'meetup_interest' || data.type === 'meetup_invite') &&
-    typeof data.meetupId === 'string'
-  ) {
-    router.push(`/meetups/${data.meetupId}`);
-  } else if (data.type === 'post_comment' && typeof data.postId === 'string') {
-    router.push(`/post/${data.postId}`);
-  }
-}
-
 let navigationReady = false;
 let pendingResponse: Notifications.NotificationResponse | null = null;
 
@@ -137,7 +120,7 @@ function handleNotificationResponse(response: Notifications.NotificationResponse
     pendingResponse = response;
     return;
   }
-  navigateForNotificationData(response.notification.request.content.data);
+  openNotificationTarget(response.notification.request.content.data);
 }
 
 export function setupNotificationResponseListener(): () => void {

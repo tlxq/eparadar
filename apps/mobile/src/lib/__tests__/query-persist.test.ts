@@ -289,12 +289,30 @@ describe('saved queries', () => {
       queryKeys.blocked(ME),
       queryKeys.suggestMe(ME),
       queryKeys.meetups(),
+      queryKeys.notifications(ME),
+      queryKeys.notificationsDot(ME),
+      queryKeys.notificationsSeen(ME),
     ];
     const client = createTestQueryClient();
     await start(client);
     for (const key of samples) client.setQueryData(key, { x: 1 });
     await tick();
     expect((await saved())?.clientState.queries ?? []).toEqual([]);
+  });
+
+  it('leaves the notification list and its dot out of the saved copy', async () => {
+    const client = createTestQueryClient();
+    await start(client);
+    client.setQueryData(queryKeys.notifications(ME), {
+      pages: [[{ id: 'n1', kind: 'post_comment', actor: { display_name: 'Kim' } }]],
+      pageParams: [null],
+    });
+    client.setQueryData(queryKeys.notificationsDot(ME), true);
+    client.setQueryData(queryKeys.notificationsSeen(ME), '2026-12-25T10:00:00Z');
+    await tick();
+    const blob = JSON.stringify(await saved());
+    expect(blob).not.toContain('notifications');
+    expect(blob).not.toContain('Kim');
   });
 
   it('brings the saved content back at once in a new start', async () => {

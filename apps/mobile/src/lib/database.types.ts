@@ -715,6 +715,29 @@ export type Database = {
           },
         ];
       };
+      notification_seen: {
+        Row: {
+          seen_until: string;
+          user_id: string;
+        };
+        Insert: {
+          seen_until: string;
+          user_id: string;
+        };
+        Update: {
+          seen_until?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notification_seen_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       notification_settings: {
         Row: {
           comments: boolean;
@@ -745,6 +768,91 @@ export type Database = {
             foreignKeyName: 'notification_settings_user_id_fkey';
             columns: ['user_id'];
             isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          actor_id: string;
+          comment_id: string | null;
+          created_at: string;
+          expires_at: string;
+          friendship_id: string | null;
+          id: string;
+          kind: string;
+          meetup_id: string | null;
+          post_id: string | null;
+          recipient_id: string;
+          withdrawn: boolean;
+        };
+        Insert: {
+          actor_id: string;
+          comment_id?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          friendship_id?: string | null;
+          id?: string;
+          kind: string;
+          meetup_id?: string | null;
+          post_id?: string | null;
+          recipient_id: string;
+          withdrawn?: boolean;
+        };
+        Update: {
+          actor_id?: string;
+          comment_id?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          friendship_id?: string | null;
+          id?: string;
+          kind?: string;
+          meetup_id?: string | null;
+          post_id?: string | null;
+          recipient_id?: string;
+          withdrawn?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_actor_id_fkey';
+            columns: ['actor_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_comment_id_fkey';
+            columns: ['comment_id'];
+            isOneToOne: false;
+            referencedRelation: 'post_comments';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_friendship_id_fkey';
+            columns: ['friendship_id'];
+            isOneToOne: false;
+            referencedRelation: 'friendships';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_meetup_id_fkey';
+            columns: ['meetup_id'];
+            isOneToOne: false;
+            referencedRelation: 'meetups';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_recipient_id_fkey';
+            columns: ['recipient_id'];
+            isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
@@ -1525,6 +1633,7 @@ export type Database = {
       };
       flush_problem_mails: { Args: never; Returns: number };
       flush_report_mails: { Args: never; Returns: undefined };
+      has_new_notifications: { Args: never; Returns: boolean };
       hash_email: { Args: { p_email: string }; Returns: string };
       hit_rate_limit: {
         Args: { p_ip: string; p_max: number; p_scope: string };
@@ -1543,6 +1652,7 @@ export type Database = {
         Args: { p_conversation_id: string };
         Returns: string;
       };
+      mark_notifications_seen: { Args: never; Returns: undefined };
       mutual_friends: {
         Args: { p_user_id: string };
         Returns: {

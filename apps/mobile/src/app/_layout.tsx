@@ -193,6 +193,7 @@ function RootLayout() {
               <Stack.Screen name="group/add-members" options={{ presentation: 'modal' }} />
               <Stack.Screen name="settings" />
               <Stack.Screen name="blocked" />
+              <Stack.Screen name="notifications" />
               <Stack.Screen name="admin" />
               <Stack.Screen name="delete-account" />
               <Stack.Screen name="change-password" />

@@ -42,4 +42,7 @@ export const queryKeys = {
   isAdmin: (userId: string | undefined) => ['isAdmin', userId] as const,
   adminReports: () => ['adminReports'] as const,
   newMembers: () => ['newMembers'] as const,
+  notifications: (userId: string | undefined) => ['notifications', userId] as const,
+  notificationsDot: (userId: string | undefined) => ['notificationsDot', userId] as const,
+  notificationsSeen: (userId: string | undefined) => ['notificationsSeen', userId] as const,
 };

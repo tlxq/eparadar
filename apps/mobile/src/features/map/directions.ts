@@ -91,7 +91,7 @@ export function useShowWay() {
         const meetup = await fresh(client, queryKeys.meetupDetail(meetupId), () =>
           fetchMeetupDetail(meetupId, userId),
         );
-        return meetupPhase(meetup.starts_at) === 'over' ? null : meetup;
+        return meetup && meetupPhase(meetup.starts_at) !== 'over' ? meetup : null;
       }),
   };
 }
