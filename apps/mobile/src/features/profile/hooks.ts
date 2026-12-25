@@ -69,5 +69,10 @@ export function useIsFriend(personId: string | undefined) {
   const friends = useFriends();
   const isFriend =
     !!myUserId && !!friends.data?.some((f) => friendProfile(f, myUserId).id === personId);
-  return { isFriend, isLoading: friends.isLoading };
+  return {
+    isFriend,
+    isLoading: friends.isLoading,
+    isKnown: friends.data !== undefined,
+    refetch: friends.refetch,
+  };
 }
