@@ -12,12 +12,14 @@ import { MapControl, Spacing } from '@/constants/theme';
 import { MapLayersButton } from '@/features/map/components/map-layers-button';
 import { useMeetups } from '@/features/meetups/hooks';
 import { formatMeetupTime, meetupPhase } from '@/features/meetups/time';
+import { Icon } from '@/components/icon';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
+import type { Visibility } from '@/lib/hide-timer';
 
 type MapTopBarProps = {
   top: number;
-  ghost: boolean;
+  visibility: Visibility;
   meOpen: boolean;
   onMe: () => void;
 };
@@ -25,7 +27,7 @@ type MapTopBarProps = {
 const MEETUP_POPOVER_WIDTH = 248;
 const MEETUP_LIMIT = 3;
 
-export function MapTopBar({ top, ghost, meOpen, onMe }: MapTopBarProps) {
+export function MapTopBar({ top, visibility, meOpen, onMe }: MapTopBarProps) {
   const theme = useTheme();
   const { data: meetups } = useMeetups();
   const [meetsOpen, setMeetsOpen] = useState(false);
@@ -36,15 +38,30 @@ export function MapTopBar({ top, ghost, meOpen, onMe }: MapTopBarProps) {
   return (
     <>
       <View style={[styles.row, { top }]} pointerEvents="box-none">
-        <MapButton
-          accessibilityLabel={ghost ? t('meMenu.youAreHidden') : t('meMenu.youAreVisible')}
-          variant={ghost ? 'selected' : 'surface'}
-          expanded={meOpen}
-          onPress={onMe}
-          testID="ghost-button"
-        >
-          <GhostToggleIcon size={24} color={theme.text} on={ghost} />
-        </MapButton>
+        {visibility === 'unknown' ? (
+          <MapButton
+            accessibilityLabel={t('meMenu.youAreUnknown')}
+            expanded={meOpen}
+            onPress={onMe}
+            testID="ghost-button-unknown"
+          >
+            <View testID="ghost-icon-unknown">
+              <Icon name="question" size={24} color={theme.textSecondary} />
+            </View>
+          </MapButton>
+        ) : (
+          <MapButton
+            accessibilityLabel={
+              visibility === 'hidden' ? t('meMenu.youAreHidden') : t('meMenu.youAreVisible')
+            }
+            variant={visibility === 'hidden' ? 'selected' : 'surface'}
+            expanded={meOpen}
+            onPress={onMe}
+            testID="ghost-button"
+          >
+            <GhostToggleIcon size={24} color={theme.text} on={visibility === 'hidden'} />
+          </MapButton>
+        )}
         <View style={styles.right}>
           <MapButton
             icon="calendar-blank"

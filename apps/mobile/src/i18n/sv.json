@@ -125,6 +125,8 @@
   },
   "map": {
     "noPosition": "Kunde inte hitta din plats. Testa igen.",
+    "loadFailedTitle": "Allt kom inte med på kartan",
+    "loadFailedMessage": "Vi försöker igen om en stund.",
     "hiddenFriends": "{{count}} polare delar sin plats men syns inte. Du har dolt Polare på kartan.",
     "ghostOff": "Du syns för dina polare igen.",
     "ghostOn": "Du är gömd. Ingen ser dig.",
@@ -492,6 +494,8 @@
     "nobodySees": "Gömd · ingen ser var du är",
     "youAreVisible": "Du är synlig",
     "youAreHidden": "Du är gömd",
+    "youAreUnknown": "Vi vet inte än om du syns",
+    "unknownHint": "Vi vet inte än om du syns · du kan ändå gömma dig",
     "status": "Status",
     "setStatus": "Sätt status"
   },
@@ -500,6 +504,7 @@
     "following": "Följer din plats",
     "follow": "Följ mig på kartan",
     "visible": "Synlig",
+    "unknown": "Vet inte än",
     "meetupsCount": "Häng, {{count}} kommande",
     "allMeetups": "Alla häng",
     "noMeetups": "Inga kommande häng"

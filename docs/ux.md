@@ -143,6 +143,8 @@ What a senior on a small team holds an app for 15-year-olds to. Each line links 
 - Synlig or Gömd is set in one place, the me menu: a tap on your pin or on the ghost button. Its first line says who
   sees you and when it updates ("4 polare ser dig här · uppdateras när appen är öppen"). Inställningar only links
   there.
+- Never show Gömd or Synlig unless the server has said so: while it is loading or failed the ghost button is a neutral
+  question mark ("Vi vet inte än om du syns"), your pin has no ghost and no glow, and the menu only offers Göm dig.
 
 ## Words
 

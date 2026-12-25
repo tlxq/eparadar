@@ -12,7 +12,7 @@ import { Spacing } from '@/constants/theme';
 import { confirmSignOut } from '@/features/auth/confirm-sign-out';
 import { SuggestMeRow } from '@/features/friends/components/suggest-me-row';
 import { useMyLocation } from '@/features/map/hooks';
-import { hiddenUntil, hiddenUntilText, isVisibleNow } from '@/lib/hide-timer';
+import { hiddenUntil, hiddenUntilText, visibilityOf } from '@/lib/hide-timer';
 import { useDataExport } from '@/features/profile/export';
 import { useAuthStore } from '@/store/auth';
 import { NotificationSection } from '@/features/profile/components/notification-section';
@@ -39,11 +39,15 @@ export default function SettingsScreen() {
   const { data: isAdmin } = useIsAdmin();
   const { data: location } = useMyLocation();
   const hiddenText = hiddenUntilText(location ? hiddenUntil(location) : null);
-  const visibility = isVisibleNow(location)
-    ? t('mapActions.visible')
-    : hiddenText
-      ? t('hide.until', { time: hiddenText })
-      : t('mapActions.ghostOn');
+  const state = visibilityOf(location);
+  const visibility =
+    state === 'unknown'
+      ? t('mapActions.unknown')
+      : state === 'visible'
+        ? t('mapActions.visible')
+        : hiddenText
+          ? t('hide.until', { time: hiddenText })
+          : t('mapActions.ghostOn');
   const { exporting, run: handleExport } = useDataExport();
   const email = useAuthStore((s) => s.session?.user.email);
 
