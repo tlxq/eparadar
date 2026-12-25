@@ -36,6 +36,7 @@ const fetchAndWatchAccount = async (input: RequestInfo | URL, init?: RequestInit
 
 export const supabase = createClient<Database>(supabaseUrl, supabaseKey, {
   global: { fetch: fetchAndWatchAccount },
+  db: { retry: false },
   auth: {
     storage: isNative ? AsyncStorage : undefined,
     autoRefreshToken: true,
