@@ -24,7 +24,7 @@ mise exec -- tools/db-test
 
 - **Reset first.** `supabase start` can bring back an older snapshot of the local database, and the
   tests then fail with `relation ... does not exist` for a table whose migration is on disk.
-  `supabase db reset --local` replays every migration and takes a few seconds: run it whenever a
+  `supabase db reset` replays every migration and takes a few seconds: run it whenever a
   migration was added since the local stack started.
 - **Fixture users need different first 8 characters in their UUID.** The sign-up trigger makes the
   username `user_` plus those 8 characters, so `f1000000-…01` and `f1000000-…02` collide on

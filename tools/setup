@@ -23,6 +23,6 @@ fi
 
 step "Local Supabase with the demo data"
 supabase_up || start_supabase
-supabase db reset --local
+supabase db reset
 
 printf '\nDone. Run mise run dev.\n'

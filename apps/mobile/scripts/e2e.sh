@@ -175,7 +175,7 @@ if [ "$reset" = 1 ]; then
     } >supabase/.temp/picture-seed.sql
     seed=(--sql-paths ./.temp/picture-seed.sql)
   fi
-  supabase db reset --local "${seed[@]}" >"$LOG_DIR/reset.log" 2>&1 || fail "The demo data could not be reset. See $LOG_DIR/reset.log"
+  supabase db reset "${seed[@]}" >"$LOG_DIR/reset.log" 2>&1 || fail "The demo data could not be reset. See $LOG_DIR/reset.log"
   echo "The demo data is fresh."
 fi
 curl -fs -o /dev/null "$MAILPIT_URL/api/v1/info" ||

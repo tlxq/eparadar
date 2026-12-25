@@ -7,5 +7,5 @@ cd "$(git rev-parse --show-toplevel)"
 
 supabase_up || start_supabase db
 
-supabase migration up --local
-supabase test db --local
+supabase migration up
+supabase test db

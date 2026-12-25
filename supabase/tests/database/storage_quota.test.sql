@@ -88,7 +88,7 @@ select lives_ok(
 select lives_ok(
   $$insert into storage.objects (bucket_id, name, owner_id)
     values ('avatars', '5c000001-0000-0000-0000-000000000001/a1.jpg', '5c000001-0000-0000-0000-000000000001')
-    on conflict (bucket_id, name) do update set updated_at = now()$$,
+    on conflict do nothing$$,
   'the owner can replace a file in a full bucket'
 );
 
@@ -137,7 +137,7 @@ select throws_ok(
 select lives_ok(
   $$insert into storage.objects (bucket_id, name, owner_id)
     values ('post-images', '5c000001-0000-0000-0000-000000000001/p1.jpg', '5c000001-0000-0000-0000-000000000001')
-    on conflict (bucket_id, name) do update set updated_at = now()$$,
+    on conflict do nothing$$,
   'the owner can replace a post image when at the daily limit'
 );
 

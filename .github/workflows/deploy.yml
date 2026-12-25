@@ -82,14 +82,14 @@ jobs:
       - name: what will be applied
         if: needs.changes.outputs.migrations != ''
         shell: bash
-        run: mise exec -- supabase db push --dry-run --include-all | tee -a "$GITHUB_STEP_SUMMARY"
+        run: mise exec -- supabase db push --remote --dry-run --include-all | tee -a "$GITHUB_STEP_SUMMARY"
       - if: needs.changes.outputs.migrations != ''
-        run: mise exec -- supabase db push --include-all
+        run: mise exec -- supabase db push --remote --yes --include-all
       - name: deploy the changed Edge Functions
         if: needs.changes.outputs.functions != ''
         env:
           FUNCTIONS: ${{ needs.changes.outputs.functions }}
-        run: read -ra names <<<"$FUNCTIONS" && mise exec -- supabase functions deploy "${names[@]}"
+        run: read -ra names <<<"$FUNCTIONS" && mise exec -- supabase functions deploy --yes "${names[@]}"
 
   website:
     needs: [changes, apply]
