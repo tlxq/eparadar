@@ -10,6 +10,7 @@ import { Colors } from '@/constants/theme';
 import { confirm } from '@/lib/confirm';
 import { supabase } from '@/lib/supabase';
 import { ON_WEB } from '@/lib/platform';
+import { notificationTarget } from '@/lib/notification-route';
 
 export type NotificationKind = 'messages' | 'friend_requests' | 'meets' | 'comments';
 
@@ -112,20 +113,10 @@ export async function unregisterPushToken(): Promise<void> {
 }
 
 function navigateForNotificationData(data: Record<string, unknown> | undefined): void {
-  if (!data) return;
-  if (data.type === 'message' && typeof data.conversationId === 'string') {
-    router.navigate('/chat');
-    router.push(`/chat/${data.conversationId}`);
-  } else if (data.type === 'friend_request' || data.type === 'friend_accepted') {
-    router.push('/friends');
-  } else if (
-    (data.type === 'meetup_interest' || data.type === 'meetup_invite') &&
-    typeof data.meetupId === 'string'
-  ) {
-    router.push(`/meetups/${data.meetupId}`);
-  } else if (data.type === 'post_comment' && typeof data.postId === 'string') {
-    router.push(`/post/${data.postId}`);
-  }
+  const target = notificationTarget(data);
+  if (!target) return;
+  if (target.base) router.navigate(target.base);
+  router.push(target.path);
 }
 
 let navigationReady = false;
