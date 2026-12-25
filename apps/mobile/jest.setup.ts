@@ -161,6 +161,11 @@ jest.mock(
   () => require('react-native-safe-area-context/jest/mock').default,
 );
 
+jest.mock('@react-native-firebase/app', () => ({ getApps: () => [] }));
+jest.mock('@react-native-firebase/crashlytics', () => ({
+  getCrashlytics: () => 'crashlytics',
+  recordError: () => {},
+}));
 jest.mock('expo-network', () => ({
   ...jest.requireActual<object>('expo-network'),
   getNetworkStateAsync: async () => ({ isConnected: true, isInternetReachable: true }),

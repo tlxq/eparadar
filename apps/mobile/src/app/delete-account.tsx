@@ -17,6 +17,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { deleteAccount, signOut } from '@/features/auth/api';
+import { wipeSavedQueries } from '@/lib/query-persist';
 import { useAuthStore } from '@/store/auth';
 import { useDataExport } from '@/features/profile/export';
 import { confirm, confirmDestructive } from '@/lib/confirm';
@@ -49,6 +50,7 @@ export default function DeleteAccountScreen() {
     setBusy(true);
     try {
       await deleteAccount(password);
+      await wipeSavedQueries();
       queryClient.clear();
       showToast({ message: t('deleteAccount.deleted') });
     } catch (err) {
