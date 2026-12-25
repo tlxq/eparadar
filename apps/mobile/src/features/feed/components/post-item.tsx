@@ -113,6 +113,9 @@ export function PostItem({
       {image.state === 'pending' ? (
         <Skeleton height="auto" radius={Radius.lg} style={styles.image} />
       ) : null}
+      {image.state === 'failed' ? (
+        <View style={[styles.image, { backgroundColor: theme.backgroundElement }]} />
+      ) : null}
       {image.state === 'ready' ? (
         <Tappable
           ref={imageRef}

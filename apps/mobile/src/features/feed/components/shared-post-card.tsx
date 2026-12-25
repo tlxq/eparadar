@@ -10,7 +10,6 @@ import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
 import { carLabel } from '@/features/feed/components/post-item';
-import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
 import { usePost } from '@/features/feed/hooks';
 import { useTheme } from '@/hooks/use-theme';
 import { useSignedPhoto } from '@/hooks/use-signed-url';
@@ -25,7 +24,7 @@ export function SharedPostCard({
   onLongPress: () => void;
 }) {
   const theme = useTheme();
-  const { data: post, isLoading } = usePost(postId, SIGNED_URL_REFRESH_MS);
+  const { data: post, isLoading } = usePost(postId);
   const image = useSignedPhoto('post-images', post?.image_url);
 
   if (isLoading) {
@@ -59,6 +58,9 @@ export function SharedPostCard({
     >
       {image.state === 'pending' ? (
         <Skeleton height="auto" radius={0} style={styles.image} />
+      ) : null}
+      {image.state === 'failed' ? (
+        <View style={[styles.image, { backgroundColor: theme.backgroundSelected }]} />
       ) : null}
       {image.state === 'ready' ? (
         <Photo url={image.url} cacheKey={post.image_url} style={styles.image} />
