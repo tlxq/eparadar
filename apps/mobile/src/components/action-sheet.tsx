@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { IconName } from '@eparadar/icons';
 import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -8,8 +8,6 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
-
-const CLOSE_DELAY_MS = 250;
 
 export type SheetAction = {
   label: string;
@@ -38,9 +36,32 @@ export function ActionSheet({
   onCancel = onClose,
 }: ActionSheetProps) {
   const theme = useTheme();
+  const chosen = useRef<(() => void) | null>(null);
+  const [pressed, setPressed] = useState(0);
+
+  function runChosen() {
+    const action = chosen.current;
+    chosen.current = null;
+    action?.();
+  }
+
+  useEffect(() => {
+    if (visible) runChosen();
+  }, [visible]);
+
+  useEffect(() => {
+    if (pressed > 0 && visible) chosen.current = null;
+  }, [pressed, visible]);
+
+  useEffect(() => runChosen, []);
+
+  function cancel() {
+    chosen.current = null;
+    onCancel();
+  }
 
   return (
-    <Sheet visible={visible} onClose={onCancel}>
+    <Sheet visible={visible} onClose={cancel} onClosed={runChosen}>
       {header}
       {title ? (
         <ThemedText type="caption" themeColor="textSecondary" style={styles.title}>
@@ -62,8 +83,9 @@ export function ActionSheet({
             accessibilityHint={action.hint}
             disabled={action.disabled}
             onPress={() => {
+              chosen.current = action.onPress;
+              setPressed((count) => count + 1);
               onClose();
-              setTimeout(action.onPress, CLOSE_DELAY_MS);
             }}
             style={({ pressed }) => [
               styles.action,
@@ -90,7 +112,7 @@ export function ActionSheet({
       })}
       <Pressable
         accessibilityRole="button"
-        onPress={onCancel}
+        onPress={cancel}
         style={({ pressed }) => [
           styles.cancel,
           { backgroundColor: pressed ? theme.backgroundSelected : theme.background },
