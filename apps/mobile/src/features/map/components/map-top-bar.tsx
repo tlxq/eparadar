@@ -30,7 +30,7 @@ const MEETUP_LIMIT = 3;
 
 export function MapTopBar({ top, visibility, meOpen, onMe }: MapTopBarProps) {
   const theme = useTheme();
-  const { data: meetups, isLoading, isError } = useMeetups();
+  const { data: meetups, isError } = useMeetups();
   const [meetsOpen, setMeetsOpen] = useState(false);
 
   const upcoming = (meetups ?? []).filter((meetup) => meetupPhase(meetup.starts_at) !== 'over');
@@ -92,7 +92,7 @@ export function MapTopBar({ top, visibility, meOpen, onMe }: MapTopBarProps) {
           <ThemedText type="small" themeColor="textSecondary" style={styles.status}>
             {loadError('meetups')}
           </ThemedText>
-        ) : isLoading ? (
+        ) : !meetups ? (
           <Skeleton height={MapControl.size} />
         ) : upcoming.length === 0 ? (
           <ThemedText type="small" themeColor="textSecondary" style={styles.status}>

@@ -133,10 +133,10 @@ export default function FriendsScreen() {
                       : undefined
                   }
                   secondaryAction={
-                    !ON_WEB
+                    !ON_WEB && username
                       ? {
                           label: t('addFriend.shareLink'),
-                          onPress: () => username && void sharePolareLink(username),
+                          onPress: () => void sharePolareLink(username),
                         }
                       : undefined
                   }
