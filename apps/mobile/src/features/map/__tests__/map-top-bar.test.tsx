@@ -6,7 +6,8 @@ import { MapTopBar } from '@/features/map/components/map-top-bar';
 
 const mockOnMe = jest.fn();
 const mockPush = jest.fn();
-let mockMeetups: { id: string; title: string; starts_at: string }[] = [];
+let mockMeetups: { id: string; title: string; starts_at: string }[] | undefined = [];
+let mockFailed = false;
 
 jest.mock('@/hooks/use-color-scheme', () => ({
   useColorScheme: () => 'dark',
@@ -22,7 +23,7 @@ jest.mock('expo-router', () => ({
 }));
 
 jest.mock('@/features/meetups/hooks', () => ({
-  useMeetups: () => ({ data: mockMeetups }),
+  useMeetups: () => ({ data: mockMeetups, isError: mockFailed, isLoading: false }),
 }));
 
 function hoursFromNow(hours: number) {
@@ -61,6 +62,16 @@ describe('MapTopBar meetups button', () => {
     expect(view.queryByText('Gammalt')).toBeNull();
     await fireEvent.press(view.getByText('Korvgrillning'));
     expect(mockPush).toHaveBeenCalledWith('/meetups/a');
+  });
+
+  it('says the meetups could not load instead of saying there are none', async () => {
+    mockMeetups = undefined;
+    mockFailed = true;
+    const view = await renderTop('visible');
+    await fireEvent.press(view.getByTestId('meetups-button'));
+    expect(view.queryByText('Inga kommande häng')).toBeNull();
+    expect(view.getByText(/Kunde inte ladda hängen/)).toBeTruthy();
+    mockFailed = false;
   });
 
   it('goes to all meetups', async () => {

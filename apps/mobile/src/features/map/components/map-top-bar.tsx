@@ -7,6 +7,7 @@ import { GhostToggleIcon } from '@/components/ghost-toggle-icon';
 import { ListRow } from '@/components/list-row';
 import { MapButton } from '@/components/map-button';
 import { Popover } from '@/components/popover';
+import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { MapControl, Spacing } from '@/constants/theme';
 import { MapLayersButton } from '@/features/map/components/map-layers-button';
@@ -14,7 +15,7 @@ import { useMeetups } from '@/features/meetups/hooks';
 import { formatMeetupTime, meetupPhase } from '@/features/meetups/time';
 import { Icon } from '@/components/icon';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/i18n';
+import { loadError, t } from '@/i18n';
 import type { Visibility } from '@/lib/hide-timer';
 
 type MapTopBarProps = {
@@ -29,7 +30,7 @@ const MEETUP_LIMIT = 3;
 
 export function MapTopBar({ top, visibility, meOpen, onMe }: MapTopBarProps) {
   const theme = useTheme();
-  const { data: meetups } = useMeetups();
+  const { data: meetups, isError } = useMeetups();
   const [meetsOpen, setMeetsOpen] = useState(false);
 
   const upcoming = (meetups ?? []).filter((meetup) => meetupPhase(meetup.starts_at) !== 'over');
@@ -87,7 +88,13 @@ export function MapTopBar({ top, visibility, meOpen, onMe }: MapTopBarProps) {
         width={MEETUP_POPOVER_WIDTH}
         testID="meetups-popover"
       >
-        {upcoming.length === 0 ? (
+        {isError && !meetups ? (
+          <ThemedText type="small" themeColor="textSecondary" style={styles.status}>
+            {loadError('meetups')}
+          </ThemedText>
+        ) : !meetups ? (
+          <Skeleton height={MapControl.size} />
+        ) : upcoming.length === 0 ? (
           <ThemedText type="small" themeColor="textSecondary" style={styles.status}>
             {t('mapActions.noMeetups')}
           </ThemedText>

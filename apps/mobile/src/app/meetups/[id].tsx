@@ -133,7 +133,7 @@ export default function MeetupDetailScreen() {
     }
   }
 
-  if (isError) {
+  if (isError && !meetup) {
     return (
       <ScreenBackground style={styles.container}>
         <SafeAreaView style={styles.safeArea}>
