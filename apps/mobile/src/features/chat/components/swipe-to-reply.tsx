@@ -76,7 +76,7 @@ export function SwipeToReply({
     <GestureDetector gesture={pan}>
       <View>
         <Animated.View testID="swipe-hint" style={[styles.hint, hintStyle]} pointerEvents="none">
-          <Icon name="arrow-left" size={HINT_SIZE} color={theme.textSecondary} />
+          <Icon name="arrow-bend-up-left" size={HINT_SIZE} color={theme.textSecondary} />
         </Animated.View>
         <Animated.View testID="swipe-row" style={rowStyle}>
           {children}

@@ -444,7 +444,7 @@ export default function ConversationScreen() {
             ? [
                 {
                   label: t('chat.reply'),
-                  icon: 'arrow-left' as const,
+                  icon: 'arrow-bend-up-left' as const,
                   onPress: () => startReply(selected),
                 },
               ]
@@ -579,8 +579,8 @@ export default function ConversationScreen() {
             />
           </View>
         ) : null}
-        <GestureHandlerRootView style={styles.container}>
-          <KeyboardAvoider style={styles.container}>
+        <KeyboardAvoider style={styles.container}>
+          <GestureHandlerRootView style={styles.container}>
             <FlatList
               ref={listRef}
               data={list}
@@ -717,8 +717,8 @@ export default function ConversationScreen() {
                 </>
               }
             />
-          </KeyboardAvoider>
-        </GestureHandlerRootView>
+          </GestureHandlerRootView>
+        </KeyboardAvoider>
         <ActionSheet
           visible={!!selected}
           title={selected ? selected.body.slice(0, 80) || t('chat.photo') : undefined}
