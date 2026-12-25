@@ -1,5 +1,4 @@
-export type MapBannerKind =
-  'noFriends' | 'location' | 'loadFailed' | 'warning' | 'heat' | 'hiddenFriends';
+type MapBannerKind = 'noFriends' | 'location' | 'loadFailed' | 'warning' | 'heat' | 'hiddenFriends';
 
 type MapBannerState = {
   placing: boolean;
