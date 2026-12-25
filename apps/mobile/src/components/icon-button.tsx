@@ -1,8 +1,8 @@
 import type { IconName } from '@eparadar/icons';
 import { Icon, nearestIconSize } from '@/components/icon';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Pressed } from '@/constants/theme';
+import { Pressed, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export const ICON_BUTTON_SIZE = 40;
@@ -15,6 +15,8 @@ type IconButtonProps = {
   size?: number;
   disabled?: boolean;
   iconFilled?: boolean;
+  dot?: boolean;
+  testID?: string;
 };
 
 export function IconButton({
@@ -25,6 +27,8 @@ export function IconButton({
   size = ICON_BUTTON_SIZE,
   disabled,
   iconFilled,
+  dot,
+  testID,
 }: IconButtonProps) {
   const theme = useTheme();
   const backgroundColor =
@@ -40,6 +44,7 @@ export function IconButton({
 
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
@@ -53,10 +58,25 @@ export function IconButton({
       ]}
     >
       <Icon name={icon} size={nearestIconSize(size * 0.5)} filled={iconFilled} color={color} />
+      {dot ? (
+        <View
+          testID="icon-button-dot"
+          style={[styles.dot, { backgroundColor: theme.brand, borderColor: theme.background }]}
+        />
+      ) : null}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center' },
+  dot: {
+    position: 'absolute',
+    top: Spacing.one,
+    right: Spacing.one,
+    width: Spacing.twoHalf,
+    height: Spacing.twoHalf,
+    borderRadius: Spacing.twoHalf / 2,
+    borderWidth: Spacing.half,
+  },
 });

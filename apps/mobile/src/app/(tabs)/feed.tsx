@@ -4,6 +4,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Chip } from '@/components/chip';
+import { IconButton } from '@/components/icon-button';
 import { BrandRefreshControl } from '@/components/brand-refresh-control';
 import { Loader } from '@/components/loader';
 import { EmptyState } from '@/components/empty-state';
@@ -18,6 +19,7 @@ import { fetchPosts, type Post } from '@/features/feed/api';
 import { queryKeys } from '@/lib/query-keys';
 import { ErrorState } from '@/components/error-state';
 import { useQueryErrorToast } from '@/hooks/use-query-error-toast';
+import { useHasNewNotifications } from '@/features/notifications/hooks';
 import { useNewPostsPill } from '@/features/feed/hooks';
 import { PostItem } from '@/features/feed/components/post-item';
 import { PostActionsSheet } from '@/features/feed/components/post-actions-sheet';
@@ -69,6 +71,7 @@ export default function FeedScreen() {
   const listRef = useRef<FlatList<Post>>(null);
   const newPosts = useNewPostsPill(posts);
   const header = useCollapsingHeader();
+  const hasNewNotifications = useHasNewNotifications();
   const navigation = useNavigation();
   const { count: newPostCount, clear: clearNewPosts } = newPosts;
   useScrollToTop(listRef);
@@ -163,6 +166,17 @@ export default function FeedScreen() {
             title={t('feed.title')}
             scrollY={header.scrollY}
             onHeight={header.setHeight}
+            actions={
+              <IconButton
+                icon="bell"
+                testID="notifications-bell"
+                dot={hasNewNotifications}
+                accessibilityLabel={
+                  hasNewNotifications ? t('notifications.bellNew') : t('notifications.bell')
+                }
+                onPress={() => router.push('/notifications')}
+              />
+            }
           />
         </View>
         {newPosts.count > 0 ? (

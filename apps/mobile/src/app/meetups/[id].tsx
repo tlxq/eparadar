@@ -10,6 +10,7 @@ import { ListRow } from '@/components/list-row';
 import { SectionLabel } from '@/components/section-label';
 import { Button } from '@/components/button';
 import { DropdownButton, type MenuItem } from '@/components/dropdown-menu';
+import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { ModalHeader } from '@/components/modal-header';
 import { useHeaderReveal } from '@/hooks/use-header-reveal';
@@ -139,6 +140,23 @@ export default function MeetupDetailScreen() {
           <ModalHeader title="" leading="close" onClose={close} />
           <View style={styles.center}>
             <ErrorState message={t('meetup.loadError')} onRetry={refetch} />
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
+    );
+  }
+
+  if (meetup === null) {
+    return (
+      <ScreenBackground style={styles.container}>
+        <SafeAreaView style={styles.safeArea}>
+          <ModalHeader title="" leading="close" onClose={close} />
+          <View style={styles.center}>
+            <EmptyState
+              icon="eye-slash"
+              title={t('meetupCard.goneTitle')}
+              message={t('meetupCard.goneMessage')}
+            />
           </View>
         </SafeAreaView>
       </ScreenBackground>

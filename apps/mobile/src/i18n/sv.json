@@ -101,7 +101,8 @@
     "posts": "inläggen",
     "messages": "meddelandena",
     "post": "inlägget",
-    "meetup": "hänget"
+    "meetup": "hänget",
+    "notifications": "aviseringarna"
   },
   "moderation": {
     "blocked": "{{name}} kan inte längre se dig eller skriva till dig, och du ser inte det {{name}} skriver i grupper.",
@@ -904,7 +905,7 @@
     "open": "Öppna hänget {{title}}",
     "cantOpen": "Kunde inte öppna hänget",
     "goneTitle": "Hänget finns inte längre",
-    "goneMessage": "Den kan ha tagits bort, eller så syns den bara för skaparens polare."
+    "goneMessage": "Det kan ha tagits bort, eller så syns det bara för skaparens polare."
   },
   "links": {
     "open": "Öppna {{url}}",
@@ -1173,6 +1174,24 @@
     "saved": "Profilen är sparad.",
     "cantChange": "Kan inte ändras",
     "bio": "Bio"
+  },
+  "notifications": {
+    "title": "Aviseringar",
+    "bell": "Aviseringar",
+    "bellNew": "Aviseringar, något nytt",
+    "someone": "Någon",
+    "new": "Ny",
+    "friend_request": "{{name}} vill bli polare med dig",
+    "friend_accepted": "{{name}} blev polare med dig",
+    "post_comment": "{{name}} kommenterade ditt inlägg",
+    "post_reaction": "{{name}} reagerade på ditt inlägg",
+    "meetup_interest": "{{name}} vill med på ditt häng",
+    "meetup_invite": "{{name}} bjöd in dig till ett häng",
+    "rowLabel": "{{text}}, {{when}}",
+    "rowLabelNew": "Ny: {{text}}, {{when}}",
+    "emptyTitle": "Inga aviseringar",
+    "emptyMessage": "Här syns det som händer med dig, i 30 dagar.",
+    "loadingMore": "Laddar fler"
   },
   "notificationSettings": {
     "messages": "Meddelanden",

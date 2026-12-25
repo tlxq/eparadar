@@ -8,6 +8,7 @@ const CHAIN = [
   'range',
   'limit',
   'gt',
+  'or',
   'eq',
   'in',
   'single',

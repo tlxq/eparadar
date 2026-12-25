@@ -1,0 +1,35 @@
+appId: com.tlxq.eparadar.dev
+name: Aviseringar
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: Flöde
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: '.*Ny avgas på Saaben.*'
+- assertVisible: 'Aviseringar, något nytt'
+- tapOn:
+    id: notifications-bell
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: '.*Saga Lind kommenterade ditt inlägg.*'
+- assertVisible: '.*Ines Kvist vill bli polare med dig.*'
+- assertVisible: '.*Moa Dahl blev polare med dig.*'
+- takeScreenshot: aviseringar
+- tapOn: '.*Saga Lind kommenterade ditt inlägg.*'
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: 'Fin färg på däcken!'
+- back
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: '.*Saga Lind kommenterade ditt inlägg.*'
+- back
+- runFlow:
+    file: ../subflows/settle.yaml
+    env:
+      LOADED: '.*Ny avgas på Saaben.*'
+- assertNotVisible: 'Aviseringar, något nytt'

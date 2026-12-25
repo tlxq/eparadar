@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 const mockScrollToTop = jest.fn();
@@ -9,6 +9,8 @@ let mockCount = 0;
 let mockFocused = true;
 let mockFetching = false;
 let mockRefreshing = false;
+let mockHasNew = false;
+const mockPush = jest.fn();
 let mockTabPress: (() => void) | undefined;
 
 jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'light' }));
@@ -17,7 +19,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn() },
+  router: { push: (path: string) => mockPush(path) },
   useScrollToTop: (ref: unknown) => mockScrollToTop(ref),
   useNavigation: () => ({
     addListener: (_name: string, listener: () => void) => {
@@ -53,6 +55,9 @@ jest.mock('@/features/friends/hooks', () => ({
 jest.mock('@/features/feed/hooks', () => ({
   useNewPostsPill: () => ({ count: mockCount, clear: mockClear }),
 }));
+jest.mock('@/features/notifications/hooks', () => ({
+  useHasNewNotifications: () => mockHasNew,
+}));
 jest.mock('@/features/feed/api', () => ({ fetchPosts: jest.fn() }));
 jest.mock('@/features/feed/components/post-item', () => ({ PostItem: () => null }));
 jest.mock('@/features/feed/components/post-actions-sheet', () => ({
@@ -72,6 +77,8 @@ describe('FeedScreen', () => {
     mockFetching = false;
     mockRefreshing = false;
     mockTabPress = undefined;
+    mockHasNew = false;
+    mockPush.mockClear();
   });
 
   it('hands its own list ref to useScrollToTop', async () => {
@@ -121,5 +128,19 @@ describe('FeedScreen', () => {
     const screen = await render(<FeedScreen />);
     const spinner = screen.getByLabelText('Laddar fler inlägg');
     expect(StyleSheet.flatten(spinner.props.style).alignSelf).toBe('center');
+  });
+
+  it('has a bell without a dot when nothing is new, that opens the list', async () => {
+    const screen = await render(<FeedScreen />);
+    expect(screen.queryByTestId('icon-button-dot')).toBeNull();
+    fireEvent.press(screen.getByLabelText('Aviseringar'));
+    expect(mockPush).toHaveBeenCalledWith('/notifications');
+  });
+
+  it('puts a dot on the bell, and says so, when something is new', async () => {
+    mockHasNew = true;
+    const screen = await render(<FeedScreen />);
+    expect(screen.getByTestId('icon-button-dot')).toBeTruthy();
+    expect(screen.getByLabelText('Aviseringar, något nytt')).toBeTruthy();
   });
 });

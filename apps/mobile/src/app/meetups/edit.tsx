@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 
+import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { ModalHeader } from '@/components/modal-header';
 import { ScreenBackground } from '@/components/screen-background';
@@ -41,6 +42,23 @@ export default function EditMeetupScreen() {
           <ModalHeader title={t('meetupForm.editTitle')} />
           <View style={styles.center}>
             <ErrorState message={loadError('meetup')} onRetry={refetch} />
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
+    );
+  }
+
+  if (meetup === null) {
+    return (
+      <ScreenBackground style={styles.container}>
+        <SafeAreaView style={styles.container}>
+          <ModalHeader title={t('meetupForm.editTitle')} />
+          <View style={styles.center}>
+            <EmptyState
+              icon="eye-slash"
+              title={t('meetupCard.goneTitle')}
+              message={t('meetupCard.goneMessage')}
+            />
           </View>
         </SafeAreaView>
       </ScreenBackground>
