@@ -290,10 +290,10 @@ select tests.logout();
 
 select lives_ok($$select public.purge_expired_map_data()$$, 'the existing cleanup job runs');
 
-select is(
-  (select count(*) from public.notifications),
-  0::bigint,
-  'the cleanup job deletes notifications older than 30 days'
+select results_eq(
+  'select count(*) filter (where expires_at <= now()), count(*) filter (where expires_at > now()) from public.notifications',
+  'values (0::bigint, 1::bigint)',
+  'the cleanup job deletes notifications older than 30 days and leaves the new one'
 );
 
 insert into public.post_comments (post_id, author_id, body) values
