@@ -19,6 +19,7 @@ import {
 } from '@/features/meetups/api';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
+import { retryWhileFailed } from '@/lib/retry-while-failed';
 import { showToast } from '@/store/toast';
 import { maybeRequestNotificationPermission } from '@/lib/push-notifications';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
@@ -30,6 +31,7 @@ export function useMeetups() {
   const query = useQuery({
     queryKey: queryKeys.meetups(),
     queryFn: fetchMeetups,
+    refetchInterval: retryWhileFailed(),
   });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: queryKeys.meetups() });

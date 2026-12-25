@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { choose } from '@/lib/choose';
-import { chooseHideUntil, hiddenUntil, hiddenUntilText, isVisibleNow } from '@/lib/hide-timer';
+import {
+  chooseHideUntil,
+  hiddenUntil,
+  hiddenUntilText,
+  isVisibleNow,
+  visibilityOf,
+} from '@/lib/hide-timer';
 import { useChooseStore } from '@/store/choose';
 
 const NOW = new Date('2026-12-09T12:00:00Z').getTime();
@@ -13,6 +19,32 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.useRealTimers();
+});
+
+describe('visibilityOf', () => {
+  it('is unknown while the location has not loaded', () => {
+    expect(visibilityOf(undefined, NOW)).toBe('unknown');
+  });
+
+  it('is hidden when the server has no row', () => {
+    expect(visibilityOf(null, NOW)).toBe('hidden');
+  });
+
+  it('is visible while sharing and not hidden', () => {
+    expect(visibilityOf({ sharing_enabled: true, hidden_until: null }, NOW)).toBe('visible');
+  });
+
+  it('is hidden when sharing is off', () => {
+    expect(visibilityOf({ sharing_enabled: false, hidden_until: null }, NOW)).toBe('hidden');
+  });
+
+  it('is hidden during a timed hide and visible once it has run out', () => {
+    const until = new Date(NOW + 1000).toISOString();
+    expect(visibilityOf({ sharing_enabled: true, hidden_until: until }, NOW)).toBe('hidden');
+    expect(visibilityOf({ sharing_enabled: true, hidden_until: until }, NOW + 1000)).toBe(
+      'visible',
+    );
+  });
 });
 
 describe('isVisibleNow', () => {

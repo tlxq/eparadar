@@ -7,6 +7,7 @@ import { StyleSheet, View, type HostInstance } from 'react-native';
 import { Avatar } from '@/components/avatar';
 import { IconButton } from '@/components/icon-button';
 import { ImageViewer, useImageViewer } from '@/components/image-viewer';
+import { LinkifiedText } from '@/components/linkified-text';
 import { Photo } from '@/components/photo';
 import { PhotoFailed } from '@/components/photo-failed';
 import { Skeleton } from '@/components/skeleton';
@@ -146,7 +147,7 @@ export function PostItem({
         </Tappable>
       ) : null}
       {post.body ? (
-        <ThemedText type={post.image_url ? 'small' : 'default'}>{post.body}</ThemedText>
+        <LinkifiedText type={post.image_url ? 'small' : 'default'} text={post.body} />
       ) : null}
       {post.place && !ON_WEB ? (
         <Tappable

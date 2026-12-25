@@ -2,6 +2,7 @@ import { type ProfileSummary, PROFILE_CARD } from '@/lib/profile';
 import { type Conversation, lastActivity } from '@/lib/chat-state';
 import type { DbRow } from '@/lib/db-types';
 import { uploadFile } from '@/lib/image-upload';
+import { REPLY_QUOTE_SELECT, toQuote, type ReplyQuote } from '@/features/chat/reply';
 import { supabase } from '@/lib/supabase';
 
 export const MAX_MESSAGE_LENGTH = 2000;
@@ -9,6 +10,7 @@ export const MAX_MESSAGE_LENGTH = 2000;
 export type Message = DbRow<'messages'> & {
   sender: ProfileSummary | null;
   reactions: { user_id: string; emoji: string }[];
+  reply?: ReplyQuote | null;
   pending?: boolean;
   failed?: boolean;
   localImageUri?: string;
@@ -157,6 +159,25 @@ export async function createConversation(input: {
 }
 
 const MESSAGES_LIMIT = 1000;
+const FAR_QUOTES_LIMIT = 100;
+
+async function fetchQuotes(ids: string[]): Promise<Map<string, ReplyQuote>> {
+  const chunks: string[][] = [];
+  for (let start = 0; start < ids.length; start += FAR_QUOTES_LIMIT) {
+    chunks.push(ids.slice(start, start + FAR_QUOTES_LIMIT));
+  }
+  const found = await Promise.all(
+    chunks.map(async (chunk) => {
+      const { data, error } = await supabase
+        .from('messages')
+        .select(REPLY_QUOTE_SELECT)
+        .in('id', chunk);
+      if (error) throw error;
+      return (data ?? []) as unknown as ReplyQuote[];
+    }),
+  );
+  return new Map(found.flat().map((quote) => [quote.id, quote]));
+}
 
 export async function fetchMessages(conversationId: string): Promise<Message[]> {
   const { data, error } = await supabase
@@ -168,7 +189,23 @@ export async function fetchMessages(conversationId: string): Promise<Message[]> 
     .order('created_at', { ascending: false })
     .limit(MESSAGES_LIMIT);
   if (error) throw error;
-  return ((data ?? []) as unknown as Message[]).reverse();
+  const messages = ((data ?? []) as unknown as Message[]).reverse();
+  const loaded = new Map(messages.map((message) => [message.id, message]));
+  const missing = [
+    ...new Set(
+      messages.flatMap((message) =>
+        message.reply_to_id && !loaded.has(message.reply_to_id) ? [message.reply_to_id] : [],
+      ),
+    ),
+  ];
+  const far = await fetchQuotes(missing).catch(() => null);
+  return messages.map((message) => {
+    if (!message.reply_to_id) return message;
+    const original = loaded.get(message.reply_to_id);
+    if (original) return { ...message, reply: toQuote(original) };
+    if (!far) return message;
+    return { ...message, reply: far.get(message.reply_to_id) ?? null };
+  });
 }
 
 export async function sendMessage(input: {
@@ -179,6 +216,7 @@ export async function sendMessage(input: {
   imagePath?: string | null;
   postId?: string | null;
   meetupId?: string | null;
+  replyToId?: string | null;
 }) {
   const { error } = await supabase.from('messages').insert({
     id: input.id,
@@ -188,6 +226,7 @@ export async function sendMessage(input: {
     image_path: input.imagePath ?? null,
     post_id: input.postId ?? null,
     meetup_id: input.meetupId ?? null,
+    ...(input.replyToId ? { reply_to_id: input.replyToId } : {}),
   });
   if (error && !(input.id && error.code === '23505')) throw error;
 }

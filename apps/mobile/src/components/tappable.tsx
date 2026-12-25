@@ -2,6 +2,8 @@ import { useState, type ReactNode, type Ref } from 'react';
 import {
   Pressable,
   type LayoutChangeEvent,
+  type AccessibilityActionEvent,
+  type AccessibilityActionInfo,
   type AccessibilityRole,
   type AccessibilityState,
   type Insets,
@@ -30,6 +32,8 @@ type TappableProps = {
   accessibilityHint?: string;
   accessibilityRole?: AccessibilityRole;
   accessibilityState?: AccessibilityState;
+  accessibilityActions?: AccessibilityActionInfo[];
+  onAccessibilityAction?: (event: AccessibilityActionEvent) => void;
   disabled?: boolean;
   hitSlop?: number | Insets;
   feedback?: 'content' | 'row' | 'control';
@@ -48,6 +52,8 @@ export function Tappable({
   accessibilityHint,
   accessibilityRole = 'button',
   accessibilityState,
+  accessibilityActions,
+  onAccessibilityAction,
   disabled,
   hitSlop,
   feedback = 'content',
@@ -77,6 +83,8 @@ export function Tappable({
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
       accessibilityState={accessibilityState}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
       disabled={disabled}
       hitSlop={hitSlop ?? measured}
       onLayout={onLayout}

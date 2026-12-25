@@ -7,6 +7,7 @@ import { Photo } from '@/components/photo';
 import { PhotoFailed } from '@/components/photo-failed';
 import { Skeleton } from '@/components/skeleton';
 import { Tappable } from '@/components/tappable';
+import { replyAccessibility } from '@/features/chat/reply';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
@@ -20,9 +21,11 @@ const CARD_WIDTH = 230;
 export function SharedPostCard({
   postId,
   onLongPress,
+  onReply,
 }: {
   postId: string;
   onLongPress: () => void;
+  onReply?: () => void;
 }) {
   const theme = useTheme();
   const { data: post, isLoading } = usePost(postId);
@@ -37,6 +40,7 @@ export function SharedPostCard({
       <Tappable
         accessibilityLabel={t('sharedPost.gone')}
         onLongPress={onLongPress}
+        {...replyAccessibility(onReply)}
         style={[styles.card, styles.gone, { backgroundColor: theme.backgroundElement }]}
       >
         <Icon name="eye-slash" size={20} color={theme.textSecondary} />
@@ -55,6 +59,7 @@ export function SharedPostCard({
       accessibilityLabel={t('sharedPost.label', { name })}
       onPress={() => router.push(`/post/${post.id}`)}
       onLongPress={onLongPress}
+      {...replyAccessibility(onReply)}
       style={[styles.card, { backgroundColor: theme.backgroundElement }]}
     >
       {image.state === 'pending' ? (

@@ -5,15 +5,20 @@ import { Avatar } from '@/components/avatar';
 import { Tappable } from '@/components/tappable';
 import { ChatImage, chatImageStyle } from '@/features/chat/components/chat-image';
 import { MeetupCard } from '@/features/chat/components/meetup-card';
+import { LinkifiedText } from '@/components/linkified-text';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { QUICK_REACTION } from '@/constants/reactions';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { type Message } from '@/features/chat/api';
+import { linksIn } from '@/lib/links';
 import { clockText, formatDayDivider, MINUTE_MS } from '@/lib/time';
 import { ReactionChips } from '@/features/chat/components/reaction-chips';
 import { useTaps } from '@/features/chat/components/use-taps';
+import { ReplyQuote } from '@/features/chat/components/reply-quote';
+import { SwipeToReply } from '@/features/chat/components/swipe-to-reply';
+import { canReplyTo, quoteState, replyAccessibility } from '@/features/chat/reply';
 import { SharedPostCard } from '@/features/feed/components/shared-post-card';
 
 const GROUP_WINDOW_MS = 5 * MINUTE_MS;
@@ -60,6 +65,10 @@ type BubbleProps = {
   isMine: boolean;
   showNames: boolean;
   myUserId: string | undefined;
+  loadedIds: ReadonlySet<string>;
+  highlighted?: boolean;
+  onReply: (message: Message) => void;
+  onQuotePress: (originalId: string, loaded: boolean) => void;
   onLongPress: (message: Message) => void;
   onOpenImage: (url: string, from: RefObject<HostInstance | null>) => void;
   onDoubleTap: (message: Message) => void;
@@ -75,6 +84,10 @@ export function MessageBubble({
   isMine,
   showNames,
   myUserId,
+  loadedIds,
+  highlighted = false,
+  onReply,
+  onQuotePress,
   onLongPress,
   onOpenImage,
   onDoubleTap,
@@ -85,6 +98,9 @@ export function MessageBubble({
   const theme = useTheme();
   const [showTime, setShowTime] = useState(false);
   const interactive = !message.pending && !message.failed;
+  const replyable = canReplyTo(message);
+  const quote = quoteState(message, loadedIds);
+  const onReplyAction = replyable ? () => onReply(message) : undefined;
   const handleTap = useTaps(
     () => setShowTime((current) => !current),
     () => onDoubleTap(message),
@@ -116,100 +132,129 @@ export function MessageBubble({
           {senderName}
         </ThemedText>
       ) : null}
-      <View style={[styles.bubbleRow, isMine && styles.bubbleRowMine]}>
-        {!isMine ? (
-          joinsNext ? (
-            <View style={styles.avatarSpacer} />
-          ) : (
-            <Avatar name={senderName} avatarPath={message.sender?.avatar_url} size={AVATAR_SIZE} />
-          )
-        ) : null}
+      <SwipeToReply enabled={replyable} onReply={() => onReply(message)}>
         <View
+          collapsable={false}
           style={[
-            styles.bubbleColumn,
-            isMine && styles.bubbleColumnMine,
-            message.pending && styles.pending,
+            styles.bubbleRow,
+            isMine && styles.bubbleRowMine,
+            highlighted && { backgroundColor: theme.backgroundSelected },
           ]}
         >
-          {message.post_id ? (
-            <SharedPostCard postId={message.post_id} onLongPress={() => onLongPress(message)} />
-          ) : null}
-          {message.localImageUri && !message.image_path ? (
-            <View>
-              <Photo
-                url={message.localImageUri}
-                style={[chatImageStyle, corners]}
-                accessibilityLabel={
-                  message.failed ? t('messageBubble.photoFailed') : t('messageBubble.photoSending')
-                }
+          {!isMine ? (
+            joinsNext ? (
+              <View style={styles.avatarSpacer} />
+            ) : (
+              <Avatar
+                name={senderName}
+                avatarPath={message.sender?.avatar_url}
+                size={AVATAR_SIZE}
               />
-              {message.pending ? (
-                <ThemedText type="caption" themeColor="textSecondary" style={styles.time}>
-                  {t('messageBubble.sending')}
-                </ThemedText>
-              ) : null}
-            </View>
+            )
           ) : null}
-          {message.image_path ? (
-            <ChatImage
-              path={message.image_path}
-              corners={corners}
-              onOpen={onOpenImage}
-              onDoubleTap={interactive ? () => onDoubleTap(message) : undefined}
-              onLongPress={() => onLongPress(message)}
+          <View
+            style={[
+              styles.bubbleColumn,
+              isMine && styles.bubbleColumnMine,
+              message.pending && styles.pending,
+            ]}
+          >
+            <ReplyQuote state={quote} myUserId={myUserId} onPress={onQuotePress} />
+            {message.post_id ? (
+              <SharedPostCard
+                postId={message.post_id}
+                onLongPress={() => onLongPress(message)}
+                onReply={onReplyAction}
+              />
+            ) : null}
+            {message.localImageUri && !message.image_path ? (
+              <View>
+                <Photo
+                  url={message.localImageUri}
+                  style={[chatImageStyle, corners]}
+                  accessibilityLabel={
+                    message.failed
+                      ? t('messageBubble.photoFailed')
+                      : t('messageBubble.photoSending')
+                  }
+                />
+                {message.pending ? (
+                  <ThemedText type="caption" themeColor="textSecondary" style={styles.time}>
+                    {t('messageBubble.sending')}
+                  </ThemedText>
+                ) : null}
+              </View>
+            ) : null}
+            {message.image_path ? (
+              <ChatImage
+                path={message.image_path}
+                corners={corners}
+                onOpen={onOpenImage}
+                onDoubleTap={interactive ? () => onDoubleTap(message) : undefined}
+                onLongPress={() => onLongPress(message)}
+                onReply={onReplyAction}
+              />
+            ) : null}
+            {message.meetup_id ? (
+              <MeetupCard
+                meetupId={message.meetup_id}
+                onLongPress={() => onLongPress(message)}
+                onReply={onReplyAction}
+              />
+            ) : null}
+            {message.body.trim() && !message.meetup_id ? (
+              <Tappable
+                accessibilityLabel={undefined}
+                {...replyAccessibility(onReplyAction, linksIn(message.body))}
+                onPress={
+                  message.failed ? () => onRetry(message) : interactive ? handleTap : undefined
+                }
+                onLongPress={() => onLongPress(message)}
+                accessibilityHint={
+                  message.failed
+                    ? t('messageBubble.tapRetry')
+                    : t('messageBubble.hint', { emoji: QUICK_REACTION })
+                }
+                style={[
+                  styles.bubble,
+                  corners,
+                  { backgroundColor: isMine ? theme.brand : theme.backgroundElement },
+                  message.failed && styles.pending,
+                ]}
+              >
+                <LinkifiedText
+                  text={message.body}
+                  linkColor={isMine ? 'brandText' : 'info'}
+                  onLongPress={() => onLongPress(message)}
+                  style={isMine ? { color: theme.brandText } : undefined}
+                />
+              </Tappable>
+            ) : null}
+            <ReactionChips
+              reactions={message.reactions ?? []}
+              myUserId={myUserId}
+              isMine={isMine}
+              onToggle={interactive ? (emoji) => onToggleReaction(message, emoji) : undefined}
+              onShowWho={() => onShowReactors(message)}
             />
-          ) : null}
-          {message.meetup_id ? (
-            <MeetupCard meetupId={message.meetup_id} onLongPress={() => onLongPress(message)} />
-          ) : null}
-          {message.body.trim() && !message.meetup_id ? (
-            <Tappable
-              accessibilityLabel={undefined}
-              onPress={
-                message.failed ? () => onRetry(message) : interactive ? handleTap : undefined
-              }
-              onLongPress={() => onLongPress(message)}
-              accessibilityHint={
-                message.failed
-                  ? t('messageBubble.tapRetry')
-                  : t('messageBubble.hint', { emoji: QUICK_REACTION })
-              }
-              style={[
-                styles.bubble,
-                corners,
-                { backgroundColor: isMine ? theme.brand : theme.backgroundElement },
-                message.failed && styles.pending,
-              ]}
-            >
-              <ThemedText style={isMine ? { color: theme.brandText } : undefined}>
-                {message.body}
+            {message.failed ? (
+              <Tappable
+                accessibilityLabel={t('messageBubble.failed')}
+                onPress={() => onRetry(message)}
+                hitSlop={16}
+              >
+                <ThemedText type="caption" style={{ color: theme.danger }}>
+                  {t('messageBubble.failed')}
+                </ThemedText>
+              </Tappable>
+            ) : showTime ? (
+              <ThemedText type="caption" themeColor="textSecondary" style={styles.time}>
+                {clockText(new Date(message.created_at))}
               </ThemedText>
-            </Tappable>
-          ) : null}
-          <ReactionChips
-            reactions={message.reactions ?? []}
-            myUserId={myUserId}
-            isMine={isMine}
-            onToggle={interactive ? (emoji) => onToggleReaction(message, emoji) : undefined}
-            onShowWho={() => onShowReactors(message)}
-          />
-          {message.failed ? (
-            <Tappable
-              accessibilityLabel={t('messageBubble.failed')}
-              onPress={() => onRetry(message)}
-              hitSlop={16}
-            >
-              <ThemedText type="caption" style={{ color: theme.danger }}>
-                {t('messageBubble.failed')}
-              </ThemedText>
-            </Tappable>
-          ) : showTime ? (
-            <ThemedText type="caption" themeColor="textSecondary" style={styles.time}>
-              {clockText(new Date(message.created_at))}
-            </ThemedText>
-          ) : null}
+            ) : null}
+          </View>
         </View>
-      </View>
+      </SwipeToReply>
     </View>
   );
 }
@@ -235,7 +280,12 @@ const styles = StyleSheet.create({
   typingDot: { width: 7, height: 7, borderRadius: Radius.pill },
   divider: { alignSelf: 'center', paddingVertical: Spacing.two },
   senderName: { marginLeft: AVATAR_SIZE + Spacing.three, marginBottom: Spacing.half },
-  bubbleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.two },
+  bubbleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: Spacing.two,
+    borderRadius: Radius.lg,
+  },
   bubbleRowMine: { justifyContent: 'flex-end' },
   pending: { opacity: 0.6 },
   avatarSpacer: { width: AVATAR_SIZE },

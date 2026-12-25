@@ -17,6 +17,7 @@ type ComposerProps = {
   maxLength: number;
   sendDisabled?: boolean;
   leading?: ReactNode;
+  above?: ReactNode;
   ref?: ComponentProps<typeof TextInput>['ref'];
 };
 
@@ -30,12 +31,14 @@ export function Composer({
   maxLength,
   sendDisabled,
   leading,
+  above,
   ref,
 }: ComposerProps) {
   const theme = useTheme();
 
   return (
     <View>
+      {above}
       <CharacterCount length={value.length} max={maxLength} style={styles.count} />
       <View style={styles.row}>
         {leading}

@@ -28,6 +28,7 @@ import { useUserId } from '@/hooks/use-user-id';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 import { SIGNED_URL_REFRESH_MS } from '@/lib/queryClient';
+import { retryWhileFailed } from '@/lib/retry-while-failed';
 import { showToast, showUndoToast } from '@/store/toast';
 
 type PostCache = Post | Post[] | InfiniteData<Post[]> | number | null | undefined;
@@ -109,7 +110,7 @@ export function useMapPosts(enabled = true) {
     queryKey: queryKeys.mapPosts(),
     queryFn: fetchMapPosts,
     enabled: !!userId && enabled,
-    refetchInterval: SIGNED_URL_REFRESH_MS,
+    refetchInterval: retryWhileFailed(SIGNED_URL_REFRESH_MS),
   });
 }
 

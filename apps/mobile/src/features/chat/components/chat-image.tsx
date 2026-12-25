@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/skeleton';
 import { Tappable } from '@/components/tappable';
 import { useTaps } from '@/features/chat/components/use-taps';
 import { t } from '@/i18n';
+import { replyAccessibility } from '@/features/chat/reply';
 import { QUICK_REACTION } from '@/constants/reactions';
 import { Radius } from '@/constants/theme';
 import { useSignedPhoto } from '@/hooks/use-signed-url';
@@ -20,12 +21,14 @@ export function ChatImage({
   onOpen,
   onDoubleTap,
   onLongPress,
+  onReply,
 }: {
   path: string;
   corners: object;
   onOpen: (url: string, from: RefObject<HostInstance | null>) => void;
   onDoubleTap?: () => void;
   onLongPress: () => void;
+  onReply?: () => void;
 }) {
   const image = useSignedPhoto('chat-images', path);
   const url = image.url;
@@ -44,6 +47,7 @@ export function ChatImage({
       accessibilityHint={t('messageBubble.photoHint', { emoji: QUICK_REACTION })}
       onPress={onDoubleTap ? handleTap : () => url && onOpen(url, ref)}
       onLongPress={onLongPress}
+      {...replyAccessibility(onReply)}
     >
       {url ? (
         <Photo

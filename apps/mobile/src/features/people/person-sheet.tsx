@@ -15,6 +15,7 @@ import {
   useSendFriendRequest,
 } from '@/features/friends/hooks';
 import { useStartChat } from '@/features/chat/use-start-chat';
+import { useShowWay } from '@/features/map/directions';
 import { useFriendLocations } from '@/features/map/hooks';
 import { useIsFriend, usePersonCars } from '@/features/profile/hooks';
 import { usePersonProfile } from '@/hooks/use-profile';
@@ -26,6 +27,7 @@ import { openCar, openProfile, usePersonSheetStore } from '@/store/person-sheet'
 import { openReport } from '@/store/report-sheet';
 import { useModerationItems } from '@/features/moderation/use-moderation-items';
 import { t } from '@/i18n';
+import { isVisibleNow } from '@/lib/hide-timer';
 import { carName } from '@/features/cars/car-name';
 
 export function PersonSheetHost() {
@@ -57,6 +59,7 @@ function PersonSheet({
   const accept = useAcceptFriendRequest();
   const decline = useDeclineFriendRequest();
   const { data: locations } = useFriendLocations();
+  const showWay = useShowWay();
 
   const { isFriend } = useIsFriend(personId);
   const { data: cars } = usePersonCars(personId, isFriend);
@@ -111,6 +114,16 @@ function PersonSheet({
                 onPress: () => router.navigate({ pathname: '/karta', params: { focus: personId } }),
               },
             ]),
+        ...(location && isVisibleNow(location)
+          ? [
+              {
+                label: t('directions.button'),
+                icon: 'navigation-arrow' as const,
+                hint: t('directions.hint'),
+                onPress: () => showWay.toFriend(personId),
+              },
+            ]
+          : []),
       ]
     : incomingRequest
       ? [
