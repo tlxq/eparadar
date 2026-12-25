@@ -24,7 +24,7 @@
 - If `RESEND_API_KEY` is missing, the function answers 200 "skipped" and the row stays marked as mailed, so
   nothing retries. Same if the function itself is down: the database only fires the call and does not read the
   answer. The admin screen still shows every report, so nothing is lost, but no mail comes. The weekly look covers
-  this. Making the database check the answer is a code change and is left until a report goes missing.
+  this until #720 makes the job try again.
 - Mail needs the contact mailbox to notify the phone; that is a setting in the mail app, not in the repo.
 
 **Which Crashlytics alerts** ([docs](https://firebase.google.com/docs/crashlytics/alerts)):
@@ -38,8 +38,8 @@
 | New non-fatal issue | off     | on: a new render error; users are few, so it stays quiet |
 
 **What small teams and big apps do:** a team of two to five sends alerts to email or one chat channel and looks
-at the dashboard weekly. Big apps add an on-call rota and a pager. With one developer and a few hundred users,
-a mail is the whole need.
+at the dashboard weekly. Big apps add an on-call rota and a pager. With one developer and few users, a mail
+is the whole need.
 
 **Not chosen:**
 
@@ -49,17 +49,15 @@ a mail is the whole need.
   Can be added later without changing this.
 - A web admin (#276) or a ready-made tool: the admin screen and the Supabase table editor already show the rows.
 
-**What would change it:** crashes arriving faster than one person reads mail, a second person on call, or a report
-that went missing (then the retry gap above gets fixed).
+**What would change it:** crashes arriving faster than one person reads mail, or a second person on call.
 
 ## Steps in the Firebase console (by hand)
 
-1. Open the Firebase project that holds both Android apps and the iOS app. The account must be a member of it:
-   alerts go to the signed-in account's own email.
-2. Settings (gear) > **Alerts**. Open the **Crashlytics** card and the configuration for each app.
-3. Turn email on for new fatal issues, increasing velocity and new non-fatal issues. Regressed and trending are on already.
+1. Open the app's Firebase project. Alerts go to the signed-in account's own email.
+2. Settings (gear) > **Alerts**. Open the **Crashlytics** card and the settings for the store app,
+   `com.tlxq.eparadar`. Leave `com.tlxq.eparadar.dev` as it is.
+3. Turn email on for new fatal issues, increasing velocity and new non-fatal issues. Regressed and trending are on
+   already.
 4. Set the increasing-velocity threshold on that page. The docs give no default, so start low and raise it if it
    is noisy.
-5. Do the same for the store app only; leave `com.tlxq.eparadar.dev` off.
-6. Check that the mails do not land in spam, and that the contact mailbox notifies the phone.
-7. Once a month, force a test crash in a build you control and see that the alert arrives.
+5. When the first alert comes, check that it did not land in spam, and that the contact mailbox notifies the phone.
