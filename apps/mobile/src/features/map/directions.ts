@@ -10,7 +10,7 @@ import { isVisibleNow } from '@/lib/hide-timer';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
 
-export type Place = { lat: number; lng: number };
+type Place = { lat: number; lng: number };
 
 function validPlace(place: Place | null | undefined): place is Place {
   return (
