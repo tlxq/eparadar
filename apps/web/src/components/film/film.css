@@ -902,7 +902,7 @@ footer {
 .ghost::before {
   content: '';
   position: absolute;
-  inset: calc((var(--s) - 48px) / 2);
+  inset: calc((var(--s) - 2px - 48px) / 2);
 }
 .ghost:active {
   scale: 0.92;
