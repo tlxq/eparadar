@@ -18,12 +18,42 @@ jest.mock('react-native-reanimated', () => {
     Extrapolation: { CLAMP: 'clamp' },
     interpolate: (value: number, input: number[], output: number[]) =>
       value <= input[0] ? output[0] : output[output.length - 1],
-    useSharedValue: (value: number) => ({ value }),
+    useSharedValue: (value: number) => ({
+      value,
+      get() {
+        return this.value;
+      },
+      set(next: number) {
+        this.value = next;
+      },
+    }),
     useAnimatedStyle: () => ({}),
     useAnimatedProps: () => ({}),
     withRepeat: (value: number) => value,
-    withTiming: (value: number) => value,
+    withTiming: (value: number, _config?: unknown, done?: (finished: boolean) => void) => {
+      done?.(true);
+      return value;
+    },
+    withSpring: (value: number, _config?: unknown, done?: (finished: boolean) => void) => {
+      done?.(true);
+      return value;
+    },
     cancelAnimation: () => {},
+  };
+});
+
+jest.mock('react-native-worklets', () => ({
+  scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args),
+}));
+
+jest.mock('react-native-gesture-handler', () => {
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  const chain = (): unknown =>
+    new Proxy(() => undefined, { get: () => chain, apply: () => chain() });
+  return {
+    Gesture: new Proxy({}, { get: () => chain }),
+    GestureDetector: ({ children }: { children: React.ReactNode }) => children,
+    GestureHandlerRootView: View,
   };
 });
 
