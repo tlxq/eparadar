@@ -31,7 +31,8 @@
 
 | Alert               | Default | Chosen                                                   |
 | ------------------- | ------- | -------------------------------------------------------- |
-| New fatal issue     | off     | on: a crash or ANR never seen before                     |
+| New fatal issue     | off     | on: a crash never seen before                            |
+| New ANR issue       | off     | on: the app froze in a way never seen before             |
 | Regressed issue     | on      | keep: a closed crash came back                           |
 | Trending issue      | on      | keep                                                     |
 | Increasing velocity | off     | on: one crash hits a share of users within 30 minutes    |
@@ -56,8 +57,7 @@ is the whole need.
 1. Open the app's Firebase project. Alerts go to the signed-in account's own email.
 2. Settings (gear) > **Alerts**. Open the **Crashlytics** card and the settings for the store app,
    `com.tlxq.eparadar`. Leave `com.tlxq.eparadar.dev` as it is.
-3. Turn email on for new fatal issues, increasing velocity and new non-fatal issues. Regressed and trending are on
-   already.
-4. Set the increasing-velocity threshold on that page. The docs give no default, so start low and raise it if it
-   is noisy.
+3. **Basic Alerts**: email on for all five rows (fatal, non-fatal, ANR, trending, regressions).
+4. **Velocity Alerts**: email on for both rows. The console starts at 25 users and 1 %, which a small app never
+   reaches: set 5 users, or the lowest it takes, and raise it if it is noisy.
 5. When the first alert comes, check that it did not land in spam, and that the contact mailbox notifies the phone.
