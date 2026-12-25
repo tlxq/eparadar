@@ -9,6 +9,7 @@ import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { Radius, Spacing } from '@/constants/theme';
+import { replyAccessibility } from '@/features/chat/reply';
 import { meetupVibe } from '@/features/map/map-icons';
 import { fetchSharedMeetup } from '@/features/meetups/api';
 import { formatMeetupTime } from '@/features/meetups/time';
@@ -20,9 +21,10 @@ const CARD_WIDTH = 240;
 type MeetupCardProps = {
   meetupId: string;
   onLongPress: () => void;
+  onReply?: () => void;
 };
 
-export function MeetupCard({ meetupId, onLongPress }: MeetupCardProps) {
+export function MeetupCard({ meetupId, onLongPress, onReply }: MeetupCardProps) {
   const theme = useTheme();
   const { data: meetup, isLoading } = useQuery({
     queryKey: queryKeys.sharedMeetup(meetupId),
@@ -39,6 +41,7 @@ export function MeetupCard({ meetupId, onLongPress }: MeetupCardProps) {
       disabled={!meetup}
       onPress={() => meetup && router.push(`/meetups/${meetup.id}`)}
       onLongPress={onLongPress}
+      {...replyAccessibility(onReply)}
       style={[
         styles.card,
         { backgroundColor: theme.backgroundElement, borderColor: theme.separator },

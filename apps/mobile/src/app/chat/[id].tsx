@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, TextInput, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
@@ -21,6 +22,7 @@ import { ErrorState } from '@/components/error-state';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing, Typography } from '@/constants/theme';
+import { useMotion } from '@/hooks/use-motion';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import {
   markConversationRead,
@@ -55,6 +57,8 @@ import { pickImage, type ImageSource } from '@/lib/pick-image';
 import { PhotoSource } from '@/lib/photo-source';
 import { QUICK_REACTION } from '@/constants/reactions';
 import { MessageBubble, TypingBubble } from '@/features/chat/components/message-bubble';
+import { ReplyBar } from '@/features/chat/components/reply-bar';
+import { canReplyTo, toQuote } from '@/features/chat/reply';
 import { ReadReceipt } from '@/features/chat/components/read-receipt';
 import { buildImageDraft, deliverDraft } from '@/features/chat/image-draft';
 import { ImagePreview } from '@/features/chat/components/image-preview';
@@ -76,12 +80,23 @@ const LOADING_BUBBLES = [
 
 const VIEWER_CLOSE_MS = 250;
 
+const HIGHLIGHT_MS = 1500;
+
+const SCROLL_RETRY_MS = 100;
+
 export default function ConversationScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const userId = useUserId();
   const queryClient = useQueryClient();
   const moderationItems = useModerationItems();
   const listRef = useRef<FlatList<Message>>(null);
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const jumpingRef = useRef(false);
+  const highlightTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const { reduced } = useMotion();
+  const [reply, setReply] = useState<{ conversationId: string; message: Message } | null>(null);
+  const replyingTo = reply && reply.conversationId === id ? reply.message : null;
+  const [highlightId, setHighlightId] = useState<string | null>(null);
   const [body, setBody] = useState('');
   const [selected, setSelected] = useState<Message | null>(null);
   const [viewer, setViewer] = useState<{ url: string; message: Message } | null>(null);
@@ -124,7 +139,10 @@ export default function ConversationScreen() {
     onChange: (payload) => {
       const deletedId = (payload.old as { id?: string }).id;
       const cached = queryClient.getQueryData<Message[]>(queryKeys.messages(id));
-      if (deletedId && cached?.some((message) => message.id === deletedId)) {
+      if (
+        deletedId &&
+        cached?.some((message) => message.id === deletedId || message.reply_to_id === deletedId)
+      ) {
         queryClient.invalidateQueries({ queryKey: queryKeys.messages(id) });
       }
     },
@@ -152,6 +170,17 @@ export default function ConversationScreen() {
     enabled: !!id,
     onChange: () => queryClient.invalidateQueries({ queryKey: queryKeys.conversation(id) }),
   });
+
+  const replyTarget =
+    replyingTo && (!messages || messages.some((message) => message.id === replyingTo.id))
+      ? replyingTo
+      : null;
+
+  useEffect(() => {
+    if (replyingTo && !replyTarget) showToast({ message: t('chat.replyGone') });
+  }, [replyingTo, replyTarget]);
+
+  useEffect(() => () => clearTimeout(highlightTimer.current), []);
 
   const lastMessageId = messages?.[messages.length - 1]?.id;
 
@@ -237,6 +266,44 @@ export default function ConversationScreen() {
     });
   }
 
+  function startReply(message: Message) {
+    if (!canReplyTo(message)) return;
+    if (id) setReply({ conversationId: id, message });
+    inputRef.current?.focus();
+  }
+
+  function finishJump(originalId: string) {
+    setHighlightId(originalId);
+    clearTimeout(highlightTimer.current);
+    highlightTimer.current = setTimeout(() => {
+      setHighlightId(null);
+      jumpingRef.current = false;
+    }, HIGHLIGHT_MS);
+  }
+
+  function handleQuotePress(originalId: string, loaded: boolean) {
+    const index = list.findIndex((message) => message.id === originalId);
+    if (!loaded || index < 0) {
+      showToast({ message: t('chat.quoteFar') });
+      return;
+    }
+    jumpingRef.current = true;
+    listRef.current?.scrollToIndex({ index, animated: !reduced, viewPosition: 0.5 });
+    finishJump(originalId);
+  }
+
+  function handleScrollToIndexFailed(info: { index: number; averageItemLength: number }) {
+    listRef.current?.scrollToOffset({
+      offset: info.averageItemLength * info.index,
+      animated: false,
+    });
+    setTimeout(
+      () =>
+        listRef.current?.scrollToIndex({ index: info.index, animated: false, viewPosition: 0.5 }),
+      SCROLL_RETRY_MS,
+    );
+  }
+
   function handleDoubleTap(message: Message) {
     const mine = message.reactions?.find((reaction) => reaction.user_id === userId);
     if (mine?.emoji === QUICK_REACTION) {
@@ -259,6 +326,7 @@ export default function ConversationScreen() {
       senderId: userId,
       caption,
       uri: previewUri,
+      replyTo: replyTarget,
       sender: myProfile
         ? {
             id: userId,
@@ -269,6 +337,7 @@ export default function ConversationScreen() {
         : null,
     });
     setPreviewUri(null);
+    setReply(null);
     haptic('sent');
     deliver(draft);
   }
@@ -279,10 +348,11 @@ export default function ConversationScreen() {
     await queryClient.cancelQueries({ queryKey: key });
     queryClient.setQueryData<Message[]>(key, (current) => [...(current ?? []), draft]);
     try {
-      await deliverDraft(draft, {
+      const { replyDropped } = await deliverDraft(draft, {
         upload: (uri) => uploadChatImage(id, uri),
         send: (input) => sendMessage(input),
       });
+      if (replyDropped) showToast({ message: t('chat.replyDropped') });
       queryClient.setQueryData<Message[]>(key, (current) =>
         current?.map((message) =>
           message.id === draft.id ? { ...message, pending: false } : message,
@@ -322,6 +392,8 @@ export default function ConversationScreen() {
       image_path: null,
       post_id: null,
       meetup_id: null,
+      reply_to_id: replyTarget?.id ?? null,
+      reply: replyTarget ? toQuote(replyTarget) : null,
       created_at: new Date().toISOString(),
       sender: myProfile
         ? {
@@ -335,6 +407,7 @@ export default function ConversationScreen() {
       pending: true,
     };
     setBody('');
+    setReply(null);
     haptic('sent');
     sendStoppedTyping(id, userId, myName);
     await deliver(draft);
@@ -367,6 +440,15 @@ export default function ConversationScreen() {
       ]
     : selected
       ? [
+          ...(canReplyTo(selected)
+            ? [
+                {
+                  label: t('chat.reply'),
+                  icon: 'arrow-bend-up-left' as const,
+                  onPress: () => startReply(selected),
+                },
+              ]
+            : []),
           ...(selected.body.trim()
             ? [
                 {
@@ -406,6 +488,7 @@ export default function ConversationScreen() {
     ...failed.filter((draft) => !messages?.some((message) => message.id === draft.id)),
   ];
   const canSend = !!body.trim();
+  const loadedIds = new Set(list.map((message) => message.id));
   const typing = typingLabel(activeTypists(typists, userId, now), isGroup);
   const myReaction = selected?.reactions?.find((reaction) => reaction.user_id === userId)?.emoji;
   const other = conversation?.conversation_members.find((member) => member.user_id !== userId);
@@ -497,121 +580,144 @@ export default function ConversationScreen() {
           </View>
         ) : null}
         <KeyboardAvoider style={styles.container}>
-          <FlatList
-            ref={listRef}
-            data={list}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item, index }) => (
-              <MessageBubble
-                message={item}
-                previous={list[index - 1]}
-                next={list[index + 1]}
-                isMine={item.sender_id === userId}
-                showNames={isGroup}
-                myUserId={userId}
-                onLongPress={(message) => {
-                  if (message.pending) return;
-                  setSelected(message);
-                }}
-                onOpenImage={(url) => setViewer({ url, message: item })}
-                onDoubleTap={handleDoubleTap}
-                onToggleReaction={handleReact}
-                onShowReactors={(message) => {
-                  setReactorsOf(message);
-                }}
-                onRetry={handleRetry}
-              />
-            )}
-            ListFooterComponent={
-              <>
-                {conversation && userId && list.length > 0 ? (
-                  <ReadReceipt
-                    conversation={conversation}
-                    message={list[list.length - 1]}
-                    myUserId={userId}
-                  />
-                ) : null}
-                {typing ? <TypingBubble label={typing} /> : null}
-              </>
-            }
-            contentContainerStyle={styles.list}
-            onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
-            ListEmptyComponent={
-              messagesError && !messages ? (
-                <ErrorState message={loadError('messages')} onRetry={refetchMessages} />
-              ) : !messages ? (
-                <View
-                  style={styles.loadingThread}
-                  accessibilityLabel={t('chat.loadingMessages')}
-                  accessibilityRole="progressbar"
-                >
-                  {LOADING_BUBBLES.map((bubble, index) => (
-                    <Skeleton
-                      key={index}
-                      width={bubble.width}
-                      height={36}
-                      radius={Radius.lg}
-                      style={{ alignSelf: bubble.mine ? 'flex-end' : 'flex-start' }}
+          <GestureHandlerRootView style={styles.container}>
+            <FlatList
+              ref={listRef}
+              data={list}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item, index }) => (
+                <MessageBubble
+                  message={item}
+                  previous={list[index - 1]}
+                  next={list[index + 1]}
+                  isMine={item.sender_id === userId}
+                  showNames={isGroup}
+                  myUserId={userId}
+                  loadedIds={loadedIds}
+                  highlighted={item.id === highlightId}
+                  onReply={startReply}
+                  onQuotePress={handleQuotePress}
+                  onLongPress={(message) => {
+                    if (message.pending) return;
+                    setSelected(message);
+                  }}
+                  onOpenImage={(url) => setViewer({ url, message: item })}
+                  onDoubleTap={handleDoubleTap}
+                  onToggleReaction={handleReact}
+                  onShowReactors={(message) => {
+                    setReactorsOf(message);
+                  }}
+                  onRetry={handleRetry}
+                />
+              )}
+              ListFooterComponent={
+                <>
+                  {conversation && userId && list.length > 0 ? (
+                    <ReadReceipt
+                      conversation={conversation}
+                      message={list[list.length - 1]}
+                      myUserId={userId}
                     />
-                  ))}
-                </View>
-              ) : messages && !isGroup && other ? (
-                <View style={styles.emptyThread}>
-                  <Avatar name={title} avatarPath={other.profiles?.avatar_url ?? null} size={72} />
-                  <View style={styles.emptyName}>
-                    <ThemedText type="headline">{title}</ThemedText>
-                    {other.profiles ? (
-                      <ThemedText type="small" themeColor="textSecondary">
-                        @{other.profiles.username}
-                      </ThemedText>
-                    ) : null}
-                  </View>
-                  <Chip
-                    label={t('chatList.sayHi')}
-                    selected={false}
-                    leading={<ThemedText style={Typography.emoji}>{t('chat.wave')}</ThemedText>}
-                    onPress={() => sendText(t('chat.wave'))}
-                  />
-                </View>
-              ) : messages ? (
-                <View style={styles.emptyThread}>
-                  {conversation && userId ? (
-                    <ConversationAvatar conversation={conversation} myUserId={userId} size={72} />
                   ) : null}
-                  <ThemedText type="headline">{title}</ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {t('chat.noMessages')}
-                  </ThemedText>
-                </View>
-              ) : undefined
-            }
-          />
-          <Composer
-            value={body}
-            onChangeText={handleChangeText}
-            onSend={handleSend}
-            placeholder={t('chat.placeholder')}
-            inputLabel={t('chat.message')}
-            sendLabel={t('words.send')}
-            maxLength={MAX_MESSAGE_LENGTH}
-            sendDisabled={!canSend}
-            leading={
-              <>
-                <IconButton
-                  icon={PhotoSource.camera.icon}
-                  size={44}
-                  accessibilityLabel={PhotoSource.camera.label}
-                  onPress={() => handlePickImage('camera')}
-                />
-                <IconButton
-                  icon={PhotoSource.library.icon}
-                  size={44}
-                  accessibilityLabel={t('chat.sendPhoto')}
-                  onPress={() => handlePickImage('library')}
-                />
-              </>
-            }
-          />
+                  {typing ? <TypingBubble label={typing} /> : null}
+                </>
+              }
+              contentContainerStyle={styles.list}
+              onContentSizeChange={() => {
+                if (!jumpingRef.current) listRef.current?.scrollToEnd({ animated: true });
+              }}
+              onScrollToIndexFailed={handleScrollToIndexFailed}
+              ListEmptyComponent={
+                messagesError && !messages ? (
+                  <ErrorState message={loadError('messages')} onRetry={refetchMessages} />
+                ) : !messages ? (
+                  <View
+                    style={styles.loadingThread}
+                    accessibilityLabel={t('chat.loadingMessages')}
+                    accessibilityRole="progressbar"
+                  >
+                    {LOADING_BUBBLES.map((bubble, index) => (
+                      <Skeleton
+                        key={index}
+                        width={bubble.width}
+                        height={36}
+                        radius={Radius.lg}
+                        style={{ alignSelf: bubble.mine ? 'flex-end' : 'flex-start' }}
+                      />
+                    ))}
+                  </View>
+                ) : messages && !isGroup && other ? (
+                  <View style={styles.emptyThread}>
+                    <Avatar
+                      name={title}
+                      avatarPath={other.profiles?.avatar_url ?? null}
+                      size={72}
+                    />
+                    <View style={styles.emptyName}>
+                      <ThemedText type="headline">{title}</ThemedText>
+                      {other.profiles ? (
+                        <ThemedText type="small" themeColor="textSecondary">
+                          @{other.profiles.username}
+                        </ThemedText>
+                      ) : null}
+                    </View>
+                    <Chip
+                      label={t('chatList.sayHi')}
+                      selected={false}
+                      leading={<ThemedText style={Typography.emoji}>{t('chat.wave')}</ThemedText>}
+                      onPress={() => sendText(t('chat.wave'))}
+                    />
+                  </View>
+                ) : messages ? (
+                  <View style={styles.emptyThread}>
+                    {conversation && userId ? (
+                      <ConversationAvatar conversation={conversation} myUserId={userId} size={72} />
+                    ) : null}
+                    <ThemedText type="headline">{title}</ThemedText>
+                    <ThemedText type="small" themeColor="textSecondary">
+                      {t('chat.noMessages')}
+                    </ThemedText>
+                  </View>
+                ) : undefined
+              }
+            />
+            <Composer
+              ref={inputRef}
+              above={
+                replyTarget ? (
+                  <ReplyBar
+                    message={replyTarget}
+                    myUserId={userId}
+                    onClose={() => setReply(null)}
+                  />
+                ) : null
+              }
+              value={body}
+              onChangeText={handleChangeText}
+              onSend={handleSend}
+              placeholder={t('chat.placeholder')}
+              inputLabel={t('chat.message')}
+              sendLabel={t('words.send')}
+              maxLength={MAX_MESSAGE_LENGTH}
+              sendDisabled={!canSend}
+              leading={
+                <>
+                  <IconButton
+                    icon={PhotoSource.camera.icon}
+                    size={44}
+                    accessibilityLabel={PhotoSource.camera.label}
+                    onPress={() => handlePickImage('camera')}
+                  />
+                  <IconButton
+                    icon={PhotoSource.library.icon}
+                    size={44}
+                    accessibilityLabel={t('chat.sendPhoto')}
+                    onPress={() => handlePickImage('library')}
+                  />
+                </>
+              }
+            />
+          </GestureHandlerRootView>
         </KeyboardAvoider>
         <ActionSheet
           visible={!!selected}
