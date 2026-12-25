@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { Image } from 'expo-image';
 import type { Session } from '@supabase/supabase-js';
 
 import { useMapFilters } from '@/store/map-filters';
@@ -29,6 +30,30 @@ describe('applySession', () => {
     queryClient.setQueryData(['posts'], ['a’s post']);
     applySession(null);
     expect(queryClient.getQueryData(['posts'])).toBeUndefined();
+  });
+
+  it('clears both photo caches on sign-out and when someone else signs in', () => {
+    const disk = jest.spyOn(Image, 'clearDiskCache').mockResolvedValue(true);
+    const memory = jest.spyOn(Image, 'clearMemoryCache').mockResolvedValue(true);
+    applySession(session('a'));
+    expect(disk).not.toHaveBeenCalled();
+    applySession(null);
+    expect(disk).toHaveBeenCalledTimes(1);
+    expect(memory).toHaveBeenCalledTimes(1);
+    applySession(session('a'));
+    applySession(session('b'));
+    expect(disk).toHaveBeenCalledTimes(2);
+    expect(memory).toHaveBeenCalledTimes(2);
+    disk.mockRestore();
+    memory.mockRestore();
+  });
+
+  it('keeps the photo caches when the same user’s token refreshes', () => {
+    const disk = jest.spyOn(Image, 'clearDiskCache').mockResolvedValue(true);
+    applySession(session('a'));
+    applySession(session('a'));
+    expect(disk).not.toHaveBeenCalled();
+    disk.mockRestore();
   });
 
   it('keeps the data when the same user’s token refreshes', () => {
