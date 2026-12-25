@@ -13,7 +13,6 @@ function location(overrides: Partial<DbRow<'locations'>>) {
     lat: 59.3,
     lng: 18.0,
     sharing_enabled: true,
-    approximate_enabled: false,
     status_text: 'Ute och rullar',
     status_expires_at: null,
     ...overrides,
