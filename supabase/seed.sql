@@ -62,13 +62,20 @@ values
   ('00000000-0000-4000-a000-000000000003', '00000000-0000-4000-a000-000000000001', 'accepted', pg_temp.seed_now()),
   ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000004', 'accepted', pg_temp.seed_now()),
   ('00000000-0000-4000-a000-000000000005', '00000000-0000-4000-a000-000000000001', 'accepted', pg_temp.seed_now()),
-  ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000007', 'accepted', pg_temp.seed_now()),
   ('00000000-0000-4000-a000-000000000008', '00000000-0000-4000-a000-000000000001', 'accepted', pg_temp.seed_now()),
   ('00000000-0000-4000-a000-000000000004', '00000000-0000-4000-a000-000000000005', 'accepted', pg_temp.seed_now()),
   ('00000000-0000-4000-a000-000000000004', '00000000-0000-4000-a000-000000000003', 'accepted', pg_temp.seed_now()),
   ('00000000-0000-4000-a000-000000000004', '00000000-0000-4000-a000-000000000006', 'accepted', pg_temp.seed_now()),
   ('00000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000006', 'accepted', pg_temp.seed_now()),
   ('00000000-0000-4000-a000-000000000009', '00000000-0000-4000-a000-000000000001', 'pending', null);
+
+insert into friendships (requester_id, addressee_id, status)
+values ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000007', 'pending');
+
+update friendships
+set status = 'accepted', responded_at = pg_temp.seed_now()
+where requester_id = '00000000-0000-4000-a000-000000000001'
+  and addressee_id = '00000000-0000-4000-a000-000000000007';
 
 insert into cars (id, owner_id, make, model, year, nickname)
 values
@@ -106,7 +113,9 @@ values
   ('00000000-0000-4000-d000-000000000003', '00000000-0000-4000-a000-000000000008', '00000000-0000-4000-c000-000000000008',
    'Någon som har en bakruta till en 242 över?', pg_temp.seed_now() - interval '3 hours'),
   ('00000000-0000-4000-d000-000000000004', '00000000-0000-4000-a000-000000000005', '00000000-0000-4000-c000-000000000005',
-   'Tvättad och klar inför helgen.', pg_temp.seed_now() - interval '20 hours');
+   'Tvättad och klar inför helgen.', pg_temp.seed_now() - interval '20 hours'),
+  ('00000000-0000-4000-d000-000000000005', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-c000-000000000001',
+   'Nya däck på Tegelstenen, redo för säsongen.', pg_temp.seed_now() - interval '22 hours');
 
 insert into post_places (post_id, author_id, lat, lng)
 values
@@ -119,7 +128,12 @@ values
   ('00000000-0000-4000-d000-000000000001', '00000000-0000-4000-a000-000000000003', '🔥'),
   ('00000000-0000-4000-d000-000000000001', '00000000-0000-4000-a000-000000000005', '👍'),
   ('00000000-0000-4000-d000-000000000002', '00000000-0000-4000-a000-000000000004', '👍'),
-  ('00000000-0000-4000-d000-000000000003', '00000000-0000-4000-a000-000000000003', '😂');
+  ('00000000-0000-4000-d000-000000000003', '00000000-0000-4000-a000-000000000003', '😂'),
+  ('00000000-0000-4000-d000-000000000005', '00000000-0000-4000-a000-000000000002', '🔥'),
+  ('00000000-0000-4000-d000-000000000005', '00000000-0000-4000-a000-000000000003', '👍');
+
+insert into post_comments (post_id, author_id, body)
+values ('00000000-0000-4000-d000-000000000005', '00000000-0000-4000-a000-000000000004', 'Fin färg på däcken!');
 
 insert into meetups (id, creator_id, title, vibe, description, lat, lng, starts_at)
 values
@@ -141,7 +155,11 @@ values
   ('00000000-0000-4000-b000-000000000002', '00000000-0000-4000-a000-000000000007'),
   ('00000000-0000-4000-b000-000000000003', '00000000-0000-4000-a000-000000000001'),
   ('00000000-0000-4000-b000-000000000003', '00000000-0000-4000-a000-000000000004'),
-  ('00000000-0000-4000-b000-000000000004', '00000000-0000-4000-a000-000000000003');
+  ('00000000-0000-4000-b000-000000000004', '00000000-0000-4000-a000-000000000003'),
+  ('00000000-0000-4000-b000-000000000005', '00000000-0000-4000-a000-000000000002');
+
+insert into meetup_invites (meetup_id, invitee_id, inviter_id)
+values ('00000000-0000-4000-b000-000000000004', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000008');
 
 insert into meetup_checkins (meetup_id, user_id, checked_in_at)
 select '00000000-0000-4000-b000-000000000001', user_id, pg_temp.seed_now() - interval '1 day'
@@ -197,3 +215,24 @@ update posts set image_url = author_id || '/tvattad.jpg' where id = '00000000-00
 
 insert into admins (user_id)
 values ('00000000-0000-4000-a000-000000000001');
+
+with ages (kind, actor, age) as (
+  values
+    ('friend_request', '00000000-0000-4000-a000-000000000009'::uuid, interval '10 minutes'),
+    ('meetup_interest', '00000000-0000-4000-a000-000000000002', interval '40 minutes'),
+    ('post_comment', '00000000-0000-4000-a000-000000000004', interval '100 minutes'),
+    ('meetup_invite', '00000000-0000-4000-a000-000000000008', interval '4 hours'),
+    ('post_reaction', '00000000-0000-4000-a000-000000000002', interval '8 hours'),
+    ('post_reaction', '00000000-0000-4000-a000-000000000003', interval '9 hours'),
+    ('friend_accepted', '00000000-0000-4000-a000-000000000007', interval '1 day')
+)
+update notifications n
+set created_at = pg_temp.seed_now() - ages.age,
+    expires_at = pg_temp.seed_now() - ages.age + interval '30 days'
+from ages
+where n.recipient_id = '00000000-0000-4000-a000-000000000001'
+  and n.kind = ages.kind
+  and n.actor_id = ages.actor;
+
+insert into notification_seen (user_id, seen_until)
+values ('00000000-0000-4000-a000-000000000001', pg_temp.seed_now() - interval '3 hours');

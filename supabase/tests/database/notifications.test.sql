@@ -9,6 +9,8 @@ select tests.create_user('d7000004-0000-0000-0000-000000000004', 'test_nt_dave',
 select tests.create_user('e7000005-0000-0000-0000-000000000005', 'test_nt_erin', 'Erin');
 select tests.create_user('f7000006-0000-0000-0000-000000000006', 'test_nt_frank', 'Frank');
 
+delete from public.notifications;
+
 insert into public.posts (id, author_id, body) values
   ('a7100000-0000-0000-0000-000000000001', 'a7000001-0000-0000-0000-000000000001', 'Alices inlägg'),
   ('b7100000-0000-0000-0000-000000000002', 'b7000002-0000-0000-0000-000000000002', 'Bobs inlägg');
