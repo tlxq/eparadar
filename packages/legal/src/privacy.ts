@@ -78,7 +78,7 @@ export const privacyPolicy: LegalDocument = {
           'Testkonton vid en visning skapas utan e-post och raderas samma dag.',
           'Rapporter: så länge vi behöver dem för att hantera ärendet.',
           'Problemrapporter och bilder i dem: 30 dagar.',
-          'Bilder du har sett sparas på telefonen så att de visas snabbare. De tas bort när du loggar ut eller blockerar någon.',
+          'Bilder du har sett sparas på telefonen så att de visas snabbare. De tas bort när du loggar ut eller blockerar någon. Bilder på ställen sparas inte på telefonen, bara i minnet medan appen är öppen.',
           'Säkerhetskopior av databasen och uppladdade bilder: krypterade, sparas på en egen dator i Sverige och raderas efter 14 dagar. Raderar du kontot eller en bild finns uppgifterna kvar i säkerhetskopiorna i upp till 14 dagar.',
         ],
       ],

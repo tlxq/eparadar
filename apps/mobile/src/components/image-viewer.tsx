@@ -313,6 +313,7 @@ function Viewer({
               <Photo
                 url={photo.url}
                 cacheKey={photo.cacheKey}
+                memoryOnly={photo.memoryOnly}
                 style={StyleSheet.absoluteFill}
                 onLoad={(event) => {
                   const { width, height } = event.source;

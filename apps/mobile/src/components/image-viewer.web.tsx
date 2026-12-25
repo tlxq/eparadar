@@ -45,6 +45,7 @@ export function ImageViewer({
           <Photo
             url={photo.url}
             cacheKey={photo.cacheKey}
+            memoryOnly={photo.memoryOnly}
             contentFit="contain"
             accessibilityLabel={photo.label}
             style={styles.image}

@@ -4,6 +4,7 @@ export type ViewerPhoto = {
   id: string;
   url: string;
   cacheKey?: string | null;
+  memoryOnly?: boolean;
   label: string;
 };
 

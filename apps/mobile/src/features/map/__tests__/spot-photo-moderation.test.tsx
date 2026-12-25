@@ -143,6 +143,18 @@ describe('spot photo viewer moderation', () => {
     expect(mockBlockPerson).toHaveBeenCalledWith('kim', 'Kim');
   });
 
+  it('closes the viewer once the author is blocked, and keeps it when they are not', async () => {
+    mockBlockPerson.mockClear();
+    mockBlockPerson.mockResolvedValueOnce(false);
+    await openViewer([photo('p1', 'kim', 'Kim')]);
+    await fireEvent.press(screen.getByLabelText('Blockera Kim'));
+    await waitFor(() => expect(mockBlockPerson).toHaveBeenCalled());
+    expect(screen.getByLabelText('Rapportera bilden')).toBeTruthy();
+    mockBlockPerson.mockResolvedValueOnce(true);
+    await fireEvent.press(screen.getByLabelText('Blockera Kim'));
+    await waitFor(() => expect(screen.queryByLabelText('Rapportera bilden')).toBeNull());
+  });
+
   it('reports the photo from the viewer', async () => {
     mockOnReport.mockClear();
     await openViewer([photo('p1', 'kim', 'Kim')]);

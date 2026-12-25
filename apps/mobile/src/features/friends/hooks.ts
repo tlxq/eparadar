@@ -132,7 +132,7 @@ export function useBlockUser() {
   return useMutation({
     mutationFn: (targetUserId: string) => blockUser(targetUserId),
     onSuccess: (_data, targetUserId) => {
-      clearImageCaches();
+      void clearImageCaches();
       forgetPerson(queryClient, userId, targetUserId);
       return queryClient.invalidateQueries();
     },

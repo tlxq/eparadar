@@ -39,6 +39,12 @@ describe('Photo', () => {
     expect(seen[0].contentFit).toBe('cover');
   });
 
+  it('keeps a photo that expires in memory only', async () => {
+    seen.length = 0;
+    await render(<Photo url="https://signed/x" cacheKey="s1/a.jpg" memoryOnly />);
+    expect(seen[0].cachePolicy).toBe('memory');
+  });
+
   it('has no cache key when none is given', async () => {
     seen.length = 0;
     await render(<Photo url="https://signed/x" cacheKey={null} />);

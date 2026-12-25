@@ -97,6 +97,7 @@ export function SpotPhotoStrip({
       id: photo.id,
       url: photo.url!,
       cacheKey: photo.path,
+      memoryOnly: true,
       label: t('spotPhotos.label', { name: spotName }),
     }));
 
@@ -148,7 +149,7 @@ export function SpotPhotoStrip({
               {canReport ? (
                 <IconButton
                   icon="flag"
-                  accessibilityLabel={`${t('common.report')} bilden`}
+                  accessibilityLabel={t('spotPhotos.reportPhoto')}
                   onPress={() => {
                     viewer.close();
                     onReport(current);
@@ -158,11 +159,14 @@ export function SpotPhotoStrip({
               {canReport ? (
                 <IconButton
                   icon="prohibit"
-                  accessibilityLabel={`${t('common.block')} ${current.author?.display_name ?? 'personen'}`}
+                  accessibilityLabel={t('spotPhotos.blockPerson', {
+                    name: current.author?.display_name ?? t('postActions.thePerson'),
+                  })}
                   onPress={() =>
                     moderationItems({
                       report: spotPhotoReportTarget(current),
                       blockOnly: true,
+                      onBlocked: viewer.close,
                     })[0]?.onPress()
                   }
                 />
@@ -170,7 +174,7 @@ export function SpotPhotoStrip({
               {canRemove ? (
                 <IconButton
                   icon="trash"
-                  accessibilityLabel={`${t('common.remove')} bilden`}
+                  accessibilityLabel={t('spotPhotos.removePhoto')}
                   onPress={() => handleRemove(current)}
                 />
               ) : null}
@@ -204,7 +208,7 @@ function Thumb({
       style={[styles.thumb, { backgroundColor: theme.backgroundElement }]}
     >
       {photo.url ? (
-        <Photo url={photo.url} cacheKey={photo.path} style={StyleSheet.absoluteFill} />
+        <Photo url={photo.url} cacheKey={photo.path} memoryOnly style={StyleSheet.absoluteFill} />
       ) : null}
       {more ? <View style={styles.more}>{more}</View> : null}
     </Tappable>
