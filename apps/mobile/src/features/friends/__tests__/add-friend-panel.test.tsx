@@ -6,6 +6,12 @@ import { QueryWrapper } from '@/test-utils/query-client';
 const mockPush = jest.fn();
 const mockFind = jest.fn<(username: string) => Promise<{ id: string } | null>>();
 
+let mockOnWeb = false;
+jest.mock('@/lib/platform', () => ({
+  get ON_WEB() {
+    return mockOnWeb;
+  },
+}));
 jest.mock('expo-router', () => ({ router: { push: (href: string) => mockPush(href) } }));
 jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: () => 'light' }));
 jest.mock('@/hooks/use-profile', () => ({
@@ -32,6 +38,26 @@ describe('AddFriendPanel', () => {
   beforeEach(() => {
     mockPush.mockClear();
     mockFind.mockReset();
+    mockOnWeb = false;
+  });
+
+  it('offers Skanna kod in the app', async () => {
+    await render(
+      <QueryWrapper>
+        <AddFriendPanel />
+      </QueryWrapper>,
+    );
+    expect(screen.getByText('Skanna kod')).toBeTruthy();
+  });
+
+  it('leaves out Skanna kod on the web, which has no camera flow', async () => {
+    mockOnWeb = true;
+    await render(
+      <QueryWrapper>
+        <AddFriendPanel />
+      </QueryWrapper>,
+    );
+    expect(screen.queryByText('Skanna kod')).toBeNull();
   });
 
   it('opens the profile of the exact username', async () => {

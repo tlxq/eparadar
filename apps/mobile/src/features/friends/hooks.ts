@@ -18,6 +18,7 @@ import {
   friendRequestPermissionReason,
   friendRequestToast,
 } from '@/features/friends/friend-request';
+import { forgetPerson } from '@/features/friends/forget-person';
 import { useUndoableRemoval } from '@/features/friends/use-undoable-removal';
 import { useRealtimeTable } from '@/hooks/use-realtime-table';
 import { useUserId } from '@/hooks/use-user-id';
@@ -126,11 +127,13 @@ export function useHasNoPolare() {
 
 export function useBlockUser() {
   const queryClient = useQueryClient();
+  const userId = useUserId();
 
   return useMutation({
     mutationFn: (targetUserId: string) => blockUser(targetUserId),
-    onSuccess: () => {
+    onSuccess: (_data, targetUserId) => {
       clearImageCaches();
+      forgetPerson(queryClient, userId, targetUserId);
       return queryClient.invalidateQueries();
     },
   });
