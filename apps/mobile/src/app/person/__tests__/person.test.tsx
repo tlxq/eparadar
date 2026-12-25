@@ -4,6 +4,8 @@ import { fireEvent, render } from '@testing-library/react-native';
 const mockBack = jest.fn();
 let mockFriend = false;
 let mockKnown = true;
+let mockFriendsFailed = false;
+const mockRefetchFriends = jest.fn();
 let mockMutualError = false;
 let mockProfile: unknown = null;
 let mockCars: unknown[] | undefined;
@@ -27,7 +29,12 @@ jest.mock('@/hooks/use-profile', () => ({
   usePersonProfile: () => ({ ...mockIdle, isSuccess: true, data: mockProfile }),
 }));
 jest.mock('@/features/profile/hooks', () => ({
-  useIsFriend: () => ({ isFriend: mockFriend, isKnown: mockKnown, refetch: jest.fn() }),
+  useIsFriend: () => ({
+    isFriend: mockFriend,
+    isKnown: mockKnown,
+    isFailed: mockFriendsFailed,
+    refetch: () => mockRefetchFriends(),
+  }),
   usePersonCars: () => ({ ...mockIdle, data: mockCars }),
   useMutualFriends: () => ({ ...mockIdle, data: mockMutual, isError: mockMutualError }),
   usePersonPostCount: () => ({ ...mockIdle, data: 0 }),
@@ -62,6 +69,7 @@ describe('PersonScreen', () => {
   beforeEach(() => {
     mockFriend = false;
     mockKnown = true;
+    mockFriendsFailed = false;
     mockMutualError = false;
     mockProfile = null;
   });
@@ -75,6 +83,16 @@ describe('PersonScreen', () => {
 
   describe('as a friend', () => {
     const profile = { id: 'p', display_name: 'Kim', username: 'kim', avatar_url: null, bio: null };
+
+    it('says so and tries again when the friend list can not be loaded', async () => {
+      mockKnown = false;
+      mockFriendsFailed = true;
+      mockProfile = profile;
+      const screen = await render(<PersonScreen />);
+      await fireEvent.press(screen.getByText('Testa igen'));
+      expect(screen.getByText(/Kunde inte ladda polarna/)).toBeTruthy();
+      expect(mockRefetchFriends).toHaveBeenCalledTimes(1);
+    });
 
     it('does not call a friend a stranger while the friend list is unknown', async () => {
       mockKnown = false;

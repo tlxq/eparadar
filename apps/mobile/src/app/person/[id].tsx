@@ -72,7 +72,7 @@ function PersonProfile({ personId }: { personId: string }) {
 
   const profileQuery = usePersonProfile(personId);
   const profile = profileQuery.data;
-  const { isFriend, isKnown, refetch: refetchFriends } = useIsFriend(personId);
+  const { isFriend, isKnown, isFailed, refetch: refetchFriends } = useIsFriend(personId);
   const carsQuery = usePersonCars(personId, isFriend);
   const cars = carsQuery.data;
   const mutualQuery = useMutualFriends(personId, isFriend);
@@ -375,6 +375,8 @@ function PersonProfile({ personId }: { personId: string }) {
               </ThemedText>
             </View>
           </View>
+        ) : profile && isFailed ? (
+          <ErrorState message={loadError('friends')} onRetry={refetchFriends} />
         ) : null}
       </ScrollView>
     </Shell>

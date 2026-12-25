@@ -73,6 +73,7 @@ export function useIsFriend(personId: string | undefined) {
     isFriend,
     isLoading: friends.isLoading,
     isKnown: friends.data !== undefined,
+    isFailed: friends.isError && friends.data === undefined,
     refetch: friends.refetch,
   };
 }
