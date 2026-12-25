@@ -895,6 +895,9 @@
     "goneTitle": "Hänget finns inte längre",
     "goneMessage": "Den kan ha tagits bort, eller så syns den bara för skaparens polare."
   },
+  "links": {
+    "openFailed": "Det gick inte att öppna länken"
+  },
   "messageBubble": {
     "photo": "Bild, tryck för att förstora",
     "photoHint": "Dubbeltryck för {{emoji}}, håll in för fler val",

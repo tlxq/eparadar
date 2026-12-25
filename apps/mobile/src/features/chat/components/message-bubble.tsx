@@ -4,6 +4,7 @@ import { Avatar } from '@/components/avatar';
 import { Tappable } from '@/components/tappable';
 import { ChatImage, chatImageStyle } from '@/features/chat/components/chat-image';
 import { MeetupCard } from '@/features/chat/components/meetup-card';
+import { LinkifiedText } from '@/components/linkified-text';
 import { ThemedText } from '@/components/themed-text';
 import { t } from '@/i18n';
 import { QUICK_REACTION } from '@/constants/reactions';
@@ -218,9 +219,12 @@ export function MessageBubble({
                   message.failed && styles.pending,
                 ]}
               >
-                <ThemedText style={isMine ? { color: theme.brandText } : undefined}>
-                  {message.body}
-                </ThemedText>
+                <LinkifiedText
+                  text={message.body}
+                  linkColor={isMine ? 'brandText' : 'info'}
+                  onLongPress={() => onLongPress(message)}
+                  style={isMine ? { color: theme.brandText } : undefined}
+                />
               </Tappable>
             ) : null}
             <ReactionChips
