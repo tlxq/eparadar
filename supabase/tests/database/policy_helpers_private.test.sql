@@ -11,7 +11,7 @@ insert into public.friendships (requester_id, addressee_id, status) values
 
 select is(
   (select count(*)::int from pg_proc where pronamespace = 'private'::regnamespace),
-  13,
+  14,
   'the policy helpers live in the private schema'
 );
 select is(

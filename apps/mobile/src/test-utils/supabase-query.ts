@@ -9,6 +9,7 @@ const CHAIN = [
   'limit',
   'gt',
   'eq',
+  'in',
   'single',
   'maybeSingle',
 ];

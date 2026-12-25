@@ -17,6 +17,7 @@ const draft = {
   image_path: null,
   post_id: null,
   meetup_id: null,
+  reply_to_id: null,
   created_at: '2026-12-11T12:00:00.000Z',
   sender: null,
   reactions: [],

@@ -645,6 +645,7 @@ export type Database = {
           image_path: string | null;
           meetup_id: string | null;
           post_id: string | null;
+          reply_to_id: string | null;
           sender_id: string;
         };
         Insert: {
@@ -655,6 +656,7 @@ export type Database = {
           image_path?: string | null;
           meetup_id?: string | null;
           post_id?: string | null;
+          reply_to_id?: string | null;
           sender_id: string;
         };
         Update: {
@@ -665,6 +667,7 @@ export type Database = {
           image_path?: string | null;
           meetup_id?: string | null;
           post_id?: string | null;
+          reply_to_id?: string | null;
           sender_id?: string;
         };
         Relationships: [
@@ -695,6 +698,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'posts';
             referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'messages_reply_to_fkey';
+            columns: ['conversation_id', 'reply_to_id'];
+            isOneToOne: false;
+            referencedRelation: 'messages';
+            referencedColumns: ['conversation_id', 'id'];
           },
           {
             foreignKeyName: 'messages_sender_id_fkey';
