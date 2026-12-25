@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { Avatar } from '@/components/avatar';
 import { IconButton } from '@/components/icon-button';
+import { LinkifiedText } from '@/components/linkified-text';
 import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -81,7 +82,7 @@ export function CommentList({
                     </ThemedText>
                   ) : null}
                 </View>
-                <ThemedText type="small">{comment.body}</ThemedText>
+                <LinkifiedText type="small" text={comment.body} />
                 {comment.sendState === 'failed' ? (
                   <Tappable
                     accessibilityLabel={t('common.retry')}
@@ -123,7 +124,11 @@ export function CommentList({
                   {formatPostAge(comment.created_at)}
                 </ThemedText>
               </View>
-              <ThemedText type="small">{comment.body}</ThemedText>
+              <LinkifiedText
+                type="small"
+                text={comment.body}
+                onLongPress={() => setSelected(comment)}
+              />
               {comment.author_id !== userId ? (
                 <Tappable
                   accessibilityLabel={t('comments.replyTo', { name })}

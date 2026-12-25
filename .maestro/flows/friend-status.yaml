@@ -9,3 +9,10 @@ name: Kortet över en polares status
 - assertVisible: .*sedan
 - takeScreenshot: karta-polare-status
 - back
+- tapOn: 'Visa Ella Ek på kartan. Status: På väg till macken.*'
+- extendedWaitUntil:
+    visible: .*sedan
+    timeout: 10000
+- assertVisible: På väg till macken
+- takeScreenshot: karta-polare-rad
+- back

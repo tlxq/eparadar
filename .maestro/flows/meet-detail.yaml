@@ -8,4 +8,5 @@ name: Ett häng visar vem, när och vilka som kommer
     env:
       LOADED: 'Jag vill med'
 - assertVisible: Bilträff vid Tanto
+- assertVisible: Visa vägen
 - takeScreenshot: traff

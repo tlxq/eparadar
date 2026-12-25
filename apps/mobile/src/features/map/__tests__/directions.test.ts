@@ -1,0 +1,89 @@
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { Linking, Platform } from 'react-native';
+
+import { directionsUrl, openDirections, showWay } from '@/features/map/directions';
+import { useToastStore } from '@/store/toast';
+
+jest.mock('@/lib/supabase', () => ({ supabase: {} }));
+
+const place = { lat: 59.3293, lng: 18.0686 };
+
+afterEach(() => {
+  jest.restoreAllMocks();
+  jest.mocked(Linking.openURL).mockReset();
+  useToastStore.setState({ toast: null });
+});
+
+describe('directionsUrl', () => {
+  it.each(['android', 'web'])('opens the route in Google Maps on %s', (os) => {
+    expect(directionsUrl(place, os)).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=59.329300,18.068600',
+    );
+  });
+
+  it('opens the route in Apple Maps on iOS', () => {
+    expect(directionsUrl(place, 'ios')).toBe(
+      'https://maps.apple.com/?daddr=59.329300,18.068600&dirflg=d',
+    );
+  });
+
+  it.each([
+    [NaN, 18],
+    [59, Infinity],
+    [91, 18],
+    [-91, 18],
+    [59, 181],
+    [59, -181],
+  ])('refuses %p, %p', (lat, lng) => {
+    expect(directionsUrl({ lat, lng }, 'android')).toBeNull();
+  });
+});
+
+describe('openDirections', () => {
+  it('opens the route', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    expect(await openDirections(place)).toBe(true);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledWith(
+      'https://www.google.com/maps/dir/?api=1&destination=59.329300,18.068600',
+    );
+  });
+
+  it('opens nothing for bad numbers', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    expect(await openDirections({ lat: NaN, lng: 1 })).toBe(false);
+    expect(open).not.toHaveBeenCalled();
+  });
+});
+
+describe('showWay', () => {
+  it('shows a toast and logs nothing when the maps app cannot open', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('59.3293,18.0686'));
+    const logs = [
+      jest.spyOn(console, 'error').mockImplementation(() => {}),
+      jest.spyOn(console, 'warn').mockImplementation(() => {}),
+      jest.spyOn(console, 'log').mockImplementation(() => {}),
+    ];
+    await showWay(async () => place);
+    expect(useToastStore.getState().toast?.message).toBe('Kunde inte öppna kartappen.');
+    logs.forEach((log) => expect(log).not.toHaveBeenCalled());
+  });
+
+  it('says the place is gone and opens nothing', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await showWay(async () => null);
+    expect(open).not.toHaveBeenCalled();
+    expect(useToastStore.getState().toast?.message).toBe('Platsen syns inte längre.');
+  });
+
+  it('opens nothing when the newest data cannot be read', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await showWay(async () => {
+      throw new Error('offline');
+    });
+    expect(open).not.toHaveBeenCalled();
+    expect(useToastStore.getState().toast?.tone).toBe('error');
+  });
+});

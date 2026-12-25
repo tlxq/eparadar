@@ -47,7 +47,6 @@ jest.mock('@/features/feed/use-post-pages', () => ({
     isFetchingNextPage: true,
   }),
 }));
-jest.mock('@/features/map/hooks', () => ({ useFriendLocations: () => ({ data: [] }) }));
 jest.mock('@/features/friends/hooks', () => ({
   useFriends: () => ({ data: [{ id: 'f1' }], isLoading: false }),
 }));
@@ -59,7 +58,6 @@ jest.mock('@/features/feed/components/post-item', () => ({ PostItem: () => null 
 jest.mock('@/features/feed/components/post-actions-sheet', () => ({
   PostActionsSheet: () => null,
 }));
-jest.mock('@/features/feed/components/on-map-row', () => ({ OnMapRow: () => null }));
 jest.mock('@/components/fab', () => ({ Fab: () => null }));
 
 import FeedScreen from '@/app/(tabs)/feed';

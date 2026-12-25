@@ -18,6 +18,7 @@ import { MapControl } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { MapActionBar } from '@/features/map/components/map-action-bar';
 import { MapBanner } from '@/features/map/components/map-banner';
+import { FriendsRow } from '@/features/map/components/friends-row';
 import { MapFrame, type MapFrameHandle } from '@/features/map/components/map-frame';
 import { MapList } from '@/features/map/components/map-list';
 import { MapListButton } from '@/features/map/components/map-list-button';
@@ -48,6 +49,7 @@ import { useAfterClose } from '@/features/map/use-after-close';
 import { useNearbyWarning } from '@/features/map/use-nearby-warning';
 import { useHasNoPolare } from '@/features/friends/hooks';
 import { updateMeetup } from '@/features/meetups/api';
+import { useScreenReader } from '@/hooks/use-screen-reader';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { useUserId } from '@/hooks/use-user-id';
 import { queryKeys } from '@/lib/query-keys';
@@ -66,6 +68,7 @@ type Placing = SpotKind | 'meet';
 export default function MapScreen() {
   const focused = useIsFocused();
   const tabBarInset = useTabBarInset();
+  const screenReader = useScreenReader();
   const userId = useUserId();
   const webviewRef = useRef<MapFrameHandle>(null);
   const queryClient = useQueryClient();
@@ -621,6 +624,15 @@ export default function MapScreen() {
             onLocate={() => centerOnMe()}
             following={following}
             locating={locating}
+          />
+        )}
+        {placing || !mapReady ? null : (
+          <FriendsRow
+            friends={shown.friends}
+            bottom={tabBarInset}
+            left={MapControl.edge + (screenReader ? MapControl.size + MapControl.gap : 0)}
+            right={MapControl.edge + MapControl.size + MapControl.gap}
+            onPick={(id) => postToMap({ type: 'FOCUS_FRIEND', id })}
           />
         )}
         {placing ? null : (

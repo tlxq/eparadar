@@ -17,6 +17,7 @@ type ButtonProps = {
   icon?: IconName;
   iconFilled?: boolean;
   accessibilityLabel?: string;
+  accessibilityHint?: string;
 };
 
 export function Button({
@@ -30,6 +31,7 @@ export function Button({
   icon,
   iconFilled,
   accessibilityLabel,
+  accessibilityHint,
 }: ButtonProps) {
   const theme = useTheme();
   const solidColor =
@@ -55,6 +57,7 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
       hitSlop={small ? 6 : 0}
       style={({ pressed }) => [

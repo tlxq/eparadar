@@ -8,6 +8,7 @@ import { Icon } from '@/components/icon';
 import { DetailSummary, type DetailRow } from '@/components/detail-summary';
 import { t } from '@/i18n';
 import { Spacing } from '@/constants/theme';
+import { useShowWay } from '@/features/map/directions';
 import { SpotPhotoStrip } from '@/features/map/spot-photo-strip';
 import { fetchProfile } from '@/lib/profile';
 import { useTheme } from '@/hooks/use-theme';
@@ -47,6 +48,7 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
   });
   const queryClient = useQueryClient();
   const moderationItems = useModerationItems();
+  const showWay = useShowWay();
   const [uploading, setUploading] = useState(false);
 
   async function handleAddPhoto(spot: Spot, source: ImageSource) {
@@ -92,6 +94,14 @@ export function SpotSheet({ spot, hereNow, myPosition, onClose }: SpotSheetProps
         uploading ? t('spotSheet.uploading') : undefined,
       ),
     );
+  }
+  if (spot) {
+    actions.push({
+      label: t('directions.button'),
+      icon: 'navigation-arrow',
+      hint: t('directions.hint'),
+      onPress: () => showWay.toSpot(spot.id),
+    });
   }
   if (spot && spot.creator_id === userId) {
     actions.push({
