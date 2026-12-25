@@ -1,10 +1,14 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { render } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
-import type { ReactTestRendererJSON } from 'react-test-renderer';
 
 import type { SignedPhoto } from '@/hooks/use-signed-url';
 import type { Post } from '@/features/feed/api';
+
+type Json = {
+  props: { style?: unknown };
+  children: (Json | string)[] | null;
+};
 
 let mockPhoto: SignedPhoto = { state: 'pending', url: null };
 
@@ -32,13 +36,13 @@ const post = {
   comments: [{ count: 0 }],
 } as unknown as Post;
 
-function boxes(node: ReactTestRendererJSON | ReactTestRendererJSON[] | null): number {
+function boxes(node: Json | Json[] | null): number {
   if (!node) return 0;
   if (Array.isArray(node)) return node.reduce((sum, child) => sum + boxes(child), 0);
   const style = StyleSheet.flatten(node.props.style as never) as { aspectRatio?: number } | null;
   const own = style?.aspectRatio === 4 / 3 ? 1 : 0;
   const children = (node.children ?? []).filter(
-    (child): child is ReactTestRendererJSON => typeof child !== 'string',
+    (child): child is Json => typeof child !== 'string',
   );
   return own + boxes(children);
 }

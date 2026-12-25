@@ -28,7 +28,7 @@ const CLOSE_FLICK = 900;
 const PAGE_DRAG = 80;
 const CLOSE_BUTTON = 48;
 
-export type { PhotoOrigin, ViewerPhoto, ViewerState };
+export type { ViewerPhoto };
 
 export function useImageViewer() {
   const [state, setState] = useState<ViewerState | null>(null);
