@@ -1,5 +1,13 @@
-import { useCallback, useEffect, useState, type ReactNode, type RefObject } from 'react';
-import { Modal, StyleSheet, useWindowDimensions, View, type HostInstance } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import {
+  AccessibilityInfo,
+  Modal,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type AccessibilityActionEvent,
+  type HostInstance,
+} from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -27,31 +35,51 @@ const CLOSE_DRAG = 120;
 const CLOSE_FLICK = 900;
 const PAGE_DRAG = 80;
 const CLOSE_BUTTON = 48;
+const MEASURE_WAIT_MS = 150;
 
 export type { ViewerPhoto };
 
 export function useImageViewer() {
   const [state, setState] = useState<ViewerState | null>(null);
+  const latest = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const stopWaiting = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  }, []);
+
+  useEffect(() => stopWaiting, [stopWaiting]);
 
   const show = useCallback(
     (photos: ViewerPhoto[], index: number, from?: RefObject<HostInstance | null>, radius = 0) => {
+      const mine = ++latest.current;
+      stopWaiting();
       const node = from?.current;
       if (!node) {
         setState({ photos, index, origin: null });
         return;
       }
+      let opened = false;
+      const openWith = (origin: PhotoOrigin | null) => {
+        if (opened || latest.current !== mine) return;
+        opened = true;
+        stopWaiting();
+        setState({ photos, index, origin });
+      };
+      timer.current = setTimeout(() => openWith(null), MEASURE_WAIT_MS);
       node.measureInWindow((x, y, width, height) => {
-        setState({
-          photos,
-          index,
-          origin: width > 0 && height > 0 ? { x, y, width, height, radius } : null,
-        });
+        openWith(width > 0 && height > 0 ? { x, y, width, height, radius } : null);
       });
     },
-    [],
+    [stopWaiting],
   );
 
-  const close = useCallback(() => setState(null), []);
+  const close = useCallback(() => {
+    latest.current++;
+    stopWaiting();
+    setState(null);
+  }, [stopWaiting]);
 
   return { state, show, close };
 }
@@ -88,6 +116,7 @@ function Viewer({
   const y = useSharedValue(0);
   const savedX = useSharedValue(0);
   const savedY = useSharedValue(0);
+  const multi = useSharedValue(0);
 
   useEffect(() => {
     open.set(withTiming(1, motion.enter('slow')));
@@ -96,6 +125,7 @@ function Viewer({
   function goTo(next: number) {
     if (next < 0 || next >= photos.length) return;
     setIndex(next);
+    AccessibilityInfo.announceForAccessibility(counterText(next));
     atStart.set(next === state.index ? 1 : 0);
     aspect.set(W / H);
     scale.set(1);
@@ -104,6 +134,16 @@ function Viewer({
     y.set(0);
     savedX.set(0);
     savedY.set(0);
+    multi.set(0);
+  }
+
+  function counterText(at: number) {
+    return t('imageViewer.counter', { index: at + 1, count: photos.length });
+  }
+
+  function onAccessibilityAction(event: AccessibilityActionEvent) {
+    if (event.nativeEvent.actionName === 'next') goTo(index + 1);
+    if (event.nativeEvent.actionName === 'previous') goTo(index - 1);
   }
 
   function requestClose() {
@@ -120,6 +160,9 @@ function Viewer({
   }
 
   const pinch = Gesture.Pinch()
+    .onBegin(() => {
+      multi.set(1);
+    })
     .onUpdate((e) => {
       scale.set(Math.min(MAX_SCALE, Math.max(0.8, savedScale.get() * e.scale)));
     })
@@ -138,13 +181,24 @@ function Viewer({
 
   const pan = Gesture.Pan()
     .averageTouches(true)
+    .onBegin(() => {
+      multi.set(0);
+    })
     .onUpdate((e) => {
+      if (e.numberOfPointers > 1) multi.set(1);
+      if (multi.get() === 1 && scale.get() <= 1) return;
       x.set(savedX.get() + e.translationX);
       y.set(savedY.get() + e.translationY);
     })
     .onEnd((e) => {
-      if (savedScale.get() <= 1) {
+      const zoomed = multi.get() === 1 ? scale.get() > 1 : savedScale.get() > 1;
+      if (!zoomed) {
         const vertical = Math.abs(e.translationY) > Math.abs(e.translationX);
+        if (multi.get() === 1) {
+          x.set(withSpring(0, motion.spring));
+          y.set(withSpring(0, motion.spring));
+          return;
+        }
         if (vertical && (e.translationY > CLOSE_DRAG || Math.abs(e.velocityY) > CLOSE_FLICK)) {
           scheduleOnRN(requestClose);
           return;
@@ -236,8 +290,24 @@ function Viewer({
               key={photo.id}
               accessible
               accessibilityRole="image"
-              accessibilityLabel={photo.label}
-              accessibilityHint={t('imageViewer.hint')}
+              accessibilityLabel={
+                photos.length > 1
+                  ? t('imageViewer.labelWithCounter', {
+                      label: photo.label,
+                      index: index + 1,
+                      count: photos.length,
+                    })
+                  : photo.label
+              }
+              accessibilityActions={
+                photos.length > 1
+                  ? [
+                      { name: 'next', label: t('imageViewer.next') },
+                      { name: 'previous', label: t('imageViewer.previous') },
+                    ]
+                  : undefined
+              }
+              onAccessibilityAction={onAccessibilityAction}
               style={[styles.frame, frameStyle]}
             >
               <Photo
@@ -265,7 +335,7 @@ function Viewer({
               {photos.length > 1 ? (
                 <View style={[styles.counter, { backgroundColor: theme.scrimSurface }]}>
                   <ThemedText type="smallBold" style={{ color: theme.onScrim }}>
-                    {t('imageViewer.counter', { index: index + 1, count: photos.length })}
+                    {counterText(index)}
                   </ThemedText>
                 </View>
               ) : null}

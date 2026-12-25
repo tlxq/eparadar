@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, renderHook } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { AccessibilityInfo, Text } from 'react-native';
 
 import { ImageViewer, useImageViewer } from '@/components/image-viewer';
 import type { ViewerState } from '@/components/image-viewer-types';
@@ -18,10 +18,29 @@ function stateOf(index = 0, list = photos): ViewerState {
   return { photos: list, index, origin: null };
 }
 
+type Handlers = Record<string, ((event: Record<string, number>) => void) | undefined>;
+const gestures = jest.requireMock<{ __pan: Handlers; __pinch: Handlers; __tap: Handlers }>(
+  'react-native-gesture-handler',
+);
+const pan = gestures.__pan;
+const pinch = gestures.__pinch;
+const tap = gestures.__tap;
+
+const DOWN = { translationX: 0, translationY: 200, velocityY: 0 };
+const SIDEWAYS = { translationX: -150, translationY: 0, velocityY: 0 };
+
+async function zoomIn(scale = 2) {
+  await act(async () => {
+    pinch.onBegin?.({});
+    pinch.onUpdate?.({ scale });
+    pinch.onEnd?.({});
+  });
+}
+
 describe('ImageViewer', () => {
   it('shows the photo with its label', async () => {
     const ui = await render(<ImageViewer state={stateOf()} onClose={jest.fn()} />);
-    expect(ui.getByLabelText('Första bilden')).toBeTruthy();
+    expect(ui.getByLabelText('Första bilden, 1 av 2')).toBeTruthy();
   });
 
   it('shows nothing without a state or without photos', async () => {
@@ -33,7 +52,7 @@ describe('ImageViewer', () => {
 
   it('starts on the photo that was tapped and counts the pages', async () => {
     const ui = await render(<ImageViewer state={stateOf(1)} onClose={jest.fn()} />);
-    expect(ui.getByLabelText('Andra bilden')).toBeTruthy();
+    expect(ui.getByLabelText('Andra bilden, 2 av 2')).toBeTruthy();
     expect(ui.getByText('2 av 2')).toBeTruthy();
   });
 
@@ -54,22 +73,155 @@ describe('ImageViewer', () => {
   it('closes when the photo is swiped down', async () => {
     const onClose = jest.fn();
     await render(<ImageViewer state={stateOf()} onClose={onClose} />);
-    const { __pan } = jest.requireMock<{
-      __pan: { onEnd: (e: Record<string, number>) => void };
-    }>('react-native-gesture-handler');
-    __pan.onEnd({ translationX: 0, translationY: 200, velocityY: 0 });
+    pan.onBegin?.({});
+    pan.onEnd?.(DOWN);
     expect(onClose).toHaveBeenCalled();
   });
 
   it('pages on a sideways swipe and keeps the viewer open', async () => {
     const onClose = jest.fn();
     const ui = await render(<ImageViewer state={stateOf()} onClose={onClose} />);
-    const { __pan } = jest.requireMock<{
-      __pan: { onEnd: (e: Record<string, number>) => void };
-    }>('react-native-gesture-handler');
-    await act(async () => __pan.onEnd({ translationX: -150, translationY: 0, velocityY: 0 }));
-    expect(ui.getByLabelText('Andra bilden')).toBeTruthy();
+    await act(async () => {
+      pan.onBegin?.({});
+      pan.onEnd?.(SIDEWAYS);
+    });
+    expect(ui.getByLabelText('Andra bilden, 2 av 2')).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('does not close or page when a two-finger pinch at normal size drifts', async () => {
+    const onClose = jest.fn();
+    const ui = await render(<ImageViewer state={stateOf()} onClose={onClose} />);
+    await act(async () => {
+      pan.onBegin?.({});
+      pinch.onBegin?.({});
+      pan.onUpdate?.({ numberOfPointers: 2, translationX: -150, translationY: 200 });
+      pan.onEnd?.(DOWN);
+    });
+    await act(async () => {
+      pan.onBegin?.({});
+      pinch.onBegin?.({});
+      pan.onUpdate?.({ numberOfPointers: 2, translationX: -150, translationY: 0 });
+      pan.onEnd?.(SIDEWAYS);
+    });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(ui.getByLabelText('Första bilden, 1 av 2')).toBeTruthy();
+  });
+
+  it('does not close when a pinch is noticed only through the second finger', async () => {
+    const onClose = jest.fn();
+    await render(<ImageViewer state={stateOf()} onClose={onClose} />);
+    await act(async () => {
+      pan.onBegin?.({});
+      pan.onUpdate?.({ numberOfPointers: 2, translationX: 0, translationY: 200 });
+      pan.onEnd?.(DOWN);
+    });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('does not close when a zoomed pinch ends before the pan has read the new scale', async () => {
+    const onClose = jest.fn();
+    await render(<ImageViewer state={stateOf()} onClose={onClose} />);
+    await act(async () => {
+      pan.onBegin?.({});
+      pinch.onBegin?.({});
+      pinch.onUpdate?.({ scale: 2 });
+      pan.onUpdate?.({ numberOfPointers: 2, translationX: 0, translationY: 200 });
+      pan.onEnd?.(DOWN);
+    });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('keeps a zoomed photo open when it is panned down with one finger', async () => {
+    const onClose = jest.fn();
+    await render(<ImageViewer state={stateOf()} onClose={onClose} />);
+    await zoomIn();
+    await act(async () => {
+      pan.onBegin?.({});
+      pan.onUpdate?.({ numberOfPointers: 1, translationX: 0, translationY: 200 });
+      pan.onEnd?.(DOWN);
+    });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('closes again after a zoomed photo is zoomed back out', async () => {
+    const onClose = jest.fn();
+    await render(<ImageViewer state={stateOf()} onClose={onClose} />);
+    await zoomIn();
+    await act(async () => tap.onEnd?.({ x: 100, y: 100 }));
+    await act(async () => {
+      pan.onBegin?.({});
+      pan.onUpdate?.({ numberOfPointers: 1, translationX: 0, translationY: 200 });
+      pan.onEnd?.(DOWN);
+    });
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('zooms in on a double tap and out on the next', async () => {
+    const onClose = jest.fn();
+    await render(<ImageViewer state={stateOf()} onClose={onClose} />);
+    await act(async () => tap.onEnd?.({ x: 100, y: 100 }));
+    await act(async () => {
+      pan.onBegin?.({});
+      pan.onEnd?.(DOWN);
+    });
+    expect(onClose).not.toHaveBeenCalled();
+    await act(async () => tap.onEnd?.({ x: 100, y: 100 }));
+    await act(async () => {
+      pan.onBegin?.({});
+      pan.onEnd?.(DOWN);
+    });
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('a pinch in the last gesture does not follow to the next photo', async () => {
+    const onClose = jest.fn();
+    const ui = await render(<ImageViewer state={stateOf()} onClose={onClose} />);
+    await act(async () => {
+      pan.onBegin?.({});
+      pinch.onBegin?.({});
+      pan.onEnd?.(SIDEWAYS);
+    });
+    expect(ui.getByLabelText('Första bilden, 1 av 2')).toBeTruthy();
+    await act(async () => {
+      pan.onBegin?.({});
+      pan.onEnd?.(SIDEWAYS);
+    });
+    expect(ui.getByLabelText('Andra bilden, 2 av 2')).toBeTruthy();
+    await act(async () => {
+      pan.onBegin?.({});
+      pan.onEnd?.(DOWN);
+    });
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('offers next and previous as screen reader actions and announces the page', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    const ui = await render(<ImageViewer state={stateOf()} onClose={jest.fn()} />);
+    const photo = ui.getByLabelText('Första bilden, 1 av 2');
+    expect(photo.props.accessibilityActions.map((a: { name: string }) => a.name)).toEqual([
+      'next',
+      'previous',
+    ]);
+    expect(photo.props.accessibilityHint).toBeUndefined();
+    await act(async () =>
+      photo.props.onAccessibilityAction({ nativeEvent: { actionName: 'next' } }),
+    );
+    expect(announce).toHaveBeenCalledWith('2 av 2');
+    const second = ui.getByLabelText('Andra bilden, 2 av 2');
+    await act(async () =>
+      second.props.onAccessibilityAction({ nativeEvent: { actionName: 'previous' } }),
+    );
+    expect(announce).toHaveBeenLastCalledWith('1 av 2');
+    expect(ui.getByLabelText('Första bilden, 1 av 2')).toBeTruthy();
+    announce.mockRestore();
+  });
+
+  it('has no page actions for a single photo', async () => {
+    const ui = await render(
+      <ImageViewer state={stateOf(0, photos.slice(0, 1))} onClose={jest.fn()} />,
+    );
+    expect(ui.getByLabelText('Första bilden').props.accessibilityActions).toBeUndefined();
   });
 
   it('hands the shown photo to the actions', async () => {
@@ -108,6 +260,58 @@ describe('useImageViewer', () => {
       height: 75,
       radius: 12,
     });
+  });
+
+  it('opens without a place when the measure never answers', async () => {
+    jest.useFakeTimers();
+    const { result } = await renderHook(() => useImageViewer());
+    const from = { current: { measureInWindow: () => {} } };
+    await act(async () => result.current.show(photos, 0, from as never, 12));
+    expect(result.current.state).toBeNull();
+    await act(async () => jest.advanceTimersByTime(149));
+    expect(result.current.state).toBeNull();
+    await act(async () => jest.advanceTimersByTime(2));
+    expect(result.current.state).toEqual({ photos, index: 0, origin: null });
+    jest.useRealTimers();
+  });
+
+  it('drops a late answer once the timer has opened it', async () => {
+    jest.useFakeTimers();
+    const { result } = await renderHook(() => useImageViewer());
+    let answer: (x: number, y: number, w: number, h: number) => void = () => {};
+    const from = { current: { measureInWindow: (done: typeof answer) => (answer = done) } };
+    await act(async () => result.current.show(photos, 0, from as never, 12));
+    await act(async () => jest.advanceTimersByTime(200));
+    await act(async () => answer(1, 2, 30, 40));
+    expect(result.current.state?.origin).toBeNull();
+    jest.useRealTimers();
+  });
+
+  it('drops a late answer after a close or a newer show', async () => {
+    jest.useFakeTimers();
+    const { result } = await renderHook(() => useImageViewer());
+    const answers: ((x: number, y: number, w: number, h: number) => void)[] = [];
+    const from = {
+      current: { measureInWindow: (done: (typeof answers)[number]) => answers.push(done) },
+    };
+    await act(async () => result.current.show(photos, 0, from as never, 12));
+    await act(async () => result.current.close());
+    await act(async () => answers[0](1, 2, 30, 40));
+    expect(result.current.state).toBeNull();
+    await act(async () => jest.advanceTimersByTime(300));
+    expect(result.current.state).toBeNull();
+
+    await act(async () => result.current.show(photos, 0, from as never, 12));
+    await act(async () => result.current.show(photos, 1, from as never, 12));
+    await act(async () => answers[1](1, 2, 30, 40));
+    expect(result.current.state).toBeNull();
+    await act(async () => answers[2](5, 6, 70, 80));
+    expect(result.current.state).toEqual({
+      photos,
+      index: 1,
+      origin: { x: 5, y: 6, width: 70, height: 80, radius: 12 },
+    });
+    jest.useRealTimers();
   });
 
   it('falls back to a plain open when the place has no size', async () => {

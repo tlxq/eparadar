@@ -265,8 +265,10 @@
     "hide": "Dölj lösenordet"
   },
   "imageViewer": {
-    "hint": "Nyp för att zooma. Dra nedåt för att stänga.",
-    "counter": "{{index}} av {{count}}"
+    "counter": "{{index}} av {{count}}",
+    "labelWithCounter": "{{label}}, {{index}} av {{count}}",
+    "next": "Nästa bild",
+    "previous": "Föregående bild"
   },
   "photo": {
     "camera": "Ta bild",
