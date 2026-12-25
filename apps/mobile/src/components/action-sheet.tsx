@@ -112,7 +112,7 @@ export function ActionSheet({
       })}
       <Pressable
         accessibilityRole="button"
-        onPress={onCancel}
+        onPress={cancel}
         style={({ pressed }) => [
           styles.cancel,
           { backgroundColor: pressed ? theme.backgroundSelected : theme.background },
