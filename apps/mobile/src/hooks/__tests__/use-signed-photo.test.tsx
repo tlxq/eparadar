@@ -10,7 +10,9 @@ jest.mock('@/lib/storage', () => ({
   signedUrlBatched: (bucket: string, path: string) => mockSign(bucket, path),
 }));
 
-beforeEach(() => mockSign.mockReset());
+beforeEach(() => {
+  mockSign.mockReset();
+});
 
 describe('useSignedPhoto', () => {
   it('is none without a path and never asks for a link', async () => {
