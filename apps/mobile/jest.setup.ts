@@ -33,6 +33,8 @@ jest.mock('react-native-reanimated', () => {
       },
     }),
     useAnimatedScrollHandler: () => () => {},
+    useAnimatedReaction: () => {},
+    runOnJS: <T>(fn: T) => fn,
     useAnimatedProps: () => ({}),
     withRepeat: (value: number) => value,
     withTiming: (value: number) => value,

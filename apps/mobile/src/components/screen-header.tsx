@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { router } from 'expo-router';
 
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   type SharedValue,
   interpolate,
+  runOnJS,
+  useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
   withTiming,
@@ -70,8 +72,12 @@ function CollapsingTabHeader({
   const fade = timing('fast');
   const { overlayHeight, rowHeight, titleHeight, actionsHeight, measure } = useHeaderMeasure();
 
-  const compactRow = useDerivedValue(() =>
-    Math.max(titleHeight.value * COMPACT_SCALE, actionsHeight.value),
+  const hasActions = Boolean(actions);
+  const [compact, setCompact] = useState(false);
+
+  const compactRow = useDerivedValue(
+    () => Math.max(titleHeight.value * COMPACT_SCALE, hasActions ? actionsHeight.value : 0),
+    [hasActions],
   );
   const distance = useDerivedValue(() =>
     Math.max(overlayHeight.value - (Spacing.two + compactRow.value + Spacing.one), 0),
@@ -85,19 +91,45 @@ function CollapsingTabHeader({
     [reduced],
   );
 
+  useAnimatedReaction(
+    () => target.value >= 1,
+    (now, before) => {
+      if (now !== before) runOnJS(setCompact)(now);
+    },
+    [],
+  );
+
   const overlayStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: Math.max(-scrollY.value, 0) }],
   }));
-  const fillStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.value, [0, 1], [0, 1], 'clamp'),
-    transform: [{ translateY: -progress.value * distance.value }],
-  }));
-  const rowStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: (progress.value * (compactRow.value - rowHeight.value)) / 2 }],
-  }));
-  const titleStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: interpolate(progress.value, [0, 1], [1, COMPACT_SCALE]) }],
-  }));
+  const fillStyle = useAnimatedStyle(
+    () =>
+      reduced
+        ? { opacity: progress.value }
+        : {
+            opacity: interpolate(scrollY.value, [0, 1], [0, 1], 'clamp'),
+            transform: [{ translateY: -progress.value * distance.value }],
+          },
+    [reduced],
+  );
+  const rowStyle = useAnimatedStyle(
+    () =>
+      reduced
+        ? {}
+        : {
+            transform: [
+              { translateY: (progress.value * (compactRow.value - rowHeight.value)) / 2 },
+            ],
+          },
+    [reduced],
+  );
+  const titleStyle = useAnimatedStyle(
+    () =>
+      reduced
+        ? {}
+        : { transform: [{ scale: interpolate(progress.value, [0, 1], [1, COMPACT_SCALE]) }] },
+    [reduced],
+  );
 
   return (
     <Animated.View
@@ -107,7 +139,9 @@ function CollapsingTabHeader({
       onLayout={measure(overlayHeight, onHeight)}
     >
       <Animated.View
-        pointerEvents="none"
+        testID="screen-header-fill"
+        aria-hidden
+        pointerEvents={compact ? 'auto' : 'none'}
         style={[
           StyleSheet.absoluteFill,
           styles.fill,
@@ -133,7 +167,7 @@ function CollapsingTabHeader({
         {actions ? (
           <View
             pointerEvents="box-none"
-            style={styles.tabActions}
+            style={[styles.tabActions, styles.rowActions]}
             onLayout={measure(actionsHeight)}
           >
             {actions}
@@ -218,7 +252,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: Spacing.three,
   },
+  rowActions: { marginLeft: Spacing.three },
   titleBox: { transformOrigin: 'left center' },
 });
