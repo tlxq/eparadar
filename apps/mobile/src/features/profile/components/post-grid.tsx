@@ -4,6 +4,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { ActionSheet } from '@/components/action-sheet';
 import { Photo } from '@/components/photo';
+import { PhotoFailed } from '@/components/photo-failed';
 import { Skeleton } from '@/components/skeleton';
 import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
@@ -61,7 +62,18 @@ export function PostGrid({ posts }: { posts: Post[] }) {
 function TileContent({ post }: { post: Post }) {
   const image = useSignedPhoto('post-images', post.image_url);
   if (image.state === 'ready') {
-    return <Photo url={image.url} cacheKey={post.image_url} style={StyleSheet.absoluteFill} />;
+    return (
+      <Photo
+        url={image.url}
+        cacheKey={post.image_url}
+        failure="compact"
+        onRetry={image.retry}
+        style={StyleSheet.absoluteFill}
+      />
+    );
+  }
+  if (post.image_url && !post.body && image.state === 'failed') {
+    return <PhotoFailed compact onRetry={image.retry} style={StyleSheet.absoluteFill} />;
   }
   if (post.image_url && image.state === 'pending') return null;
   return (

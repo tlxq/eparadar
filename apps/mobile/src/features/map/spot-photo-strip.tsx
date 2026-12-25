@@ -208,7 +208,13 @@ function Thumb({
       style={[styles.thumb, { backgroundColor: theme.backgroundElement }]}
     >
       {photo.url ? (
-        <Photo url={photo.url} cacheKey={photo.path} memoryOnly style={StyleSheet.absoluteFill} />
+        <Photo
+          url={photo.url}
+          cacheKey={photo.path}
+          memoryOnly
+          failure="compact"
+          style={StyleSheet.absoluteFill}
+        />
       ) : null}
       {more ? <View style={styles.more}>{more}</View> : null}
     </Tappable>

@@ -21,20 +21,22 @@ export function useSignedUrl(bucket: PrivateBucket, path: string | null | undefi
   return useQuery(signedUrlQuery(bucket, path));
 }
 
-export type SignedPhoto =
+export type SignedPhoto = { retry: () => void } & (
   | { state: 'none'; url: null }
   | { state: 'pending'; url: null }
   | { state: 'failed'; url: null }
-  | { state: 'ready'; url: string };
+  | { state: 'ready'; url: string }
+);
 
 export function useSignedPhoto(
   bucket: PrivateBucket,
   path: string | null | undefined,
 ): SignedPhoto {
-  const { data, isError } = useQuery(signedUrlQuery(bucket, path));
-  if (!path) return { state: 'none', url: null };
-  if (data) return { state: 'ready', url: data };
-  return { state: isError ? 'failed' : 'pending', url: null };
+  const { data, isError, refetch } = useQuery(signedUrlQuery(bucket, path));
+  const retry = () => void refetch();
+  if (!path) return { state: 'none', url: null, retry };
+  if (data) return { state: 'ready', url: data, retry };
+  return { state: isError ? 'failed' : 'pending', url: null, retry };
 }
 
 export function useSignedUrls(

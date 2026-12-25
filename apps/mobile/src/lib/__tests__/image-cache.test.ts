@@ -17,7 +17,9 @@ describe('photo cache owner', () => {
     memory = jest.spyOn(Image, 'clearMemoryCache').mockResolvedValue(true);
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
   it('takes the cache for the first account that signs in', async () => {
     await settlePhotoCache('a');

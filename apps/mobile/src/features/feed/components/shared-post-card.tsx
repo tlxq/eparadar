@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { Photo } from '@/components/photo';
+import { PhotoFailed } from '@/components/photo-failed';
 import { Skeleton } from '@/components/skeleton';
 import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
@@ -59,11 +60,15 @@ export function SharedPostCard({
       {image.state === 'pending' ? (
         <Skeleton height="auto" radius={0} style={styles.image} />
       ) : null}
-      {image.state === 'failed' ? (
-        <View style={[styles.image, { backgroundColor: theme.backgroundSelected }]} />
-      ) : null}
+      {image.state === 'failed' ? <PhotoFailed onRetry={image.retry} style={styles.image} /> : null}
       {image.state === 'ready' ? (
-        <Photo url={image.url} cacheKey={post.image_url} style={styles.image} />
+        <Photo
+          url={image.url}
+          cacheKey={post.image_url}
+          failure="box"
+          onRetry={image.retry}
+          style={styles.image}
+        />
       ) : null}
       <View style={styles.body}>
         <View style={styles.author}>

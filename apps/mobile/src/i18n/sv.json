@@ -271,6 +271,8 @@
     "previous": "Föregående bild"
   },
   "photo": {
+    "failed": "Bilden kunde inte laddas",
+    "failedLabel": "Bilden kunde inte laddas. Tryck för att testa igen.",
     "camera": "Ta bild",
     "library": "Välj bild",
     "remove": "Ta bort bild",

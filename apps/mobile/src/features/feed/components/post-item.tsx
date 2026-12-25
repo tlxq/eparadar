@@ -8,6 +8,7 @@ import { Avatar } from '@/components/avatar';
 import { IconButton } from '@/components/icon-button';
 import { ImageViewer, useImageViewer } from '@/components/image-viewer';
 import { Photo } from '@/components/photo';
+import { PhotoFailed } from '@/components/photo-failed';
 import { Skeleton } from '@/components/skeleton';
 import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
@@ -113,9 +114,7 @@ export function PostItem({
       {image.state === 'pending' ? (
         <Skeleton height="auto" radius={Radius.lg} style={styles.image} />
       ) : null}
-      {image.state === 'failed' ? (
-        <View style={[styles.image, { backgroundColor: theme.backgroundElement }]} />
-      ) : null}
+      {image.state === 'failed' ? <PhotoFailed onRetry={image.retry} style={styles.image} /> : null}
       {image.state === 'ready' ? (
         <Tappable
           ref={imageRef}
@@ -140,6 +139,8 @@ export function PostItem({
           <Photo
             url={image.url}
             cacheKey={post.image_url}
+            failure="box"
+            onRetry={image.retry}
             style={[styles.image, { backgroundColor: theme.backgroundElement }]}
           />
         </Tappable>

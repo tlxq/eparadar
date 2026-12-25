@@ -1,13 +1,14 @@
 import { useRef, type RefObject } from 'react';
 import { StyleSheet, type HostInstance } from 'react-native';
 import { Photo } from '@/components/photo';
+import { PhotoFailed } from '@/components/photo-failed';
 import { Skeleton } from '@/components/skeleton';
 import { Tappable } from '@/components/tappable';
 import { useTaps } from '@/features/chat/components/use-taps';
 import { t } from '@/i18n';
 import { QUICK_REACTION } from '@/constants/reactions';
 import { Radius } from '@/constants/theme';
-import { useSignedUrl } from '@/hooks/use-signed-url';
+import { useSignedPhoto } from '@/hooks/use-signed-url';
 
 const IMAGE_WIDTH = 220;
 
@@ -26,7 +27,8 @@ export function ChatImage({
   onDoubleTap?: () => void;
   onLongPress: () => void;
 }) {
-  const { data: url } = useSignedUrl('chat-images', path);
+  const image = useSignedPhoto('chat-images', path);
+  const url = image.url;
   const ref = useRef<HostInstance>(null);
 
   const handleTap = useTaps(
@@ -44,7 +46,15 @@ export function ChatImage({
       onLongPress={onLongPress}
     >
       {url ? (
-        <Photo url={url} cacheKey={path} style={[chatImageStyle, corners]} />
+        <Photo
+          url={url}
+          cacheKey={path}
+          failure="box"
+          onRetry={image.retry}
+          style={[chatImageStyle, corners]}
+        />
+      ) : image.state === 'failed' ? (
+        <PhotoFailed onRetry={image.retry} style={[chatImageStyle, corners]} />
       ) : (
         <Skeleton width={IMAGE_WIDTH} height={IMAGE_HEIGHT} radius={Radius.xl} />
       )}
