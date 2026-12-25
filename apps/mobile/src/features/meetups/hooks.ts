@@ -31,7 +31,7 @@ export function useMeetups() {
   const query = useQuery({
     queryKey: queryKeys.meetups(),
     queryFn: fetchMeetups,
-    refetchInterval: retryWhileFailed,
+    refetchInterval: retryWhileFailed(),
   });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: queryKeys.meetups() });

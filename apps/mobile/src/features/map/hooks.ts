@@ -25,7 +25,7 @@ export function useMyLocation() {
     queryKey: queryKeys.myLocation(userId),
     queryFn: () => fetchMyLocation(userId!),
     enabled: !!userId,
-    refetchInterval: retryWhileFailed,
+    refetchInterval: retryWhileFailed(),
     select: (location) =>
       location && location.hidden_until && !hiddenUntil(location)
         ? { ...location, hidden_until: null }
