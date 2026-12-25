@@ -24,7 +24,7 @@ The web pages in `apps/web/src/pages` are covered by the web pictures of #72 (th
 | `(auth)/start`           | start                                                                  | login.yaml                                               | none                                      |
 | `(tabs)/chat`            | chattlista: filled; chattlista-ingen-traff: search with no match       | chat-list.yaml                                           | loading, error                            |
 | `(tabs)/friends`         | kompisar; kompis-meny; folk-du-kanske-kanner                           | block-and-report.yaml, suggested-polare.yaml             | empty, loading                            |
-| `(tabs)/feed`            | flode                                                                  | write-post.yaml                                          | empty, loading, error                     |
+| `(tabs)/feed`            | flode; flode-nere: compact bar                                         | write-post.yaml                                          | empty, loading, error                     |
 | `(tabs)/karta`           | karta, karta-me-meny, karta-spoklage; karta-kompisar-dolda: hidden     | ghost-mode.yaml, friends-hidden.yaml, friend-status.yaml | no location, loading                      |
 | `(tabs)/profile`         | profil                                                                 | profile.yaml                                             | empty (no EPA)                            |
 | `cars/new`               | ny-epa                                                                 | car.yaml                                                 | error                                     |
