@@ -42,17 +42,20 @@ export async function fetchMeetups(): Promise<Meetup[]> {
   return (data ?? []) as Meetup[];
 }
 
-export async function fetchMeetupDetail(meetupId: string, myUserId: string): Promise<MeetupDetail> {
+export async function fetchMeetupDetail(
+  meetupId: string,
+  myUserId: string,
+): Promise<MeetupDetail | null> {
   const hereCutoff = new Date(Date.now() - HERE_NOW_WINDOW_MINUTES * MINUTE_MS).toISOString();
 
   const [meetupRes, creatorRes, interestedRes, hereNowRes, myInterestRes, invitesRes] =
     await Promise.all([
-      supabase.from('meetups_with_stats').select('*').eq('id', meetupId).single(),
+      supabase.from('meetups_with_stats').select('*').eq('id', meetupId).maybeSingle(),
       supabase
         .from('meetups')
         .select(`creator:profiles!meetups_creator_id_fkey(${PROFILE_CARD_NO_USERNAME})`)
         .eq('id', meetupId)
-        .single(),
+        .maybeSingle(),
       supabase
         .from('meetup_interests')
         .select(`profile:profiles(${PROFILE_CARD_NO_USERNAME})`)
@@ -75,6 +78,7 @@ export async function fetchMeetupDetail(meetupId: string, myUserId: string): Pro
     console.error('[fetchMeetupDetail] meetup', meetupRes.error);
     throw meetupRes.error;
   }
+  if (!meetupRes.data) return null;
   if (creatorRes.error) {
     console.error('[fetchMeetupDetail] creator', creatorRes.error);
     throw creatorRes.error;
@@ -103,7 +107,7 @@ export async function fetchMeetupDetail(meetupId: string, myUserId: string): Pro
     ...(meetupRes.data as Meetup),
     myInvite: (mine?.status as MeetupInviteStatus | undefined) ?? null,
     invitedIds: invites.map((row) => row.invitee_id),
-    creator: creatorRes.data.creator as MeetupDetail['creator'],
+    creator: (creatorRes.data?.creator ?? null) as MeetupDetail['creator'],
     interested: (interestedRes.data ?? [])
       .map((row) => row.profile)
       .filter(Boolean) as MeetupDetail['interested'],

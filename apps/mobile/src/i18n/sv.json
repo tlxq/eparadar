@@ -902,7 +902,7 @@
     "open": "Öppna hänget {{title}}",
     "cantOpen": "Kunde inte öppna hänget",
     "goneTitle": "Hänget finns inte längre",
-    "goneMessage": "Den kan ha tagits bort, eller så syns den bara för skaparens polare."
+    "goneMessage": "Det kan ha tagits bort, eller så syns det bara för skaparens polare."
   },
   "messageBubble": {
     "photo": "Bild, tryck för att förstora",
