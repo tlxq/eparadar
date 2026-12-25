@@ -2,7 +2,7 @@ import { CONTACT_EMAIL, MINIMUM_AGE, type LegalDocument } from './types';
 
 export const privacyPolicy: LegalDocument = {
   title: 'Integritetspolicy',
-  updated: '20 december 2026',
+  updated: '25 december 2026',
   intro: [
     'Den här policyn beskriver hur epaRadar hanterar personuppgifter i mobilappen och på eparadar.se. epaRadar är en app för dig med EPA-traktor: du kan skapa en profil, visa upp din EPA, hitta polare, chatta, ordna häng och dela din plats med polare.',
   ],
@@ -57,6 +57,7 @@ export const privacyPolicy: LegalDocument = {
           'Appen skickar din plats bara medan den är öppen och syns på skärmen. Stänger du appen eller lägger den i bakgrunden slutar den skicka. Appen använder aldrig bakgrundsplats.',
           'På app.eparadar.se gäller samma sak: webbläsaren delar din plats bara medan fliken är öppen och syns.',
           'Pins och häng du sätter ut på kartan syns bara för dina polare.',
+          'När du trycker på Visa vägen lämnas platsen över till din kartapp, som sedan följer sina egna villkor.',
           'En inbjudan till ett häng ser bara den som bjöds in. Den som skapade hänget ser vilka som vill med, men aldrig vilka som svarade att de inte kan.',
           'Väljer du att sätta ut ett inlägg på kartan sparas platsen där du var när du delade det. Bara dina polare ser det, och platsen raderas klockan 05:00. Inlägget finns kvar i flödet utan plats.',
         ],
