@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { Linking, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/empty-state';
@@ -13,6 +13,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { parsePolareLink } from '@/features/friends/polare-link';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
+import { ON_WEB } from '@/lib/platform';
 
 const FRAME_SIZE = 240;
 const CORNER = 44;
@@ -32,7 +33,12 @@ function Viewfinder() {
   );
 }
 
-export default function ScanPolareLinkScreen() {
+export default function ScanPolareLinkRoute() {
+  if (ON_WEB) return <Redirect href="/friends/add" />;
+  return <ScanPolareLinkScreen />;
+}
+
+function ScanPolareLinkScreen() {
   const theme = useTheme();
   const [permission, requestPermission] = useCameraPermissions();
   const [torch, setTorch] = useState(false);
