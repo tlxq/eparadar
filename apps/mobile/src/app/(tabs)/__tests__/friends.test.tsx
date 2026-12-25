@@ -7,7 +7,10 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ router: { push: (href: string) => mockPush(href) } }));
+jest.mock('expo-router', () => ({
+  router: { push: (href: string) => mockPush(href) },
+  useScrollToTop: () => {},
+}));
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
 jest.mock('@/hooks/use-tab-bar-inset', () => ({
   useTabContentStyle: () => ({}),

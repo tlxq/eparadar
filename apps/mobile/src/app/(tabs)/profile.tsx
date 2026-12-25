@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
-import { router } from 'expo-router';
+import { router, useScrollToTop } from 'expo-router';
 import { ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { Icon } from '@/components/icon';
@@ -10,7 +11,7 @@ import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { IconButton } from '@/components/icon-button';
 import { ScreenBackground } from '@/components/screen-background';
-import { ScreenHeader } from '@/components/screen-header';
+import { ScreenHeader, ScreenHeaderSpacer } from '@/components/screen-header';
 import { Skeleton } from '@/components/skeleton';
 import { SectionLabel } from '@/components/section-label';
 import { Tappable } from '@/components/tappable';
@@ -18,6 +19,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTabContentStyle } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
+import { useCollapsingHeader } from '@/hooks/use-collapsing-header';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { removeAvatar, removeAvatarFile, updateProfile } from '@/features/profile/api';
 import { fetchProfile } from '@/lib/profile';
@@ -55,6 +57,8 @@ export default function ProfileScreen() {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [avatarSheet, setAvatarSheet] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
+  useScrollToTop(scrollRef);
+  const header = useCollapsingHeader();
   const offsets = useRef({ cars: 0, posts: 0 });
 
   const profileQuery = useProfile();
@@ -141,16 +145,195 @@ export default function ProfileScreen() {
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top']}>
-        <ScrollView
-          ref={scrollRef}
-          contentContainerStyle={contentStyle}
-          refreshControl={
-            <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
-          }
-        >
+        <View style={styles.container}>
+          <Animated.ScrollView
+            ref={scrollRef}
+            onScroll={header.onScroll}
+            scrollEventThrottle={16}
+            contentContainerStyle={contentStyle}
+            refreshControl={
+              <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
+            }
+          >
+            <ScreenHeaderSpacer title={t('profile.title')} hasActions />
+            <View style={styles.padded}>
+              <View style={styles.hero}>
+                <Tappable
+                  accessibilityLabel={t('profile.changeAvatar')}
+                  onPress={() => setAvatarSheet(true)}
+                  disabled={uploadingAvatar || !profile}
+                >
+                  <View style={styles.ring}>
+                    {profile ? (
+                      <Avatar
+                        name={profile.display_name}
+                        avatarPath={profile.avatar_url}
+                        size={AVATAR_SIZE}
+                      />
+                    ) : profileError ? (
+                      <View
+                        style={[styles.avatarEmpty, { backgroundColor: theme.backgroundElement }]}
+                      />
+                    ) : (
+                      <Skeleton width={AVATAR_SIZE} height={AVATAR_SIZE} radius={AVATAR_SIZE / 2} />
+                    )}
+                  </View>
+                  <View
+                    style={[
+                      styles.avatarBadge,
+                      { backgroundColor: theme.brand, borderColor: theme.background },
+                    ]}
+                  >
+                    {uploadingAvatar ? (
+                      <Loader size={16} />
+                    ) : (
+                      <Icon name="camera" size={16} color={theme.brandText} />
+                    )}
+                  </View>
+                </Tappable>
+                {profileError && !profile ? (
+                  <View style={styles.heroError}>
+                    <ThemedText style={styles.center}>{loadError('profile')}</ThemedText>
+                    <Button
+                      label={t('common.retry')}
+                      icon="arrow-clockwise"
+                      variant="secondary"
+                      size="sm"
+                      loading={profileQuery.isFetching}
+                      onPress={() => profileQuery.refetch()}
+                    />
+                  </View>
+                ) : profileLoading || !profile ? (
+                  <View style={styles.heroSkeleton}>
+                    <Skeleton width={160} height={22} />
+                    <Skeleton width={100} />
+                  </View>
+                ) : (
+                  <>
+                    <ThemedText type="subtitle" style={styles.center}>
+                      {profile.display_name}
+                    </ThemedText>
+                    <ThemedText type="small" themeColor="textSecondary">
+                      @{profile.username}
+                    </ThemedText>
+                    {profile.bio ? (
+                      <ThemedText style={[styles.center, styles.bio]}>{profile.bio}</ThemedText>
+                    ) : null}
+                  </>
+                )}
+              </View>
+
+              <View style={styles.stats}>
+                <Stat
+                  value={cars?.length}
+                  label={(count: number) => t('counts.vehicles', { count })}
+                  hint={t('profile.showsCars')}
+                  onPress={() => scrollTo('cars')}
+                />
+                <Stat
+                  value={friends?.length}
+                  label={(count: number) => t('counts.friends', { count })}
+                  hint={t('profile.opensFriends')}
+                  onPress={() => router.navigate('/friends')}
+                />
+                <Stat
+                  value={postCount}
+                  label={(count: number) => t('counts.posts', { count })}
+                  hint={t('profile.showsPosts')}
+                  onPress={() => scrollTo('posts')}
+                />
+              </View>
+
+              <Button
+                label={t('profile.edit')}
+                icon="pencil-simple"
+                variant="secondary"
+                disabled={!profile}
+                onPress={() => setEditing(true)}
+              />
+
+              <View
+                style={styles.sectionHeader}
+                onLayout={(event) => {
+                  offsets.current.cars = event.nativeEvent.layout.y;
+                }}
+              >
+                <SectionLabel>{t('words.vehicles')}</SectionLabel>
+                <Button
+                  label={t('words.add')}
+                  icon="plus"
+                  size="sm"
+                  variant="ghost"
+                  onPress={() => router.push('/cars/new')}
+                />
+              </View>
+            </View>
+
+            {cars && cars.length > 0 ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.carRow}
+              >
+                {cars.map((car) => (
+                  <CarCard key={car.id} car={car} onPress={() => openCar(car.id)} />
+                ))}
+              </ScrollView>
+            ) : cars ? (
+              <Tappable
+                accessibilityLabel={t('profile.firstCar')}
+                accessibilityHint={t('profile.firstCarHint')}
+                onPress={() => router.push('/cars/new')}
+                style={[styles.addCar, { borderColor: theme.border }]}
+              >
+                <Icon name="car-profile" size={24} color={theme.brandOnSurface} />
+                <ThemedText type="smallBold">{t('profile.firstCar')}</ThemedText>
+                <ThemedText type="caption" themeColor="textSecondary" style={styles.center}>
+                  {t('profile.firstCarHint')}
+                </ThemedText>
+              </Tappable>
+            ) : (
+              <View style={styles.carRow}>
+                <Skeleton width={CAR_CARD_WIDTH} height={CAR_CARD_WIDTH + 52} radius={Radius.lg} />
+                <Skeleton width={CAR_CARD_WIDTH} height={CAR_CARD_WIDTH + 52} radius={Radius.lg} />
+              </View>
+            )}
+
+            <View
+              style={[styles.padded, styles.postsHeader]}
+              onLayout={(event) => {
+                offsets.current.posts = event.nativeEvent.layout.y;
+              }}
+            >
+              <SectionLabel>{t('words.myPosts')}</SectionLabel>
+            </View>
+            {posts.map((post) => (
+              <PostItem key={post.id} post={post} onMore={() => setSelectedPost(post)} />
+            ))}
+            {myPosts.hasNextPage ? (
+              <View style={styles.padded}>
+                <Button
+                  label={t('person.showMore')}
+                  variant="secondary"
+                  loading={myPosts.isFetchingNextPage}
+                  onPress={() => myPosts.fetchNextPage()}
+                />
+              </View>
+            ) : null}
+            {myPosts.data && posts.length === 0 ? (
+              <ThemedText
+                type="small"
+                themeColor="textSecondary"
+                style={[styles.padded, styles.noPosts]}
+              >
+                {t('profile.noPosts')}
+              </ThemedText>
+            ) : null}
+          </Animated.ScrollView>
           <ScreenHeader
             root
             title={t('profile.title')}
+            scrollY={header.scrollY}
             actions={
               <>
                 {profile?.username ? (
@@ -168,180 +351,7 @@ export default function ProfileScreen() {
               </>
             }
           />
-          <View style={styles.padded}>
-            <View style={styles.hero}>
-              <Tappable
-                accessibilityLabel={t('profile.changeAvatar')}
-                onPress={() => setAvatarSheet(true)}
-                disabled={uploadingAvatar || !profile}
-              >
-                <View style={styles.ring}>
-                  {profile ? (
-                    <Avatar
-                      name={profile.display_name}
-                      avatarPath={profile.avatar_url}
-                      size={AVATAR_SIZE}
-                    />
-                  ) : profileError ? (
-                    <View
-                      style={[styles.avatarEmpty, { backgroundColor: theme.backgroundElement }]}
-                    />
-                  ) : (
-                    <Skeleton width={AVATAR_SIZE} height={AVATAR_SIZE} radius={AVATAR_SIZE / 2} />
-                  )}
-                </View>
-                <View
-                  style={[
-                    styles.avatarBadge,
-                    { backgroundColor: theme.brand, borderColor: theme.background },
-                  ]}
-                >
-                  {uploadingAvatar ? (
-                    <Loader size={16} />
-                  ) : (
-                    <Icon name="camera" size={16} color={theme.brandText} />
-                  )}
-                </View>
-              </Tappable>
-              {profileError && !profile ? (
-                <View style={styles.heroError}>
-                  <ThemedText style={styles.center}>{loadError('profile')}</ThemedText>
-                  <Button
-                    label={t('common.retry')}
-                    icon="arrow-clockwise"
-                    variant="secondary"
-                    size="sm"
-                    loading={profileQuery.isFetching}
-                    onPress={() => profileQuery.refetch()}
-                  />
-                </View>
-              ) : profileLoading || !profile ? (
-                <View style={styles.heroSkeleton}>
-                  <Skeleton width={160} height={22} />
-                  <Skeleton width={100} />
-                </View>
-              ) : (
-                <>
-                  <ThemedText type="subtitle" style={styles.center}>
-                    {profile.display_name}
-                  </ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    @{profile.username}
-                  </ThemedText>
-                  {profile.bio ? (
-                    <ThemedText style={[styles.center, styles.bio]}>{profile.bio}</ThemedText>
-                  ) : null}
-                </>
-              )}
-            </View>
-
-            <View style={styles.stats}>
-              <Stat
-                value={cars?.length}
-                label={(count: number) => t('counts.vehicles', { count })}
-                hint={t('profile.showsCars')}
-                onPress={() => scrollTo('cars')}
-              />
-              <Stat
-                value={friends?.length}
-                label={(count: number) => t('counts.friends', { count })}
-                hint={t('profile.opensFriends')}
-                onPress={() => router.navigate('/friends')}
-              />
-              <Stat
-                value={postCount}
-                label={(count: number) => t('counts.posts', { count })}
-                hint={t('profile.showsPosts')}
-                onPress={() => scrollTo('posts')}
-              />
-            </View>
-
-            <Button
-              label={t('profile.edit')}
-              icon="pencil-simple"
-              variant="secondary"
-              disabled={!profile}
-              onPress={() => setEditing(true)}
-            />
-
-            <View
-              style={styles.sectionHeader}
-              onLayout={(event) => {
-                offsets.current.cars = event.nativeEvent.layout.y;
-              }}
-            >
-              <SectionLabel>{t('words.vehicles')}</SectionLabel>
-              <Button
-                label={t('words.add')}
-                icon="plus"
-                size="sm"
-                variant="ghost"
-                onPress={() => router.push('/cars/new')}
-              />
-            </View>
-          </View>
-
-          {cars && cars.length > 0 ? (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.carRow}
-            >
-              {cars.map((car) => (
-                <CarCard key={car.id} car={car} onPress={() => openCar(car.id)} />
-              ))}
-            </ScrollView>
-          ) : cars ? (
-            <Tappable
-              accessibilityLabel={t('profile.firstCar')}
-              accessibilityHint={t('profile.firstCarHint')}
-              onPress={() => router.push('/cars/new')}
-              style={[styles.addCar, { borderColor: theme.border }]}
-            >
-              <Icon name="car-profile" size={24} color={theme.brandOnSurface} />
-              <ThemedText type="smallBold">{t('profile.firstCar')}</ThemedText>
-              <ThemedText type="caption" themeColor="textSecondary" style={styles.center}>
-                {t('profile.firstCarHint')}
-              </ThemedText>
-            </Tappable>
-          ) : (
-            <View style={styles.carRow}>
-              <Skeleton width={CAR_CARD_WIDTH} height={CAR_CARD_WIDTH + 52} radius={Radius.lg} />
-              <Skeleton width={CAR_CARD_WIDTH} height={CAR_CARD_WIDTH + 52} radius={Radius.lg} />
-            </View>
-          )}
-
-          <View
-            style={[styles.padded, styles.postsHeader]}
-            onLayout={(event) => {
-              offsets.current.posts = event.nativeEvent.layout.y;
-            }}
-          >
-            <SectionLabel>{t('words.myPosts')}</SectionLabel>
-          </View>
-          {posts.map((post) => (
-            <PostItem key={post.id} post={post} onMore={() => setSelectedPost(post)} />
-          ))}
-          {myPosts.hasNextPage ? (
-            <View style={styles.padded}>
-              <Button
-                label={t('person.showMore')}
-                variant="secondary"
-                loading={myPosts.isFetchingNextPage}
-                onPress={() => myPosts.fetchNextPage()}
-              />
-            </View>
-          ) : null}
-          {myPosts.data && posts.length === 0 ? (
-            <ThemedText
-              type="small"
-              themeColor="textSecondary"
-              style={[styles.padded, styles.noPosts]}
-            >
-              {t('profile.noPosts')}
-            </ThemedText>
-          ) : null}
-        </ScrollView>
+        </View>
       </SafeAreaView>
       <ActionSheet
         visible={avatarSheet}

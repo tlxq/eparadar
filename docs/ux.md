@@ -116,6 +116,9 @@ What a senior on a small team holds an app for 15-year-olds to. Each line links 
   or 250 ms eases; sheets use one gentle spring without overshoot; under reduced motion every change is a plain 150 ms fade.
 - Press, through `Pressed` in `constants/theme`: a control dims and shrinks a little, content dims, a list row
   or sheet item fills its background.
+- Scrolling: a tap on the tab you are already on scrolls its screen to the top (never when it switches tab). On the four
+  scrolling tabs the big title shrinks into a compact bar as the list scrolls and grows back at the top; under reduced
+  motion it switches at a short distance with a plain fade instead of following the finger.
 - Feel, all through `haptic(moment)` in `lib/haptics`, only at key moments: sharing on, ghost mode on, a sent post or
   message, joining a Häng, a friend accepted, a pull-to-refresh catching, an error toast. Ordinary taps, switches,
   tabs, scrolling and navigation never vibrate.

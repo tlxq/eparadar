@@ -6,10 +6,17 @@ process.env.EXPO_PUBLIC_SUPABASE_KEY ??= 'sb_publishable_test';
 jest.mock('@/lib/haptics');
 
 jest.mock('react-native-reanimated', () => {
-  const { Image, View } = jest.requireActual<typeof import('react-native')>('react-native');
+  const { FlatList, Image, ScrollView, View } =
+    jest.requireActual<typeof import('react-native')>('react-native');
   return {
     __esModule: true,
-    default: { Image, View, createAnimatedComponent: <T>(component: T) => component },
+    default: {
+      FlatList,
+      Image,
+      ScrollView,
+      View,
+      createAnimatedComponent: <T>(component: T) => component,
+    },
     Easing: {
       linear: (value: number) => value,
       bezierFn: () => Object.assign((value: number) => value, { __workletHash: 1 }),
@@ -20,6 +27,12 @@ jest.mock('react-native-reanimated', () => {
       value <= input[0] ? output[0] : output[output.length - 1],
     useSharedValue: (value: number) => ({ value }),
     useAnimatedStyle: () => ({}),
+    useDerivedValue: (compute: () => unknown) => ({
+      get value() {
+        return compute();
+      },
+    }),
+    useAnimatedScrollHandler: () => () => {},
     useAnimatedProps: () => ({}),
     withRepeat: (value: number) => value,
     withTiming: (value: number) => value,

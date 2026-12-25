@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/icon';
-import { router } from 'expo-router';
+import { router, useScrollToTop } from 'expo-router';
 import { FlatList, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -14,7 +15,7 @@ import { EmptyState } from '@/components/empty-state';
 import { Fab } from '@/components/fab';
 import { ListRow } from '@/components/list-row';
 import { ScreenBackground } from '@/components/screen-background';
-import { ScreenHeader } from '@/components/screen-header';
+import { ScreenHeader, ScreenHeaderSpacer } from '@/components/screen-header';
 import { SearchField } from '@/components/search-field';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
@@ -41,6 +42,7 @@ import { useConversations } from '@/features/chat/hooks';
 import { useUserId } from '@/hooks/use-user-id';
 import { ErrorState } from '@/components/error-state';
 import { useQueryErrorToast } from '@/hooks/use-query-error-toast';
+import { useCollapsingHeader } from '@/hooks/use-collapsing-header';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 
 function previewText(conversation: Conversation, myUserId: string) {
@@ -145,6 +147,9 @@ export default function ChatListScreen() {
   const { data, isLoading, isError, refetch } = useConversations();
 
   const pull = usePullRefresh(refetch);
+  const header = useCollapsingHeader();
+  const listRef = useRef<FlatList<Conversation>>(null);
+  useScrollToTop(listRef);
 
   useQueryErrorToast(isError && !!data, t('chatList.loadFailed'), refetch);
 
@@ -214,85 +219,91 @@ export default function ChatListScreen() {
   return (
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <FlatList
-          data={conversations}
-          keyExtractor={(item) => item.id}
-          keyboardShouldPersistTaps="handled"
-          renderItem={({ item }) => {
-            const title = conversationTitle(item, userId!);
-            const unread = isUnread(item, userId!);
-            const typing = typingLabel(
-              activeTypists(typingByConversation[item.id], userId, now),
-              item.is_group,
-            );
-            return (
-              <ListRow
-                title={title}
-                subtitle={typing ?? previewText(item, userId!)}
-                subtitleColor={typing ? 'brandOnSurface' : undefined}
-                emphasized={unread}
-                accessibilityLabel={unread ? t('chatList.rowUnread', { title }) : title}
-                accessibilityHint={t('chatList.rowHint')}
-                leading={
-                  <ConversationAvatar
-                    conversation={item}
-                    myUserId={userId!}
-                    size={AvatarSize.list}
-                  />
-                }
-                trailing={<RowMeta conversation={item} myUserId={userId!} />}
-                onPress={() => router.push(`/chat/${item.id}`)}
-                onLongPress={() => {
-                  setMenuFor(item);
-                }}
-              />
-            );
-          }}
-          contentContainerStyle={contentStyle}
-          refreshControl={
-            <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
-          }
-          ListHeaderComponent={
-            <>
-              <ScreenHeader root title={t('chatList.title')} />
-              <View style={styles.headerBlock}>
-                {hasAny ? (
-                  <SearchField
-                    value={query}
-                    onChangeText={setQuery}
-                    placeholder={t('chatList.search')}
-                    accessibilityLabel={t('chatList.search')}
-                  />
-                ) : null}
-              </View>
-            </>
-          }
-          ListEmptyComponent={
-            isLoading ? (
-              <ChatListSkeleton />
-            ) : isError ? (
-              <ErrorState message={loadError('chats')} onRetry={refetch} />
-            ) : hasAny ? (
-              <EmptyState
-                icon="magnifying-glass"
-                title={t('chatList.noMatchTitle')}
-                message={t('chatList.noMatchMessage', { query: query.trim() })}
-                action={{ label: t('common.clearSearch'), onPress: () => setQuery('') }}
-              />
-            ) : (
-              <EmptyState
-                icon="chats-circle"
-                title={t('chatList.emptyTitle')}
-                message={t('chatList.emptyMessage')}
-                action={{
-                  label: t('chatList.newChat'),
-                  icon: 'plus',
-                  onPress: () => router.push('/chat/new'),
-                }}
-              />
-            )
-          }
-        />
+        <View style={styles.listArea}>
+          <Animated.FlatList
+            ref={listRef}
+            onScroll={header.onScroll}
+            scrollEventThrottle={16}
+            data={conversations}
+            keyExtractor={(item) => item.id}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item }) => {
+              const title = conversationTitle(item, userId!);
+              const unread = isUnread(item, userId!);
+              const typing = typingLabel(
+                activeTypists(typingByConversation[item.id], userId, now),
+                item.is_group,
+              );
+              return (
+                <ListRow
+                  title={title}
+                  subtitle={typing ?? previewText(item, userId!)}
+                  subtitleColor={typing ? 'brandOnSurface' : undefined}
+                  emphasized={unread}
+                  accessibilityLabel={unread ? t('chatList.rowUnread', { title }) : title}
+                  accessibilityHint={t('chatList.rowHint')}
+                  leading={
+                    <ConversationAvatar
+                      conversation={item}
+                      myUserId={userId!}
+                      size={AvatarSize.list}
+                    />
+                  }
+                  trailing={<RowMeta conversation={item} myUserId={userId!} />}
+                  onPress={() => router.push(`/chat/${item.id}`)}
+                  onLongPress={() => {
+                    setMenuFor(item);
+                  }}
+                />
+              );
+            }}
+            contentContainerStyle={contentStyle}
+            refreshControl={
+              <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
+            }
+            ListHeaderComponent={
+              <>
+                <ScreenHeaderSpacer title={t('chatList.title')} />
+                <View style={styles.headerBlock}>
+                  {hasAny ? (
+                    <SearchField
+                      value={query}
+                      onChangeText={setQuery}
+                      placeholder={t('chatList.search')}
+                      accessibilityLabel={t('chatList.search')}
+                    />
+                  ) : null}
+                </View>
+              </>
+            }
+            ListEmptyComponent={
+              isLoading ? (
+                <ChatListSkeleton />
+              ) : isError ? (
+                <ErrorState message={loadError('chats')} onRetry={refetch} />
+              ) : hasAny ? (
+                <EmptyState
+                  icon="magnifying-glass"
+                  title={t('chatList.noMatchTitle')}
+                  message={t('chatList.noMatchMessage', { query: query.trim() })}
+                  action={{ label: t('common.clearSearch'), onPress: () => setQuery('') }}
+                />
+              ) : (
+                <EmptyState
+                  icon="chats-circle"
+                  title={t('chatList.emptyTitle')}
+                  message={t('chatList.emptyMessage')}
+                  action={{
+                    label: t('chatList.newChat'),
+                    icon: 'plus',
+                    onPress: () => router.push('/chat/new'),
+                  }}
+                />
+              )
+            }
+          />
+          <ScreenHeader root title={t('chatList.title')} scrollY={header.scrollY} />
+        </View>
       </SafeAreaView>
       <Fab
         icon="plus"
@@ -313,6 +324,7 @@ export default function ChatListScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   safeArea: { flex: 1 },
+  listArea: { flex: 1 },
   headerBlock: {
     paddingHorizontal: Spacing.three,
     paddingBottom: Spacing.two,
