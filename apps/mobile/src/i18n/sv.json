@@ -768,6 +768,12 @@
     "notFriendsTitle": "Ni är inte polare än",
     "notFriendsMessage": "Bilar, inlägg, bio och polare syns när du och {{name}} är polare."
   },
+  "directions": {
+    "button": "Visa vägen",
+    "hint": "Öppnar din kartapp",
+    "failed": "Kunde inte öppna kartappen.",
+    "gone": "Platsen syns inte längre."
+  },
   "personSheet": {
     "reportStatus": "Rapportera statusen",
     "notSharing": "Delar inte sin plats",
