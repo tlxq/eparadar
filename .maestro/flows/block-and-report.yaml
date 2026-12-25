@@ -14,7 +14,14 @@ name: Blockera finns på varje polare
 - assertVisible: Blockera
 - assertVisible: Ta bort polare
 - takeScreenshot: kompis-meny
-- back
+- swipe:
+    from:
+      id: sheet-handle
+    direction: DOWN
+    duration: 600
+- extendedWaitUntil:
+    notVisible: Blockera
+    timeout: 5000
 - tapOn: Ines Kvist
 - tapOn: Fler val för Ines Kvist
 - assertVisible: Rapportera
