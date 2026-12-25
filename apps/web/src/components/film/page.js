@@ -1,3 +1,4 @@
+import { autoplay, shut } from './ghost.js';
 import carsUrl from '../../assets/film/cars.glb.gz?url';
 const $ = (s, r = document) => r.querySelector(s),
   $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -5,13 +6,24 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const film = $('#film'),
   canvas = $('canvas'),
   phone = innerWidth < 800;
-const ctls = $$('.cta, .vis button, .join, .rx');
+const ghost = $('.ghost');
+const ctls = $$('.cta, .ghost, .join, .rx');
 const sync = () =>
   ctls.forEach((b) => {
     let o = 1;
     for (let e = b; e && o > 0; e = e.parentElement)
       if (e.style.opacity !== '') o *= +e.style.opacity;
-    if (b.inert !== o < 0.02) b.inert = o < 0.02;
+    const off =
+      o < 0.02 ||
+      (b === ghost &&
+        shut({
+          live: film.classList.contains('live'),
+          calm: calm.matches,
+          held: film.classList.contains('held'),
+        }));
+    if (b.inert === off) return;
+    b.inert = off;
+    if (off && document.activeElement === b) b.blur();
   });
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
   mix = (a, b, t) => a + (b - a) * t,
@@ -26,17 +38,48 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
     n.textContent = n.dataset[k];
   };
 }
-$$('.vis button').forEach(
-  (b, i, all) =>
-    (b.onclick = () => {
-      all.forEach((x) => x.setAttribute('aria-pressed', x === b));
-      film.classList.toggle('hidden-me', i === 1);
-      const tx = $('.panel p');
-      tx.textContent = i ? tx.dataset.off : tx.dataset.on;
-      const me = $('.me b');
-      me.textContent = i ? me.dataset.off : me.dataset.on;
-    }),
-);
+const status = $('.panel p'),
+  you = $('.me b');
+let touched = false,
+  played = false,
+  timer = 0;
+const hide = (on) => {
+  ghost.setAttribute('aria-pressed', on);
+  film.classList.toggle('hidden-me', on);
+  const k = on ? 'off' : 'on';
+  status.textContent = status.dataset[k];
+  you.textContent = you.dataset[k];
+  ghost.classList.remove('tap');
+  if (!calm.matches) {
+    void ghost.offsetWidth;
+    ghost.classList.add('tap');
+  }
+};
+const play = () => {
+  clearTimeout(timer);
+  played = true;
+  hide(true);
+};
+const showGhost = (held) => {
+  const act = autoplay({ calm: calm.matches, held, touched, played });
+  if (act === 'now') return play();
+  if (act === 'wait') {
+    if (!timer)
+      timer = setTimeout(() => {
+        if (autoplay({ calm: false, held: true, touched, played }) !== 'none') play();
+      }, 900);
+  } else if (!held) {
+    clearTimeout(timer);
+    timer = 0;
+  }
+};
+ghost.onclick = () => {
+  touched = true;
+  clearTimeout(timer);
+  hide(ghost.getAttribute('aria-pressed') !== 'true');
+};
+ghost.onanimationend = () => ghost.classList.remove('tap');
+showGhost(false);
 {
   const g = $('.g'),
     list = $('.g .list'),
@@ -139,6 +182,7 @@ const frame = (c) => {
   const f = frameEl.style,
     on = c > 0;
   film.classList.toggle('held', c > 0.6);
+  showGhost(c > 0.6);
   dEl.style.opacity =
     clamp((c - 0.85) / 0.15) *
     (1 - clamp((scrollY - $('.e').offsetTop + innerHeight) / (innerHeight * 0.1)));
