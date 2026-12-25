@@ -41,6 +41,7 @@ export function useMotion() {
 
   return useMemo(() => {
     const transition = (curve: Curve) => (speed: Speed) => {
+      'worklet';
       const [x1, y1, x2, y2] = reduced ? ReducedFade.easing : curve;
       return {
         duration: reduced ? ReducedFade.duration : Duration[speed],

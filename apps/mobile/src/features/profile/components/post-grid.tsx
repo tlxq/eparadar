@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Icon } from '@/components/icon';
-import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { ActionSheet } from '@/components/action-sheet';
+import { Photo } from '@/components/photo';
+import { PhotoFailed } from '@/components/photo-failed';
 import { Skeleton } from '@/components/skeleton';
 import { Tappable } from '@/components/tappable';
 import { ThemedText } from '@/components/themed-text';
@@ -13,7 +15,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { t } from '@/i18n';
 import type { Post } from '@/features/feed/api';
-import { IMAGE_FADE_MS } from '@/lib/app-env';
+import { useSignedPhoto } from '@/hooks/use-signed-url';
 
 const COLUMNS = 3;
 const GAP = Spacing.one;
@@ -43,17 +45,7 @@ export function PostGrid({ posts }: { posts: Post[] }) {
               { width: size, height: size, backgroundColor: theme.backgroundElement },
             ]}
           >
-            {post.image_signed_url ? (
-              <Image
-                fadeDuration={IMAGE_FADE_MS}
-                source={{ uri: post.image_signed_url }}
-                style={StyleSheet.absoluteFill}
-              />
-            ) : (
-              <ThemedText type="caption" numberOfLines={5} style={styles.tileText}>
-                {post.body}
-              </ThemedText>
-            )}
+            <TileContent post={post} />
             {post.car ? (
               <View style={[styles.carBadge, { backgroundColor: theme.scrimSurface }]}>
                 <Icon name="car-profile" size={16} color={theme.onScrim} />
@@ -64,6 +56,30 @@ export function PostGrid({ posts }: { posts: Post[] }) {
       </View>
       <PostSheet post={open} onClose={() => setOpen(null)} />
     </>
+  );
+}
+
+function TileContent({ post }: { post: Post }) {
+  const image = useSignedPhoto('post-images', post.image_url);
+  if (image.state === 'ready') {
+    return (
+      <Photo
+        url={image.url}
+        cacheKey={post.image_url}
+        failure="compact"
+        onRetry={image.retry}
+        style={StyleSheet.absoluteFill}
+      />
+    );
+  }
+  if (post.image_url && !post.body && image.state === 'failed') {
+    return <PhotoFailed compact onRetry={image.retry} style={StyleSheet.absoluteFill} />;
+  }
+  if (post.image_url && image.state === 'pending') return null;
+  return (
+    <ThemedText type="caption" numberOfLines={5} style={styles.tileText}>
+      {post.body}
+    </ThemedText>
   );
 }
 

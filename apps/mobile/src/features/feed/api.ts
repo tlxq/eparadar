@@ -70,7 +70,7 @@ export async function fetchMapPosts(): Promise<MapPost[]> {
       author: post.author,
     };
   });
-  return signPostImages(rows);
+  return signMapImages(rows);
 }
 
 export async function sharePostToChat(input: {
@@ -96,7 +96,6 @@ export type PostReaction = {
 export type PostPlace = Pick<DbRow<'post_places'>, 'lat' | 'lng' | 'expires_at'>;
 
 export type Post = DbRow<'posts'> & {
-  image_signed_url?: string | null;
   author: ProfileSummary | null;
   car: Pick<Car, 'id' | 'make' | 'model' | 'nickname' | 'photo_url'> | null;
   reactions: PostReaction[];
@@ -120,7 +119,7 @@ export async function fetchPosts(page = 0, authorId?: string, carId?: string): P
   if (carId) query = query.eq('car_id', carId);
   const { data, error } = await query;
   if (error) throw error;
-  return signPostImages((data ?? []) as unknown as Post[]);
+  return (data ?? []) as unknown as Post[];
 }
 
 export async function fetchPost(postId: string): Promise<Post | null> {
@@ -131,13 +130,10 @@ export async function fetchPost(postId: string): Promise<Post | null> {
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  const [post] = await signPostImages([data as unknown as Post]);
-  return post;
+  return data as unknown as Post;
 }
 
-async function signPostImages<T extends { image_url: string | null }>(
-  posts: T[],
-): Promise<(T & { image_signed_url?: string | null })[]> {
+async function signMapImages(posts: MapPost[]): Promise<MapPost[]> {
   const paths = posts.map((post) => post.image_url).filter((path): path is string => !!path);
   if (paths.length === 0) return posts;
   const byPath = await signedUrls('post-images', paths);

@@ -14,6 +14,7 @@ jest.mock('@/features/chat/components/swipe-to-reply', () => ({
 }));
 jest.mock('@/hooks/use-signed-url', () => ({
   useSignedUrl: () => ({ data: 'https://example.com/a.jpg' }),
+  useSignedPhoto: () => ({ state: 'ready', url: 'https://example.com/a.jpg', retry: jest.fn() }),
 }));
 jest.mock('@/features/feed/hooks', () => ({
   usePost: () => ({

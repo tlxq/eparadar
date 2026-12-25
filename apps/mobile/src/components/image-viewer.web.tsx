@@ -1,40 +1,65 @@
-import type { ReactNode } from 'react';
-import { Image, Modal, StyleSheet, View } from 'react-native';
+import { useCallback, useState, type ReactNode, type RefObject } from 'react';
+import { Modal, StyleSheet, View, type HostInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import type { PhotoOrigin, ViewerPhoto, ViewerState } from '@/components/image-viewer-types';
 import { t } from '@/i18n';
 import { IconButton } from '@/components/icon-button';
+import { Photo } from '@/components/photo';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
+export type { PhotoOrigin, ViewerPhoto, ViewerState };
+
+export function useImageViewer() {
+  const [state, setState] = useState<ViewerState | null>(null);
+  const show = useCallback(
+    (
+      photos: ViewerPhoto[],
+      index: number,
+      _from?: RefObject<HostInstance | null>,
+      _radius?: number,
+    ) => setState({ photos, index, origin: null }),
+    [],
+  );
+  const close = useCallback(() => setState(null), []);
+  return { state, show, close };
+}
+
 export function ImageViewer({
-  uri,
-  label = 'Bild',
+  state,
   onClose,
   actions,
 }: {
-  uri: string | null;
-  label?: string;
+  state: ViewerState | null;
   onClose: () => void;
-  actions?: ReactNode;
+  actions?: (photo: ViewerPhoto, index: number) => ReactNode;
 }) {
   const theme = useTheme();
+  const photo = state?.photos[state.index];
 
   return (
-    <Modal visible={!!uri} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={!!photo} transparent animationType="fade" onRequestClose={onClose}>
       <View style={[styles.root, { backgroundColor: theme.scrim }]}>
-        {uri ? (
-          <Image
-            source={{ uri }}
-            resizeMode="contain"
-            accessibilityLabel={label}
+        {photo ? (
+          <Photo
+            url={photo.url}
+            cacheKey={photo.cacheKey}
+            memoryOnly={photo.memoryOnly}
+            contentFit="contain"
+            accessibilityLabel={photo.label}
             style={styles.image}
           />
         ) : null}
         <SafeAreaView style={styles.close} edges={['top']} pointerEvents="box-none">
           <View style={styles.buttons}>
-            {actions}
-            <IconButton icon="x" accessibilityLabel={t('common.close')} onPress={onClose} />
+            {photo && state ? actions?.(photo, state.index) : null}
+            <IconButton
+              icon="x"
+              size={48}
+              accessibilityLabel={t('common.close')}
+              onPress={onClose}
+            />
           </View>
         </SafeAreaView>
       </View>

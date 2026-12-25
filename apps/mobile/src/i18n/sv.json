@@ -260,9 +260,14 @@
     "hide": "Dölj lösenordet"
   },
   "imageViewer": {
-    "hint": "Nyp för att zooma. Dra nedåt för att stänga."
+    "counter": "{{index}} av {{count}}",
+    "labelWithCounter": "{{label}}, {{index}} av {{count}}",
+    "next": "Nästa bild",
+    "previous": "Föregående bild"
   },
   "photo": {
+    "failed": "Bilden kunde inte laddas",
+    "failedLabel": "Bilden kunde inte laddas. Tryck för att testa igen.",
     "camera": "Ta bild",
     "library": "Välj bild",
     "remove": "Ta bort bild",
@@ -558,7 +563,10 @@
     "empty": "Inga bilder än. Lägg upp en bild härifrån. Den syns till 05:00.",
     "openLabel": "Bild från ”{{name}}”, tryck för att förstora",
     "more": "Fler val för bilden",
-    "label": "Bild från ”{{name}}”"
+    "label": "Bild från ”{{name}}”",
+    "reportPhoto": "Rapportera bilden",
+    "removePhoto": "Ta bort bilden",
+    "blockPerson": "Blockera {{name}}"
   },
   "mapStatus": {
     "title": "Din status",

@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Image, Modal, StyleSheet, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Composer } from '@/components/composer';
+import { Photo } from '@/components/photo';
 import { IconButton } from '@/components/icon-button';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { MAX_MESSAGE_LENGTH } from '@/features/chat/api';
@@ -30,10 +31,10 @@ export function ImagePreview({ uri, onCancel, onSend }: ImagePreviewProps) {
           <KeyboardAvoider style={styles.container}>
             <View style={styles.imageWrap}>
               {uri ? (
-                <Image
-                  source={{ uri }}
+                <Photo
+                  url={uri}
                   style={styles.image}
-                  resizeMode="contain"
+                  contentFit="contain"
                   accessibilityLabel={t('imagePreview.label')}
                 />
               ) : null}
