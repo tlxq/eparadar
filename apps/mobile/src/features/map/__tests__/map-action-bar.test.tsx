@@ -1,8 +1,10 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render } from '@testing-library/react-native';
-import { BackHandler } from 'react-native';
+import { BackHandler, Platform } from 'react-native';
 
 import { MapActionBar } from '@/features/map/components/map-action-bar';
+
+Platform.OS = 'android';
 
 jest.mock('@/hooks/use-color-scheme', () => ({
   useColorScheme: () => 'dark',

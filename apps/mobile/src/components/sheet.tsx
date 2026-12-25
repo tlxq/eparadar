@@ -1,7 +1,15 @@
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   Modal,
   Pressable,
+  Platform,
   StyleSheet,
   View,
   useWindowDimensions,
@@ -84,8 +92,11 @@ function SheetBody({ visible, onClose, onClosed, style, children }: SheetProps) 
     if (visible) offset.set(withSpring(0, motion.spring));
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     visibleRef.current = visible;
+  }, [visible]);
+
+  useEffect(() => {
     open.set(visible ? 1 : 0);
     animate(visible);
   }, [visible, open]);
@@ -175,6 +186,7 @@ function SheetBody({ visible, onClose, onClosed, style, children }: SheetProps) 
 export function Sheet({ visible, onClose, onClosed, style, children }: SheetProps) {
   const [mounted, setMounted] = useState(visible);
   const [lastChildren, setLastChildren] = useState(children);
+  const pendingClosed = useRef(false);
 
   if (visible && !mounted) setMounted(true);
   if (visible && children !== lastChildren) setLastChildren(children);
@@ -184,12 +196,32 @@ export function Sheet({ visible, onClose, onClosed, style, children }: SheetProp
   }
 
   function handleClosed() {
+    pendingClosed.current = true;
     setMounted(false);
+  }
+
+  function announceClosed() {
+    if (!pendingClosed.current || visible) return;
+    pendingClosed.current = false;
     onClosed?.();
   }
 
+  useEffect(() => {
+    if (visible) pendingClosed.current = false;
+  }, [visible]);
+
+  useEffect(() => {
+    if (!mounted && Platform.OS !== 'ios') announceClosed();
+  });
+
   return (
-    <Modal visible={mounted} transparent animationType="none" onRequestClose={requestClose}>
+    <Modal
+      visible={mounted}
+      transparent
+      animationType="none"
+      onRequestClose={requestClose}
+      onDismiss={announceClosed}
+    >
       <SheetBody visible={visible} onClose={requestClose} onClosed={handleClosed} style={style}>
         {visible ? children : lastChildren}
       </SheetBody>

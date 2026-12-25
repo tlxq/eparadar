@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { IconName } from '@eparadar/icons';
 import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -37,6 +37,7 @@ export function ActionSheet({
 }: ActionSheetProps) {
   const theme = useTheme();
   const chosen = useRef<(() => void) | null>(null);
+  const [pressed, setPressed] = useState(0);
 
   function runChosen() {
     const action = chosen.current;
@@ -48,10 +49,19 @@ export function ActionSheet({
     if (visible) runChosen();
   }, [visible]);
 
+  useEffect(() => {
+    if (pressed > 0 && visible) chosen.current = null;
+  }, [pressed, visible]);
+
   useEffect(() => runChosen, []);
 
+  function cancel() {
+    chosen.current = null;
+    onCancel();
+  }
+
   return (
-    <Sheet visible={visible} onClose={onCancel} onClosed={runChosen}>
+    <Sheet visible={visible} onClose={cancel} onClosed={runChosen}>
       {header}
       {title ? (
         <ThemedText type="caption" themeColor="textSecondary" style={styles.title}>
@@ -74,6 +84,7 @@ export function ActionSheet({
             disabled={action.disabled}
             onPress={() => {
               chosen.current = action.onPress;
+              setPressed((count) => count + 1);
               onClose();
             }}
             style={({ pressed }) => [

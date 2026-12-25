@@ -15,7 +15,7 @@ type ChooseState = {
   visible: boolean;
   open: (request: ChooseRequest) => void;
   hide: () => void;
-  answer: (index: number | null) => void;
+  answer: (index: number | null, to?: ChooseRequest) => void;
 };
 
 const settled = () => undefined;
@@ -28,9 +28,9 @@ export const useChooseStore = create<ChooseState>((set, get) => ({
     set({ request, visible: true });
   },
   hide: () => set({ visible: false }),
-  answer: (index) => {
+  answer: (index, to) => {
     const current = get().request;
-    if (!current) return;
+    if (!current || (to && to !== current)) return;
     set({ request: { ...current, resolve: settled }, visible: false });
     current.resolve(index);
   },

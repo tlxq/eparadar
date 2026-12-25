@@ -1,5 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 import { QueryClientProvider } from '@tanstack/react-query';
 
 import { createTestQueryClient } from '@/test-utils/query-client';
@@ -43,6 +44,8 @@ jest.mock('@/lib/chat-state', () => ({
 jest.mock('@/components/conversation-avatar', () => ({ ConversationAvatar: () => null }));
 
 import ChatListScreen from '@/app/(tabs)/chat';
+
+Platform.OS = 'android';
 
 describe('ChatListScreen search', () => {
   it('clears the search from the no-match state and brings the list back', async () => {

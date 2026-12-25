@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, renderHook, waitFor } from '@testing-library/react-native';
 import { useState, type ReactElement } from 'react';
-import { AccessibilityInfo, StyleSheet, Text } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ActionSheet } from '@/components/action-sheet';
@@ -348,6 +348,15 @@ describe('YearPicker', () => {
 });
 
 describe('ActionSheet', () => {
+  let platform = Platform.OS;
+  beforeEach(() => {
+    platform = Platform.OS;
+    Platform.OS = 'android';
+  });
+  afterEach(() => {
+    Platform.OS = platform;
+  });
+
   function Harness({ onPress, unmountOnClose }: { onPress: () => void; unmountOnClose?: boolean }) {
     const [open, setOpen] = useState(true);
     if (unmountOnClose && !open) return null;
@@ -392,6 +401,80 @@ describe('ActionSheet', () => {
     const view = await render(inSafeArea(<Harness onPress={onPress} unmountOnClose />));
     await fireEvent.press(view.getByText('Ta bild'));
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  function Ignoring({ onPress, onCancel }: { onPress: () => void; onCancel?: () => void }) {
+    return (
+      <ActionSheet
+        visible
+        onClose={() => {}}
+        onCancel={onCancel}
+        actions={[{ label: 'Ta bort', icon: 'camera', onPress }]}
+      />
+    );
+  }
+
+  it('never runs a choice the parent ignored when the sheet is cancelled later', async () => {
+    const paths: [string, (view: Awaited<ReturnType<typeof render>>) => Promise<void>][] = [
+      [
+        'tap outside',
+        async (v) => void (await fireEvent.press(v.getByTestId('sheet-backdrop', hidden))),
+      ],
+      ['handle', async (v) => void (await fireEvent.press(v.getByTestId('sheet-handle', hidden)))],
+      ['back button', async (v) => void (await act(async () => v.root?.props.onRequestClose()))],
+      ['unmount', async (v) => void (await v.unmount())],
+    ];
+    for (const [, cancel] of paths) {
+      await setMotion(false);
+      const onPress = jest.fn();
+      const view = await render(inSafeArea(<Ignoring onPress={onPress} />));
+      await fireEvent.press(view.getByText('Ta bort'));
+      await cancel(view);
+      await act(async () => animations.finishAll());
+      expect(onPress).not.toHaveBeenCalled();
+      await view.unmount();
+    }
+  });
+
+  it('a back press while the sheet closes neither drops nor repeats the choice', async () => {
+    await setMotion(false);
+    const onPress = jest.fn();
+    const view = await render(inSafeArea(<Harness onPress={onPress} />));
+    animations.hold = true;
+    await fireEvent.press(view.getByText('Ta bild'));
+    await act(async () => view.root?.props.onRequestClose());
+    await act(async () => animations.finishAll());
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('on iOS the action waits for the Modal to be dismissed', async () => {
+    Platform.OS = 'ios';
+    await setMotion(false);
+    const onPress = jest.fn();
+    const view = await render(inSafeArea(<Harness onPress={onPress} />));
+    animations.hold = true;
+    await fireEvent.press(view.getByText('Ta bild'));
+    const dismiss = view.root?.props.onDismiss;
+    await act(async () => animations.finishAll());
+    expect(onPress).not.toHaveBeenCalled();
+    await act(async () => dismiss());
+    await act(async () => dismiss());
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('on Android the action runs only after the Modal has left', async () => {
+    await setMotion(false);
+    let modalGoneAtRun: boolean | undefined;
+    let view: Awaited<ReturnType<typeof render>> | undefined;
+    const onPress = jest.fn(() => {
+      modalGoneAtRun = view?.toJSON() === null;
+    });
+    view = await render(inSafeArea(<Harness onPress={onPress} />));
+    animations.hold = true;
+    await fireEvent.press(view.getByText('Ta bild'));
+    await act(async () => animations.finishAll());
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(modalGoneAtRun).toBe(true);
   });
 
   it('names each action by its label alone, with the hint read after it', async () => {
