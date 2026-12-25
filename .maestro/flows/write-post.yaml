@@ -12,6 +12,8 @@ name: Skriv ett inlägg
     element: 'Tvättad och klar inför helgen\.'
     direction: DOWN
 - assertNotVisible: '.*Ny avgas på Saaben.*'
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: flode-nere
 - tapOn:
     id: tab-feed

@@ -208,6 +208,7 @@ export function buildMapHtml(scheme: MapScheme) {
     }
     .press-ring::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: ${M.accent}; }
     @keyframes pressGrow { from { transform: scale(0.4); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
+    ${PICTURE_RUN ? '.me .bubble::after { animation-play-state: paused; animation-delay: -1.2s; } .tile.live { animation-play-state: paused; animation-delay: -0.9s; }' : ''}
     @media (prefers-reduced-motion: reduce) { .me .bubble::after, .tile.live { animation: none; } #center-pin { transition: none; } .car svg { transition: none; } }
   </style>
 </head>

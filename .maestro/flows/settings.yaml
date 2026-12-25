@@ -18,6 +18,8 @@ name: Inställningar
 - scrollUntilVisible:
     element: Radera konto
 - assertVisible: 'Version .*'
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: installningar-nederst
 - tapOn:
     id: change-password

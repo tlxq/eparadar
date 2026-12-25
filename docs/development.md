@@ -121,7 +121,7 @@ before its clip starts throws that, which is harmless.
 Picture runs hold the clock so two runs of one commit give the same pictures: `e2e.sh --pictures` sets the
 emulator to 12:00 (a fixed-offset zone) at the start of the current UTC hour before each flow, seeds the
 database relative to that hour (the reset's seed file sets `app.seed_anchor` first, read by `pg_temp.seed_now()`
-in `supabase/seed.sql`), and uses a fixed sign-up address (`PICTURE_STAMP`). The app build gets the same hour as `EXPO_PUBLIC_PICTURE_NOW`: ages ("25 min") and the map's age labels count from it, the resend countdown stands still, the text caret and the scroll bar are hidden, images show without their fade-in and the map keeps its dusk look. Plain `e2e` keeps the real clock. Every e2e run turns the emulator's animations off, which the app and the
+in `supabase/seed.sql`), and uses a fixed sign-up address (`PICTURE_STAMP`). The app build gets the same hour as `EXPO_PUBLIC_PICTURE_NOW`: ages ("25 min") and the map's age labels count from it, the resend countdown stands still, the text caret and the scroll bars are hidden, the map pulses are frozen mid-beat, images show without their fade-in and the map keeps its dusk look. Plain `e2e` keeps the real clock. Every e2e run turns the emulator's animations off, which the app and the
 map read as reduced motion (the map pulses stand still), hides the wifi icon, and
 `settle-map.yaml` waits until the map reports it is idle (testID `map-idle`) instead of a fixed pause.
 
