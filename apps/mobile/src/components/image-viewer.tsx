@@ -13,6 +13,7 @@ import Animated, {
   Extrapolation,
   interpolate,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
   withSpring,
   withTiming,
@@ -20,6 +21,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { clamp, covering, edges, fitted, zoomAround } from '@/components/image-viewer-geometry';
 import type { PhotoOrigin, ViewerPhoto, ViewerState } from '@/components/image-viewer-types';
 import { t } from '@/i18n';
 import { IconButton } from '@/components/icon-button';
@@ -29,6 +31,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useMotion } from '@/hooks/use-motion';
 import { useTheme } from '@/hooks/use-theme';
 
+const MIN_SCALE = 0.8;
 const MAX_SCALE = 5;
 const DOUBLE_TAP_SCALE = 2.5;
 const CLOSE_DRAG = 120;
@@ -36,6 +39,7 @@ const CLOSE_FLICK = 900;
 const PAGE_DRAG = 80;
 const CLOSE_BUTTON = 48;
 const MEASURE_WAIT_MS = 150;
+const PHOTO_WAIT_MS = 150;
 
 export type { ViewerPhoto };
 
@@ -84,11 +88,6 @@ export function useImageViewer() {
   return { state, show, close };
 }
 
-function clamp(value: number, limit: number) {
-  'worklet';
-  return Math.min(limit, Math.max(-limit, value));
-}
-
 function Viewer({
   state,
   onClose,
@@ -101,6 +100,7 @@ function Viewer({
   const theme = useTheme();
   const motion = useMotion();
   const { width: W, height: H } = useWindowDimensions();
+  const screen = { width: W, height: H };
   const { photos, origin } = state;
   const [index, setIndex] = useState(Math.min(state.index, photos.length - 1));
   const photo = photos[index];
@@ -111,16 +111,21 @@ function Viewer({
   const atStart = useSharedValue(1);
   const closing = useSharedValue(0);
   const scale = useSharedValue(1);
-  const savedScale = useSharedValue(1);
+  const zoom = useSharedValue(1);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
-  const savedX = useSharedValue(0);
-  const savedY = useSharedValue(0);
   const multi = useSharedValue(0);
 
+  const [ready, setReady] = useState(!grows);
+
   useEffect(() => {
-    open.set(withTiming(1, motion.enter('slow')));
-  }, [open, motion]);
+    if (ready) {
+      open.set(withTiming(1, motion.enter('slow')));
+      return;
+    }
+    const timer = setTimeout(() => setReady(true), PHOTO_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [open, motion, ready]);
 
   function goTo(next: number) {
     if (next < 0 || next >= photos.length) return;
@@ -129,11 +134,9 @@ function Viewer({
     atStart.set(next === state.index ? 1 : 0);
     aspect.set(W / H);
     scale.set(1);
-    savedScale.set(1);
+    zoom.set(1);
     x.set(0);
     y.set(0);
-    savedX.set(0);
-    savedY.set(0);
     multi.set(0);
   }
 
@@ -159,24 +162,29 @@ function Viewer({
     );
   }
 
+  function settle(at: number) {
+    'worklet';
+    const edge = edges(aspect.get(), screen, at);
+    x.set(withSpring(clamp(x.get(), edge.x), motion.spring));
+    y.set(withSpring(clamp(y.get(), edge.y), motion.spring));
+  }
+
   const pinch = Gesture.Pinch()
-    .onBegin(() => {
+    .onStart(() => {
       multi.set(1);
     })
-    .onUpdate((e) => {
-      scale.set(Math.min(MAX_SCALE, Math.max(0.8, savedScale.get() * e.scale)));
+    .onChange((e) => {
+      const before = scale.get();
+      const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, before * e.scaleChange));
+      scale.set(next);
+      x.set(zoomAround(x.get(), e.focalX - W / 2, next / before));
+      y.set(zoomAround(y.get(), e.focalY - H / 2, next / before));
     })
     .onEnd(() => {
-      if (scale.get() <= 1) {
-        scale.set(withSpring(1, motion.spring));
-        x.set(withSpring(0, motion.spring));
-        y.set(withSpring(0, motion.spring));
-        savedScale.set(1);
-        savedX.set(0);
-        savedY.set(0);
-      } else {
-        savedScale.set(scale.get());
-      }
+      const at = Math.max(1, scale.get());
+      if (scale.get() < 1) scale.set(withSpring(1, motion.spring));
+      zoom.set(at);
+      settle(at);
     });
 
   const pan = Gesture.Pan()
@@ -184,91 +192,83 @@ function Viewer({
     .onBegin(() => {
       multi.set(0);
     })
-    .onUpdate((e) => {
+    .onChange((e) => {
       if (e.numberOfPointers > 1) multi.set(1);
       if (multi.get() === 1 && scale.get() <= 1) return;
-      x.set(savedX.get() + e.translationX);
-      y.set(savedY.get() + e.translationY);
+      x.set(x.get() + e.changeX);
+      y.set(y.get() + e.changeY);
     })
     .onEnd((e) => {
-      const zoomed = multi.get() === 1 ? scale.get() > 1 : savedScale.get() > 1;
-      if (!zoomed) {
-        const vertical = Math.abs(e.translationY) > Math.abs(e.translationX);
-        if (multi.get() === 1) {
-          x.set(withSpring(0, motion.spring));
-          y.set(withSpring(0, motion.spring));
-          return;
-        }
-        if (vertical && (e.translationY > CLOSE_DRAG || Math.abs(e.velocityY) > CLOSE_FLICK)) {
-          scheduleOnRN(requestClose);
-          return;
-        }
-        if (!vertical && photos.length > 1 && Math.abs(e.translationX) > PAGE_DRAG) {
-          scheduleOnRN(goTo, index + (e.translationX < 0 ? 1 : -1));
-          return;
-        }
-        x.set(withSpring(0, motion.spring));
-        y.set(withSpring(0, motion.spring));
+      const at = multi.get() === 1 ? scale.get() : zoom.get();
+      if (at > 1 || multi.get() === 1) {
+        settle(at);
         return;
       }
-      const fitW = aspect.get() >= W / H ? W : H * aspect.get();
-      const fitH = aspect.get() >= W / H ? W / aspect.get() : H;
-      const limitX = Math.max(0, (fitW * scale.get() - W) / 2);
-      const limitY = Math.max(0, (fitH * scale.get() - H) / 2);
-      x.set(withSpring(clamp(x.get(), limitX), motion.spring));
-      y.set(withSpring(clamp(y.get(), limitY), motion.spring));
-      savedX.set(clamp(x.get(), limitX));
-      savedY.set(clamp(y.get(), limitY));
+      const vertical = Math.abs(e.translationY) > Math.abs(e.translationX);
+      if (vertical && (e.translationY > CLOSE_DRAG || Math.abs(e.velocityY) > CLOSE_FLICK)) {
+        scheduleOnRN(requestClose);
+        return;
+      }
+      if (!vertical && photos.length > 1 && Math.abs(e.translationX) > PAGE_DRAG) {
+        scheduleOnRN(goTo, index + (e.translationX < 0 ? 1 : -1));
+        return;
+      }
+      settle(1);
     });
 
   const doubleTap = Gesture.Tap()
     .numberOfTaps(2)
     .onEnd((e) => {
-      if (savedScale.get() > 1) {
-        scale.set(withTiming(1, motion.timing('base')));
-        x.set(withTiming(0, motion.timing('base')));
-        y.set(withTiming(0, motion.timing('base')));
-        savedScale.set(1);
-        savedX.set(0);
-        savedY.set(0);
-        return;
-      }
-      const shiftX = -(e.x - W / 2) * (DOUBLE_TAP_SCALE - 1);
-      const shiftY = -(e.y - H / 2) * (DOUBLE_TAP_SCALE - 1);
-      scale.set(withTiming(DOUBLE_TAP_SCALE, motion.timing('base')));
-      x.set(withTiming(shiftX, motion.timing('base')));
-      y.set(withTiming(shiftY, motion.timing('base')));
-      savedScale.set(DOUBLE_TAP_SCALE);
-      savedX.set(shiftX);
-      savedY.set(shiftY);
+      const at = zoom.get() > 1 ? 1 : DOUBLE_TAP_SCALE;
+      const edge = edges(aspect.get(), screen, at);
+      zoom.set(at);
+      scale.set(withTiming(at, motion.timing('base')));
+      x.set(withTiming(clamp((W / 2 - e.x) * (at - 1), edge.x), motion.timing('base')));
+      y.set(withTiming(clamp((H / 2 - e.y) * (at - 1), edge.y), motion.timing('base')));
     });
 
-  const frameStyle = useAnimatedStyle(() => {
-    const ratio = aspect.get();
-    const fitW = ratio >= W / H ? W : H * ratio;
-    const fitH = ratio >= W / H ? W / ratio : H;
-    const fitX = (W - fitW) / 2;
-    const fitY = (H - fitH) / 2;
+  const frame = useDerivedValue(() => {
+    const fit = fitted(aspect.get(), screen);
     const travels = grows && atStart.get() === 1;
     const p = travels ? open.get() : 1;
-    const from = origin ?? { x: fitX, y: fitY, width: fitW, height: fitH, radius: 0 };
+    const end = { x: (W - fit.width) / 2, y: (H - fit.height) / 2, radius: 0, ...fit };
+    const from = origin ?? end;
     return {
-      left: from.x + (fitX - from.x) * p,
-      top: from.y + (fitY - from.y) * p,
-      width: from.width + (fitW - from.width) * p,
-      height: from.height + (fitH - from.height) * p,
-      borderRadius: from.radius * (1 - p),
+      x: from.x + (end.x - from.x) * p,
+      y: from.y + (end.y - from.y) * p,
+      width: from.width + (end.width - from.width) * p,
+      height: from.height + (end.height - from.height) * p,
+      radius: from.radius * (1 - p),
       opacity: travels ? 1 : open.get(),
-      transform: [{ translateX: x.get() }, { translateY: y.get() }, { scale: scale.get() }],
     };
   });
 
+  const frameStyle = useAnimatedStyle(() => ({
+    left: frame.get().x,
+    top: frame.get().y,
+    width: frame.get().width,
+    height: frame.get().height,
+    borderRadius: frame.get().radius,
+    opacity: frame.get().opacity,
+    transform: [{ translateX: x.get() }, { translateY: y.get() }, { scale: scale.get() }],
+  }));
+
+  const photoStyle = useAnimatedStyle(() => ({
+    left: (frame.get().width - W) / 2,
+    top: (frame.get().height - H) / 2,
+    transform: [{ scale: covering(frame.get(), fitted(aspect.get(), screen)) }],
+  }));
+
+  const pulled = useDerivedValue(() =>
+    scale.get() > 1 || multi.get() === 1 ? 0 : Math.abs(y.get()),
+  );
+
   const backdropStyle = useAnimatedStyle(() => ({
-    opacity: open.get() * interpolate(Math.abs(y.get()), [0, H / 3], [1, 0.3], Extrapolation.CLAMP),
+    opacity: open.get() * interpolate(pulled.get(), [0, H / 3], [1, 0.3], Extrapolation.CLAMP),
   }));
 
   const chromeStyle = useAnimatedStyle(() => ({
-    opacity: open.get() * interpolate(Math.abs(y.get()), [0, 80], [1, 0], Extrapolation.CLAMP),
+    opacity: open.get() * interpolate(pulled.get(), [0, 80], [1, 0], Extrapolation.CLAMP),
   }));
 
   return (
@@ -310,17 +310,22 @@ function Viewer({
               onAccessibilityAction={onAccessibilityAction}
               style={[styles.frame, frameStyle]}
             >
-              <Photo
-                url={photo.url}
-                cacheKey={photo.cacheKey}
-                memoryOnly={photo.memoryOnly}
-                style={StyleSheet.absoluteFill}
-                onLoad={(event) => {
-                  const { width, height } = event.source;
-                  if (width > 0 && height > 0)
-                    aspect.set(withTiming(width / height, motion.timing('fast')));
-                }}
-              />
+              <Animated.View style={[styles.photo, screen, photoStyle]}>
+                <Photo
+                  url={photo.url}
+                  cacheKey={photo.cacheKey}
+                  memoryOnly={photo.memoryOnly}
+                  fade={!grows}
+                  contentFit="contain"
+                  allowDownscaling={false}
+                  style={StyleSheet.absoluteFill}
+                  onLoad={(event) => {
+                    const { width, height } = event.source;
+                    if (width > 0 && height > 0) aspect.set(width / height);
+                    setReady(true);
+                  }}
+                />
+              </Animated.View>
             </Animated.View>
           </View>
         </GestureDetector>
@@ -365,6 +370,7 @@ export function ImageViewer({
 const styles = StyleSheet.create({
   root: { flex: 1 },
   frame: { position: 'absolute', overflow: 'hidden' },
+  photo: { position: 'absolute' },
   chrome: { position: 'absolute', top: 0, left: 0, right: 0 },
   bar: {
     flexDirection: 'row',

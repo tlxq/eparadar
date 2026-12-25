@@ -132,7 +132,7 @@ jest.mock('react-native-gesture-handler', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   const blank = (): Record<string, unknown> => ({ enabled: true });
   const records = { Pan: blank(), Pinch: blank(), Tap: blank() };
-  const recorded = ['enabled', 'onBegin', 'onStart', 'onUpdate', 'onEnd', 'onFinalize'];
+  const recorded = ['enabled', 'onBegin', 'onStart', 'onUpdate', 'onChange', 'onEnd', 'onFinalize'];
   const recorder = (record: Record<string, unknown>): unknown => {
     const builder: unknown = new Proxy(
       {},

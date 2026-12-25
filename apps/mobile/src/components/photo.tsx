@@ -8,6 +8,7 @@ type PhotoProps = Omit<ImageProps, 'source' | 'transition' | 'cachePolicy'> & {
   url: string;
   cacheKey?: string | null;
   memoryOnly?: boolean;
+  fade?: boolean;
   failure?: 'box' | 'compact';
   onRetry?: () => void;
 };
@@ -16,6 +17,7 @@ export function Photo({
   url,
   cacheKey,
   memoryOnly = false,
+  fade = true,
   contentFit = 'cover',
   failure,
   onRetry,
@@ -47,7 +49,7 @@ export function Photo({
       style={style}
       source={{ uri: url, cacheKey: cacheKey ?? undefined }}
       contentFit={contentFit}
-      transition={PHOTO_FADE_MS}
+      transition={fade ? PHOTO_FADE_MS : 0}
       cachePolicy={memoryOnly ? 'memory' : 'disk'}
       onError={(event) => {
         setFailedUrl(url);

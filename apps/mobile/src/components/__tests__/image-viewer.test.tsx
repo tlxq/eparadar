@@ -31,8 +31,8 @@ const SIDEWAYS = { translationX: -150, translationY: 0, velocityY: 0 };
 
 async function zoomIn(scale = 2) {
   await act(async () => {
-    pinch.onBegin?.({});
-    pinch.onUpdate?.({ scale });
+    pinch.onStart?.({});
+    pinch.onChange?.({ scaleChange: scale, focalX: 100, focalY: 100 });
     pinch.onEnd?.({});
   });
 }
@@ -94,14 +94,14 @@ describe('ImageViewer', () => {
     const ui = await render(<ImageViewer state={stateOf()} onClose={onClose} />);
     await act(async () => {
       pan.onBegin?.({});
-      pinch.onBegin?.({});
-      pan.onUpdate?.({ numberOfPointers: 2, translationX: -150, translationY: 200 });
+      pinch.onStart?.({});
+      pan.onChange?.({ numberOfPointers: 2, changeX: -150, changeY: 200 });
       pan.onEnd?.(DOWN);
     });
     await act(async () => {
       pan.onBegin?.({});
-      pinch.onBegin?.({});
-      pan.onUpdate?.({ numberOfPointers: 2, translationX: -150, translationY: 0 });
+      pinch.onStart?.({});
+      pan.onChange?.({ numberOfPointers: 2, changeX: -150, changeY: 0 });
       pan.onEnd?.(SIDEWAYS);
     });
     expect(onClose).not.toHaveBeenCalled();
@@ -113,7 +113,7 @@ describe('ImageViewer', () => {
     await render(<ImageViewer state={stateOf()} onClose={onClose} />);
     await act(async () => {
       pan.onBegin?.({});
-      pan.onUpdate?.({ numberOfPointers: 2, translationX: 0, translationY: 200 });
+      pan.onChange?.({ numberOfPointers: 2, changeX: 0, changeY: 200 });
       pan.onEnd?.(DOWN);
     });
     expect(onClose).not.toHaveBeenCalled();
@@ -124,9 +124,9 @@ describe('ImageViewer', () => {
     await render(<ImageViewer state={stateOf()} onClose={onClose} />);
     await act(async () => {
       pan.onBegin?.({});
-      pinch.onBegin?.({});
-      pinch.onUpdate?.({ scale: 2 });
-      pan.onUpdate?.({ numberOfPointers: 2, translationX: 0, translationY: 200 });
+      pinch.onStart?.({});
+      pinch.onChange?.({ scaleChange: 2, focalX: 100, focalY: 100 });
+      pan.onChange?.({ numberOfPointers: 2, changeX: 0, changeY: 200 });
       pan.onEnd?.(DOWN);
     });
     expect(onClose).not.toHaveBeenCalled();
@@ -138,7 +138,7 @@ describe('ImageViewer', () => {
     await zoomIn();
     await act(async () => {
       pan.onBegin?.({});
-      pan.onUpdate?.({ numberOfPointers: 1, translationX: 0, translationY: 200 });
+      pan.onChange?.({ numberOfPointers: 1, changeX: 0, changeY: 200 });
       pan.onEnd?.(DOWN);
     });
     expect(onClose).not.toHaveBeenCalled();
@@ -151,7 +151,7 @@ describe('ImageViewer', () => {
     await act(async () => tap.onEnd?.({ x: 100, y: 100 }));
     await act(async () => {
       pan.onBegin?.({});
-      pan.onUpdate?.({ numberOfPointers: 1, translationX: 0, translationY: 200 });
+      pan.onChange?.({ numberOfPointers: 1, changeX: 0, changeY: 200 });
       pan.onEnd?.(DOWN);
     });
     expect(onClose).toHaveBeenCalled();
@@ -179,7 +179,7 @@ describe('ImageViewer', () => {
     const ui = await render(<ImageViewer state={stateOf()} onClose={onClose} />);
     await act(async () => {
       pan.onBegin?.({});
-      pinch.onBegin?.({});
+      pinch.onStart?.({});
       pan.onEnd?.(SIDEWAYS);
     });
     expect(ui.getByLabelText('Första bilden, 1 av 2')).toBeTruthy();
