@@ -19,10 +19,30 @@ jest.mock('@/components/keyboard-avoider', () => ({
   KeyboardAvoider: ({ children }: { children: ReactNode }) => <MockView>{children}</MockView>,
 }));
 jest.mock('@/components/screen-header', () => ({ ScreenHeader: () => null }));
-jest.mock('@/components/sheet', () => ({
-  Sheet: ({ visible, children }: { visible: boolean; children: ReactNode }) =>
-    visible ? <MockView>{children}</MockView> : null,
-}));
+jest.mock('@/components/sheet', () => {
+  const { useEffect, useRef } = jest.requireActual<typeof import('react')>('react');
+  return {
+    Sheet: ({
+      visible,
+      onClosed,
+      children,
+    }: {
+      visible: boolean;
+      onClosed?: () => void;
+      children: ReactNode;
+    }) => {
+      const wasVisible = useRef(false);
+      useEffect(() => {
+        if (visible) wasVisible.current = true;
+        else if (wasVisible.current) {
+          wasVisible.current = false;
+          onClosed?.();
+        }
+      });
+      return visible ? <MockView>{children}</MockView> : null;
+    },
+  };
+});
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }));
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
 jest.mock('@/hooks/use-profile', () => ({
