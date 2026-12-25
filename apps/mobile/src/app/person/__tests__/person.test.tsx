@@ -6,6 +6,7 @@ let mockFriend = false;
 let mockProfile: unknown = null;
 let mockCars: unknown[] | undefined;
 let mockMutual: unknown[] | undefined;
+let mockMutualError = false;
 const mockStatPresses: Record<string, boolean> = {};
 const mockIdle = { data: undefined, isError: false, isSuccess: false, refetch: jest.fn() };
 
@@ -27,7 +28,7 @@ jest.mock('@/hooks/use-profile', () => ({
 jest.mock('@/features/profile/hooks', () => ({
   useIsFriend: () => ({ isFriend: mockFriend }),
   usePersonCars: () => ({ ...mockIdle, data: mockCars }),
-  useMutualFriends: () => ({ ...mockIdle, data: mockMutual }),
+  useMutualFriends: () => ({ ...mockIdle, data: mockMutual, isError: mockMutualError }),
   usePersonPostCount: () => ({ ...mockIdle, data: 0 }),
   usePersonPosts: () => ({ ...mockIdle, data: { pages: [] } }),
 }));
@@ -60,6 +61,7 @@ describe('PersonScreen', () => {
   beforeEach(() => {
     mockFriend = false;
     mockProfile = null;
+    mockMutualError = false;
   });
 
   it('offers a way back when the person does not exist', async () => {
@@ -94,6 +96,17 @@ describe('PersonScreen', () => {
       await render(<PersonScreen />);
       expect(mockStatPresses['Visar bilar']).toBe(true);
       expect(mockStatPresses['Visar gemensamma polare']).toBe(true);
+    });
+
+    it('says the polare could not load instead of waiting forever', async () => {
+      mockFriend = true;
+      mockProfile = profile;
+      mockCars = [];
+      mockMutual = undefined;
+      mockMutualError = true;
+      const screen = await render(<PersonScreen />);
+      expect(screen.getByText(/Kunde inte ladda polarna/)).toBeTruthy();
+      expect(screen.getByText('Testa igen')).toBeTruthy();
     });
   });
 });

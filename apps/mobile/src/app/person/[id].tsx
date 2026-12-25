@@ -316,6 +316,8 @@ function PersonProfile({ personId }: { personId: string }) {
                       />
                     ))}
                   </ScrollView>
+                ) : mutualQuery.isError ? (
+                  <ErrorState message={loadError('friends')} onRetry={mutualQuery.refetch} />
                 ) : (
                   <View style={styles.mutualRow}>
                     {[0, 1, 2, 3].map((index) => (
