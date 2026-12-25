@@ -45,3 +45,6 @@ The web pages in `apps/web/src/pages` are covered by the web pictures of #72 (th
 | `post/[id]`              | post; post-saknas: not found                                                                  | post.yaml                                                | blocked                                   |
 
 A name without a state label shows the filled state.
+
+Visa vägen (the person sheet, the pin sheet and `meetups/[id]`) opens the phone's maps app and leaves ours, so a flow only
+checks that the button is visible (`meet-detail.yaml`) and never taps it.
