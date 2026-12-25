@@ -99,7 +99,7 @@ describe('MeMenu while the location is not known', () => {
     expect(screen.queryByLabelText('Visa dig')).toBeNull();
     expect(screen.queryByText('Gömd · ingen ser var du är')).toBeNull();
     expect(screen.queryByText(/polare ser dig här/)).toBeNull();
-    expect(screen.getByTestId('me-menu-who-sees')).toHaveTextContent(/Vi vet inte än/);
+    expect(screen.getByText(/Vi vet inte än/)).toBeTruthy();
     await screen.unmount();
     client.clear();
   });

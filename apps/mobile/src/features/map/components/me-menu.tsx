@@ -62,12 +62,7 @@ export function MeMenu({ visible, location, anchor, top, onClose, onStatus }: Me
       width={MENU_WIDTH}
       testID="me-menu"
     >
-      <ThemedText
-        type="small"
-        themeColor="textSecondary"
-        style={styles.whoSees}
-        testID="me-menu-who-sees"
-      >
+      <ThemedText type="small" themeColor="textSecondary" style={styles.whoSees}>
         {whoSees}
       </ThemedText>
       {ghost ? (
