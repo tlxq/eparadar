@@ -12,6 +12,8 @@ jest.mock('@/features/friends/api', () => ({
   unblockUser: jest.fn(async () => undefined),
 }));
 
+const mockClearImages = jest.fn();
+jest.mock('@/lib/image-cache', () => ({ clearImageCaches: () => mockClearImages() }));
 jest.mock('@/hooks/use-user-id', () => ({ useUserId: () => 'me' }));
 jest.mock('@/lib/push-notifications', () => ({ maybeRequestNotificationPermission: jest.fn() }));
 
@@ -41,5 +43,25 @@ describe.each([
     for (const key of screensWithThePerson) {
       expect(client.getQueryState(key)?.isInvalidated).toBe(true);
     }
+  });
+});
+
+describe('blocking someone', () => {
+  it('clears the photos kept on the phone, and unblocking does not', async () => {
+    const client = createTestQueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    mockClearImages.mockClear();
+    const unblock = await renderHook(() => useUnblockUser(), { wrapper });
+    await act(async () => {
+      await unblock.result.current.mutateAsync('them');
+    });
+    expect(mockClearImages).not.toHaveBeenCalled();
+    const block = await renderHook(() => useBlockUser(), { wrapper });
+    await act(async () => {
+      await block.result.current.mutateAsync('them');
+    });
+    expect(mockClearImages).toHaveBeenCalledTimes(1);
   });
 });

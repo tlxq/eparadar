@@ -130,33 +130,36 @@ jest.mock('react-native-worklets', () => ({
 
 jest.mock('react-native-gesture-handler', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
-  const pan = {
-    enabled: true,
-    onUpdate: undefined as jest.Mock | undefined,
-    onEnd: undefined as jest.Mock | undefined,
-    onFinalize: undefined as jest.Mock | undefined,
-  };
-  const recorded = ['enabled', 'onUpdate', 'onEnd', 'onFinalize'];
-  const builder: unknown = new Proxy(
-    {},
-    {
-      get: (_target, key: string) => (value: unknown) => {
-        if (recorded.includes(key)) Object.assign(pan, { [key]: value });
-        return builder;
+  const blank = (): Record<string, unknown> => ({ enabled: true });
+  const records = { Pan: blank(), Pinch: blank(), Tap: blank() };
+  const recorded = ['enabled', 'onBegin', 'onStart', 'onUpdate', 'onChange', 'onEnd', 'onFinalize'];
+  const recorder = (record: Record<string, unknown>): unknown => {
+    const builder: unknown = new Proxy(
+      {},
+      {
+        get: (_target, key: string) => (value: unknown) => {
+          if (recorded.includes(key)) Object.assign(record, { [key]: value });
+          return builder;
+        },
       },
-    },
-  );
+    );
+    return builder;
+  };
   const chain = (): unknown =>
     new Proxy(() => undefined, { get: () => chain, apply: () => chain() });
   return {
-    __pan: pan,
+    __pan: records.Pan,
+    __pinch: records.Pinch,
+    __tap: records.Tap,
     Gesture: new Proxy(
       {},
       {
         get: (_target, key: string) => () => {
-          if (key !== 'Pan') return chain();
-          pan.enabled = true;
-          return builder;
+          if (key !== 'Pan' && key !== 'Pinch' && key !== 'Tap') return chain();
+          const record = records[key];
+          for (const name of recorded) record[name] = undefined;
+          record.enabled = true;
+          return recorder(record);
         },
       },
     ),

@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View, type HostInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { Icon } from '@/components/icon';
@@ -37,7 +37,9 @@ import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 import { openProfile } from '@/store/person-sheet';
 import { showToast } from '@/store/toast';
-import { IMAGE_FADE_MS } from '@/lib/app-env';
+import { storagePathFromPublicUrl } from '@/lib/storage';
+import { ImageViewer, useImageViewer } from '@/components/image-viewer';
+import { Photo } from '@/components/photo';
 
 const TITLE_REVEAL_Y = 300;
 
@@ -51,6 +53,9 @@ export default function CarScreen() {
   const carQuery = useCar(id);
   const car = carQuery.data;
   const photoUrl = useCarPhotoUrl(car?.photo_url);
+  const photoPath = storagePathFromPublicUrl('car-photos', car?.photo_url ?? null);
+  const viewer = useImageViewer();
+  const photoRef = useRef<HostInstance>(null);
   const ownerId = car?.owner_id;
   const isOwner = !!car && car.owner_id === userId;
   const { isFriend } = useIsFriend(ownerId);
@@ -142,18 +147,35 @@ export default function CarScreen() {
             }
           >
             <View style={styles.padded}>
-              <View style={[styles.photo, { backgroundColor: theme.backgroundElement }]}>
-                {photoUrl ? (
-                  <Image
-                    fadeDuration={IMAGE_FADE_MS}
-                    source={{ uri: photoUrl }}
-                    style={StyleSheet.absoluteFill}
-                    accessibilityLabel={t('car.photoOf', { name })}
-                  />
-                ) : (
+              {photoUrl ? (
+                <Tappable
+                  ref={photoRef}
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel={t('car.photoOf', { name })}
+                  onPress={() =>
+                    viewer.show(
+                      [
+                        {
+                          id: car.id,
+                          url: photoUrl,
+                          cacheKey: photoPath,
+                          label: t('car.photoOf', { name }),
+                        },
+                      ],
+                      0,
+                      photoRef,
+                      Radius.xl,
+                    )
+                  }
+                  style={[styles.photo, { backgroundColor: theme.backgroundElement }]}
+                >
+                  <Photo url={photoUrl} cacheKey={photoPath} style={StyleSheet.absoluteFill} />
+                </Tappable>
+              ) : (
+                <View style={[styles.photo, { backgroundColor: theme.backgroundElement }]}>
                   <Icon name="car-profile" size={24} color={theme.textSecondary} />
-                )}
-              </View>
+                </View>
+              )}
               <View style={styles.titleBlock}>
                 <ThemedText type="title">{name}</ThemedText>
               </View>
@@ -245,6 +267,7 @@ export default function CarScreen() {
         )}
       </SafeAreaView>
       <PostActionsSheet post={selectedPost} onClose={() => setSelectedPost(null)} />
+      <ImageViewer state={viewer.state} onClose={viewer.close} />
     </ScreenBackground>
   );
 }

@@ -32,6 +32,13 @@ describe('useMotion', () => {
     expect(isWorkletFunction(easing)).toBe(true);
   });
 
+  it('can be called from a gesture on the animation thread', async () => {
+    const { result } = await renderHook(() => useMotion());
+    expect(isWorkletFunction(result.current.timing)).toBe(true);
+    expect(isWorkletFunction(result.current.enter)).toBe(true);
+    expect(isWorkletFunction(result.current.exit)).toBe(true);
+  });
+
   it('hands a later component the current value on its first render', async () => {
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
     const first = await renderHook(() => useMotion());

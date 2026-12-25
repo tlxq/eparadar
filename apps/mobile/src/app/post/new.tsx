@@ -5,7 +5,7 @@ import { PICTURE_RUN } from '@/lib/app-env';
 import { currentPosition } from '@/lib/current-position';
 import { router, useLocalSearchParams } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
-import { Image, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Avatar } from '@/components/avatar';
@@ -21,6 +21,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { createPost, dropPostOnMap, updatePostBody } from '@/features/feed/api';
 import { usePost } from '@/features/feed/hooks';
 import { getErrorMessage } from '@/lib/errors';
+import { Photo } from '@/components/photo';
+import { useSignedPhoto } from '@/hooks/use-signed-url';
 import { uploadPostImage } from '@/lib/image-upload';
 import { queryKeys } from '@/lib/query-keys';
 import { showToast } from '@/store/toast';
@@ -45,6 +47,7 @@ export default function NewPostScreen() {
   const [body, setBody] = useState('');
   const params = useLocalSearchParams<{ carId?: string; edit?: string }>();
   const editing = usePost(params.edit).data;
+  const editedImage = useSignedPhoto('post-images', editing?.image_url);
   const isEdit = !!params.edit;
   const [carChoice, setCarChoice] = useState<string | null | undefined>(params.carId);
   const [imageUri, setImageUri] = useState<string | null>(null);
@@ -219,9 +222,10 @@ export default function NewPostScreen() {
         </View>
       </View>
 
-      {isEdit && editing?.image_signed_url ? (
-        <Image
-          source={{ uri: editing.image_signed_url }}
+      {isEdit && editedImage.url ? (
+        <Photo
+          url={editedImage.url}
+          cacheKey={editing?.image_url}
           style={styles.imagePreview}
           accessibilityLabel={t('composer.chosenPhoto')}
         />
@@ -229,8 +233,8 @@ export default function NewPostScreen() {
 
       {imageUri ? (
         <View>
-          <Image
-            source={{ uri: imageUri }}
+          <Photo
+            url={imageUri}
             style={styles.imagePreview}
             accessibilityLabel={t('composer.chosenPhoto')}
           />

@@ -44,13 +44,11 @@ function patchPosts(queryClient: QueryClient, postId: string, patch: (post: Post
   });
 }
 
-export function usePost(postId: string | undefined, staleTime = 0) {
+export function usePost(postId: string | undefined) {
   return useQuery({
     queryKey: queryKeys.post(postId),
     queryFn: () => fetchPost(postId!),
     enabled: !!postId,
-    staleTime,
-    refetchInterval: SIGNED_URL_REFRESH_MS,
   });
 }
 

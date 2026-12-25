@@ -54,7 +54,6 @@ function post(value: unknown): Json | null {
     created_at: str(row.created_at) ?? '',
     edited_at: str(row.edited_at),
     image_url: str(row.image_url),
-    image_signed_url: null,
     author: card(row.author),
     car: car
       ? {

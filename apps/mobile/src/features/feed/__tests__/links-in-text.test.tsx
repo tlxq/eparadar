@@ -13,7 +13,13 @@ jest.mock('@/features/moderation/use-moderation-items', () => ({
 jest.mock('@/features/feed/hooks', () => ({ useDeleteComment: () => jest.fn() }));
 jest.mock('@/features/feed/components/reaction-bar', () => ({ ReactionBar: () => null }));
 jest.mock('@/components/avatar', () => ({ Avatar: () => null }));
-jest.mock('@/components/image-viewer', () => ({ ImageViewer: () => null }));
+jest.mock('@/components/image-viewer', () => ({
+  ImageViewer: () => null,
+  useImageViewer: () => ({ state: null, show: jest.fn(), close: jest.fn() }),
+}));
+jest.mock('@/hooks/use-signed-url', () => ({
+  useSignedPhoto: () => ({ state: 'none', url: null, retry: jest.fn() }),
+}));
 jest.mock('@/store/person-sheet', () => ({ openCar: jest.fn(), openPerson: jest.fn() }));
 
 import { PostItem } from '@/features/feed/components/post-item';

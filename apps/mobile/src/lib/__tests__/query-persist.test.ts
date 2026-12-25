@@ -335,6 +335,17 @@ describe('saved queries', () => {
     expect(second.getQueryData(queryKeys.friendLocations(ME))).toBeUndefined();
   });
 
+  it('never saves a signed photo link', async () => {
+    const client = createTestQueryClient();
+    await start(client);
+    fill(client);
+    await tick();
+    const text = (await AsyncStorage.getItem(KEY)) ?? '';
+    expect(text).toContain('p1');
+    expect(text).not.toContain('SECRETTOKEN');
+    expect(text).not.toContain('image_signed_url');
+  });
+
   it('empties the saved copy at sign-out', async () => {
     const session = { user: { id: ME } } as Session;
     useAuthStore.getState().setSession(null);

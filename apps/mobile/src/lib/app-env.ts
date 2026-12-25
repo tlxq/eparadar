@@ -12,4 +12,4 @@ export const PICTURE_NOW: number | null = pictureNow > 0 ? pictureNow : null;
 
 export const PICTURE_RUN = PICTURE_NOW !== null;
 
-export const IMAGE_FADE_MS = PICTURE_RUN ? 0 : undefined;
+export const PHOTO_FADE_MS = PICTURE_RUN ? 0 : 150;

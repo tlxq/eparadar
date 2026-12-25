@@ -44,7 +44,7 @@ describe('picture run clock', () => {
       const { env } = load(value);
       expect(env.PICTURE_NOW).toBeNull();
       expect(env.PICTURE_RUN).toBe(false);
-      expect(env.IMAGE_FADE_MS).toBeUndefined();
+      expect(env.PHOTO_FADE_MS).toBe(150);
     }
   });
 
@@ -52,7 +52,7 @@ describe('picture run clock', () => {
     const { env } = load('1760000000000');
     expect(env.PICTURE_NOW).toBe(1760000000000);
     expect(env.PICTURE_RUN).toBe(true);
-    expect(env.IMAGE_FADE_MS).toBe(0);
+    expect(env.PHOTO_FADE_MS).toBe(0);
   });
 
   it('displayNow is the real clock when unset', () => {
