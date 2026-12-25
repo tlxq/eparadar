@@ -19,6 +19,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useMotion } from '@/hooks/use-motion';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
+import { PICTURE_RUN } from '@/lib/app-env';
 
 function Block({ block }: { block: LegalBlock }) {
   if (typeof block === 'string') {
@@ -55,7 +56,11 @@ export function LegalDocumentView({ doc }: { doc: LegalDocument }) {
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <ScreenHeader title={doc.title} />
-        <ScrollView ref={scroll} contentContainerStyle={styles.content}>
+        <ScrollView
+          ref={scroll}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={!PICTURE_RUN}
+        >
           <ThemedText type="small" themeColor="textSecondary">
             {t('legalDocument.updated', { date: doc.updated })}
           </ThemedText>

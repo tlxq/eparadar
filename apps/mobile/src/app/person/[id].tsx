@@ -38,6 +38,7 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserId } from '@/hooks/use-user-id';
 import { openCar, openProfile } from '@/store/person-sheet';
+import { PICTURE_RUN } from '@/lib/app-env';
 import { goBackOr } from '@/lib/navigation';
 
 const AVATAR_SIZE = 96;
@@ -150,6 +151,7 @@ function PersonProfile({ personId }: { personId: string }) {
         onScroll={reveal.onScroll}
         scrollEventThrottle={reveal.scrollEventThrottle}
         contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={!PICTURE_RUN}
         refreshControl={
           <BrandRefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />
         }

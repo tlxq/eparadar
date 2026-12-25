@@ -17,4 +17,6 @@ name: Chattlistan
 - tapOn: Sök i chattar
 - inputText: zzzz
 - assertVisible: Ingen chatt matchar.*
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: chattlista-ingen-traff

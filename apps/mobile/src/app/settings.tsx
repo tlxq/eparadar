@@ -20,6 +20,7 @@ import { LinkRow, SettingsGroup } from '@/components/settings-rows';
 import { useIsAdmin } from '@/features/moderation/admin';
 import { openProblemReport } from '@/store/problem-report';
 import { t } from '@/i18n';
+import { PICTURE_RUN } from '@/lib/app-env';
 import { ON_WEB } from '@/lib/platform';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '–';
@@ -59,7 +60,10 @@ export default function SettingsScreen() {
     <ScreenBackground style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <ScreenHeader title={t('settings.title')} />
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={!PICTURE_RUN}
+        >
           {isAdmin ? (
             <SettingsGroup>
               <LinkRow

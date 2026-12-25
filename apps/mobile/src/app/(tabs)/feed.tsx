@@ -27,6 +27,7 @@ import { useFriends } from '@/features/friends/hooks';
 import { usePostPages } from '@/features/feed/use-post-pages';
 import { useCollapsingHeader } from '@/hooks/use-collapsing-header';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
+import { PICTURE_RUN } from '@/lib/app-env';
 import { ON_WEB } from '@/lib/platform';
 function FeedSkeleton() {
   return (
@@ -104,6 +105,7 @@ export default function FeedScreen() {
             ref={listRef}
             onScroll={header.onScroll}
             scrollEventThrottle={16}
+            showsVerticalScrollIndicator={!PICTURE_RUN}
             data={posts}
             onEndReached={() => {
               if (hasNextPage && !isFetchingNextPage) fetchNextPage();
