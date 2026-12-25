@@ -1,3 +1,4 @@
+import { autoplay, shut } from './ghost.js';
 import carsUrl from '../../assets/film/cars.glb.gz?url';
 const $ = (s, r = document) => r.querySelector(s),
   $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -5,13 +6,24 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const film = $('#film'),
   canvas = $('canvas'),
   phone = innerWidth < 800;
+const ghost = $('.ghost');
 const ctls = $$('.cta, .ghost, .join, .rx');
 const sync = () =>
   ctls.forEach((b) => {
     let o = 1;
     for (let e = b; e && o > 0; e = e.parentElement)
       if (e.style.opacity !== '') o *= +e.style.opacity;
-    if (b.inert !== o < 0.02) b.inert = o < 0.02;
+    const off =
+      o < 0.02 ||
+      (b === ghost &&
+        shut({
+          live: film.classList.contains('live'),
+          calm: calm.matches,
+          held: film.classList.contains('held'),
+        }));
+    if (b.inert === off) return;
+    b.inert = off;
+    if (off && document.activeElement === b) b.blur();
   });
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
   mix = (a, b, t) => a + (b - a) * t,
@@ -26,8 +38,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
     n.textContent = n.dataset[k];
   };
 }
-const ghost = $('.ghost'),
-  status = $('.panel p'),
+const status = $('.panel p'),
   you = $('.me b');
 let touched = false,
   played = false,
@@ -44,24 +55,31 @@ const hide = (on) => {
     ghost.classList.add('tap');
   }
 };
+const play = () => {
+  clearTimeout(timer);
+  played = true;
+  hide(true);
+};
+const showGhost = (held) => {
+  const act = autoplay({ calm: calm.matches, held, touched, played });
+  if (act === 'now') return play();
+  if (act === 'wait') {
+    if (!timer)
+      timer = setTimeout(() => {
+        if (autoplay({ calm: false, held: true, touched, played }) !== 'none') play();
+      }, 900);
+  } else if (!held) {
+    clearTimeout(timer);
+    timer = 0;
+  }
+};
 ghost.onclick = () => {
   touched = true;
   clearTimeout(timer);
   hide(ghost.getAttribute('aria-pressed') !== 'true');
 };
 ghost.onanimationend = () => ghost.classList.remove('tap');
-const showGhost = (held) => {
-  if (!held) {
-    clearTimeout(timer);
-    timer = 0;
-    return;
-  }
-  if (timer || played || touched) return;
-  timer = setTimeout(() => {
-    played = true;
-    if (!touched) hide(true);
-  }, 900);
-};
+showGhost(false);
 {
   const g = $('.g'),
     list = $('.g .list'),
