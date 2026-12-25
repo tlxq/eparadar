@@ -87,7 +87,8 @@ export default function ProfileScreen() {
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
 
   function scrollTo(section: 'cars' | 'posts') {
-    scrollRef.current?.scrollTo({ y: Math.max(0, offsets.current[section] - Spacing.three) });
+    const top = section === 'posts' ? offsets.current.posts - header.height : offsets.current.cars;
+    scrollRef.current?.scrollTo({ y: Math.max(0, top - Spacing.three) });
   }
 
   async function handlePickAvatar(source: ImageSource) {

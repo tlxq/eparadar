@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { Easing as WorkletEasing } from 'react-native-reanimated';
 import { Duration, Easing, ReducedFade, Spring } from '@eparadar/theme/motion';
@@ -6,20 +6,38 @@ import { Duration, Easing, ReducedFade, Spring } from '@eparadar/theme/motion';
 type Speed = keyof typeof Duration;
 type Curve = readonly [number, number, number, number];
 
-export function useMotion() {
-  const [reduced, setReduced] = useState(true);
+let reducedValue = true;
+let stopWatching: (() => void) | null = null;
+const listeners = new Set<() => void>();
 
-  useEffect(() => {
-    let active = true;
-    AccessibilityInfo.isReduceMotionEnabled().then((value) => {
-      if (active) setReduced(value);
-    });
+function setReduced(next: boolean) {
+  if (next === reducedValue) return;
+  reducedValue = next;
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  if (listeners.size === 1) {
     const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
-    return () => {
-      active = false;
-      subscription.remove();
-    };
-  }, []);
+    stopWatching = () => subscription.remove();
+    AccessibilityInfo.isReduceMotionEnabled().then(setReduced, () => {});
+  }
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) {
+      stopWatching?.();
+      stopWatching = null;
+    }
+  };
+}
+
+function getReduced() {
+  return reducedValue;
+}
+
+export function useMotion() {
+  const reduced = useSyncExternalStore(subscribe, getReduced, getReduced);
 
   return useMemo(() => {
     const transition = (curve: Curve) => (speed: Speed) => {

@@ -27,7 +27,6 @@ jest.mock('react-native-reanimated', () => {
       const ratio = Math.min(Math.max((value - input[0]) / (input[1] - input[0]), 0), 1);
       return output[0] + ratio * (output[1] - output[0]);
     },
-    runOnJS: (fn: unknown) => fn,
     useSharedValue: (value: number) => useRef({ value }).current,
     useAnimatedStyle: (fn: StyleFn) => {
       mockStyles.push(fn);

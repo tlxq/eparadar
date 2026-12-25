@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import { QueryClientProvider } from '@tanstack/react-query';
 
 import { createTestQueryClient } from '@/test-utils/query-client';
@@ -51,11 +51,15 @@ jest.mock('@/features/feed/components/post-item', () => ({ PostItem: () => null 
 jest.mock('@/features/feed/components/post-actions-sheet', () => ({
   PostActionsSheet: () => null,
 }));
+const mockStats: { hint: string; onPress: () => void }[] = [];
 jest.mock('@/features/profile/components/profile-parts', () => ({
   CAR_CARD_WIDTH: 200,
   CarCard: () => null,
   EditProfileSheet: () => null,
-  Stat: () => null,
+  Stat: (props: { hint: string; onPress: () => void }) => {
+    mockStats.push(props);
+    return null;
+  },
 }));
 jest.mock('@/lib/image-upload', () => ({ uploadAvatar: jest.fn() }));
 jest.mock('@/lib/pick-image', () => ({ pickImage: jest.fn() }));
@@ -71,5 +75,21 @@ describe('ProfileScreen', () => {
     );
     const ref = mockScrollToTop.mock.calls[0]![0] as { current: { scrollTo: unknown } };
     expect(typeof ref.current.scrollTo).toBe('function');
+  });
+
+  it('stops below the header when the post count is tapped', async () => {
+    const screen = await render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <ProfileScreen />
+      </QueryClientProvider>,
+    );
+    const layout = (values: object) => ({ nativeEvent: { layout: values } });
+    await fireEvent(screen.getByTestId('screen-header'), 'layout', layout({ height: 70 }));
+    await fireEvent(screen.getByText('Dina inlägg'), 'layout', layout({ y: 600 }));
+    const ref = mockScrollToTop.mock.calls.at(-1)![0] as { current: { scrollTo: unknown } };
+    const scrollTo = jest.fn();
+    ref.current.scrollTo = scrollTo;
+    mockStats.findLast((stat) => stat.hint === 'Visar dina inlägg')!.onPress();
+    expect(scrollTo).toHaveBeenCalledWith({ y: 600 - 70 - 16 });
   });
 });

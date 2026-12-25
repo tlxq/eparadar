@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 
 const mockSignIn = jest.fn((_email: string, _password: string) => Promise.resolve());
 
@@ -16,6 +17,8 @@ jest.mock('@/lib/sign-in', () => ({
 }));
 
 import { EnvBadge } from '@/components/env-badge';
+
+Platform.OS = 'android';
 
 describe('EnvBadge', () => {
   beforeEach(() => {

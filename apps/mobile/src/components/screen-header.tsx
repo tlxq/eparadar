@@ -5,12 +5,12 @@ import { StyleSheet, View } from 'react-native';
 import Animated, {
   type SharedValue,
   interpolate,
-  runOnJS,
   useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { HeaderBar } from '@/components/header-bar';
 import { ICON_BUTTON_SIZE, IconButton } from '@/components/icon-button';
@@ -94,7 +94,7 @@ function CollapsingTabHeader({
   useAnimatedReaction(
     () => target.value >= 1,
     (now, before) => {
-      if (now !== before) runOnJS(setCompact)(now);
+      if (now !== before) scheduleOnRN(setCompact, now);
     },
     [],
   );
