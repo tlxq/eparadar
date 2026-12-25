@@ -60,6 +60,26 @@ describe('meMarker', () => {
     expect(me).toMatchObject({ ghost: true, status: null });
   });
 
+  it('has no ghost and no live ring while the location is not known', () => {
+    const me = meMarker({
+      devicePosition: { lat: 1, lng: 2 },
+      motion: still,
+      location: undefined,
+      profile,
+    });
+    expect(me).toMatchObject({ ghost: false, updatedAt: null, status: null });
+  });
+
+  it('shows a ghost for a person with no row', () => {
+    const me = meMarker({
+      devicePosition: { lat: 1, lng: 2 },
+      motion: still,
+      location: null,
+      profile,
+    });
+    expect(me).toMatchObject({ ghost: true });
+  });
+
   it('is null without a position or profile', () => {
     expect(meMarker({ devicePosition: null, motion: still, location: null, profile })).toBeNull();
   });

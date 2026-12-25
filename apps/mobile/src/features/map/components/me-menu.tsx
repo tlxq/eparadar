@@ -10,7 +10,7 @@ import { useFriends } from '@/features/friends/hooks';
 import { useSharingToggle } from '@/features/map/use-sharing-toggle';
 import { useTheme } from '@/hooks/use-theme';
 import type { DbRow } from '@/lib/db-types';
-import { hiddenUntil, hiddenUntilText, isVisibleNow } from '@/lib/hide-timer';
+import { hiddenUntil, hiddenUntilText, visibilityOf } from '@/lib/hide-timer';
 import { ON_WEB } from '@/lib/platform';
 import { t } from '@/i18n';
 
@@ -31,16 +31,19 @@ export function MeMenu({ visible, location, anchor, top, onClose, onStatus }: Me
   const { width: screenWidth } = useWindowDimensions();
   const { hide, show, busy } = useSharingToggle();
   const friendCount = useFriends().data?.length ?? 0;
-  const ghost = !location || !isVisibleNow(location);
+  const visibility = visibilityOf(location);
+  const ghost = visibility === 'hidden';
   const hidden = location ? hiddenUntil(location) : null;
   const hiddenText = hiddenUntilText(hidden);
   const whoSees = ghost
     ? hiddenText
       ? t('hide.until', { time: hiddenText })
       : t('meMenu.nobodySees')
-    : friendCount === 0
-      ? t('meMenu.noPolareYet')
-      : t(ON_WEB ? 'meMenu.whoSeesWeb' : 'meMenu.whoSees', { count: friendCount });
+    : visibility === 'unknown'
+      ? t('meMenu.unknownHint')
+      : friendCount === 0
+        ? t('meMenu.noPolareYet')
+        : t(ON_WEB ? 'meMenu.whoSeesWeb' : 'meMenu.whoSees', { count: friendCount });
 
   const centre = anchor?.x ?? screenWidth / 2;
   const offset = Math.min(
@@ -59,12 +62,7 @@ export function MeMenu({ visible, location, anchor, top, onClose, onStatus }: Me
       width={MENU_WIDTH}
       testID="me-menu"
     >
-      <ThemedText
-        type="small"
-        themeColor="textSecondary"
-        style={styles.whoSees}
-        testID="me-menu-who-sees"
-      >
+      <ThemedText type="small" themeColor="textSecondary" style={styles.whoSees}>
         {whoSees}
       </ThemedText>
       {ghost ? (
@@ -79,21 +77,23 @@ export function MeMenu({ visible, location, anchor, top, onClose, onStatus }: Me
         />
       ) : (
         <>
-          <ListRow
-            title={location?.status_text ? t('meMenu.status') : t('meMenu.setStatus')}
-            leading={<Icon name="chat-circle-dots" size={24} color={theme.text} />}
-            trailing={
-              location?.status_text ? (
-                <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-                  {location.status_text}
-                </ThemedText>
-              ) : undefined
-            }
-            onPress={() => {
-              onClose();
-              onStatus();
-            }}
-          />
+          {visibility === 'visible' ? (
+            <ListRow
+              title={location?.status_text ? t('meMenu.status') : t('meMenu.setStatus')}
+              leading={<Icon name="chat-circle-dots" size={24} color={theme.text} />}
+              trailing={
+                location?.status_text ? (
+                  <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+                    {location.status_text}
+                  </ThemedText>
+                ) : undefined
+              }
+              onPress={() => {
+                onClose();
+                onStatus();
+              }}
+            />
+          ) : null}
           <ListRow
             title={t('meMenu.ghostTurnOn')}
             leading={<GhostToggleIcon size={24} color={theme.text} on={false} />}

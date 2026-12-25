@@ -37,11 +37,12 @@ import { createSpot, setMapStatus } from '@/features/map/api';
 import type { SpotKind, WarningType } from '@/features/map/spots';
 import { StatusSheet } from '@/features/map/status-sheet';
 import { PICTURE_RUN } from '@/lib/app-env';
-import { isVisibleNow } from '@/lib/hide-timer';
+import { visibilityOf } from '@/lib/hide-timer';
 import { fixLocationAccess, locationGranted } from '@/features/map/use-device-position';
 import { useOnceHint } from '@/features/map/use-once-hint';
 import { useMapLoadTimeout } from '@/features/map/use-map-load-timeout';
 import { hiddenFriendCount, useMapFilters, visibleLayers } from '@/store/map-filters';
+import { mapBannerKind } from '@/features/map/map-banner-kind';
 import { useMapLayers } from '@/features/map/use-map-layers';
 import { useAfterClose } from '@/features/map/use-after-close';
 import { useNearbyWarning } from '@/features/map/use-nearby-warning';
@@ -81,6 +82,8 @@ export default function MapScreen() {
     recheckLocation,
     friendLocations,
     myLocation,
+    loadFailed,
+    retryFailed,
     spots,
     heat,
     layers,
@@ -95,7 +98,7 @@ export default function MapScreen() {
   const [noFriendsClosed, setNoFriendsClosed] = useState(false);
   const [locationBannerClosed, setLocationBannerClosed] = useState(false);
   const noFriends = useHasNoPolare();
-  const ghost = !myLocation || !isVisibleNow(myLocation);
+  const visibility = visibilityOf(myLocation);
   const nearbyWarning = useNearbyWarning({
     position: devicePosition,
     heading: deviceMotion.heading,
@@ -465,6 +468,15 @@ export default function MapScreen() {
 
   const locationOff =
     locationAccess === 'ask' || locationAccess === 'blocked' || locationAccess === 'off';
+  const banner = mapBannerKind({
+    placing: !!placing,
+    noFriends: noFriends && !noFriendsClosed,
+    locationOff: locationOff && !locationBannerClosed,
+    loadFailed,
+    hasWarning: !!nearbyWarning.warning,
+    heatHint: heatHint.visible,
+    hiddenFriends: hiddenFriends > 0 && !friendsHintClosed,
+  });
   const selectedSpot = spots?.find((spot) => spot.id === selectedSpotId) ?? null;
   const selectedSpotHereNow = layers.spots.find((spot) => spot.id === selectedSpotId)?.hereNow ?? 0;
 
@@ -507,13 +519,13 @@ export default function MapScreen() {
         {placing ? null : (
           <MapTopBar
             top={barTop}
-            ghost={ghost}
+            visibility={visibility}
             meOpen={meFromBar}
             onMe={() => setMeFromBar(true)}
           />
         )}
 
-        {noFriends && !noFriendsClosed && !placing ? (
+        {banner === 'noFriends' ? (
           <MapBanner
             top={belowTop}
             icon="users"
@@ -524,7 +536,7 @@ export default function MapScreen() {
             onAction={() => router.push('/friends/add')}
             onClose={() => setNoFriendsClosed(true)}
           />
-        ) : locationOff && !locationBannerClosed ? (
+        ) : banner === 'location' ? (
           <MapBanner
             top={belowTop}
             icon="map-pin"
@@ -552,13 +564,23 @@ export default function MapScreen() {
             onAction={fixLocation}
             onClose={() => setLocationBannerClosed(true)}
           />
-        ) : nearbyWarning.warning && !placing ? (
+        ) : banner === 'loadFailed' ? (
+          <MapBanner
+            top={belowTop}
+            icon="cloud-slash"
+            iconColor={theme.textSecondary}
+            title={t('map.loadFailedTitle')}
+            message={t('map.loadFailedMessage')}
+            actionLabel={t('common.retry')}
+            onAction={retryFailed}
+          />
+        ) : banner === 'warning' && nearbyWarning.warning ? (
           <WarningNearbyBanner
             warning={nearbyWarning.warning}
             top={belowTop}
             onClose={nearbyWarning.dismiss}
           />
-        ) : heatHint.visible && !placing ? (
+        ) : banner === 'heat' ? (
           <MapBanner
             top={belowTop}
             icon="fire"
@@ -568,7 +590,7 @@ export default function MapScreen() {
             actionLabel={t('map.gotIt')}
             onAction={heatHint.dismiss}
           />
-        ) : hiddenFriends > 0 && !friendsHintClosed && !placing ? (
+        ) : banner === 'hiddenFriends' ? (
           <MapBanner
             top={belowTop}
             icon="eye-slash"
@@ -684,7 +706,7 @@ export default function MapScreen() {
           <StatusSheet
             userId={userId}
             current={myLocation?.status_text ?? null}
-            ghost={ghost}
+            visibility={visibility}
             onClose={() => setStatusOpen(false)}
             onSaved={(text) => {
               const previous = myLocation?.status_text ?? null;

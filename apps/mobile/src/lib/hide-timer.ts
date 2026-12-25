@@ -15,6 +15,13 @@ export function isVisibleNow(location: Sharing | null | undefined, now = Date.no
   return !!location?.sharing_enabled && !hiddenUntil(location, now);
 }
 
+export type Visibility = 'visible' | 'hidden' | 'unknown';
+
+export function visibilityOf(location: Sharing | null | undefined, now = Date.now()): Visibility {
+  if (location === undefined) return 'unknown';
+  return isVisibleNow(location, now) ? 'visible' : 'hidden';
+}
+
 export function hiddenUntilText(until: string | null | undefined): string | null {
   return until ? clockText(new Date(until)) : null;
 }
