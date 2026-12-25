@@ -53,6 +53,30 @@ describe('sendMessage', () => {
     mockFrom.mockReturnValueOnce(query({ error: failure }));
     await expect(sendMessage({ ...input, id: 'm1' })).rejects.toEqual(failure);
   });
+
+  function insertedRow(builder: Record<string, unknown>) {
+    const inserted: Record<string, unknown>[] = [];
+    builder.insert = (row: Record<string, unknown>) => {
+      inserted.push(row);
+      return builder;
+    };
+    mockFrom.mockReturnValueOnce(builder);
+    return inserted;
+  }
+
+  it('sends reply_to_id only when the message answers another', async () => {
+    const withReply = insertedRow(query({ error: null }));
+    await sendMessage({ ...input, id: 'm1', replyToId: 'm0' });
+    expect(withReply[0]).toMatchObject({ reply_to_id: 'm0' });
+
+    const without = insertedRow(query({ error: null }));
+    await sendMessage({ ...input, id: 'm2', replyToId: null });
+    expect(without[0]).not.toHaveProperty('reply_to_id');
+
+    const omitted = insertedRow(query({ error: null }));
+    await sendMessage({ ...input, id: 'm3' });
+    expect(omitted[0]).not.toHaveProperty('reply_to_id');
+  });
 });
 
 describe('setGroupAvatar', () => {
@@ -194,5 +218,56 @@ describe('fetchMessages', () => {
       ['order', ['created_at', { ascending: false }]],
       ['limit', [1000]],
     ]);
+  });
+});
+
+describe('fetchMessages with replies', () => {
+  const row = (id: string, replyTo: string | null, name = 'Ella') => ({
+    id,
+    body: `text ${id}`,
+    sender_id: `u-${id}`,
+    image_path: null,
+    post_id: null,
+    meetup_id: null,
+    reply_to_id: replyTo,
+    sender: { display_name: name },
+  });
+
+  it('quotes a loaded original without asking again', async () => {
+    mockFrom.mockReturnValueOnce(query({ data: [row('m2', 'm1'), row('m1', null)], error: null }));
+    const rows = await fetchMessages('c1');
+    expect(mockFrom).toHaveBeenCalledTimes(1);
+    expect(rows[1].reply).toMatchObject({ id: 'm1', body: 'text m1' });
+    expect(rows[0].reply).toBeUndefined();
+  });
+
+  it('fetches an original that is older than what was loaded', async () => {
+    mockFrom.mockReturnValueOnce(
+      query({ data: [row('m2', 'old'), row('m3', 'old')], error: null }),
+    );
+    const far = query({ data: [row('old', null)], error: null });
+    const calls: unknown[][] = [];
+    far.in = (...args: unknown[]) => {
+      calls.push(args);
+      return far;
+    };
+    mockFrom.mockReturnValueOnce(far);
+    const rows = await fetchMessages('c1');
+    expect(calls).toEqual([['id', ['old']]]);
+    expect(rows.map((message) => message.reply?.id)).toEqual(['old', 'old']);
+  });
+
+  it('leaves the quote empty when the reader cannot see the original', async () => {
+    mockFrom.mockReturnValueOnce(query({ data: [row('m2', 'hidden')], error: null }));
+    mockFrom.mockReturnValueOnce(query({ data: [], error: null }));
+    const rows = await fetchMessages('c1');
+    expect(rows[0].reply_to_id).toBe('hidden');
+    expect(rows[0].reply).toBeNull();
+  });
+
+  it('fails when the originals cannot be read', async () => {
+    mockFrom.mockReturnValueOnce(query({ data: [row('m2', 'old')], error: null }));
+    mockFrom.mockReturnValueOnce(query({ data: null, error: failure }));
+    await expect(fetchMessages('c1')).rejects.toEqual(failure);
   });
 });

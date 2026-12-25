@@ -1,5 +1,5 @@
 import type { Message } from '@/features/chat/api';
-import { toQuote } from '@/features/chat/reply';
+import { isReplyTargetGone, toQuote } from '@/features/chat/reply';
 
 type DraftInput = {
   id: string;
@@ -46,12 +46,20 @@ export async function deliverDraft(
   },
 ) {
   const imagePath = draft.localImageUri ? await deps.upload(draft.localImageUri) : null;
-  await deps.send({
+  const input = {
     id: draft.id,
     conversationId: draft.conversation_id,
     senderId: draft.sender_id,
     body: draft.body,
     imagePath,
     replyToId: draft.reply_to_id,
-  });
+  };
+  try {
+    await deps.send(input);
+    return { replyDropped: false };
+  } catch (error) {
+    if (!input.replyToId || !isReplyTargetGone(error)) throw error;
+    await deps.send({ ...input, replyToId: null });
+    return { replyDropped: true };
+  }
 }

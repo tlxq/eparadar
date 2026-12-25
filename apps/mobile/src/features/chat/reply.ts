@@ -86,3 +86,11 @@ export function swipePull(translationX: number) {
   const offset = Math.max(-REPLY_MAX_PULL, Math.min(0, translationX));
   return { offset, armed: -translationX >= REPLY_THRESHOLD };
 }
+
+const FOREIGN_KEY_VIOLATION = '23503';
+const POLICY_VIOLATION = '42501';
+
+export function isReplyTargetGone(error: unknown): boolean {
+  const code = (error as { code?: unknown } | null)?.code;
+  return code === FOREIGN_KEY_VIOLATION || code === POLICY_VIOLATION;
+}

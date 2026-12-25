@@ -2,7 +2,7 @@ import { type ProfileSummary, PROFILE_CARD } from '@/lib/profile';
 import { type Conversation, lastActivity } from '@/lib/chat-state';
 import type { DbRow } from '@/lib/db-types';
 import { uploadFile } from '@/lib/image-upload';
-import { REPLY_QUOTE_SELECT, type ReplyQuote } from '@/features/chat/reply';
+import { REPLY_QUOTE_SELECT, toQuote, type ReplyQuote } from '@/features/chat/reply';
 import { supabase } from '@/lib/supabase';
 
 export const MAX_MESSAGE_LENGTH = 2000;
@@ -159,18 +159,44 @@ export async function createConversation(input: {
 }
 
 const MESSAGES_LIMIT = 1000;
+const FAR_QUOTES_LIMIT = 100;
+
+async function fetchQuotes(ids: string[]): Promise<Map<string, ReplyQuote>> {
+  if (ids.length === 0) return new Map();
+  const { data, error } = await supabase
+    .from('messages')
+    .select(REPLY_QUOTE_SELECT)
+    .in('id', ids.slice(0, FAR_QUOTES_LIMIT));
+  if (error) throw error;
+  return new Map(((data ?? []) as unknown as ReplyQuote[]).map((quote) => [quote.id, quote]));
+}
 
 export async function fetchMessages(conversationId: string): Promise<Message[]> {
   const { data, error } = await supabase
     .from('messages')
     .select(
-      `*, sender:profiles!messages_sender_id_fkey(${PROFILE_CARD}), reactions:message_reactions(user_id, emoji), reply:reply_to_id(${REPLY_QUOTE_SELECT})`,
+      `*, sender:profiles!messages_sender_id_fkey(${PROFILE_CARD}), reactions:message_reactions(user_id, emoji)`,
     )
     .eq('conversation_id', conversationId)
     .order('created_at', { ascending: false })
     .limit(MESSAGES_LIMIT);
   if (error) throw error;
-  return ((data ?? []) as unknown as Message[]).reverse();
+  const messages = ((data ?? []) as unknown as Message[]).reverse();
+  const loaded = new Map(messages.map((message) => [message.id, message]));
+  const missing = [
+    ...new Set(
+      messages.flatMap((message) =>
+        message.reply_to_id && !loaded.has(message.reply_to_id) ? [message.reply_to_id] : [],
+      ),
+    ),
+  ];
+  const far = await fetchQuotes(missing);
+  return messages.map((message) => {
+    if (!message.reply_to_id) return message;
+    const original = loaded.get(message.reply_to_id);
+    const reply = original ? toQuote(original) : (far.get(message.reply_to_id) ?? null);
+    return { ...message, reply };
+  });
 }
 
 export async function sendMessage(input: {
