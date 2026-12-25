@@ -26,8 +26,9 @@ jest.mock('@/lib/platform', () => ({ ON_WEB: false }));
 jest.mock('@/features/friends/polare-link', () => ({
   sharePolareLink: (username: string) => mockShare(username),
 }));
+let mockUsername: string | undefined = 'kim_t';
 jest.mock('@/hooks/use-profile', () => ({
-  useProfile: () => ({ data: { username: 'kim_t' } }),
+  useProfile: () => ({ data: mockUsername ? { username: mockUsername } : undefined }),
 }));
 jest.mock('@/store/pending-removals', () => ({
   useWithoutPendingRemovals: (data: unknown) => data,
@@ -67,6 +68,7 @@ describe('FriendsScreen', () => {
   beforeEach(() => {
     mockRequests = { data: undefined, isError: true };
     mockOutgoing = [];
+    mockUsername = 'kim_t';
   });
 
   it('hands its own list ref to useScrollToTop', async () => {
@@ -93,6 +95,13 @@ describe('FriendsScreen', () => {
     expect(screen.getByLabelText('Dela min länk').props.accessibilityRole).toBe('link');
     await fireEvent.press(screen.getByLabelText('Dela min länk'));
     expect(mockShare).toHaveBeenCalledWith('kim_t');
+  });
+
+  it('hides the share link until your own username is known', async () => {
+    mockRequests = { data: [], isError: false };
+    mockUsername = undefined;
+    const screen = await render(<FriendsScreen />);
+    expect(screen.queryByLabelText('Dela min länk')).toBeNull();
   });
 
   it('says there are no polare only when nothing is waiting', async () => {

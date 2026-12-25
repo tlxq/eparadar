@@ -100,6 +100,7 @@ export function OutgoingRequestRow({
     <ListRow
       title={addressee.display_name}
       subtitle={`@${addressee.username}`}
+      onPress={() => openProfile(addressee.id)}
       leading={
         <Avatar
           name={addressee.display_name}
@@ -107,7 +108,7 @@ export function OutgoingRequestRow({
           size={AvatarSize.list}
         />
       }
-      trailing={
+      action={
         <Button
           label={t('common.cancel')}
           size="sm"
@@ -212,7 +213,12 @@ export function FriendsSkeleton() {
 const styles = StyleSheet.create({
   onMap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   actions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
-  requestActions: { flexDirection: 'row', gap: Spacing.two, marginTop: Spacing.two },
+  requestActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.two,
+    marginTop: Spacing.two,
+  },
   skeleton: { paddingHorizontal: Spacing.three, gap: Spacing.four, paddingTop: Spacing.two },
   skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   skeletonLines: { flex: 1, gap: Spacing.two },
