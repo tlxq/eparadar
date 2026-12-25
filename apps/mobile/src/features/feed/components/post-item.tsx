@@ -118,9 +118,11 @@ export function PostItem({
             style={[styles.image, { backgroundColor: theme.backgroundElement }]}
           />
         </Tappable>
+      ) : post.image_url ? (
+        <View style={[styles.image, { backgroundColor: theme.backgroundElement }]} />
       ) : null}
       {post.body ? (
-        <ThemedText type={post.image_signed_url ? 'small' : 'default'}>{post.body}</ThemedText>
+        <ThemedText type={post.image_url ? 'small' : 'default'}>{post.body}</ThemedText>
       ) : null}
       {post.place && !ON_WEB ? (
         <Tappable
